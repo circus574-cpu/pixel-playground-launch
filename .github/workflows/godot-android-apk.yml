@@ -9,6 +9,8 @@ on:
         default: "ki-legends-1.14-boot.apk"
   push:
     branches:
+      - main
+      - fix/android-audit-20261202
       - feat/isometric-world-2d-terrain3d-20261118
     paths:
       - ".github/workflows/godot-android-apk.yml"
@@ -32,6 +34,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.6.3.stable"
           curl --fail --location --retry 2 -o "$RUNNER_TEMP/godot.zip" \
             https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          printf '%s  %s\n' d0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3 "$RUNNER_TEMP/godot.zip" | sha256sum -c -
           unzip -qo "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
           mv "$RUNNER_TEMP/godot/Godot_v4.6.3-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
           chmod +x "$RUNNER_TEMP/godot/godot"
@@ -44,18 +47,38 @@ jobs:
 
       - name: Prepare base preview assets and import Godot project
         run: |
+          set -euo pipefail
+          mkdir -p godot-apk-logs
           python3 scripts/godot/prepare_service_preview.py
-          godot --headless --audio-driver Dummy --path ports/godot-pyra --import || true
+          godot --headless --editor --audio-driver Dummy --path ports/godot-pyra --import 2>&1 | tee godot-apk-logs/import.txt
+          if grep -E 'SCRIPT ERROR:|^ERROR:' godot-apk-logs/import.txt; then exit 1; fi
 
       - name: Export and sign Android debug APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
+          set -euo pipefail
           APK_NAME="${{ github.event.inputs.apk_name || 'ki-legends-1.14-boot.apk' }}"
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           JAVA="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(which java)")")")}"
-          KEYSTORE="$RUNNER_TEMP/debug.keystore"
-          keytool -genkeypair -v -keystore "$KEYSTORE" -storepass android \
-            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
-            -validity 10000 -dname "CN=Ki Legends Debug,O=Android,C=PL"
+          KEYSTORE="$RUNNER_TEMP/signing.keystore"
+          umask 077
+          trap 'rm -f "$KEYSTORE"; rm -rf "$RUNNER_TEMP/godot_cfg"' EXIT
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+            KS_USER="${ANDROID_KEYSTORE_USER:?Missing signing alias}"
+            KS_PASS="${ANDROID_KEYSTORE_PASS:?Missing signing password}"
+          elif [ "$GITHUB_REF_NAME" = main ]; then
+            echo "::error::Persistent signing key required on main"
+            exit 1
+          else
+            echo "::warning::Ephemeral test key; APK cannot update existing installations"
+            KS_USER=androiddebugkey
+            KS_PASS=android
+            keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KS_PASS" -alias "$KS_USER" -keypass "$KS_PASS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Ki Legends Debug,O=Android,C=PL"
+          fi
 
           CFG_DIR="$RUNNER_TEMP/godot_cfg/godot"
           mkdir -p "$CFG_DIR"
@@ -66,20 +89,29 @@ jobs:
           export/android/android_sdk_path = "$SDK"
           export/android/java_sdk_path = "$JAVA"
           export/android/debug_keystore = "$KEYSTORE"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
+          export/android/debug_keystore_user = "$KS_USER"
+          export/android/debug_keystore_pass = "$KS_PASS"
           EOF
 
           mkdir -p ports/godot-pyra/builds
           OUT="$GITHUB_WORKSPACE/ports/godot-pyra/builds/$APK_NAME"
           XDG_CONFIG_HOME="$RUNNER_TEMP/godot_cfg" ANDROID_HOME="$SDK" JAVA_HOME="$JAVA" \
-            godot --headless --audio-driver Dummy --path ports/godot-pyra --export-debug "Android" "$OUT"
+            godot --headless --audio-driver Dummy --path ports/godot-pyra --export-debug "Android" "$OUT" 2>&1 | tee godot-apk-logs/export.txt
+          test -s "$OUT"
 
           APKSIGNER="$(ls -1d "$SDK"/build-tools/*/apksigner | sort -V | tail -1)"
-          "$APKSIGNER" verify --verbose "$OUT"
+          "$APKSIGNER" verify --verbose --print-certs "$OUT"
           ls -lh "$OUT"
           echo "APK_PATH=$OUT" >> "$GITHUB_ENV"
           echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-apk-logs
+          path: godot-apk-logs/
+          if-no-files-found: ignore
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
