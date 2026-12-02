@@ -1,5 +1,16 @@
 # KI Legends — GPU i zasoby
 
+## Stan bieżący zasobów w aktualnej grze — 02.12.2026 (`OTA 1.14.40` LIVE)
+
+- **Dystrybucja modularna Android OTA (`deliveries/godot-content-1.14.40/`):** 38 paczek `.pck` (`core-c101` + 8 paczek `world-*` + paczki regionów/wnętrz/muzyki). Zasada przyrostowości: zmiany skryptów, audio `premium_sfx` lub małych arkuszy przebudowują wyłącznie `core-c101` (bez przebudowy ciężkich paczek `world-*`).
+- **Zasoby 3D i audio dodane w `1.14.35`–`1.14.40`:**
+  - **GameMaster 3D (`ports/godot-isometric-world/assets/gm/`):** 8 klipów 8-kierunkowych WebP wyrenderowanych w Godot 4.6.3 + 8 zmasterowanych stereo MP3 (`assets/gm/sfx/`).
+  - **Audio premium (`ports/godot-isometric-world/assets/premium_sfx/`):** 48 stereo MP3 `44.1 kHz / 160 kbps` (40 odgłosów potworów dla 10 archetypów + 4 soundtracki i 4 SFX labiryntowe, generator `scripts/godot/build_premium_audio.py`).
+  - **8 Bossów z Meshy (`ports/godot-isometric-world/assets/monsters/boss-premium/*.webp`):** 8-kierunkowe arkusze `4×2` (komórka `256 px`) wyrenderowane w Blender Cycles CPU (`scripts/godot/render_boss_sheets.py`) ze statycznych modeli `.glb` z Meshy (`animations=0, skins=0`; archiwum 18 `.glb` na gałęzi `feat/android-boss-models-20261128`).
+- **Zasada GPU pozostaje niezmienna:** wyłącznie właściciel uruchamia, zatrzymuje, restartuje i zmienia instancje GPU.
+
+---
+
 ## Verdantia — materiały kontynentu 04.11.2026
 
 Paczka `verdantia-continent-v2@1.0.1` jest domyślnie włączona od 05.11.2026 (`ki-verdant-continent=0` wyłącza):

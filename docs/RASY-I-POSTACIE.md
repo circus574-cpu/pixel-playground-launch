@@ -1,6 +1,15 @@
 # KI Legends — rasy i postacie
 
-Stan bieżący: 05.11.2026 (`main@f2625549`); paczki bohaterów `2.1.0` z klipem `kiwalk` opisano niżej, reszta sekcji pochodzi z 29.10.2026. Integracja nie zmienia zatwierdzonych tożsamości, nazw kontynentów ani obecnych paczek bohaterów HD. Rozwój ras i nowe parametry treningu są w main, lecz dalsze rozdziały i próby pozostają nieukończone. Liczby, wyposażenie i zasady wzrostu: [rozwój i walka](ROZWOJ-I-WALKA.md). Historyczne checkpointy grafik poniżej zachowują własne daty i wersje.
+## Stan bieżący w aktualnej grze — 02.12.2026 (`OTA 1.14.40` LIVE)
+
+- **Cztery grywalne rasy (Godot 4.6.3, `ports/godot-isometric-world`):** Planetarni (`verdant`), Mędrcy (`aether`), Androidy (`nexus`), Legendy (`pyra`) korzystają z pełnego zestawu 47 klipów (ruch, walka, umiejętności A/B/C, reakcje i Tryb KI od poziomu 20 z dwuwarstwową aurą KI). Rasy i nazwy pozostają zgodne z kanonem.
+- **Postać 3D GameMastera (`gm.hero`, od `OTA 1.14.35` / poprawiona `1.14.37` / gating `1.14.40`):** wyłącznie dla zweryfikowanych serwerowo kont `admin`/`gm`. 8 wyrenderowanych 8-kierunkowych klipów (`idle`, `walk`, `takeoff`, `hover`, `glide`, `land`, `heavy_strike`, `ki_blast`), powiększona skala `~1,62×`, lot nad przeszkodami, turbo `3,5×`, efekty specjalne i 8 dedykowanych plików stereo SFX (`assets/gm/sfx/`). Przycisk „Lot” pojawia się dopiero po aktywowaniu formy GM.
+- **Potwory i fauna:** 41 gatunków potworów (każdy z własnym AI, słabościami i dedykowanym archetypem audio w `assets/premium_sfx/monsters/`) oraz 10 gatunków fauny łownej.
+- **8 kanonicznych bossów — weryfikacja Meshy (02.12.2026):** wszystkie 8 bossów (`ygdrasha`, `thorgar`, `arcykaplan-pustki`, `aurelith`, `arbiter-zero`, `hydra-rdzen`, `kharzul`, `pyrrhax`) używa od `OTA 1.14.39`/`1.14.40` własnych 8-kierunkowych arkuszy `ports/godot-isometric-world/assets/monsters/boss-premium/*.webp` wyrenderowanych z modeli 3D Meshy (`boss_visuals.gd`). **Uwaga techniczna:** źródłowe modele `.glb` z Meshy (`art/production/bosses/meshy-3d/current/*.glb`, zarchiwizowane na gałęzi `feat/android-boss-models-20261128`) mają `animations = 0` i `skins = 0` (statyczne bryły bez riga). W grze bossowie używają więc obecnie 1 statycznej klatki na kierunek wspartej ruchem proceduralnym w `actor_view.gd` (`_update_boss_motion`: oddychanie, podskok w marszu, pchnięcie w ataku, odrzut, opadnięcie przy śmierci) — **nie mają jeszcze wieloklatkowych animacji szkieletowych z Meshy**.
+
+---
+
+*Historyczny stan przeglądarki (05.11.2026, `main@f2625549`):* paczki bohaterów `2.1.0` z klipem `kiwalk` opisano niżej, reszta sekcji pochodzi z 29.10.2026. Liczby, wyposażenie i zasady wzrostu: [rozwój i walka](ROZWOJ-I-WALKA.md). Historyczne checkpointy grafik poniżej zachowują własne daty i wersje.
 
 ## Cztery tożsamości
 

@@ -1,14 +1,14 @@
 # KI Legends — zasady projektu
 
-Aktualizacja: 23.10.2026. Punkt wejścia: [indeks](INDEX.md).
+Aktualizacja: 02.12.2026 (stan wzorcowy: `OTA 1.14.40`). Punkt wejścia: [indeks](INDEX.md).
 
 ## Tożsamość i zakres
 
-Anime fantasy 2D z widokiem z góry; interfejs po polsku, przeglądarka na komputerze i telefonie.
-Projekt: `circus574-cpu/pixel-playground-launch`; publiczna domena `kilegends.pl`.
+Anime fantasy 2D/2.5D z widokiem izometrycznym / z góry; interfejs po polsku; klient mobilny **Android (Godot 4.6.3)** z modularnymi aktualizacjami OTA oraz portal WWW (`kilegends.pl` — konta, `/mapa`, `/admin`, `/regulamin`, `/prywatnosc`, prywatny `/test`).
+Projekt: `circus574-cpu/pixel-playground-launch`; publiczna domena `kilegends.pl`; produkcyjny serwer na VPS Aruba (Coolify + PostgreSQL).
 Obowiązują Planetarni/Verdantia, Mędrcy/Aetheria, Androidy/Nexus-9 i Legendy/Pyra.
 Wcześniejsze Human/Orc/Dwarf/Elf, medieval/pixel art i sztywny kalendarz zdobywania
-zdolności są zastąpione. Gra działa jako lokalne PvE; MMORPG jest dalszym etapem.
+zdolności są zastąpione. Gra działa w oparciu o autorytatywny backend PvE i ekonomii na VPS (`/ws/auth/*`, `/ws/godot/*`) oraz warstwę online (obecność na żywo, czat 6-kanałowy, znajomi, drużyny, gildie przez `/ws/godot/live`); dostęp publiczny sterowany jest przełącznikiem konserwacji `ServiceAccess` w `/admin`.
 Inspiracje pętlą eksploracji i walki nie uprawniają do kopiowania cudzych postaci,
 map, interfejsu, nazw ani grafik.
 

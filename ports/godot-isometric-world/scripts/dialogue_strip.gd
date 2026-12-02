@@ -4,6 +4,7 @@ extends Control
 ## Walking away automatically closes the conversation; inside buildings a pill opens the functional Service Window.
 
 const MapStyle := preload("res://scripts/map_style.gd")
+const ForgedUI := preload("res://scripts/forged_ui.gd")
 
 const BIOME_LORE := {
 	"pyra": "Twierdza Popiołu stoi nad żyłami magmy od czasów Pierwszej Przysięgi. Każda droga prowadzi tu między bazaltowymi mostami a gorącymi kuźniami.",
@@ -88,26 +89,18 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.05, 0.045, 0.065, 0.94)
-	st.border_color = Color(0.98, 0.70, 0.24, 0.98)
-	st.set_border_width_all(3)
-	st.set_corner_radius_all(12)
-	st.content_margin_left = 14
-	st.content_margin_right = 14
-	st.content_margin_top = 10
-	st.content_margin_bottom = 10
-	panel.add_theme_stylebox_override("panel", st)
+	panel.add_theme_stylebox_override("panel", ForgedUI.panel_box(42.0, 26.0))
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(panel)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 14)
+	hbox.add_theme_constant_override("separation", 18)
 	panel.add_child(hbox)
 
 	# Left: Role emblem + speaker identity
 	var left_v := VBoxContainer.new()
-	left_v.custom_minimum_size = Vector2(180.0, 0.0)
+	left_v.custom_minimum_size = Vector2(204.0, 0.0)
+	left_v.alignment = BoxContainer.ALIGNMENT_CENTER
 	left_v.add_theme_constant_override("separation", 4)
 	hbox.add_child(left_v)
 
@@ -115,7 +108,7 @@ func _ready() -> void:
 	id_row.add_theme_constant_override("separation", 10)
 	left_v.add_child(id_row)
 
-	icon_rect.custom_minimum_size = Vector2(46, 46)
+	icon_rect.custom_minimum_size = Vector2(48, 48)
 	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	id_row.add_child(icon_rect)
@@ -128,10 +121,12 @@ func _ready() -> void:
 	name_lbl.add_theme_font_override("font", MapStyle.font())
 	name_lbl.add_theme_font_size_override("font_size", 17)
 	name_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48))
+	name_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.01, 0.96))
+	name_lbl.add_theme_constant_override("outline_size", 4)
 	name_v.add_child(name_lbl)
 
 	role_lbl.add_theme_font_override("font", MapStyle.body_font())
-	role_lbl.add_theme_font_size_override("font_size", 12)
+	role_lbl.add_theme_font_size_override("font_size", 13)
 	role_lbl.add_theme_color_override("font_color", Color(0.54, 0.90, 0.98))
 	role_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_v.add_child(role_lbl)
@@ -149,7 +144,7 @@ func _ready() -> void:
 	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	body_lbl.add_theme_font_override("font", MapStyle.body_font())
-	body_lbl.add_theme_font_size_override("font_size", 15)
+	body_lbl.add_theme_font_size_override("font_size", 16)
 	body_lbl.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
 	body_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
 	body_lbl.gui_input.connect(func(ev: InputEvent) -> void:
@@ -159,8 +154,8 @@ func _ready() -> void:
 	)
 	hbox.add_child(body_lbl)
 
-	# Right: 2-3 compact pill choices
-	choices_vbox.custom_minimum_size = Vector2(215.0, 0.0)
+	# Right: 2-3 crisp forged pill choices
+	choices_vbox.custom_minimum_size = Vector2(292.0, 0.0)
 	choices_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	choices_vbox.add_theme_constant_override("separation", 6)
 	hbox.add_child(choices_vbox)
@@ -172,29 +167,21 @@ func _layout() -> void:
 	var vs := get_viewport_rect().size
 	if vs.x < 100.0:
 		vs = Vector2(1280.0, 720.0)
-	var pw := clampf(vs.x - 48.0, 620.0, 1140.0)
-	var ph := 148.0
+	var pw := clampf(vs.x - 40.0, 680.0, 1220.0)
+	var ph := 196.0
 	panel.size = Vector2(pw, ph)
-	panel.position = Vector2((vs.x - pw) * 0.5, vs.y - ph - 12.0)
+	panel.position = Vector2((vs.x - pw) * 0.5, vs.y - ph - 10.0)
 
 func _style_pill(btn: Button, bg: Color, border: Color) -> void:
-	btn.custom_minimum_size = Vector2(205.0, 36.0)
-	var st := StyleBoxFlat.new()
-	st.bg_color = bg
-	st.border_color = border
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(8)
-	st.content_margin_left = 10
-	st.content_margin_right = 10
-	st.content_margin_top = 4
-	st.content_margin_bottom = 4
-	btn.add_theme_stylebox_override("normal", st)
-	var sth := st.duplicate()
-	sth.bg_color = bg.lightened(0.14)
-	btn.add_theme_stylebox_override("hover", sth)
-	btn.add_theme_font_override("font", MapStyle.body_font())
-	btn.add_theme_font_size_override("font_size", 13)
-	btn.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	btn.custom_minimum_size = Vector2(288.0, 42.0)
+	var variant := "slate"
+	if bg.r > bg.b + 0.10 and bg.g < 0.14:
+		variant = "crimson"
+	elif border.r > 0.88 and border.g > 0.72:
+		variant = "gold"
+	elif border.b > 0.92 and border.g > 0.85:
+		variant = "gold"
+	ForgedUI.style_button(btn, variant, 14, 26.0, 6.0)
 
 func _icon_for(npc: Dictionary) -> Texture2D:
 	if world == null:
@@ -212,6 +199,12 @@ func _set_text(msg: String) -> void:
 	full_text = msg
 	shown_chars = 0.0
 	body_lbl.text = ""
+
+func apply_server_quests(st: Dictionary) -> void:
+	var cq: Dictionary = st.get("completedQuests", {})
+	completed_quests.clear()
+	for k in cq.keys():
+		completed_quests[str(k)] = true
 
 func open_dialogue(npc: Dictionary) -> void:
 	if world != null and world.get("audio") != null:
@@ -234,8 +227,18 @@ func open_dialogue(npc: Dictionary) -> void:
 		actor.hide_bubble()
 
 	var greeting := _greeting_for(n_name, n_role, land, bool(npc.get("is_interior", false)))
+	var authored := _authored_dialogue(str(npc.get("id", "")))
+	var greetings: Array = authored.get("greetings", [])
+	if not greetings.is_empty():
+		greeting = str(greetings[0])
+	if world != null and world.get("quest_engine") != null and not bool(npc.get("is_interior", false)):
+		var adv: Array = world.quest_engine.on_talk_to_npc(str(npc.get("id", "")), n_name)
+		if not adv.is_empty():
+			greeting = "Zaktualizowano postęp zadania (%d)! %s" % [adv.size(), greeting]
 	_set_text(greeting)
 	_rebuild_choices()
+	if world != null and world.has_method("layout_minimap"):
+		world.layout_minimap()
 
 func close_dialogue(farewell: bool = false) -> void:
 	if not is_open:
@@ -247,10 +250,31 @@ func close_dialogue(farewell: bool = false) -> void:
 	is_open = false
 	visible = false
 	active_npc = {}
+	if world != null and world.has_method("layout_minimap"):
+		world.layout_minimap()
+
+func _is_guide_npc(n_name: String, n_role: String) -> bool:
+	var nm := n_name.to_lower()
+	var rl := n_role.to_lower()
+	return nm in ["kaena", "aira", "sora", "lyra-7"] or ("przewodnicz" in rl) or ("przysięg" in rl) or ("opiekun" in rl)
+
+func _is_trainer_npc(n_name: String, n_role: String) -> bool:
+	var nm := n_name.to_lower()
+	var rl := n_role.to_lower()
+	return nm in ["kenzo", "iwo", "raku", "kron-9"] or ("trening" in rl) or ("ćwiczeń" in rl) or ("kalibrac" in rl) or ("skupienia" in rl) or str(active_npc.get("building_role", "")) == "arena"
 
 func _greeting_for(n_name: String, n_role: String, land: String, is_int: bool) -> String:
 	if is_int:
+		if _is_trainer_npc(n_name, n_role):
+			return "Witaj na sali ćwiczeń! Jestem %s. Trening w mieście NIE daje PD i nie wbija poziomu, ale na stałe podnosi Twoje statystyki! Pierwsze 3 sesje każdej dyscypliny są darmowe — otwórz usługi i sprawdź swój rytm Ki!" % n_name
 		return "Witaj w środku! Jestem %s. W czym mogę Ci dziś pomóc? Możesz spokojnie się rozejrzeć albo od razu skorzystać z moich usług." % n_name
+	if _is_guide_npc(n_name, n_role):
+		return "Witaj, wojowniku! Jestem %s (%s) — przygotuję Cię do wyprawy. Zanim wyjdziesz za mury, zajrzyj na Arenę i do Sali/Sanktuarium: trening miejski (0 PD) na stałe wzmocni Twój Atak, HP, Obronę, Szybkość, KI i Kryt bez awansu poziomu (pierwsze 3 serie za darmo!). Kliknij temat poniżej, jeśli chcesz poznać szczegóły." % [n_name, n_role]
+	if _is_trainer_npc(n_name, n_role):
+		var m_title := "Rekrut"
+		if world != null and world.get("rpg_hud") != null and world.rpg_hud.has_method("get_training_mastery_title"):
+			m_title = str(world.rpg_hud.get_training_mastery_title())
+		return "Stój prosto, adepcie! Jestem %s (%s). Twoja obecna Ranga Miejska to: %s. Na Arenie wyćwiczysz ATK, HP, DEF i SPD, a w Sanktuarium KI i Kryt — wszystko bez wbijania poziomu (0 PD), z próbą skupienia Ki!" % [n_name, n_role, m_title]
 	var qm := str(active_npc.get("quest_mark", ""))
 	if qm == "!":
 		return "Dobrze, że jesteś, wędrowcze! Nazywam się %s (%s). Mam dla Ciebie pilne zadanie w tym regionie." % [n_name, n_role]
@@ -258,18 +282,27 @@ func _greeting_for(n_name: String, n_role: String, land: String, is_int: bool) -
 		return "Witaj ponownie! Jako %s czekam na wieści z okolicy. Jeśli sprawdziłeś już szlaki, odbierz swoją nagrodę." % n_role
 	return "Witaj, podróżniku! Jestem %s (%s). %s" % [n_name, n_role, pick_ambient_bark(land, n_role, n_name.length())]
 
+func _authored_dialogue(npc_id: String) -> Dictionary:
+	if world == null or world.get("quest_engine") == null:
+		return {}
+	return world.quest_engine.dialogues_by_npc.get(npc_id, {})
+
 func _rebuild_choices() -> void:
 	for ch in choices_vbox.get_children():
+		choices_vbox.remove_child(ch)
 		ch.queue_free()
 
-	var q_key := "%s:%s" % [str(active_npc.get("land", "pyra")), str(active_npc.get("name", ""))]
-	var qm := str(active_npc.get("quest_mark", ""))
-	var has_quest := (qm == "!" or qm == "?") and not completed_quests.has(q_key)
+	var land_s := str(active_npc.get("land", "pyra"))
+	var name_s := str(active_npc.get("name", ""))
+	var role_s := str(active_npc.get("role", ""))
+	var npc_id := str(active_npc.get("id", ""))
+	var authored := _authored_dialogue(npc_id)
+	var quest_lines: Dictionary = authored.get("quests", {})
 
 	# 1) Inside building: Direct pill to open the functional Service Window!
 	if bool(active_npc.get("is_interior", false)):
 		var b_srv := Button.new()
-		b_srv.text = "◆ OTWÓRZ USŁUGI"
+		b_srv.text = "⚔ ROZPOCZNIJ TRENING / USŁUGI" if _is_trainer_npc(name_s, role_s) else "◆ OTWÓRZ USŁUGI"
 		_style_pill(b_srv, Color(0.10, 0.28, 0.34, 0.96), Color(0.38, 0.92, 1.0, 0.98))
 		b_srv.pressed.connect(func() -> void:
 			var cb = active_npc.get("service_cb", null)
@@ -278,25 +311,71 @@ func _rebuild_choices() -> void:
 				(cb as Callable).call()
 		)
 		choices_vbox.add_child(b_srv)
-	elif has_quest:
-		var b_q := Button.new()
-		b_q.text = "! ZADANIE (+45 XP / +80 zł)" if qm == "!" else "? ODBIERZ NAGRODĘ"
-		_style_pill(b_q, Color(0.28, 0.20, 0.06, 0.96), Color(1.0, 0.84, 0.30, 0.98))
-		b_q.pressed.connect(func() -> void:
-			completed_quests[q_key] = true
-			active_npc["quest_mark"] = ""
-			var actor = active_npc.get("actor", null)
-			if is_instance_valid(actor):
-				actor.quest_mark = ""
-				actor.queue_redraw()
-			if world != null and world.rpg_hud != null:
-				world.rpg_hud.hero_gold += 80
-				world.rpg_hud.hero_xp += 45
-				world.rpg_hud.recalc_stats()
-			_set_text("Znakomicie! Przyjmij 80 sztuk złota oraz 45 PD za pomoc dla naszej stolicy. Twoja sława rośnie!")
-			_rebuild_choices()
+	elif world != null and world.get("quest_engine") != null:
+		var qbundle: Dictionary = world.quest_engine.quests_for_npc(npc_id, name_s, land_s)
+		for q_done: Dictionary in (qbundle.get("turn_in", []) as Array).slice(0, 2):
+			var qid_d := str(q_done.get("id", ""))
+			var b_done := Button.new()
+			var qt_d := str(q_done.get("title", qid_d))
+			if qt_d.length() > 26: qt_d = qt_d.substr(0, 25) + "…"
+			b_done.text = "? ODBIERZ: %s" % qt_d
+			_style_pill(b_done, Color(0.12, 0.30, 0.16, 0.98), Color(0.46, 0.98, 0.68, 0.98))
+			b_done.pressed.connect(func() -> void:
+				if world.quest_engine.complete_quest(qid_d):
+					var lines: Dictionary = quest_lines.get(qid_d, {})
+					var fallback := "Dobra robota, wędrowcze! Zadanie \"%s\" zostało zapisane w kronice." % str(q_done.get("title", qid_d))
+					_set_text(str(lines.get("after", fallback)))
+				_rebuild_choices()
+			)
+			choices_vbox.add_child(b_done)
+		for q_av: Dictionary in (qbundle.get("available", []) as Array).slice(0, 2):
+			var qid_a := str(q_av.get("id", ""))
+			var b_av := Button.new()
+			var qt_a := str(q_av.get("title", qid_a))
+			if qt_a.length() > 26: qt_a = qt_a.substr(0, 25) + "…"
+			b_av.text = "! PRZYJMIJ: %s" % qt_a
+			_style_pill(b_av, Color(0.28, 0.20, 0.06, 0.96), Color(1.0, 0.84, 0.30, 0.98))
+			b_av.pressed.connect(func() -> void:
+				if world.quest_engine.accept_quest(qid_a):
+					var lines: Dictionary = quest_lines.get(qid_a, {})
+					_set_text("Przyjęto: %s — %s" % [str(q_av.get("title", qid_a)), str(lines.get("before", q_av.get("summary", "")))])
+				_rebuild_choices()
+			)
+			choices_vbox.add_child(b_av)
+
+	var rumors: Array = authored.get("rumors", [])
+	if not rumors.is_empty():
+		var b_clue := Button.new()
+		b_clue.text = "ZAPYTAJ O ŚLADY"
+		_style_pill(b_clue, Color(0.12, 0.21, 0.25, 0.96), Color(0.53, 0.84, 0.91, 0.98))
+		b_clue.pressed.connect(func() -> void: _set_text(str(rumors[0])))
+		choices_vbox.add_child(b_clue)
+
+	# 1b) Onboarding Guide Topics for City Guides / Mentors & Trainers
+	if not bool(active_npc.get("is_interior", false)) and (_is_guide_npc(name_s, role_s) or _is_trainer_npc(name_s, role_s)):
+		var b_tr := Button.new()
+		b_tr.text = "⚔ O TRENINGU W MIEŚCIE (0 PD)"
+		_style_pill(b_tr, Color(0.24, 0.14, 0.06, 0.96), Color(1.0, 0.78, 0.32, 0.98))
+		b_tr.pressed.connect(func() -> void:
+			_set_text("Na Arenie wyćwiczysz ATK, HP, DEF i SPD, a w Sali/Sanktuarium energię KI oraz KRYT. Trening daje 0 PD (nigdy nie wbija poziomu), ale trwale podnosi Twoje statystyki! Pierwsze 3 serie każdej dyscypliny są darmowe. Podczas próby rytmu trafiaj w Złotą Strefę po bonus Perfekcyjnej Serii i awansuj Rangę Mistrzostwa (Rekrut → Adept → Wojownik → Weteran → Mistrz Ki)!")
 		)
-		choices_vbox.add_child(b_q)
+		choices_vbox.add_child(b_tr)
+
+		var b_eq := Button.new()
+		b_eq.text = "⚒ EKWIPUNEK: SKLEP VS KUŹNIA"
+		_style_pill(b_eq, Color(0.10, 0.22, 0.28, 0.96), Color(0.46, 0.88, 1.0, 0.96))
+		b_eq.pressed.connect(func() -> void:
+			_set_text("W Sklepie kupisz tylko mikstury, zwoje i podstawowy sprzęt startowy (Tier 1) oraz sprzedasz łupy (SPRZEDAJ). Prawdziwy ekwipunek Tier 2–4 wykuwasz w Kuźni z surowców ze zbieractwa i trofeów potworów! Unikalny sprzęt epicki i legendarny zdobędziesz z Elit, ciężkich kontraktów i Labiryntów (od Poz. 5).")
+		)
+		choices_vbox.add_child(b_eq)
+
+		var b_trv := Button.new()
+		b_trv.text = "🧭 PODRÓŻ I FORMA KI (POZ. 20)"
+		_style_pill(b_trv, Color(0.12, 0.16, 0.26, 0.96), Color(0.74, 0.82, 1.0, 0.94))
+		b_trv.pressed.connect(func() -> void:
+			_set_text("Na traktach poza miastem poruszasz się o 10% szybciej, a swoją szybkość podniesiesz trwale przez poziomy (+5%/poz.), trening SPD na Arenie, buty z Kuźni i Błogosławieństwo Marszu! Do stolicy wrócisz za darmo przyciskiem POWRÓT [C] (2,5 s), a odkryte Kamienie Szlaku (✦) dają szybką podróż z Mapy [M]. Forma KI [T] odblokowuje się od 20. poziomu w drzewku [K]!")
+		)
+		choices_vbox.add_child(b_trv)
 
 	# 2) Region / Building Lore
 	var b_lore := Button.new()

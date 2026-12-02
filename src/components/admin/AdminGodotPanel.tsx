@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { AdminAndroidCharacters } from "./AdminAndroidCharacters";
 import {
   formatMegabytes,
   godotActivate,
+  godotBroadcast,
   godotDeleteRelease,
   godotDeleteSave,
   godotOverview,
@@ -20,6 +22,12 @@ const LAND_NAMES: Record<string, string> = {
   verdant: "Verdantia",
   aether: "Aetheria",
   nexus: "Nexus-9",
+  "island-1": "Wyspa I: Pierwsze Echo",
+  "island-2": "Wyspa II: Złamana Pieczęć",
+  "island-3": "Wyspa III: Odwrócona Latarka",
+  "island-4": "Wyspa IV: Cztery Cumy",
+  "island-5": "Wyspa V: Milczące Niebo",
+  "island-6": "Wyspa VI: Ostatni Ton",
 };
 const RACE_NAMES: Record<string, string> = {
   legend: "Legenda",
@@ -30,11 +38,12 @@ const RACE_NAMES: Record<string, string> = {
 const field = { display: "flex", flexDirection: "column", gap: 4, margin: "10px 0" } as const;
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** Android game (Godot): releases of downloadable content, client gating, maintenance, cloud saves, who is online. */
+/** Android game (Godot): releases of downloadable content, client gating, maintenance, authoritative characters, cloud saves, who is online. */
 export function AdminGodotPanel({ isAdmin }: { isAdmin: boolean }) {
   const [overview, setOverview] = useState<GodotOverview | null>(null);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [broadcastMsg, setBroadcastMsg] = useState("");
   const reload = useCallback(async () => {
     try {
       setOverview(await godotOverview());
@@ -61,6 +70,7 @@ export function AdminGodotPanel({ isAdmin }: { isAdmin: boolean }) {
 
   if (!overview) return <p role="status">{error || "Wczytywanie danych gry Android…"}</p>;
   const s = overview.settings;
+  const livePlayers = overview.onlinePlayers ?? [];
   return (
     <>
       {error && <p className="ki-account-error">{error}</p>}
@@ -87,12 +97,53 @@ export function AdminGodotPanel({ isAdmin }: { isAdmin: boolean }) {
             minimalna wersja aplikacji (versionCode): <b>{s.minClientCode}</b>
           </li>
         </ul>
+        {livePlayers.length > 0 && (
+          <div style={{ marginTop: 10 }}>
+            <strong>Połączeni gracze na żywo ({livePlayers.length}):</strong>
+            <ul>
+              {livePlayers.map((p) => (
+                <li key={p.id}>
+                  <b>{p.name}</b> ({p.nick}){p.guildTag ? ` <${p.guildTag}>` : ""} — Poz. {p.level}{" "}
+                  · {RACE_NAMES[p.race] ?? p.race} · {LAND_NAMES[p.land] ?? p.land} · MOC KI:{" "}
+                  {p.power}
+                  {p.ki ? " [FORMA KI]" : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {isAdmin && (
+          <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+            <input
+              value={broadcastMsg}
+              maxLength={240}
+              placeholder="Ogłoszenie na żywo dla graczy Android (np. Restart za 5 min)…"
+              onChange={(e) => setBroadcastMsg(e.target.value)}
+              style={{ flex: "1 1 280px" }}
+            />
+            <button
+              type="button"
+              disabled={!broadcastMsg.trim()}
+              onClick={() =>
+                void run(async () => {
+                  const res = await godotBroadcast(broadcastMsg.trim());
+                  setBroadcastMsg("");
+                  setInfo(`Wysłano ogłoszenie na żywo (odbiorców: ${res.delivered}).`);
+                }, "Wysłano ogłoszenie na żywo.")
+              }
+            >
+              Wyślij ogłoszenie
+            </button>
+          </div>
+        )}
         <small>
-          Gra Android to lokalna symulacja PvE: serwer trzyma konta, zapisy, treść do pobrania i
-          obecność graczy (duchy i czat); nie rozstrzyga walki, łupu ani doświadczenia.
+          Ekonomia i postęp postaci Android (poziom, PD, złoto, bank, ekwipunek, sklep, kuźnia,
+          zlecenia, znajomi i gildie) są liczone i zapisywane autorytatywnie na serwerze w
+          PostgreSQL.
         </small>
       </section>
 
+      <AdminAndroidCharacters isAdmin={isAdmin} />
       <Settings key={s.updatedAt} settings={s} isAdmin={isAdmin} run={run} />
       <Releases overview={overview} isAdmin={isAdmin} run={run} setError={setError} />
       <Saves isAdmin={isAdmin} />

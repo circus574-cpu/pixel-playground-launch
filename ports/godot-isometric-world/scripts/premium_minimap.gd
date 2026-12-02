@@ -11,20 +11,13 @@ const MAP_DIAMETER := 224.0
 const MAP_RADIUS := 112.0
 const MAP_CENTER := Vector2(138.0, 126.0)
 const WIDGET_SIZE := Vector2(276.0, 256.0)
-const ZOOM_LEVELS := [3.20, 1.90, 1.00]
+const ZOOM_BASE_LEVELS := [2.80, 1.10, 1.05]
 const ISO_ALIGN_ROT := -PI * 0.25 # Exact 1:1 match with iso(x,z) camera: NW=UP, NE=RIGHT, SE=DOWN, SW=LEFT!
 
 var world: Node2D
 var map_tex_rect := TextureRect.new()
 var map_mat := ShaderMaterial.new()
 var overlay_canvas := Control.new()
-var plate_panel := PanelContainer.new()
-var loc_label := Label.new()
-var coord_label := Label.new()
-var btn_zoom := Button.new()
-var btn_rot := Button.new()
-var btn_3d := Button.new()
-var btn_globe := Button.new()
 
 var zoom_idx := 0
 var current_zoom := 3.20
@@ -33,6 +26,19 @@ var hero_heading := Vector2(-0.7071, -0.7071)
 var map_rotation := ISO_ALIGN_ROT
 var target_rotation := ISO_ALIGN_ROT
 var last_hero_pos := Vector2(512.0, 512.0)
+
+func _ws_scale() -> float:
+	if world == null:
+		return 1.0
+	return maxf(float(world.world_size) / 1024.0, 1.0)
+
+func _zoom_for_idx(idx: int) -> float:
+	var ws_s := _ws_scale()
+	if idx == 0:
+		return float(ZOOM_BASE_LEVELS[0]) * ws_s
+	elif idx == 1:
+		return float(ZOOM_BASE_LEVELS[1]) * ws_s
+	return float(ZOOM_BASE_LEVELS[2])
 
 func _ready() -> void:
 	custom_minimum_size = WIDGET_SIZE
@@ -59,85 +65,17 @@ func _ready() -> void:
 	overlay_canvas.draw.connect(_draw_overlay)
 	add_child(overlay_canvas)
 
-func build_location_plate() -> void:
-	# Removed per owner request: nothing rendered underneath the circular minimap; tapping opens KONTYNENT view.
-	plate_panel.visible = false
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 5)
-	plate_panel.add_child(vbox)
-
-	var fb: Font = MapStyle.body_font()
-	var top_info := HBoxContainer.new()
-	top_info.add_theme_constant_override("separation", 6)
-	vbox.add_child(top_info)
-
-	loc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	loc_label.clip_text = true
-	loc_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	loc_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	loc_label.add_theme_font_override("font", fb)
-	loc_label.add_theme_font_size_override("font_size", 14)
-	loc_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72))
-	loc_label.text = "Stolica"
-	top_info.add_child(loc_label)
-
-	coord_label.add_theme_font_override("font", fb)
-	coord_label.add_theme_font_size_override("font_size", 12)
-	coord_label.add_theme_color_override("font_color", Color(0.76, 0.86, 0.92))
-	coord_label.text = "512, 512"
-	top_info.add_child(coord_label)
-
-	var hbox := HBoxContainer.new()
-	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.add_theme_constant_override("separation", 5)
-	vbox.add_child(hbox)
-
-	btn_zoom.text = "3.2×"
-	btn_zoom.custom_minimum_size = Vector2(56, 36)
-	btn_zoom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_zoom.add_theme_font_override("font", fb)
-	btn_zoom.add_theme_font_size_override("font_size", 13)
-	btn_zoom.pressed.connect(toggle_zoom_mode)
-	hbox.add_child(btn_zoom)
-
-	btn_rot.text = "ISO"
-	btn_rot.tooltip_text = "Przełącz: 1:1 z ekranem (ISO) / obrót za kierunkiem marszu (OBR)"
-	btn_rot.custom_minimum_size = Vector2(52, 36)
-	btn_rot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_rot.add_theme_font_override("font", fb)
-	btn_rot.add_theme_font_size_override("font_size", 13)
-	btn_rot.pressed.connect(toggle_rotate_mode)
-	hbox.add_child(btn_rot)
-
-	btn_3d.text = "3D"
-	btn_3d.custom_minimum_size = Vector2(46, 36)
-	btn_3d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_3d.add_theme_font_override("font", fb)
-	btn_3d.add_theme_font_size_override("font_size", 13)
-	btn_3d.pressed.connect(func() -> void:
-		if world != null:
-			world.toggle_map()
-	)
-	hbox.add_child(btn_3d)
-
-	btn_globe.text = "Mapa"
-	btn_globe.custom_minimum_size = Vector2(62, 36)
-	btn_globe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_globe.add_theme_font_override("font", fb)
-	btn_globe.add_theme_font_size_override("font_size", 13)
-	btn_globe.pressed.connect(func() -> void:
-		if world != null:
-			if world.atlas_overlay != null:
-				world.atlas_overlay.set_mode("atlas")
-			world.toggle_atlas(true)
-	)
-	hbox.add_child(btn_globe)
-
 func load_region_texture(land: String) -> void:
 	if world == null:
 		return
-	var tex: Texture2D = world.load_tex("res://regions/%s/minimap_hq.png" % land)
+	current_zoom = _zoom_for_idx(zoom_idx)
+	var hq_path := "res://regions/%s/minimap_hq.png" % land
+	var fallback_path := "res://regions/%s/map_art.png" % land
+	var tex: Texture2D = null
+	if FileAccess.file_exists(hq_path):
+		tex = world.load_tex(hq_path)
+	elif FileAccess.file_exists(fallback_path):
+		tex = world.load_tex(fallback_path)
 	if tex != null:
 		map_tex_rect.texture = tex
 	var surf: Texture2D = world.load_tex("res://regions/%s/surface.png" % land)
@@ -152,14 +90,12 @@ func load_region_texture(land: String) -> void:
 	refresh()
 
 func toggle_zoom_mode() -> void:
-	zoom_idx = (zoom_idx + 1) % ZOOM_LEVELS.size()
-	current_zoom = float(ZOOM_LEVELS[zoom_idx])
-	btn_zoom.text = "%.1f×" % current_zoom
+	zoom_idx = (zoom_idx + 1) % ZOOM_BASE_LEVELS.size()
+	current_zoom = _zoom_for_idx(zoom_idx)
 	refresh()
 
 func toggle_rotate_mode() -> void:
 	rotate_with_hero = not rotate_with_hero
-	btn_rot.text = "OBR" if rotate_with_hero else "ISO"
 	if not rotate_with_hero:
 		target_rotation = ISO_ALIGN_ROT
 	refresh()
@@ -172,14 +108,10 @@ func _on_radar_input(event: InputEvent) -> void:
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if world != null:
-				if bool(world.gm_minimap_teleport):
-					var center_uv := _hero_uv()
-					var rel := (local_c / (MAP_DIAMETER * current_zoom)).rotated(map_rotation)
-					var uv := center_uv + rel
-					var ws: float = maxf(float(world.world_size), 1.0)
-					world.teleport_to_world_pos(str(world.current_land), uv.x * ws, uv.y * ws)
+				if world.has_method("open_world_map_on_hero"):
+					world.open_world_map_on_hero()
 				else:
-					world.toggle_map()
+					world.toggle_atlas(true)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			toggle_zoom_mode()
 
@@ -208,12 +140,17 @@ func set_heading_immediate(dir: Vector2) -> void:
 			target_rotation = ISO_ALIGN_ROT
 			map_rotation = ISO_ALIGN_ROT
 
-func refresh(nearest_name: String = "", in_safe: bool = true) -> void:
+var _last_radar_ms := 0
+var _last_drawn_uv := Vector2(-99.0, -99.0)
+var _last_drawn_rot := -99.0
+
+func refresh(_nearest_name: String = "", _in_safe: bool = true) -> void:
 	if world == null:
 		return
 	var hp: Vector2 = world.hero_pos
 	var delta_h: Vector2 = hp - last_hero_pos
-	if delta_h.length_squared() > 0.01:
+	var moved := delta_h.length_squared() > 0.01
+	if moved:
 		hero_heading = delta_h.normalized()
 		last_hero_pos = hp
 		if rotate_with_hero:
@@ -223,16 +160,18 @@ func refresh(nearest_name: String = "", in_safe: bool = true) -> void:
 	map_rotation = lerp_angle(map_rotation, target_rotation, 0.22)
 
 	var center_uv := _hero_uv()
-	map_mat.set_shader_parameter("center_uv", center_uv)
-	map_mat.set_shader_parameter("zoom", current_zoom)
-	map_mat.set_shader_parameter("rotation_rad", map_rotation)
-
-	var on_road: bool = world.is_on_road(hp.x, hp.y) if world.has_method("is_on_road") else false
-	if not nearest_name.is_empty():
-		loc_label.text = ("%s • Droga" % nearest_name) if on_road else nearest_name
-	coord_label.text = "%d, %d" % [int(round(hp.x)), int(round(hp.y))]
-	loc_label.add_theme_color_override("font_color", Color(0.52, 0.96, 0.68) if in_safe else Color(1.0, 0.72, 0.42))
-	overlay_canvas.queue_redraw()
+	var now_ms := Time.get_ticks_msec()
+	var uv_changed := center_uv.distance_squared_to(_last_drawn_uv) > 0.0000005
+	var rot_changed := absf(map_rotation - _last_drawn_rot) > 0.004
+	if uv_changed or rot_changed:
+		map_mat.set_shader_parameter("center_uv", center_uv)
+		map_mat.set_shader_parameter("zoom", current_zoom)
+		map_mat.set_shader_parameter("rotation_rad", map_rotation)
+	if uv_changed or rot_changed or (now_ms - _last_radar_ms >= 180):
+		_last_radar_ms = now_ms
+		_last_drawn_uv = center_uv
+		_last_drawn_rot = map_rotation
+		overlay_canvas.queue_redraw()
 
 var pin_cache: Dictionary = {}
 
@@ -300,7 +239,8 @@ func _draw_overlay() -> void:
 				for pt: Array in raw_pts:
 					spts.append(_world_to_radar(float(pt[0]), float(pt[1]), center_uv))
 				var base_w := 3.0 if tier == "highway" else (2.4 if tier == "city" else (2.0 if tier == "regional" else 1.4))
-				var rw := clampf(base_w * (current_zoom / 2.2), 1.0, 4.2)
+				var norm_zoom := current_zoom / _ws_scale()
+				var rw := clampf(base_w * (norm_zoom / 2.2), 1.0, 4.2)
 				_draw_clipped_polyline(spts, clip_r, Color(0.08, 0.05, 0.03, 0.76), rw + 1.4)
 				var rcol := Color(0.98, 0.89, 0.64, 0.92) if tier == "highway" else (
 					Color(0.95, 0.87, 0.68, 0.88) if tier == "city" else (
@@ -321,6 +261,7 @@ func _draw_overlay() -> void:
 		_draw_clipped_polyline(ring_pts, clip_r, Color(0.38, 0.94, 0.62, 0.34), 1.3)
 
 	# 3. REAL BUILDING FOOTPRINTS & BRIDGES (shows actual city layout directly on radar!)
+	var norm_z := current_zoom / _ws_scale()
 	for b: Dictionary in world.buildings:
 		var role := str(b.get("role", ""))
 		if role == "prop":
@@ -329,11 +270,11 @@ func _draw_overlay() -> void:
 		if bp.distance_to(MAP_CENTER) > clip_r - 4.0:
 			continue
 		if role == "bridge":
-			_draw_pin("bridge", bp, 16.0 if current_zoom >= 2.0 else 12.0)
+			_draw_pin("bridge", bp, 16.0 if norm_z >= 1.5 else 12.0)
 		else:
 			var foot_m := float(b.get("footprint_r", 20.0))
 			var fr := clampf(foot_m * px_per_m * 0.65, 2.4, 14.0)
-			if current_zoom >= 1.6:
+			if norm_z >= 0.9:
 				var half_s := Vector2(fr, fr * 0.82)
 				var corners := PackedVector2Array([
 					bp + Vector2(-half_s.x, -half_s.y).rotated(-map_rotation),
@@ -346,20 +287,44 @@ func _draw_overlay() -> void:
 				corners.append(corners[0])
 				overlay_canvas.draw_polyline(corners, Color(0.06, 0.04, 0.03, 0.94), 1.3, true)
 
-	# 4. Live Peaceful Wildlife Fauna & Capital NPCs
+	# 4. Live Peaceful Wildlife Fauna, Monsters & Capital/Wilderness NPCs
 	for ag: Dictionary in world.live_agents:
 		var node = ag.get("node")
-		if node == null or not is_instance_valid(node):
+		if node == null or not is_instance_valid(node) or not node.visible:
 			continue
 		var ap: Vector2 = ag.get("pos", Vector2.ZERO)
 		var rp := _world_to_radar(ap.x, ap.y, center_uv)
 		if rp.distance_to(MAP_CENTER) > clip_r - 2.0:
 			continue
-		var kind := str(node.get("actor_kind")) if "actor_kind" in node else ""
-		if kind == "animal":
+		var kind := str(ag.get("kind", ""))
+		if kind.is_empty() and "actor_kind" in node:
+			kind = str(node.get("actor_kind"))
+		if kind == "monster":
+			overlay_canvas.draw_circle(rp, 2.8, Color(1.0, 0.24, 0.22, 0.94))
+		elif kind == "animal":
 			overlay_canvas.draw_circle(rp, 2.0, Color(0.56, 0.92, 0.58, 0.78))
 		elif kind == "npc":
-			overlay_canvas.draw_circle(rp, 2.5, Color(1.0, 0.90, 0.44, 0.95))
+			overlay_canvas.draw_circle(rp, 2.6, Color(1.0, 0.90, 0.44, 0.96))
+
+	# 4b. Unopened Hidden World Treasures (gold dots) & Labyrinth Entrances (violet-gold diamonds)
+	if "treasures_data" in world:
+		for tr: Dictionary in world.treasures_data:
+			if world.has_method("is_treasure_opened") and bool(world.is_treasure_opened(str(tr.get("id", "")))):
+				continue
+			var tp := _world_to_radar(float(tr.get("x", 0.0)), float(tr.get("z", 0.0)), center_uv)
+			if tp.distance_to(MAP_CENTER) <= clip_r - 3.0:
+				overlay_canvas.draw_circle(tp, 3.8, Color(1.0, 0.86, 0.22, 0.96))
+				overlay_canvas.draw_arc(tp, 3.8, 0.0, TAU, 12, Color(0.10, 0.06, 0.02, 0.95), 1.2, true)
+	if "labyrinths_data" in world:
+		for lab: Dictionary in world.labyrinths_data:
+			var lp := _world_to_radar(float(lab.get("x", 0.0)), float(lab.get("z", 0.0)), center_uv)
+			if lp.distance_to(MAP_CENTER) <= clip_r - 4.0:
+				var dia := PackedVector2Array([
+					lp + Vector2(0, -6.5), lp + Vector2(6.5, 0), lp + Vector2(0, 6.5), lp + Vector2(-6.5, 0)
+				])
+				overlay_canvas.draw_colored_polygon(dia, Color(0.76, 0.34, 1.0, 0.96))
+				dia.append(dia[0])
+				overlay_canvas.draw_polyline(dia, Color(1.0, 0.88, 0.42, 0.98), 1.6, true)
 
 	# 5. Painted Heraldic Medallions: Capital Starburst, Town Shields & Enterable Service Medallions!
 	for b: Dictionary in world.buildings:

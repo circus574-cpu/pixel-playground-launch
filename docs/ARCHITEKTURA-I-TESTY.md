@@ -1,5 +1,24 @@
 # KI Legends — architektura i testy
 
+## Stan bieżący architektury i testów — 02.12.2026 (`OTA 1.14.40` LIVE)
+
+| Warstwa | Aktualna implementacja (wzorzec = działająca gra `1.14.40`) |
+| --- | --- |
+| Klient Android | **Godot 4.6.3** (`ports/godot-pyra/` — powłoka `boot.gd` `clientCode=101`, `package=pl.kilegends.godot.pyra` + `ports/godot-isometric-world/` — cały świat, walka, HUD, audio, wnętrza, labirynty). |
+| Aktualizacje OTA | **38 paczek `.pck`** (`core-c101` + 8 paczek `world-*` + paczki regionów/muzyki/wnętrz). 4-wątkowy downloader HTTP `Range: bytes=...` z ujednoliconym dolnym paskiem `BottomDownloadDock` (`MB/s` na żywo + weryfikacja SHA-256). |
+| Serwer i baza danych | **VPS Aruba (Coolify + PostgreSQL)** — `src/server/gameServer.ts`, `src/server/accounts/` (`/ws/auth/*`), `src/server/godot/` (`/ws/godot/*` autorytatywne PvE, ekonomia, zapisy, prywatny atlas `/admin`, `/ws/godot/live` obecność, czat 6-kanałowy, znajomi/drużyny/gildie, anty-spoof GM). |
+| Portal WWW i `/admin` | React 19 + TanStack Start (`kilegends.pl`: `/`, `/mapa`, `/konto`, `/regulamin`, `/prywatnosc`, `/admin`, prywatny `/test`). Dostęp publiczny sterowany przez `ServiceAccess` (`maintenance` w `/admin`). |
+| Pipeline Android APK | `.github/workflows/godot-android-apk.yml`: weryfikacja SHA-256 Godota 4.6.3, ścisły `--import` (0 `SCRIPT ERROR`/`^ERROR:`), tryb **`release` (`--export-release`)** przy skonfigurowanych sekretach `ANDROID_KEYSTORE_BASE64`/`ANDROID_KEYSTORE_USER`/`ANDROID_KEYSTORE_PASS` (wymagane na `main`), weryfikacja `apksigner --print-certs`, `aapt2 dump badging` (brak `application-debuggable` w `release`) i suma `SHA256SUMS.txt`. |
+
+### Aktualne testy i bramki jakości
+
+- **Godot 4.6.3 (`ports/godot-isometric-world/tests/`):** `audit_gamemaster.gd` (`98/98`), `audit_stage1.gd`–`audit_stage4.gd`, `boss_premium_art.gd`, `hud_visibility.gd` (`60/60`), `wilderness_adventures.gd` (`237/237`) oraz `--check-only` zrelokowanych skryptów w `ports/godot-pyra/service_preview/pyra/scripts/`.
+- **Repozytorium / serwer / WWW:** `npm run typecheck`, `npm run lint`, `npm run test` (w tym `src/test/admin-readability.test.tsx` i `src/server/world/androidOverview.test.ts`), `npm run assets:check`, `npm run build`, `python3 scripts/docs/check_documentation.py`.
+
+---
+
+*Historyczne checkpointy (wersja przeglądarkowa Phaser + próby rasowe):*
+
 ## Wyniki prób rasowych — gałąź PR #90, 03.11.2026
 
 Bieżąca implementacja prób używa development **v3**, klasycznego writera **10**

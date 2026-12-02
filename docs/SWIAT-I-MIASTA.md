@@ -1,5 +1,16 @@
 # KI Legends — świat, kontynenty i miasta
 
+## Stan bieżący w aktualnej grze — 02.12.2026 (`OTA 1.14.40` LIVE)
+
+- **Planeta Superior w kliencie Android (Godot 4.6.3):** **4 pełne kontynenty `4096×4096 m`** (Pyra / Twierdza Popiołu, Verdantia / Zielona Przystań, Aetheria / Sanktuarium Tysiąca Źródeł, Nexus-9 / Węzeł Świadomości — każdy z bezpieczną ufortyfikowaną stolicą bez walki, 32 landmarkami biomów i ~197 punktami spawnów) oraz **6 wysp archipelagu** (`island-1`..`island-6`). Nawigacja odbywa się przez **Globus 3D**, **Atlas 2D**, płynne przeprawy oceaniczne oraz **Kamienie Podróży (Waystones)**.
+- **Czysta przechodniość bez niewidzialnych ścian (`OTA 1.14.37`+):** `world.gd` uruchamia `_sanitize_walkable_grid()` przy ładowaniu terenu — wszystkie drogi i suchy ląd są przechodnie (`0` zablokowanych kafelków dróg na 4 kontynentach), woda/lawa i obrysy budynków zachowują kolizję, a ruch korzysta z płynnego ślizgu po przeszkodach.
+- **Miasta i wnętrza (`interior_room.gd`):** 6 pełnoekranowych malowanych wnętrz usługowych w każdej stolicy (Sklep, Kuźnia, Bank, Karczma, Arena, Dojo/Sala) z powiększonym, czytelnym panelem mobilnym (`1520×696`, obsydianowe karty `17–27 px`).
+- **8 Labiryntów AAA 2.5D (`labyrinth_room.gd`, `OTA 1.14.38`+):** przebudowane lokacje dla wszystkich 4 biomów — teksturowane posadzki i 3D-ekstrudowane kamienne mury (`mat_3.png`), animowany 3D bohater i biomowi strażnicy ruin (`IsoWorldActor`), malowane skrzynie skarbów, kociołki/latarnie ze światłem wolumetrycznym, animowany Portal Wyjścia, cząsteczki biomu, `CombatVFX` oraz dedykowane soundtracki i efekty dźwiękowe lochów.
+- **8 Przygód na rubieżach (`OTA 1.14.39`+):** 8 lokacji na obrzeżach 4 kontynentów (`665–1740 m` od stolic), 14 dodatkowych spawnów (w tym 4 nazwane elity), unikalne dialogi i jednorazowe skrytki (`scripts/godot/wilderness_adventures.json`).
+- **Chroniony atlas Androida dla `/admin` (`OTA 1.14.39`+):** generowany z realnych paczek wydania OTA na prywatnym woluminie serwera, dostępny wyłącznie dla zweryfikowanej sesji administratora (HTTP 403 bez uprawnień).
+
+---
+
 ## Aetheria — oprawa kontynentu (domyślnie włączona od 05.11.2026)
 
 Scalona przez PR #118 (wcześniej gałąź `preview/aetheria-continent-v2`). Domyślnie włączona w Superior v2; `ki-aetheria-continent=0` przywraca dawny wygląd. Opis,

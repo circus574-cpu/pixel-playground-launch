@@ -1,5 +1,8 @@
 # KSIĘGA PRZYGODY I ROZWOJU
 
+> **Stan wdrożenia w aktualnej grze — 02.12.2026 (`OTA 1.14.40` LIVE):**
+> w działającej wersji Android (Godot 4.6.3) oraz autorytatywnym backendzie VPS (`src/server/godot/`) wdrożono **102 zadania główne/poboczne + 8 przygód na rubieżach** (łącznie 110 wątków z jednorazowymi nagrodami i skrytkami), **455 przedmiotów** (w tym katalog V2), **265 receptur craftingu** w Kuźni, system ulepszania ekwipunku **`+1..+9`**, 8-slotowy Paperdoll + 24-slotowy plecak + depozyt bankowy, **8 wielofazowych bossów**, **8 labiryntów AAA 2.5D z ukrytymi skarbami**, **24 skarby świata** oraz **14 wydarzeń świata**. Zapisy postaci, ekwipunek, złoto i łupy działają na autorytatywnym serwerze PostgreSQL (nie są już wyłącznie lokalne). Poniżej zachowano oryginalny projekt fabularny Księgi Przygody v1.0 z 23.10.2026.
+
 KI LEGENDS · CZTERY GŁOSY SUPERIOR
 
 Projekt fabularny i systemowy 1.0 • 23 października 2026
