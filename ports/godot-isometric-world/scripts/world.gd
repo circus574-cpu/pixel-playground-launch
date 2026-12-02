@@ -3135,7 +3135,10 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 					combat_vfx.spawn_ki_burst(end_pos, race_k, 145.0)
 			elif nid == "C9":
 				apply_burn = 5.0
-				if combat_vfx != null and hero != null: combat_vfx.spawn_ki_burst(hero.position, race_k, 240.0)
+				if combat_vfx != null and hero != null:
+					combat_vfx.spawn_ki_burst(hero.position, race_k, 240.0)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(end_pos + Vector2(0.0, -340.0), end_pos, race_k, 4.4)
 		elif race_k == "android":
 			if nid == "A1":
 				apply_mark = 6.0
@@ -3156,10 +3159,15 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 					combat_vfx.spawn_bolt(hero.position, end_pos, race_k, 1.25)
 					combat_vfx.spawn_bolt(hero.position + Vector2(0, -10), end_pos + Vector2(8, -6), race_k, 1.15)
 					combat_vfx.spawn_bolt(hero.position + Vector2(0, 10), end_pos + Vector2(-8, 6), race_k, 1.15)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(hero.position + Vector2(0.0, -48.0), end_pos + Vector2(0.0, -42.0), race_k, 3.8)
 			elif nid == "B4":
 				apply_stun = 1.2
 				push_back = 55.0
-				if combat_vfx != null and hero != null: combat_vfx.spawn_ki_burst(hero.position, race_k, 175.0)
+				if combat_vfx != null and hero != null:
+					combat_vfx.spawn_ki_burst(hero.position, race_k, 175.0)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(hero.position + Vector2(0.0, -340.0), hero.position, race_k, 4.4)
 			elif nid == "A9":
 				if best_idx >= 0:
 					var thp_r := float(live_agents[best_idx].get("cur_hp", 100)) / maxf(1.0, float(live_agents[best_idx].get("max_hp", 100)))
@@ -3168,6 +3176,8 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 				if combat_vfx != null and hero != null:
 					combat_vfx.spawn_target_reticle(end_pos, race_k, 1.4)
 					combat_vfx.spawn_beam(hero.position, end_pos, race_k, 32.0, 0.48)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(end_pos + Vector2(0.0, -360.0), end_pos, race_k, 4.8)
 		elif race_k == "planetary":
 			if nid == "B1":
 				apply_slow = 3.5
@@ -3217,13 +3227,18 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 			elif nid == "A4":
 				if combat_vfx != null and hero != null:
 					combat_vfx.spawn_beam(hero.position, end_pos, race_k, 24.0, 0.45)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(hero.position + Vector2(0.0, -52.0), end_pos + Vector2(0.0, -44.0), race_k, 3.8)
 			elif nid == "B4":
 				var c_pos: Vector2 = (live_agents[best_idx]["pos"] as Vector2) if best_idx >= 0 else hero_pos
 				_spawn_ground_circle(c_pos, 160.0, 6.0, "slow", 0.0, 0.40, 0.0)
 				apply_slow = 4.0
 			elif nid == "A9":
 				var c9_pos: Vector2 = (live_agents[best_idx]["pos"] as Vector2) if best_idx >= 0 else hero_pos
+				var c9_iso: Vector2 = iso(c9_pos.x, c9_pos.y, height_at(c9_pos.x, c9_pos.y))
 				_spawn_ground_circle(c9_pos, 190.0, 1.2, "light", 0.0, 0.25, 0.0)
+				if combat_vfx != null and combat_vfx.has_method("spawn_lightning_strike"):
+					combat_vfx.spawn_lightning_strike(c9_iso + Vector2(0.0, -360.0), c9_iso, race_k, 4.6)
 				delayed_seals.append({
 					"target_id": str(live_agents[best_idx]["id"]) if best_idx >= 0 else "",
 					"pos": c9_pos,

@@ -241,6 +241,7 @@ func spawn_region_bosses(land: String) -> void:
 		var b_mon: Dictionary = b.get("monster", {}) if b.get("monster") is Dictionary else {}
 		var b_actor = ActorScript.new()
 		b_actor.is_boss = true
+		b_actor.boss_id = bid
 		b_actor.boss_phase = 1
 		b_actor.setup(m_actor_def, str(b.get("name", bid)), false, false, "monster", b_lv, "", "", true)
 		var sc := 1.75 if b_lv >= 20 else 1.58
@@ -440,8 +441,14 @@ func _enter_boss_phase(ag: Dictionary, ph: Dictionary) -> void:
 	if is_instance_valid(nd):
 		nd.boss_phase = pnum
 		nd.queue_redraw()
+		if nd.has_method("_queue_ki_redraw"):
+			nd._queue_ki_redraw()
 		if world.combat_vfx != null:
-			world.combat_vfx.spawn_ki_burst(nd.position, "legend" if pnum >= 3 else "sage", 220.0)
+			if world.combat_vfx.has_method("spawn_boss_phase_burst"):
+				var b_theme := "poison" if bid == "ygdrasha" else ("frost" if bid == "aurelith" else ("void" if bid == "arcykaplan-pustki" else ("electric" if bid in ["hydra-rdzen", "arbiter-zero"] else "danger")))
+				world.combat_vfx.spawn_boss_phase_burst(nd.position, b_theme, 245.0 if pnum >= 3 else 205.0)
+			else:
+				world.combat_vfx.spawn_ki_burst(nd.position, "legend" if pnum >= 3 else "sage", 220.0)
 	world.trigger_camera_shake(10.0, 0.45)
 	if world.audio != null:
 		world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar")
@@ -674,7 +681,11 @@ func step_global_timers(delta: float, modal_paused: bool) -> void:
 			var tkind := str(tg.get("kind", "danger"))
 			if src_alive or str(tg.get("fx_tag", "")) == "explode":
 				if world.combat_vfx != null:
-					world.combat_vfx.spawn_ki_burst(world.iso(tpos.x, tpos.y, world.height_at(tpos.x, tpos.y)), "legend" if tkind == "danger" else "planetary", trad * 1.45)
+					var det_pos: Vector2 = world.iso(tpos.x, tpos.y, world.height_at(tpos.x, tpos.y))
+					var b_race := "legend" if tkind == "danger" else ("android" if tkind == "electric" else ("sage" if tkind in ["void", "frost"] else "planetary"))
+					world.combat_vfx.spawn_ki_burst(det_pos, b_race, trad * 1.45)
+					if tkind in ["electric", "void", "frost"] and world.combat_vfx.has_method("spawn_lightning_strike"):
+						world.combat_vfx.spawn_lightning_strike(det_pos + Vector2(0.0, -340.0), det_pos, b_race, 4.4)
 				var hpos_t: Vector2 = world.hero_pos
 				var in_blast: bool = hpos_t.distance_to(tpos) <= trad
 				var sheltered := bool(tg.get("needs_safe", false)) and _is_hero_in_safe_spot()

@@ -21,6 +21,8 @@ const ONE_SHOT_CLIPS := {
 	"kideath": true, "kirespawn": true, "kivictory": true, "kichannel": true, "kiinteract": true, "kitransform": true,
 }
 
+const CombatVfxRef := preload("res://scripts/combat_vfx.gd")
+
 static var sheet_cache: Dictionary = {}
 static var _ki_glow_tex: Texture2D = null
 static var _ki_wisp_tex: Texture2D = null
@@ -39,11 +41,22 @@ const KI_CLIP_MAP := {
 }
 
 const KI_PALETTE := {
-	"legend":    {"main": Color(1.0, 0.54, 0.16), "edge": Color(1.0, 0.24, 0.08), "core": Color(1.0, 0.95, 0.72)},
-	"planetary": {"main": Color(0.28, 0.95, 0.52), "edge": Color(0.96, 0.84, 0.24), "core": Color(0.88, 1.0, 0.82)},
-	"sage":      {"main": Color(0.34, 0.86, 1.0),  "edge": Color(0.58, 0.48, 1.0), "core": Color(0.92, 0.98, 1.0)},
-	"android":   {"main": Color(0.16, 0.96, 0.98), "edge": Color(0.78, 0.34, 1.0), "core": Color(0.90, 0.98, 1.0)},
+	"legend":    {"main": Color(1.0, 0.56, 0.16), "edge": Color(1.0, 0.22, 0.06), "core": Color(1.0, 0.96, 0.78)},
+	"planetary": {"main": Color(0.28, 0.96, 0.52), "edge": Color(0.96, 0.84, 0.22), "core": Color(0.90, 1.0, 0.84)},
+	"sage":      {"main": Color(0.32, 0.86, 1.0),  "edge": Color(0.58, 0.44, 1.0), "core": Color(0.94, 0.98, 1.0)},
+	"android":   {"main": Color(0.14, 0.96, 1.0),  "edge": Color(0.76, 0.30, 1.0), "core": Color(0.92, 0.99, 1.0)},
 	"gm":        {"main": Color(0.38, 0.92, 1.0),  "edge": Color(1.0, 0.82, 0.28), "core": Color(0.98, 0.99, 1.0)},
+}
+
+const BOSS_AURA_PALETTE := {
+	"pyrrhax":           {"main": Color(1.0, 0.42, 0.10), "edge": Color(0.95, 0.14, 0.04), "core": Color(1.0, 0.92, 0.62), "electric": false},
+	"kharzul":           {"main": Color(1.0, 0.52, 0.16), "edge": Color(0.86, 0.16, 0.08), "core": Color(1.0, 0.90, 0.64), "electric": false},
+	"ygdrasha":          {"main": Color(0.26, 0.96, 0.44), "edge": Color(0.10, 0.64, 0.26), "core": Color(0.86, 1.0, 0.74), "electric": false},
+	"thorgar":           {"main": Color(1.0, 0.26, 0.16), "edge": Color(0.96, 0.62, 0.14), "core": Color(1.0, 0.88, 0.66), "electric": false},
+	"aurelith":          {"main": Color(0.34, 0.88, 1.0), "edge": Color(1.0, 0.82, 0.30), "core": Color(0.94, 0.99, 1.0), "electric": false},
+	"arcykaplan-pustki": {"main": Color(0.72, 0.26, 1.0), "edge": Color(0.96, 0.18, 0.74), "core": Color(0.96, 0.88, 1.0), "electric": true},
+	"hydra-rdzen":       {"main": Color(0.14, 0.94, 1.0), "edge": Color(0.24, 0.42, 1.0), "core": Color(0.90, 0.99, 1.0), "electric": true},
+	"arbiter-zero":      {"main": Color(0.18, 0.92, 1.0), "edge": Color(0.76, 0.26, 1.0), "core": Color(0.94, 0.99, 1.0), "electric": true},
 }
 
 const GM_FLY_ALTITUDE := 82.0
@@ -84,6 +97,7 @@ var monster_level := 0
 var hp_ratio := 1.0
 var is_elite := false
 var is_boss := false
+var boss_id := ""
 var boss_phase := 1
 var _boss_motion := false
 var _boss_motion_time := 0.0
@@ -98,34 +112,13 @@ func _ki_pal() -> Dictionary:
 		return KI_PALETTE["gm"]
 	return KI_PALETTE.get(ki_race, KI_PALETTE["legend"])
 
+func _boss_pal() -> Dictionary:
+	return BOSS_AURA_PALETTE.get(boss_id, BOSS_AURA_PALETTE["pyrrhax"])
+
 static func _ensure_ki_textures() -> void:
-	if _ki_glow_tex == null:
-		var sz := 64
-		var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
-		var half := float(sz) * 0.5
-		for y in sz:
-			for x in sz:
-				var dx := (float(x) + 0.5 - half) / half
-				var dy := (float(y) + 0.5 - half) / half
-				var d := sqrt(dx * dx + dy * dy)
-				var a := clampf(pow(maxf(0.0, 1.0 - d), 2.3), 0.0, 1.0)
-				img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
-		_ki_glow_tex = ImageTexture.create_from_image(img)
-	if _ki_wisp_tex == null:
-		var w := 40
-		var h := 96
-		var img2 := Image.create(w, h, false, Image.FORMAT_RGBA8)
-		for y in h:
-			var ny := float(y) / float(h - 1)
-			var profile := sin(pow(ny, 0.72) * PI)
-			for x in w:
-				var nx := (float(x) + 0.5 - float(w) * 0.5) / (float(w) * 0.5)
-				var sw := maxf(profile * 0.92, 0.01)
-				var dx := absf(nx) / sw
-				var a := clampf(pow(maxf(0.0, 1.0 - dx), 2.1) * profile * (1.0 - ny * 0.35), 0.0, 1.0)
-				var core_hot := clampf(1.0 - dx * 1.4, 0.0, 1.0)
-				img2.set_pixel(x, y, Color(1.0, 0.92 + 0.08 * core_hot, 0.75 + 0.25 * core_hot, a))
-		_ki_wisp_tex = ImageTexture.create_from_image(img2)
+	CombatVfxRef.ensure_shared_textures()
+	_ki_glow_tex = CombatVfxRef._glow_tex
+	_ki_wisp_tex = CombatVfxRef._wisp_tex
 
 func setup(
 	data: Dictionary,
@@ -140,13 +133,15 @@ func setup(
 ) -> void:
 	definition = data
 	_boss_motion = bool(data.get("boss_motion", false))
+	if not str(data.get("boss_id", "")).is_empty():
+		boss_id = str(data.get("boss_id", ""))
 	is_hero = hero
 	actor_kind = kind
 	monster_level = level
 	quest_mark = q_mark
 	role_title = role
 	is_elite = elite
-	if is_hero:
+	if is_hero or is_boss:
 		var add_mat := CanvasItemMaterial.new()
 		add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		ki_aura_back = Node2D.new()
@@ -155,7 +150,7 @@ func setup(
 		ki_aura_back.draw.connect(_draw_ki_aura_back)
 		add_child(ki_aura_back)
 	add_child(sprite)
-	if is_hero:
+	if is_hero or is_boss:
 		var add_mat_f := CanvasItemMaterial.new()
 		add_mat_f.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		ki_aura_front = Node2D.new()
@@ -442,184 +437,373 @@ func animate(motion: Vector2, running: bool = false, stride_scale: float = 1.0) 
 		state = "idle"
 		play_clip(state, false, 1.0)
 
+static func _aura_hash(s: int) -> float:
+	return fposmod(sin(float(s) * 12.9898 + 78.233) * 43758.5453, 1.0)
+
+func _draw_actor_forked_arc(c: Node2D, p0: Vector2, p1: Vector2, mc: Color, cc: Color, ec: Color, width: float, alpha: float, seed_v: int) -> void:
+	if alpha <= 0.02:
+		return
+	var diff := p1 - p0
+	var length := diff.length()
+	if length < 8.0:
+		return
+	var perp := diff.orthogonal().normalized()
+	var segs := 6
+	var pts := PackedVector2Array([p0])
+	for s in range(1, segs):
+		var frac := float(s) / float(segs)
+		var env := sin(frac * PI)
+		var jit := (_aura_hash(seed_v * 31 + s * 17) - 0.5) * minf(22.0, length * 0.28) * env
+		pts.append(p0.lerp(p1, frac) + perp * jit)
+	pts.append(p1)
+	c.draw_polyline(pts, Color(ec.r, ec.g, ec.b, 0.36 * alpha), width * 2.8, true)
+	c.draw_polyline(pts, Color(mc.r, mc.g, mc.b, 0.78 * alpha), width * 1.45, true)
+	c.draw_polyline(pts, Color(cc.r, cc.g, cc.b, 0.96 * alpha), maxf(1.1, width * 0.62), true)
+	# Two delicate crackling offshoot forks
+	for bi in 2:
+		var idx := clampi(2 + bi * 2, 1, pts.size() - 2)
+		var bp0 := pts[idx]
+		var b_dir := diff.normalized().rotated((0.55 if bi == 0 else -0.60) + (_aura_hash(seed_v * 59 + bi * 23) - 0.5) * 0.35)
+		var blen := length * (0.28 + 0.16 * _aura_hash(seed_v * 71 + bi * 13))
+		var bmid := bp0 + b_dir * (blen * 0.52) + b_dir.orthogonal() * ((_aura_hash(seed_v * 83 + bi * 7) - 0.5) * 8.0)
+		var bp1 := bp0 + b_dir * blen
+		var bpts := PackedVector2Array([bp0, bmid, bp1])
+		c.draw_polyline(bpts, Color(mc.r, mc.g, mc.b, 0.62 * alpha), maxf(1.2, width * 0.85), true)
+		c.draw_polyline(bpts, Color(cc.r, cc.g, cc.b, 0.86 * alpha), maxf(0.85, width * 0.42), true)
+
+func _draw_boss_aura_back() -> void:
+	_ensure_ki_textures()
+	var c := ki_aura_back
+	var pal := _boss_pal()
+	var mc: Color = pal["main"]
+	var ec: Color = pal["edge"]
+	var cc: Color = pal["core"]
+	var is_elec: bool = bool(pal.get("electric", false))
+	var t_s := Time.get_ticks_msec() / 1000.0
+	var ph_mult := 0.56 if boss_phase <= 1 else (0.92 if boss_phase == 2 else 1.24)
+	var body_h := maxf(display.y * 0.98, 150.0)
+	var pulse := 1.0 + sin(t_s * (3.2 + float(boss_phase) * 1.4)) * 0.08
+	var sc := maxf(shadow_scale, 1.1)
+
+	# 1. Elemental ground magic seal (rotating procedural rune + pulsing ring wave)
+	var rune_r := (66.0 + float(boss_phase - 1) * 10.0) * sc * pulse
+	if CombatVfxRef._rune_tex != null:
+		c.draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.40), 0.0, Vector2(0, -2)) * Transform2D(t_s * (0.55 + float(boss_phase) * 0.25), Vector2.ZERO))
+		c.draw_texture_rect(CombatVfxRef._rune_tex, Rect2(-rune_r, -rune_r, rune_r * 2.0, rune_r * 2.0), false, Color(mc.r, mc.g, mc.b, clampf(0.42 * ph_mult, 0.0, 0.85)))
+		c.draw_set_transform(Vector2.ZERO)
+	if CombatVfxRef._ring_tex != null:
+		var wph := fposmod(t_s * (0.55 + float(boss_phase) * 0.22), 1.0)
+		var wr := (36.0 + wph * 68.0) * sc
+		var wa := (1.0 - wph) * 0.50 * ph_mult
+		c.draw_texture_rect(CombatVfxRef._ring_tex, Rect2(-wr, -2.0 - wr * 0.40, wr * 2.0, wr * 0.80), false, Color(ec.r, ec.g, ec.b, wa))
+
+	# 2. Volumetric elemental backdrop halo framing the 3D boss silhouette
+	if _ki_glow_tex != null:
+		var rx := (84.0 + float(boss_phase - 1) * 14.0) * sc * pulse
+		var ry := body_h * 0.78 * pulse
+		c.draw_texture_rect(_ki_glow_tex, Rect2(-rx, -body_h * 0.48 - ry * 0.48, rx * 2.0, ry * 1.24), false, Color(ec.r, ec.g, ec.b, clampf(0.24 * ph_mult, 0.0, 0.46)))
+		c.draw_texture_rect(_ki_glow_tex, Rect2(-rx * 0.65, -body_h * 0.46 - ry * 0.36, rx * 1.30, ry * 0.94), false, Color(mc.r, mc.g, mc.b, clampf(0.22 * ph_mult, 0.0, 0.40)))
+
+	# 3. Rising elemental flame / spore / void wisps around boss perimeter
+	if _ki_wisp_tex != null:
+		var wcnt := 8 if boss_phase <= 1 else (14 if boss_phase == 2 else 20)
+		for i in wcnt:
+			var h0 := _aura_hash(i * 97 + 19)
+			var h1 := _aura_hash(i * 193 + 43)
+			var ph := fposmod(t_s * ((0.95 + float(boss_phase) * 0.35) + 0.55 * h0) + h1, 1.0)
+			var side_s := -1.0 if i % 2 == 0 else 1.0
+			var spread := (42.0 + 30.0 * h0) * (1.0 - ph * 0.14) * sc
+			var wx := side_s * spread + sin(ph * 6.5 + float(i) * 1.4) * 8.0
+			var wy := -8.0 - ph * body_h * 0.96
+			var ww := (1.0 - ph * 0.42) * (24.0 + 16.0 * h1) * sc
+			var wh := (1.0 - ph * 0.24) * (58.0 + 34.0 * h0)
+			var wcol := ec.lerp(mc, ph * 0.70).lerp(cc, 0.16)
+			wcol.a = sin(ph * PI) * clampf(0.46 * ph_mult, 0.0, 0.78)
+			c.draw_texture_rect(_ki_wisp_tex, Rect2(wx - ww * 0.5, wy - wh * 0.75, ww, wh), false, wcol)
+
+	# 4. Crackling forked lightning arcs for electric/void bosses AND any boss in Phase 3 Rage!
+	if is_elec or boss_phase >= 3:
+		var tick := int(t_s * 16.0)
+		var lcnt := 5 if boss_phase >= 3 else (4 if boss_phase == 2 else 2)
+		for li in lcnt:
+			var side_l := -1.0 if li % 2 == 0 else 1.0
+			var lh := _aura_hash(li * 83 + tick * 23)
+			if lh < 0.22:
+				continue
+			var y0 := -12.0 - lh * body_h * 0.42
+			var p0 := Vector2(side_l * (28.0 + lh * 18.0) * sc, y0)
+			var p1 := Vector2(side_l * (22.0 + (1.0 - lh) * 20.0) * sc, y0 - 38.0 - lh * 34.0)
+			_draw_actor_forked_arc(c, p0, p1, mc, cc, ec, 2.2, clampf(0.78 * ph_mult, 0.0, 0.96), li * 101 + tick * 37)
+
+func _draw_boss_aura_front() -> void:
+	_ensure_ki_textures()
+	var c := ki_aura_front
+	var pal := _boss_pal()
+	var mc: Color = pal["main"]
+	var ec: Color = pal["edge"]
+	var cc: Color = pal["core"]
+	var t_s := Time.get_ticks_msec() / 1000.0
+	var ph_mult := 0.52 if boss_phase <= 1 else (0.90 if boss_phase == 2 else 1.22)
+	var body_h := maxf(display.y * 0.98, 150.0)
+	var sc := maxf(shadow_scale, 1.1)
+
+	# Rising velocity streaks & ember flares outside boss silhouette
+	var spark_cnt := 8 if boss_phase <= 1 else (14 if boss_phase == 2 else 18)
+	for ei in spark_cnt:
+		var side_e := -1.0 if ei % 2 == 0 else 1.0
+		var h0 := _aura_hash(ei * 67 + 11)
+		var h1 := _aura_hash(ei * 149 + 31)
+		var ph := fposmod(t_s * ((0.90 + float(boss_phase) * 0.35) + 0.65 * h0) + h1, 1.0)
+		var ex := side_e * (44.0 + 30.0 * h0) * sc + sin(t_s * 3.0 + float(ei)) * 6.0
+		var ey := -10.0 - ph * body_h * 1.06
+		var fade := sin(ph * PI) * clampf(0.68 * ph_mult, 0.0, 0.94)
+		if CombatVfxRef._spark_tex != null and ei % 2 == 0:
+			var slen := (18.0 + 16.0 * (1.0 - ph)) * (1.15 if boss_phase >= 3 else 0.9)
+			c.draw_set_transform(Vector2(ex, ey), -PI * 0.5 + side_e * 0.14, Vector2.ONE)
+			c.draw_texture_rect(CombatVfxRef._spark_tex, Rect2(-slen * 0.5, -4.0, slen, 8.0), false, Color(mc.r, mc.g, mc.b, fade * 0.85))
+			c.draw_set_transform(Vector2.ZERO)
+		elif CombatVfxRef._flare_tex != null:
+			var fr := (8.0 + 6.0 * (1.0 - ph)) * sc * 0.72
+			c.draw_texture_rect(CombatVfxRef._flare_tex, Rect2(ex - fr, ey - fr, fr * 2.0, fr * 2.0), false, Color(cc.r, cc.g, cc.b, fade * 0.78))
+
+	# Additive hexagonal energy barrier dome when boss_shield_active!
+	if boss_shield_active:
+		var ctr := Vector2(0.0, -display.y * 0.46)
+		var srad := maxf(display.x * 0.54, 64.0)
+		var spulse := 1.0 + sin(t_s * 5.2) * 0.04
+		var bc := Color(0.32, 0.92, 1.0) if boss_id in ["arbiter-zero", "hydra-rdzen", "aurelith"] else (Color(0.84, 0.42, 1.0) if boss_id == "arcykaplan-pustki" else Color(1.0, 0.64, 0.24))
+		if _ki_glow_tex != null:
+			c.draw_texture_rect(_ki_glow_tex, Rect2(ctr.x - srad * 1.25, ctr.y - srad * 1.25, srad * 2.5, srad * 2.5), false, Color(bc.r, bc.g, bc.b, 0.24))
+		if CombatVfxRef._ring_tex != null:
+			c.draw_texture_rect(CombatVfxRef._ring_tex, Rect2(ctr.x - srad * spulse, ctr.y - srad * spulse, srad * 2.0 * spulse, srad * 2.0 * spulse), false, Color(bc.r, bc.g, bc.b, 0.82))
+		# Rotating faceted hex-grid rim
+		for hi in 6:
+			var ha := t_s * 0.9 + float(hi) * (TAU / 6.0)
+			var hb := ha + TAU / 6.0
+			var pa := ctr + Vector2(cos(ha), sin(ha)) * srad * 0.88 * spulse
+			var pb := ctr + Vector2(cos(hb), sin(hb)) * srad * 0.88 * spulse
+			c.draw_line(pa, pb, Color(bc.r, bc.g, bc.b, 0.52), 2.4, true)
+			c.draw_line(pa, pb, Color(0.95, 0.99, 1.0, 0.72), 1.0, true)
+		c.draw_arc(ctr, srad * spulse, 0.0, TAU, 44, Color(0.94, 0.99, 1.0, 0.76), 2.0, true)
+
 func _draw_ki_aura_back() -> void:
+	if is_boss:
+		_draw_boss_aura_back()
+		return
 	var gm_vis := is_gm_avatar and is_hero
 	var a := ki_aura_alpha
 	if gm_vis:
 		# Refined, dignified aura floor so the 3D GameMaster model stays razor-sharp (zero white washout)
 		var gm_floor := 0.28 + (0.28 if (gm_flying or gm_fly_height > 4.0) else 0.0) + (0.24 if gm_boost else 0.0)
 		a = maxf(a, clampf(gm_floor, 0.0, 0.92))
-	if not is_hero or a <= 0.01:
+	var has_weapon_glow := is_hero and not gm_vis and weapon_glow_tier > 0
+	if not is_hero or (a <= 0.01 and not has_weapon_glow):
 		return
 	_ensure_ki_textures()
 	var c := ki_aura_back
+	var t_s := Time.get_ticks_msec() / 1000.0
+	var body_h := maxf(display.y * 1.04, 128.0)
+
+	# Weapon Enhance (+4..+9) enchanted rune shimmer at hero feet even outside Ki-Mode!
+	if has_weapon_glow and a <= 0.25:
+		var wg_c := Color(0.32, 0.88, 1.0) if weapon_glow_tier == 1 else (Color(0.84, 0.40, 1.0) if weapon_glow_tier == 2 else Color(1.0, 0.84, 0.24))
+		var wg_a := (0.28 + float(weapon_glow_tier) * 0.14) * (1.0 - a * 3.0)
+		var wr := (38.0 + float(weapon_glow_tier) * 7.0) * shadow_scale
+		if CombatVfxRef._rune_tex != null:
+			c.draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.38), 0.0, Vector2(0, -2)) * Transform2D(t_s * (0.7 + float(weapon_glow_tier) * 0.25), Vector2.ZERO))
+			c.draw_texture_rect(CombatVfxRef._rune_tex, Rect2(-wr, -wr, wr * 2.0, wr * 2.0), false, Color(wg_c.r, wg_c.g, wg_c.b, wg_a))
+			c.draw_set_transform(Vector2.ZERO)
+		if _ki_glow_tex != null:
+			c.draw_texture_rect(_ki_glow_tex, Rect2(-wr * 1.1, -body_h * 0.72, wr * 2.2, body_h * 0.86), false, Color(wg_c.r, wg_c.g, wg_c.b, wg_a * 0.30))
+	if a <= 0.01:
+		return
+
 	var pal := _ki_pal()
 	var mc: Color = pal["main"]
 	var ec: Color = pal["edge"]
 	var cc: Color = pal["core"]
-	var t_s := Time.get_ticks_msec() / 1000.0
-	var body_h := maxf(display.y * 1.04, 128.0)
 	var lift := get_gm_lift_px()
 	var fly_frac := clampf(lift / GM_FLY_ALTITUDE, 0.0, 1.0)
-	var pulse := 1.0 + sin(t_s * (6.4 if gm_boost else 4.2)) * 0.07
+	var pulse := 1.0 + sin(t_s * (6.4 if gm_boost else 4.6)) * 0.07
 
-	# 1. Ground isometric luminous Ki seal (refined single celestial sigil on ground for GM, full seal for Ki-Mode)
-	c.draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.40))
+	# 1. Ground isometric luminous Ki seal (procedural 12-glyph rune + expanding pulse ring)
 	var g_scale := lerpf(1.0, 0.84, fly_frac) if gm_vis else 1.0
 	var g_alpha := (0.68 if gm_vis else 1.0) * a
-	c.draw_circle(Vector2.ZERO, 54.0 * shadow_scale * pulse * g_scale, Color(ec.r, ec.g, ec.b, 0.14 * g_alpha))
-	c.draw_circle(Vector2.ZERO, 38.0 * shadow_scale * pulse * g_scale, Color(mc.r, mc.g, mc.b, 0.18 * g_alpha))
-	c.draw_arc(Vector2.ZERO, 50.0 * shadow_scale * pulse * g_scale, 0.0, TAU, 44, Color(ec.r, ec.g, ec.b, 0.68 * g_alpha), 3.0, true)
-	c.draw_arc(Vector2.ZERO, 35.0 * shadow_scale * g_scale, 0.0, TAU, 36, Color(mc.r, mc.g, mc.b, 0.72 * g_alpha), 2.0, true)
-	# Counter-rotating celestial runic arcs
-	for seg in 6:
-		var a0 := t_s * 1.6 + float(seg) * (TAU / 6.0)
-		c.draw_arc(Vector2.ZERO, 43.0 * shadow_scale * g_scale, a0, a0 + 0.42, 8, Color(cc.r, cc.g, cc.b, 0.65 * g_alpha), 2.0, true)
-	# Subtle ground pulse wave
-	var wph := fposmod(t_s * (1.05 if gm_boost else 0.72), 1.0)
-	var wr := (26.0 + wph * 62.0) * shadow_scale * g_scale
-	c.draw_arc(Vector2.ZERO, wr, 0.0, TAU, 36, Color(mc.r, mc.g, mc.b, (1.0 - wph) * 0.42 * g_alpha), 2.4 * (1.0 - wph * 0.5), true)
-	c.draw_set_transform(Vector2.ZERO)
+	if CombatVfxRef._rune_tex != null:
+		var rr := 58.0 * shadow_scale * pulse * g_scale
+		c.draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.40), 0.0, Vector2(0, -2)) * Transform2D(t_s * (1.2 if gm_boost else 0.78), Vector2.ZERO))
+		c.draw_texture_rect(CombatVfxRef._rune_tex, Rect2(-rr, -rr, rr * 2.0, rr * 2.0), false, Color(mc.r, mc.g, mc.b, 0.74 * g_alpha))
+		c.draw_set_transform(Vector2.ZERO)
+		var rr2 := 42.0 * shadow_scale * g_scale
+		c.draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.40), 0.0, Vector2(0, -2)) * Transform2D(-t_s * 1.35, Vector2.ZERO))
+		c.draw_texture_rect(CombatVfxRef._rune_tex, Rect2(-rr2, -rr2, rr2 * 2.0, rr2 * 2.0), false, Color(cc.r, cc.g, cc.b, 0.44 * g_alpha))
+		c.draw_set_transform(Vector2.ZERO)
+	if CombatVfxRef._ring_tex != null:
+		var wph := fposmod(t_s * (1.05 if gm_boost else 0.78), 1.0)
+		var wr := (28.0 + wph * 66.0) * shadow_scale * g_scale
+		c.draw_texture_rect(CombatVfxRef._ring_tex, Rect2(-wr, -2.0 - wr * 0.40, wr * 2.0, wr * 0.80), false, Color(ec.r, ec.g, ec.b, (1.0 - wph) * 0.56 * g_alpha))
 
 	# 1B. GameMaster Airborne Levitation Updraft & Aerodynamic Celestial Wing-Plumes
 	if gm_vis and fly_frac > 0.04:
-		# Subtle translucent cyan updraft column from ground sigil to levitating boots (kept soft so boots/robes stay crisp)
 		if _ki_glow_tex != null:
-			var col_w := 24.0 * shadow_scale
-			c.draw_texture_rect(_ki_glow_tex, Rect2(-col_w, -lift - 4.0, col_w * 2.0, lift + 6.0), false, Color(mc.r, mc.g, mc.b, 0.10 * fly_frac))
-		# Two delicate rising air-slipstream rings between ground and floating boots
+			var col_w := 26.0 * shadow_scale
+			c.draw_texture_rect(_ki_glow_tex, Rect2(-col_w, -lift - 4.0, col_w * 2.0, lift + 6.0), false, Color(mc.r, mc.g, mc.b, 0.12 * fly_frac))
 		for vi in 2:
 			var vph := fposmod(t_s * (1.25 if gm_boost else 0.82) + float(vi) * 0.5, 1.0)
 			var vy := -lerpf(6.0, lift + 4.0, vph)
-			var vr := lerpf(42.0, 20.0, vph) * shadow_scale
-			var va := sin(vph * PI) * 0.42 * fly_frac
-			c.draw_set_transform(Vector2(0.0, vy), 0.0, Vector2(1.0, 0.35))
-			c.draw_arc(Vector2.ZERO, vr, 0.0, TAU, 36, Color(mc.r, mc.g, mc.b, va), 2.0, true)
-			c.draw_arc(Vector2.ZERO, vr * 0.82, 0.0, TAU, 28, Color(ec.r, ec.g, ec.b, va * 0.60), 1.3, true)
-			c.draw_set_transform(Vector2.ZERO)
-		# Single sleek golden-cyan levitation halo beneath hovering boots
+			var vr := lerpf(44.0, 20.0, vph) * shadow_scale
+			var va := sin(vph * PI) * 0.46 * fly_frac
+			if CombatVfxRef._ring_tex != null:
+				c.draw_texture_rect(CombatVfxRef._ring_tex, Rect2(-vr, vy - vr * 0.35, vr * 2.0, vr * 0.70), false, Color(mc.r, mc.g, mc.b, va))
 		c.draw_set_transform(Vector2(0.0, -lift + 4.0), 0.0, Vector2(1.0, 0.34))
-		c.draw_circle(Vector2.ZERO, 30.0 * shadow_scale * pulse, Color(mc.r, mc.g, mc.b, 0.09 * fly_frac))
-		c.draw_arc(Vector2.ZERO, 32.0 * shadow_scale * pulse, 0.0, TAU, 40, Color(ec.r, ec.g, ec.b, 0.62 * fly_frac), 2.2, true)
-		c.draw_arc(Vector2.ZERO, 22.0 * shadow_scale, 0.0, TAU, 32, Color(mc.r, mc.g, mc.b, 0.54 * fly_frac), 1.5, true)
+		c.draw_circle(Vector2.ZERO, 30.0 * shadow_scale * pulse, Color(mc.r, mc.g, mc.b, 0.10 * fly_frac))
+		c.draw_arc(Vector2.ZERO, 32.0 * shadow_scale * pulse, 0.0, TAU, 40, Color(ec.r, ec.g, ec.b, 0.66 * fly_frac), 2.2, true)
+		c.draw_arc(Vector2.ZERO, 22.0 * shadow_scale, 0.0, TAU, 32, Color(mc.r, mc.g, mc.b, 0.58 * fly_frac), 1.5, true)
 		c.draw_set_transform(Vector2.ZERO)
 
 		# Swept aerodynamic ethereal energy wing-plumes fanned behind shoulders (never covering white robes)
-		var wing_w := (0.78 if gm_boost else (0.58 if state == "glide" else 0.34)) * fly_frac
+		var wing_w := (0.82 if gm_boost else (0.60 if state == "glide" else 0.36)) * fly_frac
 		if _ki_wisp_tex != null and wing_w > 0.05:
 			var shoulder_y := -lift - body_h * 0.56
 			for side_s: float in [-1.0, 1.0]:
 				for wi in 3:
 					var spread_ang: float = side_s * (0.62 + float(wi) * 0.24 + sin(t_s * (5.2 if gm_boost else 3.0) + float(wi)) * 0.05)
-					var plume_len := (68.0 + float(2 - wi) * 22.0) * (1.22 if gm_boost else 1.0) * shadow_scale * 0.70
-					var plume_w := (20.0 - float(wi) * 3.5) * shadow_scale * 0.64
+					var plume_len := (72.0 + float(2 - wi) * 24.0) * (1.24 if gm_boost else 1.0) * shadow_scale * 0.70
+					var plume_w := (22.0 - float(wi) * 3.5) * shadow_scale * 0.64
 					var origin := Vector2(side_s * 24.0 * shadow_scale, shoulder_y + float(wi) * 9.0)
 					c.draw_set_transform(origin, spread_ang + side_s * (0.38 if state == "glide" else 0.14), Vector2.ONE)
 					var wcol := mc.lerp(ec, float(wi) * 0.42)
-					wcol.a = (0.28 - float(wi) * 0.05) * wing_w
+					wcol.a = (0.30 - float(wi) * 0.05) * wing_w
 					c.draw_texture_rect(_ki_wisp_tex, Rect2(-plume_w * 0.5, -plume_len, plume_w, plume_len), false, wcol)
 					c.draw_set_transform(Vector2.ZERO)
 
 	# 2. Soft feathered halo envelope framing behind hero (very gentle for GM so white robes never wash out)
 	if _ki_glow_tex != null:
-		var rx := (72.0 if gm_vis else 82.0) * shadow_scale * pulse
-		var ry := body_h * 0.86 * pulse
+		var rx := (74.0 if gm_vis else 92.0) * shadow_scale * pulse
+		var ry := body_h * 0.90 * pulse
 		var env_m := 0.28 if gm_vis else 1.0
-		c.draw_texture_rect(_ki_glow_tex, Rect2(-rx, -lift - body_h * 0.54 - ry * 0.52, rx * 2.0, ry * 1.36), false, Color(ec.r, ec.g, ec.b, (0.34 if gm_boost else 0.26) * a * env_m))
-		c.draw_texture_rect(_ki_glow_tex, Rect2(-rx * 0.68, -lift - body_h * 0.50 - ry * 0.42, rx * 1.36, ry * 1.08), false, Color(mc.r, mc.g, mc.b, (0.40 if gm_boost else 0.30) * a * env_m))
+		c.draw_texture_rect(_ki_glow_tex, Rect2(-rx, -lift - body_h * 0.54 - ry * 0.52, rx * 2.0, ry * 1.38), false, Color(ec.r, ec.g, ec.b, (0.36 if gm_boost else 0.28) * a * env_m))
+		c.draw_texture_rect(_ki_glow_tex, Rect2(-rx * 0.68, -lift - body_h * 0.50 - ry * 0.42, rx * 1.36, ry * 1.10), false, Color(mc.r, mc.g, mc.b, (0.42 if gm_boost else 0.34) * a * env_m))
 
-	# 3. Rising anime Ki flame tongues around hero perimeter (pushed cleanly outside GM silhouette)
+	# 3. 2-Layer rising anime Ki flame tongues around hero perimeter (outer elemental + inner hot core)
 	if _ki_wisp_tex != null:
-		var wisp_cnt := 8 if gm_vis else 16
-		var wisp_a := 0.30 if gm_vis else 0.76
+		var wisp_cnt := 8 if gm_vis else 20
+		var wisp_a := 0.30 if gm_vis else 0.80
 		for i in wisp_cnt:
-			var h0 := fposmod(sin(float(i * 97 + 13)) * 43758.5453, 1.0)
-			var h1 := fposmod(sin(float(i * 193 + 41)) * 43758.5453, 1.0)
-			var ph := fposmod(t_s * ((1.75 if gm_boost else 1.20) + 0.65 * h0) + h1, 1.0)
+			var h0 := _aura_hash(i * 97 + 13)
+			var h1 := _aura_hash(i * 193 + 41)
+			var ph := fposmod(t_s * ((1.80 if gm_boost else 1.30) + 0.70 * h0) + h1, 1.0)
 			var side_sign := -1.0 if i % 2 == 0 else 1.0
-			var spread := ((44.0 if gm_vis else 36.0) + 24.0 * h0) * (1.0 - ph * 0.16) * shadow_scale
-			var wx := side_sign * spread + sin(ph * 7.5 + float(i) * 1.3) * 6.0
-			var wy := -lift - 6.0 - ph * body_h * 1.06
-			var ww := (1.0 - ph * 0.44) * (20.0 + 12.0 * h1) * shadow_scale
-			var wh := (1.0 - ph * 0.25) * (54.0 + 26.0 * h0)
-			var wcol := ec.lerp(mc, ph * 0.65).lerp(cc, 0.15)
+			var spread := ((46.0 if gm_vis else 34.0) + 28.0 * h0) * (1.0 - ph * 0.16) * shadow_scale
+			var wx := side_sign * spread + sin(ph * 7.8 + float(i) * 1.3) * 6.5
+			var wy := -lift - 6.0 - ph * body_h * 1.12
+			var ww := (1.0 - ph * 0.42) * (24.0 + 14.0 * h1) * shadow_scale
+			var wh := (1.0 - ph * 0.24) * (62.0 + 32.0 * h0)
+			var wcol := ec.lerp(mc, ph * 0.65)
 			wcol.a = sin(ph * PI) * wisp_a * a
 			c.draw_texture_rect(_ki_wisp_tex, Rect2(wx - ww * 0.5, wy - wh * 0.75, ww, wh), false, wcol)
+			if not gm_vis and i % 2 == 0:
+				c.draw_texture_rect(_ki_wisp_tex, Rect2(wx - ww * 0.28, wy - wh * 0.62, ww * 0.56, wh * 0.78), false, Color(cc.r, cc.g, cc.b, wcol.a * 0.52))
 
 	# 4. Twin silky luminous Ki energy ribbons spiraling BEHIND the hero (smooth 36-point curves)
-	var rib_mult := 0.85 if (ki_mode_active or gm_boost) else (0.52 if (gm_vis and gm_flying) else (0.34 if gm_vis else 1.0))
+	var rib_mult := 0.90 if (ki_mode_active or gm_boost) else (0.54 if (gm_vis and gm_flying) else (0.34 if gm_vis else 1.0))
 	for rib in 2:
 		var pts := PackedVector2Array()
-		var base_phase := float(rib) * PI + t_s * (4.4 if gm_boost else 2.8)
+		var base_phase := float(rib) * PI + t_s * (4.6 if gm_boost else 3.0)
 		for step in 36:
 			var frac := float(step) / 35.0
-			var ang := base_phase + frac * TAU * 1.10
-			var rad := (46.0 - frac * 8.0 + sin(t_s * 3.8 + frac * 4.0) * 2.5) * shadow_scale
+			var ang := base_phase + frac * TAU * 1.15
+			var rad := (48.0 - frac * 8.0 + sin(t_s * 3.8 + frac * 4.0) * 2.8) * shadow_scale
 			var sx := cos(ang) * rad
-			var sy := -lift - 10.0 - frac * body_h * 0.96 + sin(ang) * 6.5
+			var sy := -lift - 10.0 - frac * body_h * 0.98 + sin(ang) * 6.5
 			pts.append(Vector2(sx, sy))
 		if pts.size() >= 2:
-			c.draw_polyline(pts, Color(ec.r, ec.g, ec.b, 0.26 * a * rib_mult), 5.0, true)
-			c.draw_polyline(pts, Color(mc.r, mc.g, mc.b, 0.52 * a * rib_mult), 2.4, true)
-			c.draw_polyline(pts, Color(cc.r, cc.g, cc.b, 0.68 * a * rib_mult), 1.1, true)
+			c.draw_polyline(pts, Color(ec.r, ec.g, ec.b, 0.30 * a * rib_mult), 5.6, true)
+			c.draw_polyline(pts, Color(mc.r, mc.g, mc.b, 0.58 * a * rib_mult), 2.6, true)
+			c.draw_polyline(pts, Color(cc.r, cc.g, cc.b, 0.76 * a * rib_mult), 1.2, true)
 
-	# 5. Crackling outer Ki lightning arcs ONLY for regular race Ki-Mode (NEVER cheap zig-zags on GameMaster!)
+	# 5. Crackling FORKED outer Ki lightning arcs ONLY for regular race Ki-Mode (NEVER cheap zig-zags on GameMaster!)
 	if ki_mode_active and not gm_vis:
-		var frame_tick := int(t_s * 14.0)
-		for li in 4:
+		var frame_tick := int(t_s * 18.0)
+		var arc_cnt := 6 if ki_race == "android" else 4
+		for li in arc_cnt:
 			var side_l := -1.0 if li % 2 == 0 else 1.0
-			var lh := fposmod(sin(float(li * 73 + frame_tick * 19)) * 43758.5453, 1.0)
-			if lh < 0.22:
+			var lh := _aura_hash(li * 73 + frame_tick * 19)
+			if lh < 0.20:
 				continue
 			var y0 := -lift - 14.0 - lh * body_h * 0.56
-			var p0 := Vector2(side_l * (42.0 + lh * 20.0) * shadow_scale, y0)
-			var p1 := Vector2(side_l * (38.0 + (1.0 - lh) * 24.0) * shadow_scale, y0 - 38.0 - lh * 32.0)
-			var lpts := PackedVector2Array([p0])
-			var perp := (p1 - p0).orthogonal().normalized()
-			for seg in range(1, 5):
-				var frac := float(seg) / 5.0
-				var jit := (fposmod(sin(float(li * 41 + seg * 29 + frame_tick * 53)) * 43758.5453, 1.0) - 0.5) * 16.0
-				lpts.append(p0.lerp(p1, frac) + perp * jit)
-			lpts.append(p1)
-			c.draw_polyline(lpts, Color(ec.r, ec.g, ec.b, 0.52 * a), 4.4, true)
-			c.draw_polyline(lpts, Color(mc.r, mc.g, mc.b, 0.84 * a), 2.4, true)
-			c.draw_polyline(lpts, Color(cc.r, cc.g, cc.b, 0.94 * a), 1.2, true)
+			var p0 := Vector2(side_l * (42.0 + lh * 22.0) * shadow_scale, y0)
+			var p1 := Vector2(side_l * (36.0 + (1.0 - lh) * 28.0) * shadow_scale, y0 - 44.0 - lh * 38.0)
+			_draw_actor_forked_arc(c, p0, p1, mc, cc, ec, 2.3 if ki_race == "android" else 1.9, a, li * 97 + frame_tick * 41)
 
 func _draw_ki_aura_front() -> void:
+	if is_boss:
+		_draw_boss_aura_front()
+		return
 	var gm_vis := is_gm_avatar and is_hero
 	var a := ki_aura_alpha
 	if gm_vis:
 		var gm_floor := 0.26 + (0.26 if (gm_flying or gm_fly_height > 4.0) else 0.0) + (0.22 if gm_boost else 0.0)
 		a = maxf(a, clampf(gm_floor, 0.0, 0.88))
-	if not is_hero or a <= 0.01:
+	var has_weapon_glow := is_hero and not gm_vis and weapon_glow_tier > 0
+	if not is_hero or (a <= 0.01 and not has_weapon_glow):
 		return
+	_ensure_ki_textures()
 	var c := ki_aura_front
+	var t_s := Time.get_ticks_msec() / 1000.0
+	var body_h := maxf(display.y * 1.04, 128.0)
+
+	# Enchanted weapon (+4..+9) rising star motes outside hero perimeter
+	if has_weapon_glow and a <= 0.25:
+		var wg_c := Color(0.32, 0.88, 1.0) if weapon_glow_tier == 1 else (Color(0.84, 0.40, 1.0) if weapon_glow_tier == 2 else Color(1.0, 0.86, 0.28))
+		var m_cnt := 4 + weapon_glow_tier * 3
+		for wi in m_cnt:
+			var side_w := -1.0 if wi % 2 == 0 else 1.0
+			var h0 := _aura_hash(wi * 53 + 17)
+			var ph := fposmod(t_s * (0.75 + 0.55 * h0) + float(wi) * 0.27, 1.0)
+			var wx := side_w * (32.0 + 18.0 * h0) * shadow_scale + sin(t_s * 3.0 + float(wi)) * 4.0
+			var wy := -8.0 - ph * body_h * 0.92
+			var wf := sin(ph * PI) * (0.45 + float(weapon_glow_tier) * 0.14)
+			if CombatVfxRef._flare_tex != null:
+				var fr := (6.0 + float(weapon_glow_tier) * 2.5) * (1.0 - ph * 0.4)
+				c.draw_texture_rect(CombatVfxRef._flare_tex, Rect2(wx - fr, wy - fr, fr * 2.0, fr * 2.0), false, Color(wg_c.r, wg_c.g, wg_c.b, wf))
+	if a <= 0.01:
+		return
+
 	var pal := _ki_pal()
 	var mc: Color = pal["main"]
 	var ec: Color = pal["edge"]
 	var cc: Color = pal["core"]
-	var t_s := Time.get_ticks_msec() / 1000.0
-	var body_h := maxf(display.y * 1.04, 128.0)
 	var lift := get_gm_lift_px()
 
 	# Keep front layer strictly AROUND outer perimeter & beneath boots — hero silhouette always 100% crisp!
 	c.draw_set_transform(Vector2(0, 2.0 - lift), 0.0, Vector2(1.0, 0.34))
-	c.draw_arc(Vector2.ZERO, 36.0 * shadow_scale, 0.14, PI - 0.14, 22, Color(mc.r, mc.g, mc.b, 0.42 * a), 2.2, true)
+	c.draw_arc(Vector2.ZERO, 38.0 * shadow_scale, 0.14, PI - 0.14, 24, Color(mc.r, mc.g, mc.b, 0.48 * a), 2.4, true)
 	c.draw_set_transform(Vector2.ZERO)
 
-	# Delicate rising celestial stardust sparks strictly outside torso width
-	var spark_cnt := 14 if (gm_vis and (gm_flying or gm_boost)) else 10
+	# Rising velocity spark streaks & celestial flare motes strictly outside torso width
+	var spark_cnt := 16 if (gm_vis and (gm_flying or gm_boost)) else 14
 	for ei in spark_cnt:
 		var side_e := -1.0 if ei % 2 == 0 else 1.0
-		var h0 := fposmod(sin(float(ei * 61 + 7)) * 43758.5453, 1.0)
-		var h1 := fposmod(sin(float(ei * 139 + 29)) * 43758.5453, 1.0)
-		var ph := fposmod(t_s * ((1.55 if gm_boost else 1.05) + 0.65 * h0) + h1, 1.0)
-		var ex := side_e * (40.0 + 26.0 * h0) * shadow_scale + sin(t_s * 2.8 + float(ei)) * 5.0
-		var ey := -lift * 0.45 - 8.0 - ph * (body_h * 1.12 + lift * 0.55)
-		var er := (1.0 - ph) * 3.0 + 1.0
-		var fade := sin(ph * PI) * 0.78 * a
-		c.draw_circle(Vector2(ex, ey), er + 1.5, Color(ec.r, ec.g, ec.b, 0.32 * fade))
-		c.draw_circle(Vector2(ex, ey), er * 0.60, Color(cc.r, cc.g, cc.b, 0.88 * fade))
+		var h0 := _aura_hash(ei * 61 + 7)
+		var h1 := _aura_hash(ei * 139 + 29)
+		var ph := fposmod(t_s * ((1.65 if gm_boost else 1.15) + 0.65 * h0) + h1, 1.0)
+		var ex := side_e * (42.0 + 28.0 * h0) * shadow_scale + sin(t_s * 2.8 + float(ei)) * 5.5
+		var ey := -lift * 0.45 - 8.0 - ph * (body_h * 1.15 + lift * 0.55)
+		var fade := sin(ph * PI) * 0.84 * a
+		if CombatVfxRef._spark_tex != null and ei % 2 == 0:
+			var slen := (16.0 + 18.0 * (1.0 - ph)) * (1.2 if gm_boost else 1.0)
+			c.draw_set_transform(Vector2(ex, ey), -PI * 0.5 + side_e * 0.10, Vector2.ONE)
+			c.draw_texture_rect(CombatVfxRef._spark_tex, Rect2(-slen * 0.5, -3.5, slen, 7.0), false, Color(mc.r, mc.g, mc.b, fade * 0.85))
+			c.draw_texture_rect(CombatVfxRef._spark_tex, Rect2(-slen * 0.35, -1.6, slen * 0.70, 3.2), false, Color(cc.r, cc.g, cc.b, fade))
+			c.draw_set_transform(Vector2.ZERO)
+		elif CombatVfxRef._flare_tex != null:
+			var fr := (7.0 + 5.0 * (1.0 - ph)) * shadow_scale * 0.8
+			c.draw_texture_rect(CombatVfxRef._flare_tex, Rect2(ex - fr, ey - fr, fr * 2.0, fr * 2.0), false, Color(cc.r, cc.g, cc.b, fade * 0.85))
+		else:
+			var er := (1.0 - ph) * 3.0 + 1.0
+			c.draw_circle(Vector2(ex, ey), er + 1.5, Color(ec.r, ec.g, ec.b, 0.32 * fade))
+			c.draw_circle(Vector2(ex, ey), er * 0.60, Color(cc.r, cc.g, cc.b, 0.88 * fade))
 
 func _draw() -> void:
 	# Grounded contact shadow + faction/aggro ring (shrinks & softens dynamically when GameMaster levitates!)
@@ -632,14 +816,17 @@ func _draw() -> void:
 	if actor_kind == "monster":
 		if is_boss:
 			var bt := Time.get_ticks_msec() / 1000.0
-			var bp_s := 1.0 + sin(bt * (4.0 + float(boss_phase) * 1.6)) * 0.10
-			var phase_col := Color(1.0, 0.36, 0.16, 0.95) if boss_phase <= 1 else (Color(0.92, 0.24, 1.0, 0.96) if boss_phase == 2 else Color(1.0, 0.14, 0.12, 0.98))
-			draw_circle(Vector2.ZERO, 48.0 * shadow_scale * bp_s, Color(phase_col.r, phase_col.g, phase_col.b, 0.22))
-			draw_arc(Vector2.ZERO, 46.0 * shadow_scale * bp_s, 0.0, TAU, 40, Color(1.0, 0.84, 0.28, 0.96), 4.4)
-			draw_arc(Vector2.ZERO, 36.0 * shadow_scale, 0.0, TAU, 32, phase_col, 3.2)
+			var bp_s := 1.0 + sin(bt * (4.0 + float(boss_phase) * 1.6)) * 0.08
+			var bpal := _boss_pal()
+			var bmc: Color = bpal["main"]
+			var bec: Color = bpal["edge"]
+			var phase_col := bmc if boss_phase <= 1 else (bmc.lerp(bec, 0.45) if boss_phase == 2 else Color(1.0, 0.18, 0.14, 0.98))
+			draw_circle(Vector2.ZERO, 48.0 * shadow_scale * bp_s, Color(phase_col.r, phase_col.g, phase_col.b, 0.18))
+			draw_arc(Vector2.ZERO, 46.0 * shadow_scale * bp_s, 0.0, TAU, 40, Color(1.0, 0.86, 0.32, 0.94), 4.0)
+			draw_arc(Vector2.ZERO, 36.0 * shadow_scale, 0.0, TAU, 32, Color(phase_col.r, phase_col.g, phase_col.b, 0.95), 3.0)
 			for seg in 6:
 				var ba := bt * (1.2 + float(boss_phase) * 0.5) + float(seg) * (TAU / 6.0)
-				draw_arc(Vector2.ZERO, 54.0 * shadow_scale, ba, ba + 0.45, 8, Color(1.0, 0.90, 0.46, 0.88), 2.8)
+				draw_arc(Vector2.ZERO, 54.0 * shadow_scale, ba, ba + 0.45, 8, Color(1.0, 0.92, 0.52, 0.86), 2.6)
 		elif is_elite:
 			var et := Time.get_ticks_msec() / 1000.0
 			var ep := 1.0 + sin(et * 4.5) * 0.08
@@ -672,11 +859,6 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 42.0 * shadow_scale * lp, 0.0, TAU, 36, Color(1.0, 0.88, 0.24, 0.96), 4.0)
 		draw_arc(Vector2.ZERO, 36.0 * shadow_scale, 0.0, TAU, 32, Color(1.0, 0.32, 0.16, 0.90), 2.4)
 	draw_set_transform(Vector2.ZERO)
-	if is_boss and boss_shield_active:
-		var st_b := Time.get_ticks_msec() / 1000.0
-		var srad := maxf(display.x * 0.52, 58.0)
-		draw_arc(Vector2(0.0, -display.y * 0.46), srad, 0.0, TAU, 36, Color(0.38, 0.92, 1.0, 0.82 + 0.16 * sin(st_b * 6.0)), 3.6)
-		draw_circle(Vector2(0.0, -display.y * 0.46), srad, Color(0.28, 0.78, 1.0, 0.14))
 
 	# Monster & Damaged Wildlife Animal HP bar (gilded wider bar for named Elites)
 	if actor_kind == "monster" or (actor_kind == "animal" and hp_ratio < 0.999):
@@ -834,6 +1016,11 @@ func _process(delta: float) -> void:
 			target_a = clampf(ki_remaining_sec / 1.2, 0.15, 1.0)
 		var rate := 3.4 if target_a > ki_aura_alpha else 2.2
 		ki_aura_alpha = move_toward(ki_aura_alpha, target_a, delta * rate)
+		if ki_aura_back != null:
+			ki_aura_back.queue_redraw()
+		if ki_aura_front != null:
+			ki_aura_front.queue_redraw()
+	elif (is_boss and visible) or (is_hero and weapon_glow_tier > 0):
 		if ki_aura_back != null:
 			ki_aura_back.queue_redraw()
 		if ki_aura_front != null:
