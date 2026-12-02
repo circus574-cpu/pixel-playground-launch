@@ -1,5 +1,7 @@
 # KI Legends — licencje i pochodzenie
 
+> **Uwaga przedpremierowa (02.12.2026, `OTA 1.14.40`):** poniższy audyt bazowy z 22.10.2026 pozostaje **niezamknięty** (żadnego statusu prawnego nie zmieniono automatycznie). Przed publicznym / komercyjnym otwarciem gry właściciel powinien rozstrzygnąć zarówno luki wykazane niżej, jak i zakres praw/atrybucji nowszych zasobów z listopada 2026 (modele 3D Meshy bossów i bohaterów, wygenerowane ścieżki/SFX, licencja silnika Godot 4.6.3 MIT i notices w aplikacji Android oraz na stronie `kilegends.pl`).
+
 Aktualizacja układu: 23.10.2026. Nie wykonano nowej opinii prawnej i nie zmieniono
 statusów plików przez samą segregację. Rejestry indywidualne mają komplet pól:
 ścieżka, autor/generator, źródło, licencja, podstawa komercyjna, dowód i status.

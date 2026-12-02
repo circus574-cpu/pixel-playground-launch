@@ -1,5 +1,23 @@
 # KI Legends — aktualny plan i zadania
 
+## Stan przedpremierowy — 02.12.2026 (`OTA 1.14.40` LIVE, przygotowanie do upublicznienia)
+
+- **Co jest zrealizowane i LIVE (`OTA 1.14.33`–`1.14.40`):** wszystkie 4 etapy przebudowy MMORPG (bezpieczeństwo/ekonomia, obecność online + czat 6-kanałowy + znajomi/drużyny/gildie, pełna walka 4 ras + tylko wyuczone skille na pasku, 41 AI potworów + 8 wielofazowych bossów z 8-kierunkowymi modelami Meshy `boss-premium/*.webp` + 14 wydarzeń + 102 zadania + 455 przedmiotów / 265 receptur / `+1..+9` + Dojo + 6 wysp), 8 przygód na rubieżach, postać 3D GameMastera (z gatingiem przycisku Lot na formę GM), 4-wątkowy dolny pasek pobierania OTA, usunięcie niewidzialnych ścian, 48 zmasterowanych plików stereo audio premium, przebudowa 8 labiryntów AAA 2.5D, czytelny HUD mobilny (`16–27 px`) oraz chroniony prywatny atlas Androida w `/admin`.
+- **Porządki wykonane 02.12.2026 ([dziennik](zmiany/2026-12-02/ZMIANY.md)):** zsynchronizowano `main` (`5463bd1a`) oraz `release/android-superior-1.14.40` (`5fb8dbb9`) w jedną spójną gałąź, usunięto zmergowane gałęzie lokalne, ulepszono workflow `.github/workflows/godot-android-apk.yml` o produkcyjny eksport `release` (`--export-release`, brak `debuggable`, weryfikacja `apksigner` + `aapt2` + `SHA256SUMS.txt`), zweryfikowano 8 bossów Meshy i zaktualizowano dokumentację pod aktualną grę.
+
+### Otwarte przed publicznym otwarciem gry
+
+| Priorytet | Zadanie | Warunek zamknięcia |
+| --- | --- | --- |
+| P0 | Stały klucz podpisu Android APK (`release keystore`) | Ustawienie sekretów GitHub `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_USER`, `ANDROID_KEYSTORE_PASS` i wygenerowanie podpisanego release `ki-legends-1.14.apk` na `main`. |
+| P0 | Scalenie zsynchronizowanej gałęzi do `main` i porządek zdalnych gałęzi | Akceptacja właściciela na merge PR do `main`, publikacja spójnego serwera + strony `kilegends.pl` i zatwierdzenie listy starych gałęzi zdalnych do usunięcia. |
+| P0 | Rozstrzygnięcie licencji i dokumentów prawnych ([LICENCJE.md](LICENCJE.md)) | Decyzja właściciela ws. dowodów praw do starszych ilustracji (PDF, pochodne Mędrca/Planetarnego, atlas/kosmos, `cover.png`/`test-background.png`, DreamShaper), nowszych zasobów (Meshy 3D, audio) oraz `THIRD-PARTY-NOTICES`, `/regulamin` i `/prywatnosc`. |
+| P1 | Odbiór na fizycznym telefonie Android (nowe konto gracza) | Czysta instalacja release APK → rejestracja → pobranie `OTA 1.14.40` → walka + audio premium → labirynt AAA → kuźnia/ekwipunek → restart i weryfikacja zapisu w chmurze. |
+| P1 | Decyzja ws. animacji szkieletowych 8 bossów z Meshy | W `1.14.40` bossowie mają 8-kierunkowe statyczne modele z Meshy (`animations=0, skins=0`) z ruchem proceduralnym; pełne animacje (walk/attack/skill/death) wymagają zrigowania i wyanimowania 8 `.glb` oraz przerenderowania arkuszy. |
+| P1 | Wyłączenie trybu konserwacji (`ServiceAccess`) i monitoring VPS | Zdjęcie blokady w `/admin` dopiero po przejściu powyższych kroków + weryfikacja backupów PostgreSQL i miejsca na dysku VPS. |
+
+---
+
 ## Audyt kompletny gry i plan rozwoju MMORPG — 26.11.2026 (`OTA 1.14.32`)
 
 Przeprowadzono pełny audyt techniczny i projektowy ~38 600 linii kodu (`ports/godot-isometric-world`, `ports/godot-pyra`, `src/server/godot`, panel `/admin` oraz zgodność z kanonem 10 dokumentów): animacje (wykorzystanie 47 klipów bohatera, potwory, fauna, NPC), walka i 29 węzłów drzewek rasowych, bestiariusz/bossowie/wydarzenia, ekonomia i zadania, bezpieczeństwo/anty-cheat oraz brakujące filary MMORPG. Pełny raport wraz z 5-etapowym planem wdrożenia: [dziennik i audyt 26.11](zmiany/2026-11-26/ZMIANY.md) (wcześniejsze optymalizacje mobilne 12→60 FPS, modularne OTA `12.7 MB`, Aura KI, łup na ziemi i Paperdoll RPG: [dziennik 25.11](zmiany/2026-11-25/ZMIANY.md)).

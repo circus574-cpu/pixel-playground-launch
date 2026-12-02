@@ -1,9 +1,9 @@
-; Native Android port, in progress. The Phaser game, accounts and web saves are not used.
+; KI Legends Android client (Godot 4.6.3) with modular OTA content streaming.
 config_version=5
 
 [application]
 config/name="KI LEGENDS"
-config/version="1.14"
+config/version="1.14.40"
 run/main_scene="res://scenes/boot.tscn"
 config/icon="res://assets/branding/icon.png"
 boot_splash/image="res://assets/branding/boot-splash.png"
@@ -13,7 +13,7 @@ boot_splash/use_filter=true
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="ki-legends-godot-pyra-prototype"
-config/description="KI Legends na Androida (Godot 4): cała planeta Superior (4 kontynenty i 6 wysp), mapa 2D/3D, cztery rasy i miasta."
+config/description="KI Legends na Androida (Godot 4.6.3): planeta Superior (4 kontynenty, 6 wysp), 4 rasy, autorytatywny PvE, obecność online, 8 bossów, 8 labiryntów i modularne aktualizacje OTA."
 
 [ki]
 

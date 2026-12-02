@@ -1,6 +1,16 @@
 # KI Legends — rozwój i walka
 
-**Bieżący zakres PR #145, 12.11:** 48 prób / 144 stopni oraz 48 fizycznych
+## Stan bieżący w aktualnej grze — 02.12.2026 (`OTA 1.14.40` LIVE)
+
+- **Walka i kity 4 ras (Godot 4.6.3, `rpg_hud.gd` + `world.gd` + `labyrinth_room.gd`):** pełna walka w świecie i labiryntach obejmująca atak podstawowy, pasek umiejętności 1–4 (od `OTA 1.14.40` pasek pokazuje wyłącznie wyuczone i przypisane umiejętności — nie zagraca HUD-u zablokowanymi przyciskami), unik `[V]` z oknem nietykalności, kanałowanie, 29 węzłów drzewek na rasę (pasywy + rangi) oraz **Formę KI `[R]`** odblokowywaną od poz. 20 (A9/B9/C9).
+- **Bestiariusz 41 potworów i 8 bossów (`boss_ai_iso.gd`):** każdy z 41 potworów ma własny profil AI, cechy specjalne (`ambush`, `revive`, `split`, `explode`, `deathZone`, `frontArmor`), słabości żywiołowe oraz nakładane debuffy (`slow`, `root`, `stun`, `poison`, `burn`, `bleed`, `armorDown`, `healBlock`). **8 kanonicznych bossów** (po 2 na kontynent, poz. 15 i 20) ma wielofazowe starcia, telegrafy na ziemi, strefy zagrożenia/bezpieczeństwa, tarcze z przywoływanymi pomocnikami i autorytatywne tabele łupów.
+- **Baza vs balans produkcyjny bestiariusza:** `art/production/enemies/bestiary-owner.json` przechowuje bazę z 22.10.2026, a `art/production/enemies/roster.json` zawiera celowo wzmocnione produkcyjne HP/ATK/DEF, przekazywane do generowanych plików (`nodes.generated.ts`, `base.generated.ts`) — nie edytować ich ręcznie.
+- **Progresja, rzemiosło i autorytatywne PvE:** pokonywanie potworów, bossów, strażników labiryntów i otwieranie skrzyń rozliczane jest przez serwer VPS (`/ws/godot/*`, jednorazowy odbiór łupu z ziemi, ochrona przed duplikacją). Działa miejski trening bez XP, ulepszanie ekwipunku `+1..+9` w Kuźni, 265 receptur craftingu, 455 przedmiotów, Dojo i 14 wydarzeń świata.
+- **Audio walki premium (`OTA 1.14.38`+):** 40 zmasterowanych plików stereo MP3 dla 10 archetypów potworów (`atk1`/`atk2`/`roar`/`die`) + 8 ścieżek/efektów labiryntowych + 8 plików GameMastera.
+
+---
+
+**Historyczny zakres PR #145, 12.11 (wersja przeglądarkowa):** 48 prób / 144 stopni oraz 48 fizycznych
 zastosowań dziedzin, 12 fragmentów Księgi, 32 późne warianty i 48 wypraw
 są zintegrowane z istniejącą grą. Rozwój v4, klasyczny zapis v11, Superior v7.
 [Wyniki i ograniczenia odbioru](zmiany/2026-11-12/ZMIANY.md).

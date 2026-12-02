@@ -6,14 +6,23 @@ on:
       apk_name:
         description: "Output APK filename"
         required: false
-        default: "ki-legends-1.14-boot.apk"
+        default: "ki-legends-1.14.apk"
+      build_mode:
+        description: "Build mode (auto = release when persistent keystore is configured, debug otherwise)"
+        type: choice
+        required: false
+        default: "auto"
+        options:
+          - auto
+          - release
+          - debug
   push:
     branches:
       - main
-      - fix/android-audit-20261202
       - feat/isometric-world-2d-terrain3d-20261118
     paths:
       - ".github/workflows/godot-android-apk.yml"
+      - "ports/godot-pyra/project.godot"
       - "ports/godot-pyra/scripts/boot.gd"
       - "ports/godot-pyra/export_presets.cfg"
 
@@ -31,6 +40,7 @@ jobs:
 
       - name: Install Godot 4.6.3 and Android export templates
         run: |
+          set -euo pipefail
           mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.6.3.stable"
           curl --fail --location --retry 2 -o "$RUNNER_TEMP/godot.zip" \
             https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
@@ -53,28 +63,48 @@ jobs:
           godot --headless --editor --audio-driver Dummy --path ports/godot-pyra --import 2>&1 | tee godot-apk-logs/import.txt
           if grep -E 'SCRIPT ERROR:|^ERROR:' godot-apk-logs/import.txt; then exit 1; fi
 
-      - name: Export and sign Android debug APK
+      - name: Export and sign Android APK
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          REQUESTED_MODE: ${{ github.event.inputs.build_mode || 'auto' }}
         run: |
           set -euo pipefail
-          APK_NAME="${{ github.event.inputs.apk_name || 'ki-legends-1.14-boot.apk' }}"
+          APK_NAME="${{ github.event.inputs.apk_name || 'ki-legends-1.14.apk' }}"
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           JAVA="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(which java)")")")}"
           KEYSTORE="$RUNNER_TEMP/signing.keystore"
+          PRESETS_FILE="$GITHUB_WORKSPACE/ports/godot-pyra/export_presets.cfg"
+          PRESETS_BACKUP="$RUNNER_TEMP/export_presets.cfg.bak"
+          cp "$PRESETS_FILE" "$PRESETS_BACKUP"
           umask 077
-          trap 'rm -f "$KEYSTORE"; rm -rf "$RUNNER_TEMP/godot_cfg"' EXIT
+          trap 'cp "$PRESETS_BACKUP" "$PRESETS_FILE" 2>/dev/null || true; rm -f "$KEYSTORE" "$PRESETS_BACKUP"; rm -rf "$RUNNER_TEMP/godot_cfg"' EXIT
+
+          HAS_KEYSTORE=false
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            HAS_KEYSTORE=true
+          fi
+
+          if [ "$REQUESTED_MODE" = "release" ]; then
+            MODE="release"
+          elif [ "$REQUESTED_MODE" = "debug" ]; then
+            MODE="debug"
+          elif [ "$HAS_KEYSTORE" = "true" ] || [ "$GITHUB_REF_NAME" = "main" ]; then
+            MODE="release"
+          else
+            MODE="debug"
+          fi
+
+          if [ "$HAS_KEYSTORE" = "true" ]; then
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-            KS_USER="${ANDROID_KEYSTORE_USER:?Missing signing alias}"
-            KS_PASS="${ANDROID_KEYSTORE_PASS:?Missing signing password}"
-          elif [ "$GITHUB_REF_NAME" = main ]; then
-            echo "::error::Persistent signing key required on main"
+            KS_USER="${ANDROID_KEYSTORE_USER:?Missing ANDROID_KEYSTORE_USER secret}"
+            KS_PASS="${ANDROID_KEYSTORE_PASS:?Missing ANDROID_KEYSTORE_PASS secret}"
+          elif [ "$MODE" = "release" ] || [ "$GITHUB_REF_NAME" = "main" ]; then
+            echo "::error::Persistent signing key required for release / main builds (set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_USER, ANDROID_KEYSTORE_PASS)"
             exit 1
           else
-            echo "::warning::Ephemeral test key; APK cannot update existing installations"
+            echo "::warning::Ephemeral debug key; APK is for testing only and cannot update existing installations"
             KS_USER=androiddebugkey
             KS_PASS=android
             keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KS_PASS" -alias "$KS_USER" -keypass "$KS_PASS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Ki Legends Debug,O=Android,C=PL"
@@ -93,17 +123,56 @@ jobs:
           export/android/debug_keystore_pass = "$KS_PASS"
           EOF
 
+          if [ "$MODE" = "release" ]; then
+            KEYSTORE_PATH="$KEYSTORE" KS_USER_VAL="$KS_USER" KS_PASS_VAL="$KS_PASS" PRESETS_PATH="$PRESETS_FILE" python3 - <<'PY'
+          import os, pathlib, re
+          p = pathlib.Path(os.environ["PRESETS_PATH"])
+          text = p.read_text(encoding="utf-8")
+          ks = os.environ["KEYSTORE_PATH"].replace("\\", "\\\\").replace('"', '\\"')
+          user = os.environ["KS_USER_VAL"].replace("\\", "\\\\").replace('"', '\\"')
+          pw = os.environ["KS_PASS_VAL"].replace("\\", "\\\\").replace('"', '\\"')
+          snippet = (
+              f'\nkeystore/release="{ks}"\n'
+              f'keystore/release_user="{user}"\n'
+              f'keystore/release_password="{pw}"\n'
+          )
+          text = re.sub(r'(?m)^keystore/release(?:_user|_password)?=.*\n?', '', text)
+          idx = text.index("[preset.0.options]")
+          line_end = text.index("\n", idx)
+          text = text[:line_end] + snippet + text[line_end:]
+          p.write_text(text, encoding="utf-8")
+          PY
+          fi
+
           mkdir -p ports/godot-pyra/builds
           OUT="$GITHUB_WORKSPACE/ports/godot-pyra/builds/$APK_NAME"
+          EXPORT_FLAG="--export-debug"
+          if [ "$MODE" = "release" ]; then
+            EXPORT_FLAG="--export-release"
+          fi
+          echo "Exporting Android APK in mode=$MODE ($EXPORT_FLAG) -> $APK_NAME"
           XDG_CONFIG_HOME="$RUNNER_TEMP/godot_cfg" ANDROID_HOME="$SDK" JAVA_HOME="$JAVA" \
-            godot --headless --audio-driver Dummy --path ports/godot-pyra --export-debug "Android" "$OUT" 2>&1 | tee godot-apk-logs/export.txt
+            godot --headless --audio-driver Dummy --path ports/godot-pyra "$EXPORT_FLAG" "Android" "$OUT" 2>&1 | tee godot-apk-logs/export.txt
           test -s "$OUT"
 
           APKSIGNER="$(ls -1d "$SDK"/build-tools/*/apksigner | sort -V | tail -1)"
-          "$APKSIGNER" verify --verbose --print-certs "$OUT"
+          "$APKSIGNER" verify --verbose --print-certs "$OUT" | tee godot-apk-logs/apksigner.txt
+
+          AAPT2="$(ls -1d "$SDK"/build-tools/*/aapt2 | sort -V | tail -1)"
+          "$AAPT2" dump badging "$OUT" > godot-apk-logs/badging.txt
+          grep -F "package: name='pl.kilegends.godot.pyra' versionCode='101'" godot-apk-logs/badging.txt
+          if [ "$MODE" = "release" ] && grep -Fq "application-debuggable" godot-apk-logs/badging.txt; then
+            echo "::error::Release APK must not be debuggable"
+            exit 1
+          fi
+
+          (cd "$(dirname "$OUT")" && sha256sum "$(basename "$OUT")" > SHA256SUMS.txt)
+          cat "$(dirname "$OUT")/SHA256SUMS.txt"
           ls -lh "$OUT"
           echo "APK_PATH=$OUT" >> "$GITHUB_ENV"
+          echo "APK_SUMS=$(dirname "$OUT")/SHA256SUMS.txt" >> "$GITHUB_ENV"
           echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+          echo "APK_MODE=$MODE" >> "$GITHUB_ENV"
 
       - name: Upload diagnostic logs
         if: always()
@@ -117,5 +186,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APK_NAME }}
-          path: ${{ env.APK_PATH }}
+          path: |
+            ${{ env.APK_PATH }}
+            ${{ env.APK_SUMS }}
           retention-days: 30

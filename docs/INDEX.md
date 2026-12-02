@@ -1,5 +1,9 @@
 # KI Legends — dokumentacja projektu
 
+**Aktualny stan gry — 02.12.2026 (`OTA 1.14.40` LIVE na `kilegends.pl`, klient Android Godot 4.6.3 `clientCode=101`):**
+wzorcem dokumentacji jest aktualna działająca gra na produkcji (`OTA 1.14.40`, zsynchronizowana z `main` na gałęzi integracyjnej). Obejmuje kompletny świat izometryczny 2D/2.5D Planety Superior (**4 kontynenty `4096×4096 m` + 6 wysp archipelagu**, 32 landmarki, 197 spawnów/kontynent, oczyszczona siatka przechodniości bez niewidzialnych ścian, Globus 3D i Atlas 2D + Waystones), **4 grywalne rasy** (47 klipów + Aura KI od poz. 20, pełne 4 kity i drzewka 4×29, widoczne wyłącznie wyuczone skille na pasku), **41 potworów z AI i słabościami żywiołów**, **8 wielofazowych bossów** (nowe 8-kierunkowe modele 3D z Meshy `boss-premium/*.webp` z ruchem proceduralnym; brak jeszcze animacji szkieletowych z Meshy), **8 przebudowanych labiryntów AAA 2.5D**, **8 przygód na rubieżach**, **14 wydarzeń świata**, **102+ zadań**, **455 przedmiotów / 265 receptur / kucie `+1..+9`**, 6 pełnoekranowych wnętrz usługowych, **48 zmasterowanych plików stereo audio premium** (potwory + lochy), postać 3D **GameMastera** (lot + turbo `3.5×` + 8 stereo SFX), autorytatywny backend VPS PostgreSQL (`/ws/auth/*`, `/ws/godot/*`, `/ws/godot/live`: obecność na żywo, czat 6-kanałowy, znajomi/drużyny/gildie), 4-wątkowy dolny pasek pobierania OTA (`38` paczek), czytelny mobilny HUD (`16–27 px`) oraz chroniony prywatny atlas Androida w `/admin`.
+[Dziennik porządków przedpremierowych 02.12](zmiany/2026-12-02/ZMIANY.md), [dziennik 28.11 (1.14.38–1.14.40)](zmiany/2026-11-28/ZMIANY.md), [plan przedpremierowy](PLAN-I-ZADANIA.md).
+
 **18.11 — Świat Izometryczny 2D (Faza A + C): 4 Pełne Kontynenty `1024×1024 m`, 24 Expowiska, Żywa Woda/Lawa, 99 Bytów i Globus 3D (`ports/godot-isometric-world`):**
 wieloregionowy świat izometryczny 2D w Godot 4.6.3 obejmujący 4 pełne kontynenty `1024×1024 m`
 (Pyra, Verdantia, Aetheria, Nexus-9 — ufortyfikowana bezpieczna stolica `r = 180 m` + dziki kontynent),
@@ -108,6 +112,9 @@ Ten katalog ma **dokładnie 10 aktualnych dokumentów Markdown**, razem z tym in
 
 ## Historia — jeden dziennik na dzień
 
+- [2026-12-02](zmiany/2026-12-02/ZMIANY.md) — porządki przedpremierowe: synchronizacja gałęzi (`main` + `OTA 1.14.40`), pipeline release APK, pełne dostosowanie 10 dokumentów do aktualnej gry, weryfikacja 8 bossów Meshy
+- [2026-11-28](zmiany/2026-11-28/ZMIANY.md) — audio premium (48 MP3), labirynty AAA, czytelny HUD (`1.14.38`), 8 przygód na rubieżach, 8 grafik bossów Meshy i prywatny atlas admina (`1.14.39`), widoczność wyuczonych skilli i Lotu GM (`1.14.40`)
+- [2026-11-27](zmiany/2026-11-27/ZMIANY.md) — postać 3D GameMastera (`1.14.35`), 4-wątkowy dolny pasek pobierania (`1.14.36`), usunięcie niewidzialnych ścian, nowe pozy lotu 3D i 8 SFX GM (`1.14.37`)
 - [2026-11-26](zmiany/2026-11-26/ZMIANY.md) — kompletny audyt kodu, animacji, systemów i brakujących filarów MMORPG + 5-etapowy plan zmian
 - [2026-11-25](zmiany/2026-11-25/ZMIANY.md) — modularne OTA `12.7 MB` (`1.14.28`–`1.14.32`), optymalizacja 12→60 FPS, Aura KI, łup Diablo, Paperdoll RPG i pełnoekranowe wnętrza
 - [2026-11-18](zmiany/2026-11-18/ZMIANY.md)
