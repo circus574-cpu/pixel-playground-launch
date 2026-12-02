@@ -1,6 +1,6 @@
 {
  "source": "docs/design/BESTIARY-OWNER-2026-10-22.html",
- "note": "Owner-provided bestiary; values are a proposal to be verified against game maths. Icons in the source are schematic only.",
+ "note": "Owner-provided initial bestiary baseline (2026-10-22). Production HP/ATK/DEF in roster.json are intentionally strengthened for combat balance. Icons in the source are schematic only.",
  "entries": [
   {
    "world": "verdant",
