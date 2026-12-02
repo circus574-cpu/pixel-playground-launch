@@ -21,7 +21,6 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-const CoderAdminPanel = lazy(() => import("@/components/admin/CoderAdminPanel"));
 const AdminServerStatus = lazy(() =>
   import("@/components/admin/AdminServerStatus").then((m) => ({
     default: m.AdminServerStatus,
@@ -47,7 +46,6 @@ function AdminPage() {
     | "monitoring"
     | "audit"
     | "superior-world"
-    | "coder"
     | "diagnostyka"
     | "android"
     | "logins"
@@ -89,7 +87,6 @@ function AdminPage() {
               ["android", "Gra Android"],
               ["audit", "Dziennik"],
               ["logins", "Logowania"],
-              ["coder", "Postacie lokalne"],
               ["diagnostyka", "Diagnostyka urządzenia"],
             ] as const
           ).map(([id, label]) => (
@@ -130,11 +127,6 @@ function AdminPage() {
         {tab === "superior-world" && (
           <Suspense fallback={<p role="status">Wczytywanie rzeczywistej mapy Świata Superior…</p>}>
             <AdminSuperiorWorld />
-          </Suspense>
-        )}
-        {tab === "coder" && (
-          <Suspense fallback={<p role="status">Wczytywanie postaci lokalnych…</p>}>
-            <CoderAdminPanel />
           </Suspense>
         )}
         {tab === "diagnostyka" && <DeviceDiagnostics />}

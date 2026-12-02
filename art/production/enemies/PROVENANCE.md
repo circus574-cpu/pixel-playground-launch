@@ -3,8 +3,8 @@
 **Status:** wygenerowane na GPU właściciela, zapisane w repo jako paczki dostawy (`deliveries/enemy-<id>-1.0.0/`), **niezainstalowane w grze**, **prawa do materiałów referencyjnych i pochodnych obrazów nierozstrzygnięte** (zob. `docs/ASSET-LICENSE-REGISTER.md`) — nie publikować przed decyzją właściciela.
 
 ## Źródła wymagań
-- Bestiariusz właściciela: `docs/design/BESTIARY-OWNER-2026-10-22.html` (obrazy w nim tylko poglądowe; projekty wizualne własne).
-- Wybór projektów: `selection-v1.json` (ziarno kandydata na potwora), `roster.json` (archetyp, klasa rozmiaru, opis).
+- Bestiariusz właściciela: `docs/design/BESTIARY-OWNER-2026-10-22.html` (wartości bazowe z 22.10.2026; obrazy w nim tylko poglądowe; projekty wizualne własne).
+- Wybór projektów: `selection-v1.json` (ziarno kandydata na potwora), `roster.json` (archetyp, klasa rozmiaru, opis oraz celowo wzmocnione produkcyjne HP/ATK/DEF).
 
 ## Potok (skrypty w `scripts/gpu/`)
 1. `enemy_roster.py` – 40 projektów (archetyp: blob/quad/crawl/slither/plant/turret/fly/hover/stomp; rozmiar S/M/L → skala 0,62/0,80/0,98).
