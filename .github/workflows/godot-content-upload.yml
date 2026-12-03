@@ -118,7 +118,24 @@ jobs:
           APP=app-xh4qbckykxsq1iofxdoe5t3h
           echo "=== Disk BEFORE cleanup ==="
           df -h /
+          du -sh "$HOME/ki-legends-aruba-staging"/* 2>/dev/null || true
+          docker system df || true
           rm -rf "$HOME/ki-legends-aruba-staging/godot-content-incoming"/* || true
+          # Prune old source release staging dirs in $HOME/ki-legends-aruba-staging/releases (keep 2 newest)
+          if [ -d "$HOME/ki-legends-aruba-staging/releases" ]; then
+            KEEP_SRC="$(ls -1t "$HOME/ki-legends-aruba-staging/releases" | head -n 2)"
+            for sd in "$HOME/ki-legends-aruba-staging/releases"/*; do
+              [ -e "$sd" ] || continue
+              sb="$(basename "$sd")"
+              if echo "$KEEP_SRC" | grep -Fxq "$sb"; then
+                echo "KEEP_SRC_RELEASE: $sb"
+              else
+                echo "PRUNE_SRC_RELEASE: $sb"
+                rm -rf "$sd"
+              fi
+            done
+          fi
+          docker container prune -f || true
           docker image prune -af || true
           docker builder prune -af || true
           # Keep the active release, the incoming release, and the 2 most recent existing releases in /data/godot-content/releases
