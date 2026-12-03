@@ -503,8 +503,8 @@ func _mount_world_pack(id: String, path: String) -> bool:
 func _ensure_world_packs() -> bool:
 	if _world_packs_ready:
 		return true
-	# Fast path: monolithic core-c101 or desktop embedded already carries all world assets.
-	if FileAccess.file_exists("res://service_preview/pyra/regions/pyra/height.r32") and FileAccess.file_exists("res://service_preview/pyra/assets/actors/hero-legend-walk-v3-idle-0.webp"):
+	# Fast path: monolithic core-c101, desktop embedded, or legacy service-preview fixture already carries world assets.
+	if (FileAccess.file_exists("res://service_preview/pyra/regions/pyra/height.r32") and FileAccess.file_exists("res://service_preview/pyra/assets/actors/hero-legend-walk-v3-idle-0.webp")) or FileAccess.file_exists("res://service_preview/pyra/data/height.r32"):
 		_world_packs_ready = true
 		return true
 	_downloading_packs = true
@@ -1303,20 +1303,23 @@ func spawn_world(full: bool) -> void:
 	viewport.size = Vector2i(get_viewport_rect().size)
 	preview.add_child(viewport)
 	world = scene.instantiate()
+	var _set_world_prop := func(prop: StringName, val: Variant) -> void:
+		if prop in world:
+			world.set(prop, val)
 	var aprefs := _read_audio_prefs()
-	world.initial_music_vol = float(aprefs["music"])
-	world.initial_ambience_vol = float(aprefs.get("ambience", 0.55))
-	world.initial_sfx_vol = float(aprefs["sfx"])
-	world.initial_hud_layout = _read_hud_layout()
-	world.audio_settings_fn = Callable(self, "_on_world_audio_changed")
-	world.hud_layout_changed_fn = Callable(self, "_on_world_hud_layout_changed")
-	world.return_to_char_select_fn = Callable(self, "_on_world_change_character")
-	world.logout_fn = Callable(self, "_on_world_logout")
-	world.quit_game_fn = Callable(self, "_on_world_quit")
-	world.server_ping_fn = Callable(self, "_run_server_ping")
+	_set_world_prop.call(&"initial_music_vol", float(aprefs["music"]))
+	_set_world_prop.call(&"initial_ambience_vol", float(aprefs.get("ambience", 0.55)))
+	_set_world_prop.call(&"initial_sfx_vol", float(aprefs["sfx"]))
+	_set_world_prop.call(&"initial_hud_layout", _read_hud_layout())
+	_set_world_prop.call(&"audio_settings_fn", Callable(self, "_on_world_audio_changed"))
+	_set_world_prop.call(&"hud_layout_changed_fn", Callable(self, "_on_world_hud_layout_changed"))
+	_set_world_prop.call(&"return_to_char_select_fn", Callable(self, "_on_world_change_character"))
+	_set_world_prop.call(&"logout_fn", Callable(self, "_on_world_logout"))
+	_set_world_prop.call(&"quit_game_fn", Callable(self, "_on_world_quit"))
+	_set_world_prop.call(&"server_ping_fn", Callable(self, "_run_server_ping"))
 	var online = KiNet.online()
 	if online.is_staff():
-		world.gm_access_fn = Callable(self, "_is_world_staff").bind(str(online.account_id))
+		_set_world_prop.call(&"gm_access_fn", Callable(self, "_is_world_staff").bind(str(online.account_id)))
 		var staff_refresh := Timer.new()
 		staff_refresh.wait_time = 30.0
 		staff_refresh.autostart = true
@@ -1328,25 +1331,25 @@ func spawn_world(full: bool) -> void:
 		)
 		world.add_child(staff_refresh)
 	if full and not active_server_char.is_empty():
-		world.server_char_id = str(active_server_char.get("id", ""))
-		world.server_character = active_server_char.duplicate(true)
-		world.server_action_fn = Callable(self, "_run_server_action")
-		world.live_auth_fn = Callable(self, "_presence_session").bind(str(online.account_id))
+		_set_world_prop.call(&"server_char_id", str(active_server_char.get("id", "")))
+		_set_world_prop.call(&"server_character", active_server_char.duplicate(true))
+		_set_world_prop.call(&"server_action_fn", Callable(self, "_run_server_action"))
+		_set_world_prop.call(&"live_auth_fn", Callable(self, "_presence_session").bind(str(online.account_id)))
 		var presence_account := str(online.account_id)
-		world.live_refresh_fn = func(done: Callable) -> void:
-			_refresh_presence_session(presence_account, done)
-		world.start_name = str(active_server_char.get("name", ""))
-		world.start_race = str(active_server_char.get("race", "legend"))
-		world.start_land = str(active_server_char.get("land", "pyra"))
-		world.start_level = int(active_server_char.get("level", 1))
-		world.start_gold = int(active_server_char.get("gold", 120))
+		_set_world_prop.call(&"live_refresh_fn", func(done: Callable) -> void:
+			_refresh_presence_session(presence_account, done))
+		_set_world_prop.call(&"start_name", str(active_server_char.get("name", "")))
+		_set_world_prop.call(&"start_race", str(active_server_char.get("race", "legend")))
+		_set_world_prop.call(&"start_land", str(active_server_char.get("land", "pyra")))
+		_set_world_prop.call(&"start_level", int(active_server_char.get("level", 1)))
+		_set_world_prop.call(&"start_gold", int(active_server_char.get("gold", 120)))
 	elif full and char_id != "":
 		var data: Dictionary = load("res://scripts/characters.gd").read(load("res://scripts/characters.gd").slot_path(char_id))
-		world.start_name = str(data.get("name", ""))
-		world.start_race = str(data.get("race", "legend"))
-		world.start_land = str(data.get("land", "pyra"))
-		world.start_level = int(data.get("kit", {}).get("level", 1))
-		world.start_gold = int(data.get("gold", 20))
+		_set_world_prop.call(&"start_name", str(data.get("name", "")))
+		_set_world_prop.call(&"start_race", str(data.get("race", "legend")))
+		_set_world_prop.call(&"start_land", str(data.get("land", "pyra")))
+		_set_world_prop.call(&"start_level", int(data.get("kit", {}).get("level", 1)))
+		_set_world_prop.call(&"start_gold", int(data.get("gold", 20)))
 	if full and char_id != "":
 		autosave.wait_time = 20.0
 		if autosave.get_parent() == null:
