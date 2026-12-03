@@ -250,6 +250,66 @@ func _apply_safe_margins() -> void:
 	root_box.offset_top = pad_t
 	root_box.offset_bottom = -pad_b
 
+class CharAtmosphereFX extends Control:
+	var race := "legend"
+	var cur_col := Color(1.0, 0.48, 0.16)
+	var target_col := Color(1.0, 0.48, 0.16)
+	var t := 0.0
+	var motes: Array[Dictionary] = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 20261205
+		for i in 32:
+			motes.append({
+				"x": rng.randf(),
+				"y": rng.randf(),
+				"vx": rng.randf_range(-0.014, 0.016),
+				"vy": rng.randf_range(0.020, 0.064),
+				"sz": rng.randf_range(2.2, 5.8),
+				"ph": rng.randf_range(0.0, TAU),
+			})
+
+	func set_race(r: String, col: Color) -> void:
+		race = r
+		target_col = col
+
+	func _process(delta: float) -> void:
+		if not visible or DisplayServer.get_name() == "headless":
+			return
+		t += delta
+		cur_col = cur_col.lerp(target_col, clampf(delta * 4.0, 0.0, 1.0))
+		var dy := -1.0 if (race == "legend" or race == "android") else 1.0
+		for m: Dictionary in motes:
+			m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * delta + 1.0, 1.0)
+			m["y"] = fposmod(float(m["y"]) + float(m["vy"]) * dy * delta + 1.0, 1.0)
+			m["ph"] = float(m["ph"]) + delta * 2.5
+		queue_redraw()
+
+	func _draw() -> void:
+		var s := size
+		if s.x < 16.0 or s.y < 16.0:
+			return
+		# Elemental horizon glow tailored to the selected character's homeworld
+		var c := Vector2(s.x * 0.68, s.y * 0.46)
+		for ri in 4:
+			var frac := float(ri + 1) / 4.0
+			draw_circle(c, maxf(s.x, s.y) * (0.14 + frac * 0.18), Color(cur_col.r, cur_col.g, cur_col.b, 0.075 * (1.0 - frac * 0.72)))
+		for m: Dictionary in motes:
+			var px := float(m["x"]) * s.x + sin(float(m["ph"]) * 0.85) * 14.0
+			var py := float(m["y"]) * s.y
+			var sz := float(m["sz"])
+			var tw := 0.40 + 0.60 * sin(float(m["ph"]) * 1.4)
+			var pos := Vector2(px, py)
+			draw_circle(pos, sz * 2.4, Color(cur_col.r, cur_col.g, cur_col.b, 0.14 * tw))
+			if race == "android":
+				draw_line(pos, pos + Vector2(0.0, sz * 3.0), Color(0.42, 0.98, 1.0, 0.56 * tw), 1.6, true)
+			else:
+				draw_circle(pos, sz * 0.60, Color(1.0, 0.96, 0.88, 0.78 * tw))
+
+var _char_atmo: CharAtmosphereFX
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -257,7 +317,7 @@ func _ready() -> void:
 	add_child(sfx_player)
 
 	var shade := ColorRect.new()
-	shade.color = Color(0.025, 0.02, 0.035, 0.97)
+	shade.color = Color(0.020, 0.018, 0.032, 0.98)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
@@ -270,8 +330,12 @@ func _ready() -> void:
 		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bg.modulate = Color(0.24, 0.22, 0.28, 0.55)
+		bg.modulate = Color(0.32, 0.30, 0.38, 0.52)
 		add_child(bg)
+
+	_char_atmo = CharAtmosphereFX.new()
+	_char_atmo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_char_atmo)
 
 	root_box = VBoxContainer.new()
 	root_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -744,6 +808,8 @@ func select(id: String, animate: bool = true) -> void:
 	inspector_panel.visible = true
 	var race := str(entry.get("race", "legend"))
 	var info := _race_info(race)
+	if _char_atmo != null:
+		_char_atmo.set_race(race, info["color"] as Color)
 	var rname := str(info["name"])
 	var hname := str(entry.get("name", "")).strip_edges()
 	if hname.is_empty():

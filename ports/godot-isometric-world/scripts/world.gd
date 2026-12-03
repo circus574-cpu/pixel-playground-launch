@@ -250,12 +250,72 @@ var _was_in_water := false
 var camera_shake_t := 0.0
 var camera_shake_dur := 0.01
 var camera_shake_amp := 0.0
+var _hitstop_t := 0.0
+var _cam_lookahead := Vector2.ZERO
+var _cam_zoom_kick := 0.0
+var _cam_zoom_kick_t := 0.0
+var _cam_zoom_kick_dur := 0.45
+var _footstep_fx_cd := 0.0
+var _transition_veil: Control = null
+var _transition_t := 0.0
+var _transition_dur := 0.52
+var _transition_tint := Color(1.0, 0.72, 0.28)
+var _transition_title := ""
 
 func trigger_camera_shake(amp: float, dur: float) -> void:
 	if amp >= camera_shake_amp or camera_shake_t <= 0.0:
 		camera_shake_amp = amp
 		camera_shake_dur = maxf(dur, 0.05)
 		camera_shake_t = camera_shake_dur
+
+func trigger_hitstop(dur: float = 0.032) -> void:
+	_hitstop_t = maxf(_hitstop_t, clampf(dur, 0.012, 0.08))
+
+func trigger_camera_zoom_pulse(kick: float = 0.065, dur: float = 0.48) -> void:
+	_cam_zoom_kick = maxf(_cam_zoom_kick, clampf(kick, 0.01, 0.14))
+	_cam_zoom_kick_dur = maxf(dur, 0.15)
+	_cam_zoom_kick_t = _cam_zoom_kick_dur
+
+func _biome_tint(land_k: String = "") -> Color:
+	var lk := get_theme_land(land_k if not land_k.is_empty() else current_land)
+	match lk:
+		"verdant": return Color(0.32, 0.96, 0.56)
+		"aether": return Color(0.56, 0.88, 1.0)
+		"nexus": return Color(0.18, 0.96, 1.0)
+		_: return Color(1.0, 0.62, 0.22)
+
+func trigger_scene_transition(title_txt: String = "", tint: Color = Color(0, 0, 0, 0), dur: float = 0.52) -> void:
+	if is_booting:
+		return
+	_transition_title = title_txt
+	_transition_tint = tint if tint.a > 0.05 else _biome_tint()
+	_transition_dur = maxf(dur, 0.24)
+	_transition_t = _transition_dur
+	if _transition_veil != null:
+		_transition_veil.visible = true
+		_transition_veil.queue_redraw()
+
+func _draw_transition_veil() -> void:
+	if _transition_veil == null or _transition_t <= 0.0:
+		return
+	var s := _transition_veil.size
+	if s.x < 10.0 or s.y < 10.0:
+		return
+	var p := clampf(_transition_t / maxf(_transition_dur, 0.05), 0.0, 1.0)
+	# Fast veil flash-in then silky Ki-portal dissolve out
+	var veil_a := sin(p * PI) * 0.72 if p > 0.5 else (p * 2.0) * (p * 2.0) * 0.72
+	_transition_veil.draw_rect(Rect2(Vector2.ZERO, s), Color(0.02, 0.025, 0.045, veil_a))
+	var center := s * 0.5
+	var max_r := s.length() * 0.42
+	var r_now := lerpf(max_r, 36.0, p)
+	_transition_veil.draw_arc(center, r_now, 0.0, TAU, 56, Color(_transition_tint.r, _transition_tint.g, _transition_tint.b, veil_a * 0.78), 3.0, true)
+	_transition_veil.draw_arc(center, r_now * 0.82, 0.0, TAU, 48, Color(1.0, 0.96, 0.84, veil_a * 0.48), 1.6, true)
+	if not _transition_title.is_empty() and veil_a > 0.08:
+		var f := MapStyle.font()
+		var tw := f.get_string_size(_transition_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var tp := Vector2((s.x - tw) * 0.5, s.y * 0.5 + 8.0)
+		_transition_veil.draw_string_outline(f, tp, _transition_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, Color(0.02, 0.02, 0.04, minf(1.0, veil_a * 1.4)))
+		_transition_veil.draw_string(f, tp, _transition_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.94, 0.76, minf(1.0, veil_a * 1.45)))
 
 func _stop_lingering_loading_audio() -> void:
 	var root := get_tree().root if get_tree() != null else null
@@ -719,7 +779,10 @@ func sea_voyage_to(land: String) -> bool:
 	switch_region(land)
 	if is_island_land(land):
 		var isl: Dictionary = islands_db[land]
+		trigger_scene_transition(str(isl.get("name", land)).to_upper(), _biome_tint(land), 0.58)
 		show_combat_toast("⛵ Przypłynąłeś na %s (Poz. %d+)!" % [str(isl.get("name", land)), int(isl.get("recommended_level", 5))], Color(0.36, 0.96, 0.92))
+	else:
+		trigger_scene_transition(str(REGION_TITLES.get(land, land)).split("—")[0].strip_edges().to_upper(), _biome_tint(land), 0.54)
 	return true
 
 func switch_region(land: String) -> void:
@@ -1706,6 +1769,7 @@ func teleport_to_capital() -> void:
 	hero_pos = spawn if is_walkable(spawn.x, spawn.y) else capital_center
 	target_pos = Vector2(-1.0, -1.0)
 	sync_hero()
+	trigger_scene_transition("STOLICA", _biome_tint(), 0.44)
 	if combat_vfx != null and hero != null and combat_vfx.has_method("spawn_teleport_flash"):
 		combat_vfx.spawn_teleport_flash(hero.position, _hero_race_key())
 	if audio != null:
@@ -1735,11 +1799,12 @@ func teleport_to_world_pos(land: String, wx: float, wz: float, show_fx: bool = t
 	target_pos = Vector2(-1.0, -1.0)
 	sync_hero()
 	if show_fx:
+		var cname := str(REGION_TITLES.get(current_land, current_land)).split("—")[0].strip_edges()
+		trigger_scene_transition(cname.to_upper(), _biome_tint(), 0.48)
 		if combat_vfx != null and hero != null and combat_vfx.has_method("spawn_teleport_flash"):
 			combat_vfx.spawn_teleport_flash(hero.position, _hero_race_key())
 		if audio != null:
 			audio.sfx("ui/teleport", 0.88, 0.04)
-		var cname := str(REGION_TITLES.get(current_land, current_land)).split("—")[0].strip_edges()
 		show_combat_toast("⚡ Teleportacja → %s (%d, %d)" % [cname, int(round(tx)), int(round(tz))], Color(0.48, 0.96, 1.0))
 
 func cycle_town_stronghold() -> void:
@@ -1882,6 +1947,14 @@ func build_hud() -> void:
 	stick_layer.set_script(StickScript)
 	stick_layer.set("world", self)
 	hud.add_child(stick_layer)
+
+	_transition_veil = Control.new()
+	_transition_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_transition_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_transition_veil.z_index = 95
+	_transition_veil.visible = false
+	_transition_veil.draw.connect(_draw_transition_veil)
+	hud.add_child(_transition_veil)
 	layout_minimap()
 
 func _refresh_treasure_nodes_visibility() -> void:
@@ -2588,9 +2661,14 @@ func perform_dodge(is_planetary_a1: bool = false) -> void:
 			hero.play_action("dodge", "dodge", 0.36)
 		if hero.has_method("show_damage_number"):
 			hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), false)
-		if combat_vfx != null and combat_vfx.has_method("spawn_dash_afterimage"):
-			var dash_to: Vector2 = (hero.position as Vector2) + Vector2(dodge_dash_dir.x - dodge_dash_dir.y, (dodge_dash_dir.x + dodge_dash_dir.y) * 0.5).normalized() * 68.0
-			combat_vfx.spawn_dash_afterimage(hero.position as Vector2, dash_to, race_k)
+		if combat_vfx != null:
+			if combat_vfx.has_method("spawn_dash_afterimage"):
+				var dash_to: Vector2 = (hero.position as Vector2) + Vector2(dodge_dash_dir.x - dodge_dash_dir.y, (dodge_dash_dir.x + dodge_dash_dir.y) * 0.5).normalized() * 68.0
+				combat_vfx.spawn_dash_afterimage(hero.position as Vector2, dash_to, race_k)
+			if combat_vfx.has_method("spawn_footstep_fx"):
+				combat_vfx.spawn_footstep_fx(hero.position as Vector2, get_theme_land(current_land), is_in_water(hero_pos.x, hero_pos.y), true)
+	# Sudden dodge dash startles nearby wildlife fauna
+	_scatter_nearby_fauna(hero_pos, 64.0)
 	if audio != null:
 		audio.sfx("common/dodge", 0.90, 0.05)
 		if audio.has_method("play_hero_voice"):
@@ -2692,6 +2770,15 @@ func _apply_damage_to_agent(h_idx: int, raw_dmg: int, is_crit: bool, race_k: Str
 	var mnode = target.get("node", null)
 	if is_crit:
 		trigger_camera_shake(4.5, 0.14)
+		trigger_hitstop(0.032)
+	elif combo_step == 3:
+		trigger_hitstop(0.044)
+	# Physical knockback impulse on non-boss enemies (damped cleanly in boss_ai_iso.step_monster_ai)
+	if not is_animal and not is_boss and int(target["cur_hp"]) > 0:
+		var push_v: Vector2 = (target["pos"] as Vector2) - hero_pos
+		if push_v.length_squared() > 0.04:
+			var kb_mag := 92.0 if (is_crit or combo_step == 3) else 48.0
+			target["kb_vel"] = push_v.normalized() * kb_mag
 	if audio != null:
 		audio.sfx("common/hit-crit" if is_crit else "common/hit", 0.94 if is_crit else 0.88)
 		if int(target["cur_hp"]) > 0 and audio.has_method("play_monster_hurt"):
@@ -2699,6 +2786,9 @@ func _apply_damage_to_agent(h_idx: int, raw_dmg: int, is_crit: bool, race_k: Str
 	if is_instance_valid(mnode):
 		mnode.hp_ratio = clampf(float(target["cur_hp"]) / maxf(float(target["max_hp"]), 1.0), 0.0, 1.0)
 		_sync_agent_status_flags(target)
+		if mnode.has_method("trigger_hit_flash"):
+			var flash_c := Color(2.0, 1.85, 1.25, 1.0) if is_crit else (Color(1.4, 2.0, 2.0, 1.0) if el_tag == "SŁABOŚĆ!" else Color(1.85, 1.55, 1.40, 1.0))
+			mnode.trigger_hit_flash(flash_c, 0.15 if is_crit else 0.11)
 		if combat_vfx != null:
 			combat_vfx.spawn_impact(mnode.position, race_k, is_crit)
 		if mnode.has_method("show_damage_number"):
@@ -2714,6 +2804,11 @@ func _apply_damage_to_agent(h_idx: int, raw_dmg: int, is_crit: bool, race_k: Str
 	if not is_animal and boss_ai != null and int(target["cur_hp"]) > 0:
 		boss_ai.on_agent_damaged(target, dmg, apply_stun, elements)
 	if int(target["cur_hp"]) <= 0:
+		if is_boss:
+			trigger_hitstop(0.055)
+			trigger_camera_zoom_pulse(0.09, 0.65)
+		elif is_el:
+			trigger_hitstop(0.042)
 		var hp_cost := int(target.get("dmg_dealt_to_hero", 0))
 		if not is_animal and boss_ai != null:
 			if boss_ai.on_agent_killed(target, hp_cost):
@@ -2760,6 +2855,17 @@ func _apply_damage_to_agent(h_idx: int, raw_dmg: int, is_crit: bool, race_k: Str
 		mnode.play_action("hit", "hit", 0.28)
 	return false
 
+func _scatter_nearby_fauna(origin: Vector2, radius: float = 58.0) -> void:
+	for ag: Dictionary in live_agents:
+		if str(ag.get("kind", "")) != "animal" or not bool(ag.get("alive", true)):
+			continue
+		var ap: Vector2 = ag["pos"]
+		if origin.distance_to(ap) <= radius:
+			ag["flee_t"] = maxf(float(ag.get("flee_t", 0.0)), 3.2)
+			var nd = ag.get("node", null)
+			if combat_vfx != null and is_instance_valid(nd) and combat_vfx.has_method("spawn_footstep_fx"):
+				combat_vfx.spawn_footstep_fx(nd.position as Vector2, get_theme_land(current_land), false, false)
+
 func _hero_race_key() -> String:
 	if rpg_hud != null and rpg_hud.has_method("_race_key"):
 		return str(rpg_hud._race_key())
@@ -2794,6 +2900,9 @@ func _activate_ki_mode_visuals(race_k: String, duration_sec: float = 20.0) -> vo
 		else:
 			hero.set_ki_mode(true, duration_sec)
 	trigger_camera_shake(13.0, 0.60)
+	trigger_camera_zoom_pulse(0.085, 0.62)
+	trigger_hitstop(0.042)
+	_scatter_nearby_fauna(hero_pos, 95.0)
 	if combat_vfx != null and hero != null:
 		combat_vfx.spawn_transform_pillar(hero.position, race_k)
 	if audio != null:
@@ -3427,6 +3536,7 @@ func enter_labyrinth_by_id(lab_id: String) -> void:
 	motion = Vector2.ZERO
 	move_pointer = -1
 	labyrinth_room.enter_labyrinth(current_land, found)
+	trigger_scene_transition(str(found.get("title", "LABIRYNT")).to_upper(), Color(0.82, 0.42, 1.0), 0.50)
 	layout_minimap()
 	stick_layer.queue_redraw()
 
@@ -3444,6 +3554,7 @@ func exit_labyrinth() -> void:
 	target_pos = Vector2(-1.0, -1.0)
 	layout_minimap()
 	sync_hero()
+	trigger_scene_transition("", _biome_tint(), 0.40)
 	stick_layer.queue_redraw()
 
 func enter_building(b: Dictionary) -> void:
@@ -3475,6 +3586,7 @@ func enter_building(b: Dictionary) -> void:
 	motion = Vector2.ZERO
 	move_pointer = -1
 	interior_room.enter_building(current_land, b)
+	trigger_scene_transition(str(b.get("title", "")).to_upper(), Color(1.0, 0.80, 0.36), 0.42)
 	layout_minimap()
 	stick_layer.queue_redraw()
 
@@ -3492,6 +3604,7 @@ func exit_building() -> void:
 	target_pos = Vector2(-1.0, -1.0)
 	layout_minimap()
 	sync_hero()
+	trigger_scene_transition("", _biome_tint(), 0.38)
 	stick_layer.queue_redraw()
 
 func cycle_time_of_day() -> void:
@@ -4226,6 +4339,13 @@ func set_zoom(z: float) -> void:
 
 func _process(delta: float) -> void:
 	_refresh_gm_access()
+	if _transition_t > 0.0:
+		_transition_t = maxf(0.0, _transition_t - delta)
+		if _transition_veil != null:
+			if _transition_t <= 0.0:
+				_transition_veil.visible = false
+			else:
+				_transition_veil.queue_redraw()
 	if combat_toast_t > 0.0:
 		combat_toast_t -= delta
 		if combat_toast_t <= 0.0:
@@ -4241,6 +4361,9 @@ func _process(delta: float) -> void:
 	if game_menu != null and bool(game_menu.visible):
 		return
 	if rpg_hud != null and bool(rpg_hud.get("hud_edit_mode")):
+		return
+	if _hitstop_t > 0.0:
+		_hitstop_t = maxf(0.0, _hitstop_t - delta)
 		return
 	step_world(delta)
 
@@ -4555,6 +4678,34 @@ func step_world(delta: float) -> void:
 				eff_gm_spd = maxf(gm_speed_mult, 1.45)
 		if debuff_spd > 0.01:
 			try_move(world_dir * SPEED * analog_mult * eff_gm_spd * stat_spd_mult * road_mult * ki_spd_mult * buff_spd * debuff_spd * delta)
+		# Smooth cinematic camera look-ahead in travel direction + biome ground/water footstep FX
+		_cam_lookahead = _cam_lookahead.lerp(screen_dir.normalized() * (22.0 if is_running else 10.0), clampf(delta * 4.5, 0.0, 1.0))
+		if not gm_flying:
+			_footstep_fx_cd -= delta
+			if _footstep_fx_cd <= 0.0:
+				var in_w_step := is_in_water(hero_pos.x, hero_pos.y)
+				_footstep_fx_cd = (0.24 if in_w_step else 0.30) if is_running else 0.44
+				if combat_vfx != null and hero != null and combat_vfx.has_method("spawn_footstep_fx"):
+					combat_vfx.spawn_footstep_fx(hero.position as Vector2, get_theme_land(current_land), in_w_step, false)
+				if is_running:
+					_scatter_nearby_fauna(hero_pos, 46.0)
+	else:
+		_cam_lookahead = _cam_lookahead.lerp(Vector2.ZERO, clampf(delta * 3.8, 0.0, 1.0))
+
+	# Smooth cinematic camera zoom pulse on Ki Transform / Boss Phase / Ultimate
+	if _cam_zoom_kick_t > 0.0:
+		_cam_zoom_kick_t = maxf(0.0, _cam_zoom_kick_t - delta)
+		var kp := clampf(_cam_zoom_kick_t / maxf(_cam_zoom_kick_dur, 0.05), 0.0, 1.0)
+		var eff_z := zoom_level + _cam_zoom_kick * sin(kp * PI)
+		camera.zoom = Vector2(eff_z, eff_z)
+		if _cam_zoom_kick_t <= 0.0:
+			_cam_zoom_kick = 0.0
+			camera.zoom = Vector2(zoom_level, zoom_level)
+
+	# Sync low-HP crimson edge vignette on world_atmosphere
+	if atmosphere != null and atmosphere.has_method("set_low_hp_ratio") and rpg_hud != null:
+		var hp_f := float(rpg_hud.hero_hp) / maxf(1.0, float(rpg_hud.hero_max_hp))
+		atmosphere.set_low_hp_ratio(hp_f)
 
 	# Out-of-Combat passive HP/KI recovery (+4% HP/s + talent bonus, +6% KI/s after 5s OOC)
 	if world_time - last_combat_time >= 5.0 and rpg_hud != null and float(rpg_hud.hero_hp) > 0.0:
@@ -4768,6 +4919,11 @@ func step_world(delta: float) -> void:
 			var s_dir := Vector2(d_pos.x - d_pos.y, (d_pos.x + d_pos.y) * 0.5)
 			node.animate(s_dir if s_dir.length_squared() > 0.0004 else Vector2.ZERO, ag_running, stride)
 		else:
+			if ag_kind == "npc" and hero_pos.distance_to(next_p) < 68.0:
+				var to_h_npc: Vector2 = hero_pos - next_p
+				var f_npc := Vector2(to_h_npc.x - to_h_npc.y, (to_h_npc.x + to_h_npc.y) * 0.5)
+				if f_npc.length_squared() > 0.01 and node.has_method("face"):
+					node.face(f_npc)
 			node.animate(Vector2.ZERO, false, stride)
 
 		# Layer 1: Ambient floating World Speech Bubbles only when hero walks close to an NPC
@@ -4900,7 +5056,7 @@ func sync_hero(force_scan: bool = false) -> void:
 	var h := height_at(hero_pos.x, hero_pos.y)
 	if hero != null:
 		hero.position = iso(hero_pos.x, hero_pos.y, h)
-		camera.position = hero.position + Vector2(0, -34)
+		camera.position = hero.position + Vector2(0, -34) + _cam_lookahead
 	_cull_props(force_scan)
 	if premium_minimap != null:
 		premium_minimap.refresh()

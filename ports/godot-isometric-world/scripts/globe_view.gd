@@ -10,9 +10,9 @@ signal region_picked(id: String)
 const GLOBE_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_back;
-uniform sampler2D color_tex : source_color, filter_linear_mipmap;
+uniform sampler2D color_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D cloud_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D select_tex : filter_linear;
+uniform sampler2D select_tex : filter_linear, repeat_enable;
 uniform float cloud_shift = 0.0;
 uniform float select_on = 0.0;
 uniform float zoom_detail = 0.0;
@@ -380,8 +380,10 @@ func region_points(region: Dictionary, radius: float) -> PackedVector3Array:
 	return points
 
 func build_outlines() -> void:
+	# Seamless painted continents need no permanent harsh wireframe borders; keep subtle dormant reference hidden
+	outlines.visible = false
 	for region: Dictionary in regions:
-		var color := Color(1.0, 0.78, 0.42, 0.88) if bool(region.get("playable", true)) else Color(0.9, 0.95, 1.0, 0.42)
+		var color := Color(1.0, 0.84, 0.50, 0.28) if bool(region.get("playable", true)) else Color(0.85, 0.94, 1.0, 0.16)
 		var pts := region_points(region, 1.003)
 		if pts.size() > 1:
 			outlines.add_child(line_mesh(pts, color))
@@ -419,9 +421,9 @@ func apply_rotation() -> void:
 	var zoom_detail := clampf((2.65 - distance) / 1.50, 0.0, 1.0)
 	globe_material.set_shader_parameter("zoom_detail", zoom_detail)
 	cloud_material.set_shader_parameter("cloud_alpha", clampf((distance - 1.28) / 0.85, 0.0, 1.0))
-	roads_3d.visible = (distance <= 2.85)
-	town_labels_3d.visible = (distance <= 2.45)
-	detail_markers.visible = (distance <= 2.20)
+	roads_3d.visible = (distance <= 2.25)
+	town_labels_3d.visible = (distance <= 2.40)
+	detail_markers.visible = (distance <= 2.15)
 	bldg_labels_3d.visible = (distance <= 1.72)
 
 func focus_on(lonlat: Vector2) -> void:
@@ -449,9 +451,9 @@ func select(id: String) -> void:
 		child.queue_free()
 	for region: Dictionary in regions:
 		if str(region.get("id", "")) == id:
-			var pts := region_points(region, 1.006)
+			var pts := region_points(region, 1.005)
 			if pts.size() > 1:
-				highlight.add_child(line_mesh(pts, Color(1.0, 0.92, 0.52, 1.0)))
+				highlight.add_child(line_mesh(pts, Color(1.0, 0.90, 0.56, 0.42)))
 			highlight.visible = true
 			var scaled := PackedVector2Array()
 			for p in MapMath.polygon(region):

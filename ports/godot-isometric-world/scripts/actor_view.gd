@@ -895,7 +895,21 @@ func _draw() -> void:
 		var f := ThemeDB.fallback_font
 		draw_string(f, qp + Vector2(-5.0, 7.0), quest_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, qcol)
 
-	# Clean Floating RPG Combat Numbers (zero opaque boxes covering monsters!)
+	# Monster Aggro Alert Badge (!) when spotting the hero
+	if alert_t > 0.0:
+		var ap := clampf(1.0 - alert_t / maxf(alert_dur, 0.1), 0.0, 1.0)
+		var pop := 1.0 + sin(minf(ap * 4.5, 1.0) * PI) * 0.35
+		var a_alpha := 1.0 if ap < 0.72 else clampf((1.0 - ap) / 0.28, 0.0, 1.0)
+		var apos := Vector2(0.0, -display.y - 54.0 - ap * 18.0)
+		var ar := 16.0 * pop
+		draw_circle(apos, ar + 4.0, Color(1.0, 0.26, 0.12, 0.26 * a_alpha))
+		draw_circle(apos, ar, Color(0.10, 0.03, 0.03, 0.94 * a_alpha))
+		draw_arc(apos, ar, 0.0, TAU, 22, Color(1.0, 0.82, 0.26, 0.98 * a_alpha), 2.8, true)
+		var af := ThemeDB.fallback_font
+		draw_string_outline(af, apos + Vector2(-5.5, 8.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 5, Color(0.04, 0.01, 0.01, 0.95 * a_alpha))
+		draw_string(af, apos + Vector2(-5.5, 8.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.92, 0.42, a_alpha))
+
+	# Ballistic Parabolic RPG Combat Numbers (pop-in scale punch + crisp outline, zero boxes!)
 	if not float_nums.is_empty():
 		var nf := ThemeDB.fallback_font
 		for fn: Dictionary in float_nums:
@@ -905,26 +919,49 @@ func _draw() -> void:
 			var alpha: float = 1.0 if p < 0.62 else clampf((1.0 - p) / 0.38, 0.0, 1.0)
 			var txt: String = str(fn["text"])
 			var col: Color = fn["col"] as Color
-			var fsz: int = int(fn["size"])
-			var ox: float = float(fn["ox"])
-			var oy: float = -display.y - 62.0 - p * 84.0
+			var base_sz: int = int(fn["size"])
+			var is_c: bool = bool(fn.get("crit", false))
+			var pop_s := 1.0 + (0.34 if is_c else 0.18) * sin(minf(p / 0.18, 1.0) * PI)
+			var fsz := maxi(16, int(round(float(base_sz) * pop_s)))
+			var ox: float = float(fn["ox"]) + float(fn.get("vx", 0.0)) * age
+			var vy: float = float(fn.get("vy", -115.0))
+			var oy: float = -display.y - 56.0 + vy * age + 82.0 * age * age
 			var tw := nf.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 			var pos := Vector2(ox - tw * 0.5, oy)
 			draw_string_outline(nf, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 9, Color(0.02, 0.01, 0.01, 0.95 * alpha))
 			draw_string(nf, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(col.r, col.g, col.b, alpha))
 
 var float_nums: Array[Dictionary] = []
+var alert_t := 0.0
+var alert_dur := 0.95
+var hit_flash_t := 0.0
+var hit_flash_dur := 0.14
+var hit_flash_col := Color(1.85, 1.65, 1.45, 1.0)
+
+func show_aggro_alert(duration: float = 0.95) -> void:
+	alert_dur = maxf(duration, 0.25)
+	alert_t = alert_dur
+	queue_redraw()
+
+func trigger_hit_flash(tint: Color = Color(1.85, 1.75, 1.55, 1.0), duration: float = 0.13) -> void:
+	hit_flash_col = tint
+	hit_flash_dur = maxf(duration, 0.05)
+	hit_flash_t = hit_flash_dur
+	sprite.modulate = hit_flash_col
 
 func show_damage_number(msg: String, col: Color = Color(1.0, 0.88, 0.34), is_crit: bool = false) -> void:
 	float_nums.append({
 		"text": msg,
 		"col": col,
-		"size": 42 if is_crit else 34,
-		"ox": randf_range(-24.0, 24.0),
+		"size": 42 if is_crit else 33,
+		"crit": is_crit,
+		"ox": randf_range(-18.0, 18.0),
+		"vx": randf_range(-38.0, 38.0),
+		"vy": -148.0 if is_crit else -118.0,
 		"age": 0.0,
-		"dur": 1.15 if is_crit else 0.95,
+		"dur": 1.15 if is_crit else 0.92,
 	})
-	if float_nums.size() > 5:
+	if float_nums.size() > 6:
 		float_nums.pop_front()
 	queue_redraw()
 
@@ -998,9 +1035,16 @@ func _update_boss_motion(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _boss_motion:
 		_update_boss_motion(delta)
-	if flash > 0.0:
+	if hit_flash_t > 0.0:
+		hit_flash_t = maxf(0.0, hit_flash_t - delta)
+		var ht := clampf(hit_flash_t / maxf(hit_flash_dur, 0.01), 0.0, 1.0)
+		sprite.modulate = Color.WHITE.lerp(hit_flash_col, ht) if hit_flash_t > 0.0 else Color.WHITE
+	elif flash > 0.0:
 		flash = maxf(0.0, flash - delta)
 		sprite.modulate = Color(1.55, 0.75, 0.70, 1.0) if flash > 0.0 else Color.WHITE
+	if alert_t > 0.0:
+		alert_t = maxf(0.0, alert_t - delta)
+		queue_redraw()
 	if is_gm_avatar:
 		var want_t := 1.0 if gm_flying else 0.0
 		var t_rate := 1.65 if gm_flying else 2.05

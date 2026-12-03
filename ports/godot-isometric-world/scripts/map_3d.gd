@@ -53,13 +53,13 @@ func _ready() -> void:
 
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.06, 0.14, 0.24, 1.0)
+	e.background_color = Color(0.078, 0.196, 0.322, 1.0)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.86, 0.90, 0.96)
 	e.ambient_light_energy = 0.85
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.06, 0.14, 0.24)
-	e.fog_density = 0.00045
+	e.fog_light_color = Color(0.078, 0.196, 0.322)
+	e.fog_density = 0.00038
 	world_env.environment = e
 	root.add_child(world_env)
 
@@ -72,11 +72,13 @@ func _ready() -> void:
 	var ocean_mesh := PlaneMesh.new()
 	ocean_mesh.size = Vector2(9000.0, 9000.0)
 	var ocean_mat := StandardMaterial3D.new()
-	ocean_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ocean_mat.albedo_color = Color(0.085, 0.185, 0.305, 1.0)
+	ocean_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	ocean_mat.albedo_color = Color(0.078, 0.196, 0.322, 1.0)
+	ocean_mat.roughness = 0.22
+	ocean_mat.metallic = 0.06
 	ocean_node.mesh = ocean_mesh
 	ocean_node.material_override = ocean_mat
-	ocean_node.position = Vector3(0.0, -1.2, 0.0)
+	ocean_node.position = Vector3(0.0, -0.35, 0.0)
 	root.add_child(ocean_node)
 
 	root.add_child(terrain_node)

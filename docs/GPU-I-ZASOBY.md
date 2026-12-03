@@ -1,13 +1,14 @@
 # KI Legends — GPU i zasoby
 
-## Stan bieżący zasobów w aktualnej grze — 02.12.2026 (`OTA 1.14.40` LIVE)
+## Stan bieżący zasobów w aktualnej grze — 02.12.2026 (`OTA 1.14.41` LIVE, kandydat `OTA 1.14.42`)
 
-- **Dystrybucja modularna Android OTA (`deliveries/godot-content-1.14.40/`):** 38 paczek `.pck` (`core-c101` + 8 paczek `world-*` + paczki regionów/wnętrz/muzyki). Zasada przyrostowości: zmiany skryptów, audio `premium_sfx` lub małych arkuszy przebudowują wyłącznie `core-c101` (bez przebudowy ciężkich paczek `world-*`).
-- **Zasoby 3D i audio dodane w `1.14.35`–`1.14.40`:**
+- **Dystrybucja modularna Android OTA (`deliveries/godot-content-1.14.41/` LIVE, przyrostowy kandydat `1.14.42`):** 38 paczek `.pck` (`core-c101` + 8 paczek `world-*` + paczki regionów/wnętrz/muzyki). Zasada przyrostowości: zmiany skryptów, audio `premium_sfx` lub małych arkuszy przebudowują wyłącznie dotknięte paczki.
+- **Zasoby 3D i audio dodane w `1.14.35`–`1.14.41`:**
   - **GameMaster 3D (`ports/godot-isometric-world/assets/gm/`):** 8 klipów 8-kierunkowych WebP wyrenderowanych w Godot 4.6.3 + 8 zmasterowanych stereo MP3 (`assets/gm/sfx/`).
-  - **Audio premium (`ports/godot-isometric-world/assets/premium_sfx/`):** 48 stereo MP3 `44.1 kHz / 160 kbps` (40 odgłosów potworów dla 10 archetypów + 4 soundtracki i 4 SFX labiryntowe, generator `scripts/godot/build_premium_audio.py`).
-  - **8 Bossów z Meshy (`ports/godot-isometric-world/assets/monsters/boss-premium/*.webp`):** w `1.14.40` statyczne 8-kierunkowe arkusze `4×2` (`256 px`); w kandydacie `OTA 1.14.41` pełne **48 animowanych arkuszy WebP** (6 klipów × 8 kierunków, `2432` klatki `192×192`, `7,79 MiB`, manifest `boss_clips.json`).
-  - **Oryginalne audio bohaterów i rdzeniowe SFX 0 ms (`OTA 1.14.41`, pakowane w `core-c101`):** `ports/godot-isometric-world/assets/hero_sfx/` (40 stereo MP3 z nagrań wideo Gemini właściciela, `0,70 MiB`, generator `scripts/godot/extract_hero_audio.py`) oraz `ports/godot-isometric-world/assets/audio_hot/` (80 przyciętych do 0 ms i wyrównanych pod mobile kopii kluczowych efektów ElevenLabs, `1,38 MiB`, bez modyfikacji oryginałów w `public/game/sfx/` i `world-audio`).
+  - **Audio premium (`ports/godot-isometric-world/assets/premium_sfx/`):** 48 stereo MP3 `44.1 kHz / 160 kbps` (generator `scripts/godot/build_premium_audio.py`).
+  - **8 Bossów z Meshy (`ports/godot-isometric-world/assets/monsters/boss-premium/*.webp`):** pełne **48 animowanych arkuszy WebP** (6 klipów × 8 kierunków, `2432` klatki `192×192`, `7,79 MiB`, manifest `boss_clips.json`, LIVE w `OTA 1.14.41`).
+  - **Oryginalne audio bohaterów i rdzeniowe SFX 0 ms (`OTA 1.14.41` LIVE, w `core-c101`):** `ports/godot-isometric-world/assets/hero_sfx/` (40 stereo MP3 z nagrań wideo Gemini właściciela, `0,70 MiB`, generator `scripts/godot/extract_hero_audio.py`) oraz `ports/godot-isometric-world/assets/audio_hot/` (80 przyciętych do 0 ms i wyrównanych pod mobile kopii kluczowych efektów ElevenLabs, `1,38 MiB`, bez modyfikacji oryginałów w `public/game/sfx/` i `world-audio`).
+  - **Bezszwowe tekstury Globusa 3D, Atlasu 2D i map kontynentów (`OTA 1.14.42`, generator `scripts/godot/fix_map_and_globe_seams.py`):** 100% periodyczny ocean `U=0 ↔ U=1` (`meridian_diff = 0.63`), gładkie bieguny bez pasów i artefaktów, oczyszczone `regions/*/map_art.png` i `minimap_hq.png` bez linii cięć 16:9, 6 organicznych malowanych wysp archipelagu z zachowaniem dokładności `1:1` wobec `ATLAS_WORLD_AFFINE` i `data/map.json`, oraz periodyczne chmury `globe-clouds.webp`.
 - **Zasada GPU pozostaje niezmienna:** wyłącznie właściciel uruchamia, zatrzymuje, restartuje i zmienia instancje GPU.
 
 ---

@@ -38,8 +38,8 @@ void fragment() {
 	vec2 w_uv1 = uv * 0.48 + vec2(TIME * 0.024, -TIME * 0.016);
 	vec2 w_uv2 = uv * 0.74 + vec2(-TIME * 0.018, TIME * 0.022);
 	vec3 w_tex = 0.5 * texture(water_tex, w_uv1).rgb + 0.5 * texture(water_tex, w_uv2).rgb;
-	float c_n = vnoise(uv * 1.45 + vec2(TIME * 0.26, -TIME * 0.20));
-	float caustic = smoothstep(0.54, 0.92, c_n);
+	float c_n = vnoise(uv * 1.55 + vec2(TIME * 0.28, -TIME * 0.22));
+	float caustic = smoothstep(0.55, 0.92, c_n);
 
 	vec3 water_rgb = mix(vec3(0.03, 0.20, 0.42), w_tex * 0.72, 0.28);
 	water_rgb += vec3(0.26, 0.62, 0.72) * caustic * 0.22;

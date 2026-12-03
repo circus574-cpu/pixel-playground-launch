@@ -250,6 +250,82 @@ func _exit_tree() -> void:
 	_ui_sfx_cache.clear()
 	_tex_cache.clear()
 
+class ServiceAtmosphereFX extends Control:
+	var t := 0.0
+	var motes: Array[Dictionary] = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 20261204
+		for i in 26:
+			motes.append({
+				"x": rng.randf(),
+				"y": rng.randf(),
+				"vx": rng.randf_range(-0.009, 0.011),
+				"vy": rng.randf_range(0.018, 0.050),
+				"sz": rng.randf_range(2.0, 5.2),
+				"ph": rng.randf_range(0.0, TAU),
+				"cyan": (i % 3 == 2),
+			})
+
+	func _process(delta: float) -> void:
+		if not visible or DisplayServer.get_name() == "headless":
+			return
+		t += delta
+		for m: Dictionary in motes:
+			m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * delta + 1.0, 1.0)
+			m["y"] = fposmod(float(m["y"]) - float(m["vy"]) * delta + 1.0, 1.0)
+			m["ph"] = float(m["ph"]) + delta * 2.1
+		queue_redraw()
+
+	func _draw() -> void:
+		var s := size
+		if s.x < 16.0 or s.y < 16.0:
+			return
+		# Seamless GPU-interpolated obsidian depth veil (zero horizontal hairlines!)
+		var c_top := Color(0.014, 0.020, 0.036, 0.16)
+		var c_mid := Color(0.014, 0.020, 0.036, 0.44)
+		var c_bot := Color(0.012, 0.018, 0.034, 0.74)
+		draw_polygon(
+			PackedVector2Array([Vector2(0, 0), Vector2(s.x, 0), Vector2(s.x, s.y * 0.55), Vector2(0, s.y * 0.55)]),
+			PackedColorArray([c_top, c_top, c_mid, c_mid])
+		)
+		draw_polygon(
+			PackedVector2Array([Vector2(0, s.y * 0.55), Vector2(s.x, s.y * 0.55), Vector2(s.x, s.y), Vector2(0, s.y)]),
+			PackedColorArray([c_mid, c_mid, c_bot, c_bot])
+		)
+		for m: Dictionary in motes:
+			var px := float(m["x"]) * s.x + sin(float(m["ph"]) * 0.85) * 11.0
+			var py := float(m["y"]) * s.y
+			var sz := float(m["sz"])
+			var tw := 0.40 + 0.60 * sin(float(m["ph"]) * 1.35)
+			var pos := Vector2(px, py)
+			if bool(m["cyan"]):
+				draw_circle(pos, sz * 2.4, Color(0.28, 0.86, 1.0, 0.11 * tw))
+				draw_circle(pos, sz * 0.52, Color(0.88, 0.98, 1.0, 0.74 * tw))
+			else:
+				draw_circle(pos, sz * 2.4, Color(1.0, 0.68, 0.20, 0.12 * tw))
+				draw_circle(pos, sz * 0.58, Color(1.0, 0.94, 0.74, 0.80 * tw))
+
+var _srv_bg_rect: TextureRect
+var _srv_atmo: ServiceAtmosphereFX
+var _srv_ken_t := 0.0
+
+func _obsidian_card_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.032, 0.040, 0.070, 0.88)
+	sb.border_color = Color(0.86, 0.68, 0.30, 0.86)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(20)
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.62)
+	sb.shadow_size = 24
+	sb.content_margin_left = 36
+	sb.content_margin_right = 36
+	sb.content_margin_top = 30
+	sb.content_margin_bottom = 30
+	return sb
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -259,28 +335,31 @@ func _ready() -> void:
 	_start_menu_music.call_deferred()
 
 	var back := ColorRect.new()
-	back.color = Color(0.025, 0.02, 0.035, 1.0)
+	back.color = Color(0.018, 0.022, 0.038, 1.0)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
 	var bg_art := _load_tex("res://assets/branding/intro-wide.webp")
 	if bg_art != null:
-		var bg_rect := TextureRect.new()
-		bg_rect.texture = bg_art
-		bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bg_rect.modulate = Color(0.26, 0.24, 0.30, 0.45)
-		add_child(bg_rect)
+		_srv_bg_rect = TextureRect.new()
+		_srv_bg_rect.texture = bg_art
+		_srv_bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_srv_bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_srv_bg_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_srv_bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_srv_bg_rect.modulate = Color(0.92, 0.90, 0.96, 0.88)
+		add_child(_srv_bg_rect)
+	_srv_atmo = ServiceAtmosphereFX.new()
+	_srv_atmo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_srv_atmo)
 	page_card.name = "PageCard"
 	page_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	page_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	page_card.grow_vertical = Control.GROW_DIRECTION_BOTH
-	page_card.custom_minimum_size = Vector2(660, 0)
-	page_card.add_theme_stylebox_override("panel", _forged_panel(46.0, 40.0))
+	page_card.custom_minimum_size = Vector2(580, 0)
+	page_card.add_theme_stylebox_override("panel", _obsidian_card_style())
 	add_child(page_card)
-	page.add_theme_constant_override("separation", 16)
+	page.add_theme_constant_override("separation", 14)
 	page_card.add_child(page)
 	var title := Label.new()
 	title.text = "KI LEGENDS"
@@ -289,7 +368,7 @@ func _ready() -> void:
 	page.add_child(title)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.add_theme_font_size_override("font_size", 19)
+	caption.add_theme_font_size_override("font_size", 17)
 	caption.add_theme_color_override("font_color", Color("e6dac2"))
 	page.add_child(caption)
 	timer.wait_time = 3
@@ -357,6 +436,14 @@ func _ready() -> void:
 	resized.connect(_layout_dl_dock)
 	set_process_unhandled_key_input(true)
 
+func _process(delta: float) -> void:
+	if _srv_bg_rect != null and preview == null and DisplayServer.get_name() != "headless":
+		_srv_ken_t += delta
+		var sc := 1.02 + 0.016 * sin(_srv_ken_t * 0.20)
+		_srv_bg_rect.pivot_offset = size * 0.5
+		_srv_bg_rect.scale = Vector2(sc, sc)
+		_srv_bg_rect.position = Vector2(sin(_srv_ken_t * 0.14) * 8.0, cos(_srv_ken_t * 0.12) * 4.0)
+
 func _layout_dl_dock() -> void:
 	var left_pad := 36.0
 	var right_pad := 36.0
@@ -383,7 +470,7 @@ static func permits_preview(status: Dictionary) -> bool:
 	return status.get("maintenance") == true and status.get("canPreview") == true and status.get("canEnter") == true
 
 func run() -> String:
-	caption.text = "Sprawdzanie dostępu…"
+	caption.text = "Łączenie z Planetą Superior…"
 	var status := await read_status()
 	if status.get("maintenance") == false and status.get("canEnter") == true:
 		if ResourceLoader.exists(SCENE):
@@ -392,6 +479,9 @@ func run() -> String:
 			timer.start()
 			return await picked
 		return "continue"
+	# Skip redundant intermediate "Zaloguj się" modal when server is online and player simply needs to sign in
+	if status.get("maintenance") == false and status.get("canEnter") == false and not KiNet.online().logged_in():
+		return "login"
 	show_status(status)
 	timer.start()
 	return await picked
@@ -400,7 +490,7 @@ func show_menu_card() -> void:
 	# Clean menu after user presses ← WSTECZ from Character Select / Race Screen.
 	# Stays visible without timer yanking the player back!
 	user_backed_out = true
-	caption.text = "Menu główne konta. Wybierz akcję poniżej."
+	caption.text = "✦  CZTERY ŚWIATY  ·  JEDNA LEGENDA  ✦"
 	for child in page.get_children():
 		if child is Button: child.queue_free()
 	button("WEJDŹ DO GRY", func():

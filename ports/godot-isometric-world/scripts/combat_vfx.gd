@@ -1453,3 +1453,92 @@ func _draw() -> void:
 			draw_line(from_p, to_p, Color(core_c.r, core_c.g, core_c.b, (0.48 if boosted else 0.30) * fade), (2.6 if boosted else 1.6) * fade, true)
 			draw_line(from_p + perp * (spread * 0.58), to_p + perp * spread, Color(e_col.r, e_col.g, e_col.b, (0.56 if boosted else 0.34) * fade), (2.8 if boosted else 1.7) * fade, true)
 			draw_line(from_p - perp * (spread * 0.58), to_p - perp * spread, Color(e_col.r, e_col.g, e_col.b, (0.56 if boosted else 0.34) * fade), (2.8 if boosted else 1.7) * fade, true)
+
+		elif kind == "footstep_water":
+			var pos: Vector2 = fx["pos"]
+			var big: bool = bool(fx.get("dodge", false))
+			var max_r := 52.0 if big else 32.0
+			var r1 := lerpf(6.0, max_r, pow(p, 0.62))
+			var r2 := lerpf(3.0, max_r * 0.66, pow(p, 0.78))
+			_draw_iso_ring(pos, r1, Color(0.56, 0.94, 1.0, 0.62 * fade), 0.44)
+			if p > 0.14:
+				_draw_iso_ring(pos, r2, Color(0.86, 0.98, 1.0, 0.48 * fade), 0.44)
+			for sp: Dictionary in fx.get("drops", []):
+				var dpos := pos + (sp["vel"] as Vector2) * age + Vector2(0.0, 140.0 * age * age)
+				draw_circle(dpos, float(sp["sz"]) * (1.0 - p * 0.45), Color(0.76, 0.96, 1.0, 0.72 * fade))
+
+		elif kind == "footstep_dust":
+			var pos: Vector2 = fx["pos"]
+			var e_col: Color = fx.get("edge", main_c) as Color
+			for pf: Dictionary in fx.get("puffs", []):
+				var ppos := pos + (pf["vel"] as Vector2) * age
+				var rad := lerpf(float(pf["r0"]), float(pf["r1"]), p)
+				if _smoke_tex != null:
+					draw_set_transform(ppos, float(pf["rot"]) + age * 1.6, Vector2.ONE)
+					draw_texture_rect(_smoke_tex, Rect2(-rad, -rad, rad * 2.0, rad * 2.0), false, Color(main_c.r, main_c.g, main_c.b, float(pf["a"]) * fade))
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				else:
+					_draw_glow(ppos, rad, rad * 0.75, Color(main_c.r, main_c.g, main_c.b, float(pf["a"]) * fade))
+				if bool(pf.get("spark", false)):
+					draw_circle(ppos, 2.2 * (1.0 - p * 0.5), Color(e_col.r, e_col.g, e_col.b, 0.78 * fade))
+
+func spawn_footstep_fx(world_iso_pos: Vector2, land: String, in_water: bool, is_dodge: bool = false) -> void:
+	if effects.size() > 72:
+		return
+	if in_water:
+		var drops: Array[Dictionary] = []
+		var cnt := 6 if is_dodge else 3
+		for _i in cnt:
+			var ang := randf() * TAU
+			var spd := randf_range(22.0, 56.0 if is_dodge else 38.0)
+			drops.append({
+				"vel": Vector2(cos(ang) * spd, -randf_range(34.0, 68.0)),
+				"sz": randf_range(1.8, 3.2),
+			})
+		effects.append({
+			"kind": "footstep_water",
+			"pos": world_iso_pos + Vector2(0.0, 4.0),
+			"age": 0.0,
+			"dur": 0.58 if is_dodge else 0.46,
+			"dodge": is_dodge,
+			"drops": drops,
+			"main": Color(0.50, 0.92, 1.0),
+			"core": Color(0.92, 0.99, 1.0),
+		})
+	else:
+		var dust_c := Color(0.56, 0.40, 0.30)
+		var spark_c := Color(1.0, 0.58, 0.18)
+		match land:
+			"verdant":
+				dust_c = Color(0.46, 0.64, 0.36)
+				spark_c = Color(0.92, 0.96, 0.54)
+			"aether":
+				dust_c = Color(0.76, 0.88, 0.98)
+				spark_c = Color(0.68, 0.94, 1.0)
+			"nexus":
+				dust_c = Color(0.32, 0.68, 0.78)
+				spark_c = Color(0.24, 0.96, 1.0)
+		var puffs: Array[Dictionary] = []
+		var cnt := 5 if is_dodge else 2
+		for i in cnt:
+			var ang := randf() * TAU
+			var spd := randf_range(12.0, 44.0 if is_dodge else 22.0)
+			puffs.append({
+				"vel": Vector2(cos(ang) * spd, sin(ang) * spd * 0.45 - randf_range(6.0, 18.0)),
+				"r0": randf_range(7.0, 12.0) * (1.35 if is_dodge else 1.0),
+				"r1": randf_range(18.0, 28.0) * (1.45 if is_dodge else 1.0),
+				"rot": randf() * TAU,
+				"a": 0.34 if is_dodge else 0.24,
+				"spark": (i == 0 and (land == "pyra" or land == "nexus" or is_dodge)),
+			})
+		effects.append({
+			"kind": "footstep_dust",
+			"pos": world_iso_pos + Vector2(0.0, 4.0),
+			"age": 0.0,
+			"dur": 0.48 if is_dodge else 0.34,
+			"puffs": puffs,
+			"main": dust_c,
+			"edge": spark_c,
+			"core": spark_c,
+		})
+	queue_redraw()

@@ -43,13 +43,19 @@ float fbm(vec2 p) {
 }
 
 void fragment() {
-	vec4 weights = texture(weights_tex, UV);
+	float ws = max(world_scale, 1.0);
+	float s_ws = sqrt(ws);
+	// Organic domain warp breaks up low-res biome grid boundaries without shifting roads/water/lava!
+	vec2 w_off = (vec2(vnoise(UV * 26.0 * s_ws), vnoise(UV * 26.0 * s_ws + vec2(17.3, 9.7))) - 0.5) * (0.0095 / s_ws);
+	vec2 biome_uv = clamp(UV + w_off, vec2(0.001), vec2(0.999));
+
+	vec4 weights = texture(weights_tex, biome_uv);
 	weights /= max(dot(weights, vec4(1.0)), 0.001);
 	vec2 uv = UV * uv_scale;
-	float ws = max(world_scale, 1.0);
 
-	// Single fast macro noise (4 hashes instead of 40!) for dappled sunlight & ground variety
-	float n_macro = vnoise(UV * 22.0);
+	// Dual-scale fast macro + micro organic ground variation (eliminates flat tiling look)
+	float n_macro = vnoise(UV * 22.0 * s_ws);
+	float n_micro = vnoise(UV * 86.0 * s_ws + vec2(3.1, 7.4));
 
 	// Skip unused material texture fetches on mobile GPU (saves 50-70% texture bandwidth)
 	vec3 ground = vec3(0.0);
@@ -62,15 +68,15 @@ void fragment() {
 	}
 	if (weights.a > 0.01) ground += texture(mat_3_tex, uv * 0.85).rgb * weights.a;
 
-	// 1:1 Macro Biome Color Sync with Canonical map_art.png
-	vec3 map_col = texture(map_art_tex, UV).rgb;
+	// 1:1 Macro Biome Color Sync with Canonical map_art.png (domain-warped for silky biome blends)
+	vec3 map_col = texture(map_art_tex, biome_uv).rgb;
 	float pbr_lum = max(dot(ground, vec3(0.299, 0.587, 0.114)), 0.08);
 	float map_lum = max(dot(map_col, vec3(0.299, 0.587, 0.114)), 0.08);
 	vec3 detail_grain = clamp(ground / pbr_lum, vec3(0.55), vec3(1.55));
-	vec3 synced_ground = clamp(map_col * mix(vec3(1.0), detail_grain, 0.70), vec3(0.0), vec3(1.0));
+	vec3 synced_ground = clamp(map_col * mix(vec3(1.0), detail_grain, 0.72), vec3(0.0), vec3(1.0));
 	float is_snow = smoothstep(0.68, 0.84, map_lum) * (1.0 - smoothstep(0.18, 0.34, max(max(map_col.r, map_col.g), map_col.b) - min(min(map_col.r, map_col.g), map_col.b)));
 	ground = mix(ground, synced_ground, clamp(map_tint_strength + is_snow * 0.25, 0.0, 0.88));
-	ground *= mix(0.90, 1.10, n_macro);
+	ground *= mix(0.89, 1.11, n_macro) * mix(0.95, 1.05, n_micro);
 
 	vec4 surf = texture(surface_tex, UV);
 	float has_surface = surf.r + surf.g + surf.b + (1.0 - surf.a);
@@ -79,7 +85,7 @@ void fragment() {
 	if (has_surface <= 0.015) {
 		COLOR = vec4(ground * COLOR.rgb, 1.0);
 	} else {
-		float n_shore = vnoise(UV * 68.0 * sqrt(ws));
+		float n_shore = vnoise(UV * 68.0 * s_ws);
 
 		// 1. Organic Flagstone / Cobblestone Spline Roads (Blue channel of surface_tex)
 		float road_raw = surf.b + (n_shore - 0.5) * 0.14;
@@ -98,7 +104,7 @@ void fragment() {
 		// Apply vertex hillshading & relief normals to solid ground and roads
 		vec3 final_rgb = ground * COLOR.rgb;
 
-		// 2. Painterly Water (single-octave fast caustics)
+		// 2. Painterly Water (unified caustics & deep-ocean perimeter blend with ocean_skirt.gdshader)
 		if (surf.g > 0.01) {
 			float water_m = surf.g + (n_shore - 0.5) * 0.18;
 			if (water_m > 0.02) {
@@ -113,20 +119,23 @@ void fragment() {
 					float c_n = vnoise(uv * 1.55 + vec2(TIME * 0.28, -TIME * 0.22));
 					float caustic = smoothstep(0.55, 0.92, c_n);
 
-					float depth = smoothstep(0.20, 0.82, water_m);
+					float edge_d = min(min(UV.x, 1.0 - UV.x), min(UV.y, 1.0 - UV.y));
+					float skirt_blend = 1.0 - smoothstep(0.0, 0.03, edge_d);
+					float depth = clamp(max(smoothstep(0.20, 0.82, water_m), skirt_blend), 0.0, 1.0);
 					vec3 shallow_col = mix(vec3(0.10, 0.56, 0.66), w_tex * 1.05, 0.32);
 					vec3 deep_col = mix(vec3(0.03, 0.20, 0.42), w_tex * 0.72, 0.28);
 					vec3 water_rgb = mix(shallow_col, deep_col, depth);
 
-					water_rgb += vec3(0.26, 0.62, 0.72) * caustic * (1.0 - depth * 0.55) * 0.48;
-					float wave_glint = pow(max(0.0, sin(uv.x * 3.2 + uv.y * 2.1 + TIME * 1.8 + n_shore * 5.0)), 6.0);
-					water_rgb += vec3(0.62, 0.84, 0.94) * wave_glint * 0.20;
+					water_rgb += vec3(0.26, 0.62, 0.72) * caustic * mix(0.48, 0.22, depth);
+					float glint_phase = mix(n_shore * 5.0, c_n * 4.0, depth);
+					float wave_glint = pow(max(0.0, sin(uv.x * 3.2 + uv.y * 2.1 + TIME * 1.8 + glint_phase)), 6.0);
+					water_rgb += vec3(0.62, 0.84, 0.94) * wave_glint * mix(0.20, 0.18, depth);
 
-					float shore_band = smoothstep(0.16, 0.25, water_m) * (1.0 - smoothstep(0.26, 0.40, water_m));
+					float shore_band = smoothstep(0.16, 0.25, water_m) * (1.0 - smoothstep(0.26, 0.40, water_m)) * (1.0 - skirt_blend);
 					float broken_foam = shore_band * smoothstep(0.32, 0.74, n_shore + 0.15 * sin(TIME * 2.2 + uv.x * 2.0));
 					water_rgb = mix(water_rgb, vec3(0.86, 0.95, 0.98), clamp(broken_foam * 0.72, 0.0, 0.72));
 
-					float water_alpha = smoothstep(0.15, 0.30, water_m);
+					float water_alpha = clamp(max(smoothstep(0.15, 0.30, water_m), skirt_blend), 0.0, 1.0);
 					final_rgb = mix(final_rgb, water_rgb, water_alpha);
 				}
 			}
