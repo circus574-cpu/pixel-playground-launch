@@ -1085,7 +1085,7 @@ func unequip_slot(slot_i: int) -> void:
 		return
 	if world != null and world.has_method("dispatch_server_action") and world.dispatch_server_action({"type": "unequip_item", "equipSlot": slot_i}):
 		if world.get("audio") != null:
-			world.audio.sfx("ui/click")
+			world.audio.sfx("ui/unequip", 0.88, 0.04)
 		return
 	var item_def := _catalog_item_by_id(iid)
 	if item_def.is_empty():
@@ -1096,9 +1096,13 @@ func unequip_slot(slot_i: int) -> void:
 		var row_i := slot_i % 4
 		equip_slots[slot_i] = {"side": side_i, "row": row_i, "id": "", "icon": "", "name": "Pusty", "rarity": Color(0.56, 0.50, 0.42)}
 		recalc_stats(false)
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/unequip", 0.88, 0.04)
 		if world != null and world.has_method("show_combat_toast"):
 			world.show_combat_toast("Zdjęto: %s" % str(item_def.get("name", iid)), Color(0.92, 0.86, 0.62))
 	elif world != null and world.has_method("show_combat_toast"):
+		if world.get("audio") != null:
+			world.audio.sfx("ui/error", 0.84, 0.03)
 		world.show_combat_toast("Plecak jest pełny (24/24) — nie można zdjąć przedmiotu!", Color(1.0, 0.48, 0.36))
 
 static func _restored_vital(item: Dictionary, field: String) -> float:
@@ -1131,12 +1135,17 @@ func use_backpack_slot(idx: int, on_done: Callable = Callable()) -> void:
 		return
 	# Material click protection: NEVER destroy crafting materials on click!
 	if str(it.get("cat", "")) == "material":
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/click", 0.72, 0.04)
 		if world != null and world.has_method("show_combat_toast"):
 			world.show_combat_toast("%s — surowiec rzemieślniczy (Kuźnia lub sprzedaż w Sklepie)!" % str(it.get("name", "Surowiec")), Color(0.68, 0.90, 1.0))
 		return
 	var heal_hp := _restored_vital(it, "healHp")
 	var heal_ki := _restored_vital(it, "healKi")
+	var is_equip_slot := int(it.get("slot", -1)) >= 0
 	if heal_hp > 0.0 and world != null and world.get("boss_ai") != null and world.boss_ai.is_hero_healing_blocked():
+		if world.get("audio") != null:
+			world.audio.sfx("ui/error", 0.86, 0.03)
 		world.show_combat_toast("🔥 KLĄTWA BOSSA — leczenie miksturami jest zablokowane!", Color(1.0, 0.32, 0.44))
 		return
 	var item_name := str(it.get("name", "Przedmiot"))
@@ -1163,8 +1172,10 @@ func use_backpack_slot(idx: int, on_done: Callable = Callable()) -> void:
 					_sync_bar_uniforms()
 					_refresh_visuals()
 				if world.audio != null:
-					world.audio.sfx("common/potion" if heal_hp > 0.0 or heal_ki > 0.0 else "ui/click")
+					world.audio.sfx("common/potion" if heal_hp > 0.0 or heal_ki > 0.0 else ("ui/equip" if is_equip_slot else "ui/click"), 0.88, 0.04)
 			elif not on_done.is_valid():
+				if world.audio != null:
+					world.audio.sfx("ui/error", 0.84, 0.03)
 				world.show_combat_toast(str(result.get("notice", "Nie można użyć przedmiotu.")), Color(1.0, 0.56, 0.36))
 			if on_done.is_valid():
 				on_done.call(ok, item_name, hp_restored, str(result.get("notice", "")))
@@ -1174,6 +1185,8 @@ func use_backpack_slot(idx: int, on_done: Callable = Callable()) -> void:
 	if slot_i >= 0 and slot_i < equip_slots.size():
 		var min_lv := int(it.get("minLevel", 1))
 		if hero_level < min_lv:
+			if world != null and world.get("audio") != null:
+				world.audio.sfx("ui/locked", 0.85, 0.03)
 			if world != null and world.has_method("show_combat_toast"):
 				world.show_combat_toast("Wymagany poziom %d, aby założyć %s!" % [min_lv, str(it.get("name", ""))], Color(1.0, 0.56, 0.34))
 			return
@@ -1197,11 +1210,13 @@ func use_backpack_slot(idx: int, on_done: Callable = Callable()) -> void:
 				backpack_items[idx] = old_eq
 			else:
 				backpack_items[idx] = {}
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/equip", 0.90, 0.04)
 		recalc_stats(false)
 		return
 	# In local games the use and the healing are applied in the same frame.
 	if world != null and world.get("audio") != null:
-		world.audio.sfx("common/potion" if heal_hp > 0.0 or heal_ki > 0.0 else "ui/click")
+		world.audio.sfx("common/potion" if heal_hp > 0.0 or heal_ki > 0.0 else "ui/click", 0.88, 0.04)
 	if heal_hp > 0.0 or heal_ki > 0.0:
 		hero_hp = minf(hero_max_hp, hero_hp + heal_hp)
 		hero_ki = minf(hero_max_ki, hero_ki + heal_ki)
@@ -1383,10 +1398,14 @@ func trigger_skill(idx: int) -> void:
 	if idx < 0 or idx >= cooldowns.size():
 		return
 	if cooldowns[idx] > 0.05:
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/error", 0.58, 0.04)
 		return
 	var nid := get_hotbar_node(idx)
 	if idx > 0 and not is_hotbar_skill_unlocked(idx):
 		var req_lv := get_hotbar_skill_min_level(idx)
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/locked", 0.85, 0.03)
 		if world != null and world.has_method("show_combat_toast"):
 			if nid == "T":
 				world.show_combat_toast("Forma KI [T] odblokowuje się od poz. %d w drzewku [K] (wymaga A9, B9 lub C9)!" % req_lv, Color(1.0, 0.68, 0.34))
@@ -1394,9 +1413,13 @@ func trigger_skill(idx: int) -> void:
 				world.show_combat_toast("Odblokuj talent [%s] (Poz.%d) w drzewku [K], aby użyć tej umiejętności!" % [nid, req_lv], Color(1.0, 0.68, 0.34))
 		return
 	if world != null and world.has_method("can_hero_cast_skill") and not world.can_hero_cast_skill(nid):
+		if world.get("audio") != null:
+			world.audio.sfx("ui/error", 0.72, 0.03)
 		return
 	var ki_cost := get_hotbar_skill_ki(idx)
 	if ki_cost > 0.0 and hero_ki < ki_cost:
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("common/no-energy", 0.88, 0.03)
 		if world != null and world.has_method("show_combat_toast"):
 			world.show_combat_toast("Za mało energii KI (%d / %d)!" % [int(hero_ki), int(ceil(ki_cost))], Color(0.42, 0.84, 1.0))
 		return
@@ -1413,6 +1436,8 @@ func toggle_talents() -> void:
 	if show_talents:
 		show_character = false
 		_rebuild_talent_icon_widgets()
+	if world != null and world.get("audio") != null:
+		world.audio.sfx("ui/open" if show_talents else "ui/close", 0.84, 0.03)
 	_sync_modal_visibility()
 
 func toggle_character() -> void:
@@ -1425,15 +1450,20 @@ func toggle_character() -> void:
 					selected_char_source = "backpack"
 					selected_char_idx = bi
 					break
+	if world != null and world.get("audio") != null:
+		world.audio.sfx("ui/inventory-open" if show_character else "ui/close", 0.84, 0.03)
 	_sync_modal_visibility()
 
 func close_modals() -> void:
+	var was_open := show_talents or show_character
 	show_talents = false
 	show_character = false
 	hovered_char_item = {}
 	selected_char_source = ""
 	selected_char_idx = -1
 	_last_slot_tap_key = ""
+	if was_open and world != null and world.get("audio") != null:
+		world.audio.sfx("ui/close", 0.82, 0.03)
 	_sync_modal_visibility()
 
 func _sync_modal_visibility() -> void:

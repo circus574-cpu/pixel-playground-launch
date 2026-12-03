@@ -200,10 +200,47 @@ func _stop_menu_music() -> void:
 	if menu_music.playing:
 		menu_music.stop()
 
+var _ui_sfx := AudioStreamPlayer.new()
+var _ui_sfx_cache: Dictionary = {}
+
+func _play_ui_sfx(kind: String = "click") -> void:
+	var prefs := _read_audio_prefs()
+	var sv := float(prefs.get("sfx", 0.80))
+	if sv <= 0.01:
+		return
+	var stream: AudioStream = _ui_sfx_cache.get(kind, null) as AudioStream
+	if stream == null:
+		for path in [
+			"res://service_preview/pyra/assets/audio_hot/ui/%s.mp3" % kind,
+			"res://service_preview/pyra/assets/audio/sfx/ui/%s.mp3" % kind,
+			"res://assets/audio/sfx/ui/%s.mp3" % kind,
+		]:
+			if FileAccess.file_exists(path):
+				var bytes := FileAccess.get_file_as_bytes(path)
+				if not bytes.is_empty():
+					var mp3 := AudioStreamMP3.new()
+					mp3.data = bytes
+					stream = mp3
+					break
+			if ResourceLoader.exists(path):
+				var res := load(path)
+				if res is AudioStream:
+					stream = res as AudioStream
+					break
+		if stream != null:
+			_ui_sfx_cache[kind] = stream
+	if stream == null:
+		return
+	_ui_sfx.stream = stream
+	_ui_sfx.pitch_scale = randf_range(0.97, 1.03)
+	_ui_sfx.volume_db = linear_to_db(maxf(sv * 0.88, 0.0001))
+	_ui_sfx.play()
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(menu_music)
+	add_child(_ui_sfx)
 	_start_menu_music.call_deferred()
 
 	var back := ColorRect.new()
@@ -387,7 +424,11 @@ func button(text: String, action: Callable, variant: String = "slate") -> void:
 	control.text = text
 	control.custom_minimum_size = Vector2(540, 68)
 	_style_forged_btn(control, variant, 20)
-	control.pressed.connect(action)
+	var sfx_kind := "confirm" if variant == "gold" else ("close" if variant == "crimson" else "click")
+	control.pressed.connect(func() -> void:
+		_play_ui_sfx(sfx_kind)
+		action.call()
+	)
 	page.add_child(control)
 
 func refresh_access() -> void:

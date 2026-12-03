@@ -104,13 +104,28 @@ func _load_tex(path: String) -> Texture2D:
 	return null
 
 func _play_ui_sfx(name: String) -> void:
-	var path := "res://assets/audio/sfx/ui/%s.mp3" % name
-	if ResourceLoader.exists(path):
-		var s := load(path)
-		if s is AudioStream:
-			sfx_player.stream = s
-			sfx_player.volume_db = linear_to_db(0.55)
-			sfx_player.play()
+	var candidates := [
+		"res://service_preview/pyra/assets/audio_hot/ui/%s.mp3" % name,
+		"res://service_preview/pyra/assets/audio/sfx/ui/%s.mp3" % name,
+		"res://assets/audio/sfx/ui/%s.mp3" % name,
+	]
+	for path in candidates:
+		if ResourceLoader.exists(path):
+			var s := load(path)
+			if s is AudioStream:
+				sfx_player.stream = s
+				sfx_player.volume_db = linear_to_db(0.75)
+				sfx_player.play()
+				return
+		if FileAccess.file_exists(path):
+			var raw := FileAccess.get_file_as_bytes(path)
+			if not raw.is_empty():
+				var mp3 := AudioStreamMP3.new()
+				mp3.data = raw
+				sfx_player.stream = mp3
+				sfx_player.volume_db = linear_to_db(0.75)
+				sfx_player.play()
+				return
 
 func _forged_panel(pad_x: float = 42.0, pad_y: float = 44.0, tint: Color = Color.WHITE) -> StyleBox:
 	var tex := _load_tex(FORGED_BASE + "panel_forged.webp")

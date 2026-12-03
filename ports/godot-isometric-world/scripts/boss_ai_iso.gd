@@ -147,6 +147,8 @@ func apply_hero_debuff(kind: String, dur: float, dps: float = 0.0) -> void:
 	cur["t"] = maxf(float(cur.get("t", 0.0)), dur)
 	cur["dps"] = maxf(float(cur.get("dps", 0.0)), dps)
 	hero_debuffs[kind] = cur
+	if world != null and world.audio != null and world.audio.has_method("play_status_sfx"):
+		world.audio.play_status_sfx(kind, 0.84)
 	if world != null and world.hero != null and world.hero.has_method("show_damage_number"):
 		var meta: Dictionary = DEBUFF_META.get(kind, {"label": kind.to_upper(), "col": Color(1.0, 0.5, 0.3)})
 		world.hero.show_damage_number(str(meta["label"]), meta["col"] as Color, false)
@@ -451,7 +453,8 @@ func _enter_boss_phase(ag: Dictionary, ph: Dictionary) -> void:
 				world.combat_vfx.spawn_ki_burst(nd.position, "legend" if pnum >= 3 else "sage", 220.0)
 	world.trigger_camera_shake(10.0, 0.45)
 	if world.audio != null:
-		world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar")
+		world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar", bid)
+		world.audio.sfx("common/boss-warning", 0.78, 0.03)
 	world.show_combat_toast("☠ %s — FAZA %d: %s!" % [str(ag.get("name", bid)), pnum, pname], Color(1.0, 0.44, 0.24) if pnum >= 3 else Color(0.94, 0.56, 1.0))
 
 	# Signature Phase Entry Mechanics per Boss
@@ -771,7 +774,11 @@ func _deal_raw_damage_to_hero(raw_dmg: int, ag: Dictionary, _label: String = "")
 		ag["dmg_dealt_to_hero"] = int(ag.get("dmg_dealt_to_hero", 0)) + dmg
 	world.last_combat_time = world.world_time
 	if world.audio != null:
-		world.audio.sfx("common/player-hurt", 0.72)
+		world.audio.sfx("common/player-hurt", 0.80)
+		var rk := str(world._hero_race_key()) if world.has_method("_hero_race_key") else "legend"
+		var big_hit := float(dmg) >= maxf(18.0, float(world.rpg_hud.hero_max_hp) * 0.14)
+		if world.audio.has_method("play_hero_voice"):
+			world.audio.play_hero_voice(rk, "hurt_heavy" if big_hit else "hurt", 0.94 if big_hit else 0.84)
 	if world.hero != null and world.hero.has_method("show_damage_number"):
 		world.hero.show_damage_number("-%d" % dmg, Color(1.0, 0.32, 0.26), false)
 	if world.rpg_hud.has_method("take_combat_damage") and world.rpg_hud.take_combat_damage(dmg):
@@ -783,6 +790,8 @@ func _deal_raw_damage_to_hero(raw_dmg: int, ag: Dictionary, _label: String = "")
 			world.show_combat_toast("✦ OSTATNI PŁOMIEŃ uratował Cię przed śmiercią (+30%% HP)!", Color(1.0, 0.80, 0.28))
 		else:
 			world.handle_hero_defeat()
+	elif world.audio != null and float(world.rpg_hud.hero_hp) > 0.0 and float(world.rpg_hud.hero_hp) / maxf(1.0, float(world.rpg_hud.hero_max_hp)) <= 0.25:
+		world.audio.sfx("ui/low-hp", 0.78, 0.02)
 
 # ==============================================================================
 # 5) PER-FRAME DIFFERENTIATED AI STEP FOR MONSTERS & BOSSES
@@ -850,7 +859,7 @@ func step_monster_ai(idx: int, ag: Dictionary, delta: float, hero_in_safe: bool,
 	if not bool(ag.get("roared", false)):
 		ag["roared"] = true
 		if world.audio != null and (bool(ag.get("is_elite", false)) or is_boss):
-			world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar")
+			world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar", str(ag.get("boss_id", "")))
 
 	# Movement: stationary, ranged kiter, or melee chaser
 	var next_p := prev_p
@@ -888,11 +897,13 @@ func step_monster_ai(idx: int, ag: Dictionary, delta: float, hero_in_safe: bool,
 			if node.has_method("play_action"):
 				node.play_action("attack", "attack")
 		if world.audio != null:
-			world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "atk")
+			world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "atk", str(ag.get("boss_id", "")))
 		if basic_m == "ranged" and world.combat_vfx != null and is_instance_valid(node) and world.hero != null:
 			var p_col_k := "electric" if world.current_land == "nexus" else ("frost" if world.current_land == "aether" else ("poison" if world.current_land == "verdant" else "danger"))
 			world.combat_vfx.spawn_enemy_projectile(node.position, world.hero.position, p_col_k, 0.36)
 		if float(world.dodge_invuln_t) > 0.05:
+			if world.audio != null:
+				world.audio.sfx("ui/miss", 0.86, 0.05)
 			if world.hero != null and world.hero.has_method("show_damage_number"):
 				world.hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
 		else:
@@ -985,6 +996,11 @@ func _try_cast_agent_skill(ag: Dictionary, cur_pos: Vector2, dist_to_hero: float
 		if is_instance_valid(node) and node.has_method("play_action"):
 			node.play_action("skill", "attack")
 		var mode := str(sk.get("mode", "burst"))
+		if world.audio != null:
+			if world.audio.has_method("play_monster_skill"):
+				world.audio.play_monster_skill(sid, mode)
+			if is_boss:
+				world.audio.sfx("common/boss-warning", 0.72, 0.04)
 		var dmg_v := float(ag.get("atk", 24)) * float(sk.get("dmg", 1.0)) * float(ag.get("boss_atk_mult", 1.0))
 		var tel_s := clampf(float(sk.get("telegraph", 950.0)) / 1000.0, 0.55, 2.2)
 		var rad := clampf(float(sk.get("radius", 120.0)) * 0.42, 44.0, 120.0)

@@ -824,7 +824,10 @@ func perform_labyrinth_dodge(is_planetary_a1: bool = false) -> void:
 	if hero_actor != null and hero_actor.has_method("play_action"):
 		hero_actor.play_action("dodge", "walk")
 	if world != null and world.audio != null:
-		world.audio.sfx("common/dodge", 0.85)
+		world.audio.sfx("common/dodge", 0.88)
+		var rk_d: String = world._hero_race_key() if world.has_method("_hero_race_key") else "legend"
+		if world.audio.has_method("play_hero_voice"):
+			world.audio.play_hero_voice(rk_d, "dodge", 0.86)
 	_reveal_around_hero()
 	skill_rings.append({"pos": hero_px, "r": 22.0, "max_r": 96.0, "col": Color(0.42, 0.98, 0.72), "t": 0.36, "dur": 0.36})
 	float_texts.append({"pos": hero_px + Vector2(-18, -54), "txt": "UNIK!", "col": Color(0.46, 0.98, 0.72), "t": 0.85})
@@ -845,7 +848,9 @@ func _damage_guardian(gi: int, dmg: int, is_crit: bool, kill_heal_pct: float, ap
 		gnode.play_action("hit", "idle")
 		gnode.queue_redraw()
 	if world != null and world.audio != null:
-		world.audio.sfx("common/hit-crit" if is_crit else "common/hit", 0.86)
+		world.audio.sfx("common/hit-crit" if is_crit else "common/hit", 0.92 if is_crit else 0.88)
+		if int(g["cur_hp"]) > 0 and world.audio.has_method("play_monster_hurt"):
+			world.audio.play_monster_hurt(str(g.get("actor_id", "")), false, false)
 	if is_crit:
 		_trigger_shake(7.5, 0.18)
 	if apply_burn > 0.0:
@@ -892,6 +897,8 @@ func perform_labyrinth_attack() -> void:
 	if world != null and world.audio != null:
 		if is_gm:
 			world.audio.play_gm_sfx("gm_heavy_strike", 0.92, 0.04)
+		elif world.audio.has_method("play_hero_combo_attack"):
+			world.audio.play_hero_combo_attack(race_k, int(Time.get_ticks_msec() / 420) % 4, false)
 		else:
 			world.audio.play_race_skill(race_k, "R")
 	var aim := hero_facing.normalized()
