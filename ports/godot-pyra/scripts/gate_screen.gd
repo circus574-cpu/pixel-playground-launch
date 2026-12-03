@@ -1,6 +1,7 @@
 class_name PyraGate
 extends Control
-const Look := preload("res://scripts/look.gd")   # the look that can change with server updates (see look.gd)
+const Look := preload("res://scripts/look.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")   # the look that can change with server updates (see look.gd)
 const Service := preload("res://scripts/service_screen.gd")
 ## The way into the game on a device that carries only the base: sign in (or play offline), check the server (maintenance, minimum
 ## version), reconcile the cloud save with the local one, then download the content of the land the hero starts in. The same screen
@@ -394,7 +395,9 @@ func _ready() -> void:
 	row_bot.add_child(dl_meta_lbl)
 	dock_vb.add_child(row_bot)
 	add_child(dl_dock)
+	add_child(KiLang.make_toggle_pill(func() -> void: KiLang.apply_tree(self)))
 	_layout_gate()
+	KiLang.apply_tree(self)
 	resized.connect(_layout_gate)
 
 func _process(delta: float) -> void:
@@ -415,14 +418,19 @@ func _layout_gate() -> void:
 		_hero_crest_box.visible = wide
 		_hero_crest_box.position = Vector2(54.0, s.y * 0.5 - 52.0)
 		_hero_crest_box.size = Vector2(maxf(320.0, s.x * 0.40), 116.0)
-	var card_w := clampf(s.x * 0.44 if wide else s.x - 48.0, 440.0, 560.0)
+	var card_w := clampf(s.x * 0.44 if wide else s.x - 48.0, 440.0, 580.0)
 	panel.custom_minimum_size = Vector2(card_w, 0.0)
 	panel.reset_size()
+	var actual_w := maxf(card_w, panel.get_combined_minimum_size().x)
 	var card_h := maxf(panel.get_combined_minimum_size().y, 260.0)
 	if wide:
-		panel.position = Vector2(s.x - card_w - 48.0, maxf(24.0, (s.y - card_h) * 0.5))
+		panel.position = Vector2(maxf(24.0, s.x - actual_w - 44.0), maxf(24.0, (s.y - card_h) * 0.5))
 	else:
-		panel.position = Vector2((s.x - card_w) * 0.5, maxf(20.0, (s.y - card_h) * 0.5))
+		panel.position = Vector2(maxf(16.0, (s.x - actual_w) * 0.5), maxf(20.0, (s.y - card_h) * 0.5))
+	var lp := get_node_or_null("KiLangToggle") as Control
+	if lp != null:
+		lp.position = Vector2(s.x - 112.0, 16.0)
+		lp.size = Vector2(96.0, 36.0)
 
 func _layout_dl_dock() -> void:
 	var left_pad := 36.0
@@ -445,18 +453,20 @@ func say(title: String, text: String, extra: String = "") -> void:
 	message.text = text
 	detail.text = extra
 	detail.visible = not extra.strip_edges().is_empty()
+	KiLang.apply_tree(self)
 	_layout_gate.call_deferred()
 
 func offer(options: Array) -> int:
 	for child in buttons.get_children():
 		child.queue_free()
 	var index := 0
+	var compact := options.size() >= 3
 	for text: String in options:
 		var button := Button.new()
 		button.text = text
-		button.custom_minimum_size = Vector2(168, 54)
+		button.custom_minimum_size = Vector2(132 if compact else 168, 54)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 17)
+		button.add_theme_font_size_override("font_size", 15 if compact else 17)
 		var btn_label := text.to_upper()
 		var variant := "crimson" if ("WYJDŹ" in btn_label or "ANULUJ" in btn_label) else ("gold" if (index == 0 or "ZALOGUJ" in btn_label or "GRAJ" in btn_label) else "slate")
 		_style_gate_button(button, variant)
@@ -467,6 +477,7 @@ func offer(options: Array) -> int:
 		)
 		buttons.add_child(button)
 		index += 1
+	KiLang.apply_tree(self)
 	_layout_gate.call_deferred()
 	var picked: int = await choice_made
 	for child in buttons.get_children():

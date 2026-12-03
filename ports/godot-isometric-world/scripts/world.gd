@@ -28,6 +28,7 @@ const MapStyle := preload("res://scripts/map_style.gd")
 const BossAiScript := preload("res://scripts/boss_ai_iso.gd")
 const WorldEventsScript := preload("res://scripts/world_events_iso.gd")
 const QuestEngineScript := preload("res://scripts/quest_engine_iso.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")
 
 const ISO_W := 5.6
 const ISO_D := 2.8
@@ -4333,12 +4334,26 @@ func pinch_span() -> float:
 	var keys := pinch_pointers.keys()
 	return (pinch_pointers[keys[0]] as Vector2).distance_to(pinch_pointers[keys[1]] as Vector2)
 
+var _i18n_sweep_t := 0.0
+
+func apply_language() -> void:
+	KiLang.apply_tree(self)
+	if rpg_hud != null and rpg_hud.has_method("queue_redraw"):
+		rpg_hud.queue_redraw()
+		if rpg_hud.get("canvas") != null:
+			rpg_hud.canvas.queue_redraw()
+
 func set_zoom(z: float) -> void:
 	zoom_level = clampf(z, 0.65, 2.80)
 	camera.zoom = Vector2(zoom_level, zoom_level)
 
 func _process(delta: float) -> void:
 	_refresh_gm_access()
+	if KiLang.is_en():
+		_i18n_sweep_t += delta
+		if _i18n_sweep_t >= 0.25:
+			_i18n_sweep_t = 0.0
+			KiLang.apply_tree(self)
 	if _transition_t > 0.0:
 		_transition_t = maxf(0.0, _transition_t - delta)
 		if _transition_veil != null:

@@ -7,6 +7,7 @@ extends Control
 
 const MapStyle := preload("res://scripts/map_style.gd")
 const ForgedUI := preload("res://scripts/forged_ui.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")
 
 const LAND_TO_RACE := {
 	"pyra": "legend",
@@ -2164,7 +2165,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	c.draw_string_outline(f, Vector2(150.0, 42.0) + p_off, disp_hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, 5, Color(0.02, 0.01, 0.02, 0.98))
 	c.draw_string(f, Vector2(150.0, 42.0) + p_off, disp_hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color(1.0, 0.94, 0.74))
 	var name_w := f.get_string_size(disp_hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
-	var sub_txt := str(meta["title"])
+	var sub_txt := KiLang.tr_text(str(meta["title"]))
 	if 150.0 + name_w + 12.0 < 502.0:
 		c.draw_string_outline(fb, Vector2(150.0 + name_w + 12.0, 41.0) + p_off, sub_txt, HORIZONTAL_ALIGNMENT_LEFT, int(maxf(504.0 - (150.0 + name_w + 12.0), 40.0)), 16, 4, Color(0.02, 0.01, 0.02, 0.95))
 		c.draw_string(fb, Vector2(150.0 + name_w + 12.0, 41.0) + p_off, sub_txt, HORIZONTAL_ALIGNMENT_LEFT, int(maxf(504.0 - (150.0 + name_w + 12.0), 40.0)), 16, Color(accent.r, accent.g, accent.b, 0.98))
@@ -2188,7 +2189,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 
 	var hp_str := "%d / %d" % [int(round(hero_hp)), int(round(hero_max_hp))]
 	if hero_shield_hp > 0.5 and hero_shield_timer > 0.05:
-		hp_str += "  [+%d OSŁ]" % int(round(hero_shield_hp))
+		hp_str += ("  [+%d SHD]" if KiLang.is_en() else "  [+%d OSŁ]") % int(round(hero_shield_hp))
 	c.draw_string_outline(fb, Vector2(190.0, 73.0) + p_off, hp_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0.02, 0.01, 0.01, 0.98))
 	c.draw_string(fb, Vector2(190.0, 73.0) + p_off, hp_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.98, 0.96))
 
@@ -2196,10 +2197,11 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	c.draw_string_outline(fb, Vector2(190.0, 104.0) + p_off, ki_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, Color(0.02, 0.03, 0.06, 0.98))
 	c.draw_string(fb, Vector2(190.0, 104.0) + p_off, ki_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.90, 0.97, 1.0))
 
-	var res_str := hero_res_label if not hero_res_label.is_empty() else ("%s %d%s" % [str(meta["res_name"]), int(round(hero_res)), " ★" if hero_res >= 50.0 else ""])
+	var raw_res_str := hero_res_label if not hero_res_label.is_empty() else ("%s %d%s" % [str(meta["res_name"]), int(round(hero_res)), " ★" if hero_res >= 50.0 else ""])
+	var res_str := KiLang.tr_text(raw_res_str)
 	var res_hot := hero_res >= 50.0 or (hero_res_label.find("PRZEGRZ") >= 0) or (hero_res_label.find("KRĄG") >= 0)
 	c.draw_string_outline(fb, Vector2(188.0, 131.0) + p_off, res_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0.02, 0.01, 0.02, 0.98))
-	c.draw_string(fb, Vector2(188.0, 131.0) + p_off, res_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1.0, 0.44, 0.34) if res_str.find("PRZEGRZ") >= 0 else (Color(1.0, 0.96, 0.64) if res_hot else Color(1.0, 0.96, 0.88)))
+	c.draw_string(fb, Vector2(188.0, 131.0) + p_off, res_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1.0, 0.44, 0.34) if raw_res_str.find("PRZEGRZ") >= 0 else (Color(1.0, 0.96, 0.64) if res_hot else Color(1.0, 0.96, 0.88)))
 
 	var coin_tex := _icon_tex("gear-coin.webp")
 	if coin_tex != null:
@@ -2210,13 +2212,14 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	var z_col := Color(0.36, 0.96, 0.58) if in_safe_city else Color(1.0, 0.46, 0.24)
 	c.draw_circle(Vector2(158.0, 154.0) + p_off, 5.5, z_col)
 	c.draw_arc(Vector2(158.0, 154.0) + p_off, 8.5, 0.0, TAU, 16, Color(z_col.r, z_col.g, z_col.b, 0.48), 1.6, true)
-	var zone_prefix := "STOLICA" if in_safe_city else "KONTYNENT"
-	var loc_short := nearest_loc if nearest_loc.length() <= 20 else (nearest_loc.substr(0, 18) + "…")
+	var zone_prefix := ("CAPITAL" if in_safe_city else "CONTINENT") if KiLang.is_en() else ("STOLICA" if in_safe_city else "KONTYNENT")
+	var loc_tr := KiLang.tr_text(nearest_loc)
+	var loc_short := loc_tr if loc_tr.length() <= 20 else (loc_tr.substr(0, 18) + "…")
 	var b_kind := get_active_blessing_kind()
 	var b_tag := ""
-	if b_kind == "march": b_tag = " • ✦MARSZ"
-	elif b_kind == "might": b_tag = " • ✦HART"
-	elif b_kind == "focus": b_tag = " • ✦SKUPIENIE"
+	if b_kind == "march": b_tag = " • ✦MARCH" if KiLang.is_en() else " • ✦MARSZ"
+	elif b_kind == "might": b_tag = " • ✦MIGHT" if KiLang.is_en() else " • ✦HART"
+	elif b_kind == "focus": b_tag = " • ✦FOCUS" if KiLang.is_en() else " • ✦SKUPIENIE"
 	c.draw_string_outline(fb, Vector2(174.0, 160.0) + p_off, "%s • %s%s" % [zone_prefix, loc_short, b_tag], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0.02, 0.01, 0.02, 0.95))
 	c.draw_string(fb, Vector2(174.0, 160.0) + p_off, "%s • %s%s" % [zone_prefix, loc_short, b_tag], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.96, 0.92, 0.84, 0.98))
 
@@ -2226,7 +2229,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 		var dx_p := 174.0 + p_off.x
 		var dy_p := 168.0 + p_off.y
 		for dp: Dictionary in dpills:
-			var dlbl := str(dp.get("label", ""))
+			var dlbl := KiLang.tr_text(str(dp.get("label", "")))
 			var dcol: Color = dp.get("col", Color(1.0, 0.4, 0.3)) as Color
 			var dw := fb.get_string_size(dlbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12.0
 			var dr := Rect2(dx_p, dy_p, dw, 18.0)
@@ -2254,8 +2257,9 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 		var b_phase := int(active_boss.get("phase", 1))
 		var b_border := Color(1.0, 0.34, 0.18, 0.98) if b_phase >= 3 else (Color(0.88, 0.42, 1.0, 0.98) if b_phase == 2 else Color(1.0, 0.78, 0.28, 0.98))
 		_draw_obsidian_plate(c, br_box, b_border)
-		var b_head := "☠ %s  [Poz.%d • Faza %d]" % [str(active_boss.get("name", "Boss")), int(active_boss.get("level", 15)), b_phase]
-		var pname_s := str(active_boss.get("phase_name", ""))
+		var b_name_tr := KiLang.tr_text(str(active_boss.get("name", "Boss")))
+		var b_head := ("☠ %s  [Lv.%d • Phase %d]" if KiLang.is_en() else "☠ %s  [Poz.%d • Faza %d]") % [b_name_tr, int(active_boss.get("level", 15)), b_phase]
+		var pname_s := KiLang.tr_text(str(active_boss.get("phase_name", "")))
 		if not pname_s.is_empty() and b_head.length() + pname_s.length() <= 46:
 			b_head += " · " + pname_s
 		c.draw_string_outline(f, Vector2(bx + 16.0, by + 25.0), b_head, HORIZONTAL_ALIGNMENT_LEFT, int(bw - 32.0), 14, 4, Color(0.02, 0.01, 0.02, 0.98))
@@ -2276,7 +2280,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 		var bhw := fb.get_string_size(bhp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 		c.draw_string_outline(fb, Vector2(bbar.position.x + (bbar.size.x - bhw) * 0.5, bbar.position.y + 18.0), bhp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, Color(0.0, 0.0, 0.0, 0.98))
 		c.draw_string(fb, Vector2(bbar.position.x + (bbar.size.x - bhw) * 0.5, bbar.position.y + 18.0), bhp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.98, 0.94))
-		var bhint := str(active_boss.get("hint", ""))
+		var bhint := KiLang.tr_text(str(active_boss.get("hint", "")))
 		if not bhint.is_empty():
 			var hcol := Color(0.42, 0.96, 1.0) if bool(active_boss.get("shield", false)) or bool(active_boss.get("vulnerable", false)) else Color(0.96, 0.86, 0.62)
 			c.draw_string(fb, Vector2(bx + 16.0, by + 84.0), bhint, HORIZONTAL_ALIGNMENT_LEFT, int(bw - 32.0), 16, hcol)
@@ -2291,9 +2295,9 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 			var tr := Rect2(tx, ty, tw, th)
 			var is_boss := bool(tgt.get("boss", false))
 			_draw_obsidian_plate(c, tr, Color(1.0, 0.52, 0.24, 0.96) if is_boss else Color(0.96, 0.76, 0.34, 0.94))
-			var t_name := str(tgt.get("name", "Cel"))
+			var t_name := KiLang.tr_text(str(tgt.get("name", "Target" if KiLang.is_en() else "Cel")))
 			var t_lv := int(tgt.get("level", 1))
-			var title_t := ("%s  [ELITA Poz.%d]" if is_boss else "%s  [Poz.%d]") % [t_name, t_lv]
+			var title_t := (("%s  [ELITE Lv.%d]" if is_boss else "%s  [Lv.%d]") if KiLang.is_en() else ("%s  [ELITA Poz.%d]" if is_boss else "%s  [Poz.%d]")) % [t_name, t_lv]
 			c.draw_string_outline(f, Vector2(tx + 16.0, ty + 30.0), title_t, HORIZONTAL_ALIGNMENT_LEFT, int(tw - 58.0), 18, 4, Color(0.02, 0.01, 0.02, 0.98))
 			c.draw_string(f, Vector2(tx + 16.0, ty + 30.0), title_t, HORIZONTAL_ALIGNMENT_LEFT, int(tw - 58.0), 18, Color(1.0, 0.78, 0.42) if is_boss else Color(1.0, 0.94, 0.76))
 			var clr_r := Rect2(tx + tw - 38.0, ty + 10.0, 28.0, 28.0)
@@ -2318,11 +2322,11 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 				var sc_str := str(st_code)
 				var s_txt := sc_str.to_upper()
 				var s_col := Color(0.95, 0.85, 0.55)
-				if sc_str == "burn": s_txt = "PODPAL."; s_col = Color(1.0, 0.46, 0.18)
-				elif sc_str == "stun": s_txt = "OGŁUSZ."; s_col = Color(1.0, 0.90, 0.28)
-				elif sc_str == "slow": s_txt = "SPOWOL."; s_col = Color(0.46, 0.88, 1.0)
-				elif sc_str == "marked": s_txt = "NAMIERZ."; s_col = Color(0.32, 0.98, 1.0)
-				elif sc_str == "seal": s_txt = "PIECZĘĆ"; s_col = Color(1.0, 0.88, 0.42)
+				if sc_str == "burn": s_txt = "BURN" if KiLang.is_en() else "PODPAL."; s_col = Color(1.0, 0.46, 0.18)
+				elif sc_str == "stun": s_txt = "STUN" if KiLang.is_en() else "OGŁUSZ."; s_col = Color(1.0, 0.90, 0.28)
+				elif sc_str == "slow": s_txt = "SLOW" if KiLang.is_en() else "SPOWOL."; s_col = Color(0.46, 0.88, 1.0)
+				elif sc_str == "marked": s_txt = "MARKED" if KiLang.is_en() else "NAMIERZ."; s_col = Color(0.32, 0.98, 1.0)
+				elif sc_str == "seal": s_txt = "SEAL" if KiLang.is_en() else "PIECZĘĆ"; s_col = Color(1.0, 0.88, 0.42)
 				var sw := fb.get_string_size(s_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 12.0
 				if sx + sw > tx + tw - 14.0:
 					break
@@ -2332,7 +2336,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 				c.draw_string(fb, Vector2(sx + 6.0, ty + 81.0), s_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, s_col)
 				sx += sw + 6.0
 			for wk_lbl in tgt.get("weaknesses", []):
-				var w_txt := "SŁABOŚĆ: %s" % str(wk_lbl)
+				var w_txt := ("WEAK: %s" if KiLang.is_en() else "SŁABOŚĆ: %s") % KiLang.tr_text(str(wk_lbl))
 				var ww := fb.get_string_size(w_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 12.0
 				if sx + ww > tx + tw - 14.0:
 					break
@@ -2352,9 +2356,9 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	var spd_badge := (" %.0f×" % float(world.gm_speed_mult)) if (world != null and float(world.gm_speed_mult) > 1.05) else ""
 
 	var all_utils: Array = [
-		{"id": "char", "key": "POSTAĆ", "icon": "emblem_shield.webp", "badge": str(free_stat_points) if free_stat_points > 0 else "", "active": show_character},
-		{"id": "talents", "key": "SKILLE", "icon": "emblem_crystal.webp", "badge": str(skill_points) if skill_points > 0 else "", "active": show_talents},
-		{"id": "quests", "key": "ZADANIA", "icon": "emblem_scroll.webp", "badge": str(ready_q) if ready_q > 0 else "", "active": world != null and ("quest_journal" in world) and world.quest_journal != null and bool(world.quest_journal.visible)},
+		{"id": "char", "key": "HERO" if KiLang.is_en() else "POSTAĆ", "icon": "emblem_shield.webp", "badge": str(free_stat_points) if free_stat_points > 0 else "", "active": show_character},
+		{"id": "talents", "key": "SKILLS" if KiLang.is_en() else "SKILLE", "icon": "emblem_crystal.webp", "badge": str(skill_points) if skill_points > 0 else "", "active": show_talents},
+		{"id": "quests", "key": "QUESTS" if KiLang.is_en() else "ZADANIA", "icon": "emblem_scroll.webp", "badge": str(ready_q) if ready_q > 0 else "", "active": world != null and ("quest_journal" in world) and world.quest_journal != null and bool(world.quest_journal.visible)},
 		{"id": "menu", "key": "MENU", "icon": "emblem_gear.webp", "badge": "", "active": menu_active},
 	]
 	var u_dia := 70.0
@@ -2367,7 +2371,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	var map_rect := Rect2(Vector2(16.0, 304.0) + u_off, Vector2(212.0, 54.0))
 	util_hitboxes.append({"rect": map_rect.grow(5.0), "id": "atlas"})
 	_draw_forged_pill(c, map_rect, false)
-	var m_txt := "MAPA ŚWIATA"
+	var m_txt := "WORLD MAP" if KiLang.is_en() else "MAPA ŚWIATA"
 	var mtw := f.get_string_size(m_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	c.draw_string_outline(f, Vector2(map_rect.position.x + (map_rect.size.x - mtw) * 0.5, map_rect.position.y + 34.0), m_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0.02, 0.01, 0.01, 0.98))
 	c.draw_string(f, Vector2(map_rect.position.x + (map_rect.size.x - mtw) * 0.5, map_rect.position.y + 34.0), m_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.94, 0.74))
@@ -2376,7 +2380,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 		var gm_rect := Rect2(Vector2(236.0, 304.0) + u_off, Vector2(198.0, 54.0))
 		util_hitboxes.append({"rect": gm_rect.grow(5.0), "id": "gm"})
 		_draw_forged_pill(c, gm_rect, gm_active or not spd_badge.is_empty())
-		var gm_txt := "PANEL GM" + spd_badge
+		var gm_txt := ("GM PANEL" if KiLang.is_en() else "PANEL GM") + spd_badge
 		var gtw := f.get_string_size(gm_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		c.draw_string_outline(f, Vector2(gm_rect.position.x + (gm_rect.size.x - gtw) * 0.5, gm_rect.position.y + 34.0), gm_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0.02, 0.01, 0.01, 0.98))
 		c.draw_string(f, Vector2(gm_rect.position.x + (gm_rect.size.x - gtw) * 0.5, gm_rect.position.y + 34.0), gm_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.62, 0.98, 1.0) if gm_active else Color(1.0, 0.94, 0.72))
@@ -2388,7 +2392,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 		_draw_forged_pill(c, gmf_rect, gmf_on)
 		if gmf_on:
 			c.draw_rect(gmf_rect.grow(2.0), Color(0.42, 0.94, 1.0, 0.92), false, 2.4)
-		var gmf_txt := "✦ FORMA GM ✓" if gmf_on else "✦ FORMA GM [F2]"
+		var gmf_txt := ("✦ GM FORM ✓" if gmf_on else "✦ GM FORM [F2]") if KiLang.is_en() else ("✦ FORMA GM ✓" if gmf_on else "✦ FORMA GM [F2]")
 		var gmftw := f.get_string_size(gmf_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 		c.draw_string_outline(f, Vector2(gmf_rect.position.x + (gmf_rect.size.x - gmftw) * 0.5, gmf_rect.position.y + 30.0), gmf_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 5, Color(0.02, 0.01, 0.01, 0.98))
 		c.draw_string(f, Vector2(gmf_rect.position.x + (gmf_rect.size.x - gmftw) * 0.5, gmf_rect.position.y + 30.0), gmf_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.54, 0.98, 1.0) if gmf_on else Color(1.0, 0.90, 0.58))
@@ -2444,7 +2448,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	if ring_cyan != null and rec_cd <= 0.1:
 		var rr_c := rec_r + 8.0 * sc
 		c.draw_texture_rect(ring_cyan, Rect2(rec_c - Vector2(rr_c, rr_c), Vector2(rr_c * 2.0, rr_c * 2.0)), false)
-	var rec_lbl := "POWRÓT"
+	var rec_lbl := "RECALL" if KiLang.is_en() else "POWRÓT"
 	var rlw := f.get_string_size(rec_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	c.draw_string_outline(f, rec_c + Vector2(-rlw * 0.5, rec_r + 19.0), rec_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0.02, 0.01, 0.02, 0.98))
 	c.draw_string(f, rec_c + Vector2(-rlw * 0.5, rec_r + 19.0), rec_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.74, 0.96, 1.0))
@@ -2468,7 +2472,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	elif ring_obs != null:
 		var rr_d := dodge_r + 8.0 * sc
 		c.draw_texture_rect(ring_obs, Rect2(dodge_c - Vector2(rr_d, rr_d), Vector2(rr_d * 2.0, rr_d * 2.0)), false)
-	var d_lbl := "UNIK [V]"
+	var d_lbl := "DODGE [V]" if KiLang.is_en() else "UNIK [V]"
 	var dlw := f.get_string_size(d_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	c.draw_string_outline(f, dodge_c + Vector2(-dlw * 0.5, dodge_r + 19.0), d_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0.02, 0.01, 0.02, 0.98))
 	c.draw_string(f, dodge_c + Vector2(-dlw * 0.5, dodge_r + 19.0), d_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.68, 0.98, 0.78))
@@ -2542,7 +2546,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 			elif ring_cyan != null:
 				var rr_f := fly_r + 8.0 * sc
 				c.draw_texture_rect(ring_cyan, Rect2(fly_c - Vector2(rr_f, rr_f), Vector2(rr_f * 2.0, rr_f * 2.0)), false)
-			var f_lbl := "LECISZ [L]" if gm_fly_on else "LOT [L]"
+			var f_lbl := ("FLYING [L]" if gm_fly_on else "FLY [L]") if KiLang.is_en() else ("LECISZ [L]" if gm_fly_on else "LOT [L]")
 			var flw := f.get_string_size(f_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 			c.draw_string_outline(f, fly_c + Vector2(-flw * 0.5, fly_r + 19.0), f_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0.02, 0.01, 0.02, 0.98))
 			c.draw_string(f, fly_c + Vector2(-flw * 0.5, fly_r + 19.0), f_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.48, 0.98, 1.0) if gm_fly_on else Color(1.0, 0.92, 0.62))
@@ -2581,9 +2585,10 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	# --- C. BIG Bottom-Center Legible XP Bar Labels (18px bold!) ---
 	var xp_r := _xp_pill_rect()
 	var xp_pct := int(round((hero_xp / maxf(hero_max_xp, 1.0)) * 100.0))
-	c.draw_string_outline(f, Vector2(xp_r.position.x + 18.0, xp_r.position.y + 30.0), "POZ.%d" % hero_level, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Color(0.02, 0.01, 0.01, 0.98))
-	c.draw_string(f, Vector2(xp_r.position.x + 18.0, xp_r.position.y + 30.0), "POZ.%d" % hero_level, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.90, 0.54))
-	var pd_txt := "PD %d%%" % xp_pct
+	var lv_bar_txt := ("LV.%d" if KiLang.is_en() else "POZ.%d") % hero_level
+	c.draw_string_outline(f, Vector2(xp_r.position.x + 18.0, xp_r.position.y + 30.0), lv_bar_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Color(0.02, 0.01, 0.01, 0.98))
+	c.draw_string(f, Vector2(xp_r.position.x + 18.0, xp_r.position.y + 30.0), lv_bar_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.90, 0.54))
+	var pd_txt := ("XP %d%%" if KiLang.is_en() else "PD %d%%") % xp_pct
 	var pd_w := f.get_string_size(pd_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	c.draw_string_outline(f, Vector2(xp_r.position.x + xp_r.size.x - pd_w - 18.0, xp_r.position.y + 30.0), pd_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Color(0.02, 0.01, 0.01, 0.98))
 	c.draw_string(f, Vector2(xp_r.position.x + xp_r.size.x - pd_w - 18.0, xp_r.position.y + 30.0), pd_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.90, 0.54))
@@ -2681,10 +2686,10 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 			if not ev_hud.is_empty() and q_y + 64.0 < max_q_bottom:
 				var er := Rect2(q_x, q_y, q_w, 62.0)
 				_draw_obsidian_plate(c, er, Color(1.0, 0.82, 0.28, 0.98))
-				var ev_nm := str(ev_hud.get("name", "Zdarzenie"))
+				var ev_nm := KiLang.tr_text(str(ev_hud.get("name", "Event" if KiLang.is_en() else "Zdarzenie")))
 				if ev_nm.length() > 28: ev_nm = ev_nm.substr(0, 27) + "…"
 				c.draw_string(f, er.position + Vector2(12.0, 24.0), "⚡ %s" % ev_nm, HORIZONTAL_ALIGNMENT_LEFT, int(q_w - 24.0), 17, Color(1.0, 0.90, 0.42))
-				c.draw_string(fb, er.position + Vector2(12.0, 48.0), str(ev_hud.get("progress", "")), HORIZONTAL_ALIGNMENT_LEFT, int(q_w - 24.0), 16, Color(0.56, 0.98, 0.78))
+				c.draw_string(fb, er.position + Vector2(12.0, 48.0), KiLang.tr_text(str(ev_hud.get("progress", ""))), HORIZONTAL_ALIGNMENT_LEFT, int(q_w - 24.0), 16, Color(0.56, 0.98, 0.78))
 				q_y += 66.0
 		if world.get("quest_engine") != null:
 			var tr_entries: Array = world.quest_engine.get_tracker_entries()
@@ -2694,7 +2699,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 				c.draw_rect(hdr_r, Color(0.05, 0.04, 0.08, 0.94), true)
 				c.draw_rect(hdr_r, Color(0.86, 0.68, 0.34, 0.90), false, 1.6)
 				var arrow := "▸" if quest_tracker_collapsed else "▾"
-				c.draw_string(f, hdr_r.position + Vector2(12.0, 22.0), "%s ZADANIA (%d)" % [arrow, tr_entries.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.90, 0.54))
+				c.draw_string(f, hdr_r.position + Vector2(12.0, 22.0), ("%s QUESTS (%d)" if KiLang.is_en() else "%s ZADANIA (%d)") % [arrow, tr_entries.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.90, 0.54))
 				if not quest_tracker_collapsed:
 					var body_y := q_y + 34.0
 					for qe: Dictionary in tr_entries:
@@ -2705,11 +2710,11 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 						var qr := Rect2(q_x, body_y, q_w, row_h)
 						c.draw_rect(qr, Color(0.04, 0.035, 0.065, 0.90), true)
 						c.draw_rect(qr, Color(0.46, 0.96, 0.68, 0.80) if bool(qe.get("ready", false)) else Color(0.68, 0.56, 0.32, 0.62), false, 1.3)
-						var qt := str(qe.get("title", ""))
+						var qt := KiLang.tr_text(str(qe.get("title", "")))
 						if qt.length() > 30: qt = qt.substr(0, 29) + "…"
 						c.draw_string(f, qr.position + Vector2(10.0, 20.0), qt, HORIZONTAL_ALIGNMENT_LEFT, int(q_w - 20.0), 17, Color(0.46, 0.98, 0.72) if bool(qe.get("ready", false)) else Color(1.0, 0.94, 0.74))
 						for li in mini(lines.size(), 2):
-							var ltxt := str(lines[li])
+							var ltxt := KiLang.tr_text(str(lines[li]))
 							if ltxt.length() > 36: ltxt = ltxt.substr(0, 35) + "…"
 							c.draw_string(fb, qr.position + Vector2(12.0, 40.0 + float(li) * 20.0), ltxt, HORIZONTAL_ALIGNMENT_LEFT, int(q_w - 20.0), 16, Color(0.88, 0.94, 0.98))
 						body_y += row_h + 4.0
@@ -2726,19 +2731,19 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 			_draw_obsidian_plate(c, tip_r, Color(0.92, 0.72, 0.32, 0.94))
 			var ki_c := int(round(get_hotbar_skill_ki(hovered_hotbar_idx)))
 			var ki_note := (" • %d KI" % ki_c) if ki_c > 0 else ""
-			c.draw_string(f, tip_r.position + Vector2(18, 28), "%s [%s·%s]%s" % [str(h_nd.get("name", "")).to_upper(), str(HOTBAR_KEYS[hovered_hotbar_idx]), h_nid, ki_note], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.92, 0.56))
-			c.draw_multiline_string(fb, tip_r.position + Vector2(18, 52), str(h_nd.get("effect", "")), HORIZONTAL_ALIGNMENT_LEFT, tip_w - 36.0, 15, 2, Color(0.94, 0.92, 0.88))
+			c.draw_string(f, tip_r.position + Vector2(18, 28), "%s [%s·%s]%s" % [KiLang.tr_text(str(h_nd.get("name", ""))).to_upper(), str(HOTBAR_KEYS[hovered_hotbar_idx]), h_nid, ki_note], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.92, 0.56))
+			c.draw_multiline_string(fb, tip_r.position + Vector2(18, 52), KiLang.tr_text(str(h_nd.get("effect", ""))), HORIZONTAL_ALIGNMENT_LEFT, tip_w - 36.0, 15, 2, Color(0.94, 0.92, 0.88))
 
 	# --- E. Live On-Screen Drag-and-Drop HUD Editor Overlay ---
 	if hud_edit_mode:
 		var vs_e := _vp_size()
 		c.draw_rect(Rect2(Vector2.ZERO, vs_e), Color(0.01, 0.015, 0.03, 0.32), true)
 		var zones := [
-			["portrait", "✥ PORTRET I HP"],
-			["utils", "✥ PRZYCISKI MENU"],
-			["minimap", "✥ MINIMAPA"],
-			["combat", "✥ PRZYCISKI WALKI"],
-			["xp", "✥ PASEK PD"],
+			["portrait", "✥ PORTRAIT & HP" if KiLang.is_en() else "✥ PORTRET I HP"],
+			["utils", "✥ MENU BUTTONS" if KiLang.is_en() else "✥ PRZYCISKI MENU"],
+			["minimap", "✥ MINIMAP" if KiLang.is_en() else "✥ MINIMAPA"],
+			["combat", "✥ COMBAT ORBS" if KiLang.is_en() else "✥ PRZYCISKI WALKI"],
+			["xp", "✥ XP BAR" if KiLang.is_en() else "✥ PASEK PD"],
 		]
 		for zd: Array in zones:
 			var zk := str(zd[0])
@@ -2881,16 +2886,16 @@ func _draw_constellation_tree(c: CanvasItem, f: Font, mr: Rect2) -> void:
 	c.draw_rect(veil_r, Color(0.78, 0.62, 0.32, 0.42), false, 1.4)
 
 	# Royal Engraved Obsidian Header Plaque cleanly framing the title & point counter
-	var race_pl := str(rd.get("raceName", "Legendy")).to_upper()
-	var realm_pl := str(meta["realm"]).to_upper()
-	var title_txt := "KONSTELACJA UMIEJĘTNOŚCI — %s (%s)" % [race_pl, realm_pl]
-	var sub_txt := "29 Węzłów Kanonicznych  •  Poziom %d  •  Punkty Talentów: %d" % [hero_level, skill_points]
+	var race_pl := KiLang.tr_text(str(rd.get("raceName", "Legendy"))).to_upper()
+	var realm_pl := KiLang.tr_text(str(meta["realm"])).to_upper()
+	var title_txt := ("SKILL CONSTELLATION — %s (%s)" if KiLang.is_en() else "KONSTELACJA UMIEJĘTNOŚCI — %s (%s)") % [race_pl, realm_pl]
+	var sub_txt := ("29 Canonical Nodes  •  Level %d  •  Talent Points: %d" if KiLang.is_en() else "29 Węzłów Kanonicznych  •  Poziom %d  •  Punkty Talentów: %d") % [hero_level, skill_points]
 	_draw_modal_header_plaque(c, f, mr, title_txt, sub_txt)
 
 	# Consistent Forged "← WSTECZ" back button at top-left inside modal border
 	talent_close_rect = Rect2(mr.position.x + 32.0, mr.position.y + 34.0, 186.0, 52.0)
 	_draw_forged_pill(c, talent_close_rect, false)
-	var b_lbl := "← WSTECZ"
+	var b_lbl := "← BACK" if KiLang.is_en() else "← WSTECZ"
 	var b_lw := f.get_string_size(b_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
 	c.draw_string(f, Vector2(talent_close_rect.position.x + (talent_close_rect.size.x - b_lw) * 0.5, talent_close_rect.position.y + 33.0), b_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(1.0, 0.94, 0.76))
 
@@ -2903,7 +2908,7 @@ func _draw_constellation_tree(c: CanvasItem, f: Font, mr: Rect2) -> void:
 	for bs: Dictionary in b_specs:
 		var bk := str(bs["k"])
 		var b_info: Dictionary = branches.get(bk, {})
-		var b_name := str(b_info.get("name", "Gałąź " + bk)).to_upper()
+		var b_name := KiLang.tr_text(str(b_info.get("name", "Gałąź " + bk))).to_upper()
 		var b_col: Color = BRANCH_COLORS.get(bk, Color(0.9, 0.8, 0.5))
 		var bx := gr.position.x + gr.size.x * float(bs["xf"])
 		var bw := f.get_string_size(b_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
@@ -2971,11 +2976,11 @@ func _draw_constellation_tree(c: CanvasItem, f: Font, mr: Rect2) -> void:
 
 	var sel_nd := _node_by_id(active_id)
 	if not sel_nd.is_empty():
-		var s_name := str(sel_nd.get("name", ""))
+		var s_name := KiLang.tr_text(str(sel_nd.get("name", "")))
 		var s_type := str(sel_nd.get("type", "passive"))
 		var s_lvl := int(sel_nd.get("minLevel", 1))
-		var s_req := str(sel_nd.get("requiresSource", "—"))
-		var s_eff := str(sel_nd.get("effect", ""))
+		var s_req := KiLang.tr_text(str(sel_nd.get("requiresSource", "—")))
+		var s_eff := KiLang.tr_text(str(sel_nd.get("effect", "")))
 		var s_st := _node_state(sel_nd)
 		var b_key := active_id.substr(0, 1)
 		var b_col: Color = BRANCH_COLORS.get(b_key, Color(1.0, 0.84, 0.42))
@@ -2984,32 +2989,32 @@ func _draw_constellation_tree(c: CanvasItem, f: Font, mr: Rect2) -> void:
 		c.draw_string_outline(f, Vector2(ix + maxf(16.0, (iw - nw) * 0.5), iy + 130.0), s_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, int(iw - 32.0), 20, 5, Color(0.02, 0.01, 0.01, 0.98))
 		c.draw_string(f, Vector2(ix + maxf(16.0, (iw - nw) * 0.5), iy + 130.0), s_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, int(iw - 32.0), 20, Color(1.0, 0.92, 0.64))
 
-		var t_lbl := "%s  •  [%s]" % [str(TYPE_LABELS.get(s_type, "WĘZEŁ")), active_id]
+		var t_lbl := "%s  •  [%s]" % [KiLang.tr_text(str(TYPE_LABELS.get(s_type, "WĘZEŁ"))), active_id]
 		var tlw := f.get_string_size(t_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		c.draw_string(f, Vector2(ix + maxf(16.0, (iw - tlw) * 0.5), iy + 156.0), t_lbl, HORIZONTAL_ALIGNMENT_LEFT, int(iw - 32.0), 16, b_col)
 
 		c.draw_line(Vector2(ix + 20.0, iy + 168.0), Vector2(ix + iw - 20.0, iy + 168.0), Color(0.82, 0.64, 0.34, 0.56), 1.4, true)
 
-		c.draw_string(f, Vector2(ix + 20.0, iy + 194.0), "POZIOM:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.84, 0.80, 0.74))
+		c.draw_string(f, Vector2(ix + 20.0, iy + 194.0), "LEVEL:" if KiLang.is_en() else "POZIOM:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.84, 0.80, 0.74))
 		var lv_ok := hero_level >= s_lvl
-		var lv_val := "Poz. %d" % s_lvl
+		var lv_val := ("Lv. %d" if KiLang.is_en() else "Poz. %d") % s_lvl
 		var lvw := fb.get_string_size(lv_val, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		c.draw_string(fb, Vector2(ix + iw - 22.0 - lvw, iy + 194.0), lv_val, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.46, 0.98, 0.62) if lv_ok else Color(1.0, 0.54, 0.36))
 
-		c.draw_string(f, Vector2(ix + 20.0, iy + 220.0), "WYMAGA:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.84, 0.80, 0.74))
+		c.draw_string(f, Vector2(ix + 20.0, iy + 220.0), "REQUIRES:" if KiLang.is_en() else "WYMAGA:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.84, 0.80, 0.74))
 		var rqw := fb.get_string_size(s_req, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 		c.draw_string(fb, Vector2(ix + iw - 22.0 - rqw, iy + 220.0), s_req, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.96, 0.92, 0.82))
 
 		c.draw_line(Vector2(ix + 20.0, iy + 234.0), Vector2(ix + iw - 20.0, iy + 234.0), Color(0.82, 0.64, 0.34, 0.42), 1.2, true)
 
-		c.draw_string(f, Vector2(ix + 20.0, iy + 258.0), "EFEKT UMIEJĘTNOŚCI", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.96, 0.82, 0.48))
+		c.draw_string(f, Vector2(ix + 20.0, iy + 258.0), "SKILL EFFECT" if KiLang.is_en() else "EFEKT UMIEJĘTNOŚCI", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.96, 0.82, 0.48))
 		c.draw_multiline_string(fb, Vector2(ix + 20.0, iy + 282.0), s_eff, HORIZONTAL_ALIGNMENT_LEFT, iw - 40.0, 18, 8, Color(0.97, 0.95, 0.90))
 
 		# Hotbar Slot Assignment Pills [1] [2] [3] [4] for unlocked active / ultimate skills!
 		talent_slot_rects.clear()
 		if s_st == "unlocked" and (active_id in ASSIGNABLE_NODES):
 			var sl_y := iy + ih - 168.0
-			c.draw_string(f, Vector2(ix + 20.0, sl_y), "PRZYPISZ NA PASEK [1–4]:", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.78, 0.94, 1.0))
+			c.draw_string(f, Vector2(ix + 20.0, sl_y), "ASSIGN TO BAR [1–4]:" if KiLang.is_en() else "PRZYPISZ NA PASEK [1–4]:", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.78, 0.94, 1.0))
 			var sp_gap := 8.0
 			var sp_w := (iw - 40.0 - sp_gap * 3.0) / 4.0
 			for s_i in range(1, 5):
@@ -3026,31 +3031,31 @@ func _draw_constellation_tree(c: CanvasItem, f: Font, mr: Rect2) -> void:
 		talent_unlock_btn_rect = Rect2(ix + 20.0, iy + ih - 104.0, iw - 40.0, 50.0)
 		var can_unlock := (s_st == "available" and skill_points > 0)
 		_draw_forged_pill(c, talent_unlock_btn_rect, can_unlock or s_st == "unlocked")
-		var btn_txt := "WĘZEŁ ZABLOKOWANY"
+		var btn_txt := "NODE LOCKED" if KiLang.is_en() else "WĘZEŁ ZABLOKOWANY"
 		var btn_tcol := Color(0.76, 0.72, 0.66)
 		if s_st == "unlocked":
-			btn_txt = "✦ ODBLOKOWANO ✦"
+			btn_txt = "✦ UNLOCKED ✦" if KiLang.is_en() else "✦ ODBLOKOWANO ✦"
 			btn_tcol = Color(1.0, 0.94, 0.64)
 		elif can_unlock:
-			btn_txt = "ODBLOKUJ (1 PKT)"
+			btn_txt = "UNLOCK (1 PT)" if KiLang.is_en() else "ODBLOKUJ (1 PKT)"
 			btn_tcol = Color(1.0, 0.98, 0.92)
 		elif s_st == "level_locked":
-			btn_txt = "WYMAGANY POZ. %d" % s_lvl
+			btn_txt = ("REQUIRES LV. %d" if KiLang.is_en() else "WYMAGANY POZ. %d") % s_lvl
 			btn_tcol = Color(1.0, 0.66, 0.44)
 		elif s_st == "available":
-			btn_txt = "BRAK PUNKTÓW"
+			btn_txt = "NO POINTS" if KiLang.is_en() else "BRAK PUNKTÓW"
 			btn_tcol = Color(0.90, 0.84, 0.70)
 		elif s_st == "excluded":
-			btn_txt = "WYKLUCZONE"
+			btn_txt = "EXCLUDED" if KiLang.is_en() else "WYKLUCZONE"
 			btn_tcol = Color(1.0, 0.68, 0.64)
 		var btw := f.get_string_size(btn_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		c.draw_string(f, Vector2(talent_unlock_btn_rect.position.x + (talent_unlock_btn_rect.size.x - btw) * 0.5, talent_unlock_btn_rect.position.y + 32.0), btn_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, btn_tcol)
 
 		var ly := iy + ih - 30.0
 		var leg: Array = [
-			[Color(1.0, 0.82, 0.36), "Odblok."],
-			[Color(0.36, 0.88, 1.0), "Dostępne"],
-			[Color(0.54, 0.52, 0.50), "Zablok."],
+			[Color(1.0, 0.82, 0.36), "Unlocked" if KiLang.is_en() else "Odblok."],
+			[Color(0.36, 0.88, 1.0), "Available" if KiLang.is_en() else "Dostępne"],
+			[Color(0.54, 0.52, 0.50), "Locked" if KiLang.is_en() else "Zablok."],
 		]
 		var lx := ix + 24.0
 		for lg: Array in leg:
@@ -3088,14 +3093,14 @@ func _execute_selected_char_action() -> void:
 func _item_stat_summary(it: Dictionary, compare_eq: Dictionary) -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	var stat_defs := [
-		["atk", "Atak", ""],
-		["def", "Obrona", ""],
-		["hp", "Maks. HP", ""],
-		["ki", "Maks. KI", ""],
-		["spd", "Szybkość", " j."],
-		["crit", "Kryt", "%"],
-		["healHp", "Leczy HP", ""],
-		["healKi", "Odnawia KI", ""],
+		["atk", "Attack" if KiLang.is_en() else "Atak", ""],
+		["def", "Defense" if KiLang.is_en() else "Obrona", ""],
+		["hp", "Max HP" if KiLang.is_en() else "Maks. HP", ""],
+		["ki", "Max KI" if KiLang.is_en() else "Maks. KI", ""],
+		["spd", "Speed" if KiLang.is_en() else "Szybkość", " u." if KiLang.is_en() else " j."],
+		["crit", "Crit" if KiLang.is_en() else "Kryt", "%"],
+		["healHp", "Heals HP" if KiLang.is_en() else "Leczy HP", ""],
+		["healKi", "Restores KI" if KiLang.is_en() else "Odnawia KI", ""],
 	]
 	for sd in stat_defs:
 		var k: String = sd[0]
@@ -3124,16 +3129,16 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 	var accent: Color = meta["accent"]
 	var slot_tex := _load_tex("res://assets/ui/hud_skill_slot.png")
 
-	var title_txt := "POSTAĆ I EKWIPUNEK — %s" % (hero_custom_name if hero_custom_name != "" else str(meta["hero"])).to_upper()
+	var title_txt := ("CHARACTER & GEAR — %s" if KiLang.is_en() else "POSTAĆ I EKWIPUNEK — %s") % (hero_custom_name if hero_custom_name != "" else str(meta["hero"])).to_upper()
 	var total_tr := get_total_training_sessions()
-	var tr_word := "sesja" if total_tr == 1 else ("sesje" if (total_tr % 10 >= 2 and total_tr % 10 <= 4 and (total_tr % 100 < 12 or total_tr % 100 > 14)) else "sesji")
-	var sub_txt := "%s  •  Poz.%d  •  %s (%d %s)" % [str(rd.get("raceName", "")), hero_level, get_training_mastery_title(), total_tr, tr_word]
+	var tr_word := ("session" if total_tr == 1 else "sessions") if KiLang.is_en() else ("sesja" if total_tr == 1 else ("sesje" if (total_tr % 10 >= 2 and total_tr % 10 <= 4 and (total_tr % 100 < 12 or total_tr % 100 > 14)) else "sesji"))
+	var sub_txt := ("%s  •  Lv.%d  •  %s (%d %s)" if KiLang.is_en() else "%s  •  Poz.%d  •  %s (%d %s)") % [KiLang.tr_text(str(rd.get("raceName", ""))), hero_level, KiLang.tr_text(get_training_mastery_title()), total_tr, tr_word]
 	_draw_modal_header_plaque(c, f, mr, title_txt, sub_txt)
 
 	# Forged "← WSTECZ" back button at top-left
 	char_close_rect = Rect2(mr.position.x + 24.0, mr.position.y + 22.0, 196.0, 54.0)
 	_draw_forged_pill(c, char_close_rect, false)
-	var b_lbl := "← WSTECZ"
+	var b_lbl := "← BACK" if KiLang.is_en() else "← WSTECZ"
 	var b_lw := f.get_string_size(b_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	c.draw_string_outline(f, Vector2(char_close_rect.position.x + (char_close_rect.size.x - b_lw) * 0.5, char_close_rect.position.y + 34.0), b_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(0.02, 0.01, 0.01, 0.98))
 	c.draw_string(f, Vector2(char_close_rect.position.x + (char_close_rect.size.x - b_lw) * 0.5, char_close_rect.position.y + 34.0), b_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.94, 0.76))
@@ -3227,8 +3232,8 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 			c.draw_rect(up_r, Color(0.18, 0.10, 0.02, 0.96), true)
 			c.draw_rect(up_r, Color(1.0, 0.84, 0.28, 0.98), false, 1.5)
 			c.draw_string(f, up_r.position + Vector2(4.0, 16.5), up_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.94, 0.48))
-		var slot_hint := str(EQUIP_SLOT_NAMES[ei]) if ei < EQUIP_SLOT_NAMES.size() else "Slot"
-		var gname := str(sl.get("name", slot_hint)) if has_it else slot_hint
+		var slot_hint := KiLang.tr_text(str(EQUIP_SLOT_NAMES[ei]) if ei < EQUIP_SLOT_NAMES.size() else "Slot")
+		var gname := KiLang.tr_text(str(sl.get("name", slot_hint))) if has_it else slot_hint
 		if gname.length() > 15:
 			gname = gname.substr(0, 14) + "…"
 		var gnw := fb.get_string_size(gname, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
@@ -3244,11 +3249,11 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 	if not act_sets.is_empty() or trials_done > 0 or heritage_stage > 0:
 		var badge_parts: PackedStringArray = []
 		if heritage_stage > 0:
-			badge_parts.append("★ Dziedzictwo %d/6" % heritage_stage)
+			badge_parts.append(("★ Heritage %d/6" if KiLang.is_en() else "★ Dziedzictwo %d/6") % heritage_stage)
 		if trials_done > 0:
-			badge_parts.append("🥋 Próby Dojo %d/3" % trials_done)
+			badge_parts.append(("🥋 Dojo Trials %d/3" if KiLang.is_en() else "🥋 Próby Dojo %d/3") % trials_done)
 		for as_d: Dictionary in act_sets:
-			badge_parts.append("✦ Zestaw %s (%d cz.)" % [str(as_d["setId"]), int(as_d["count"])])
+			badge_parts.append(("✦ Set %s (%d pcs)" if KiLang.is_en() else "✦ Zestaw %s (%d cz.)") % [str(as_d["setId"]), int(as_d["count"])])
 		c.draw_string(fb, Vector2(lx + 16.0, paper_rect.position.y + paper_rect.size.y - 6.0), " • ".join(badge_parts), HORIZONTAL_ALIGNMENT_LEFT, int(lw - 32.0), 16, Color(0.46, 0.98, 0.78))
 
 	# Lower-Left Panel: BIG 2-Column Mobile-Readable Stats Ledger + [+] Buttons
@@ -3257,22 +3262,22 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 	var stats_rect := Rect2(lx, stats_y, lw, stats_h)
 	_draw_obsidian_plate(c, stats_rect, Color(0.84, 0.66, 0.35, 0.88))
 
-	var pts_tag := "  •  PKT: %d" % free_stat_points if free_stat_points > 0 else ""
-	c.draw_string(f, Vector2(lx + 18.0, stats_y + 30.0), "ATRYBUTY (POZ. %d)%s" % [hero_level, pts_tag], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.46, 0.98, 0.64) if free_stat_points > 0 else Color(1.0, 0.88, 0.54))
-	var ki_power_txt := "MOC KI: %d" % get_ki_power()
+	var pts_tag := (("  •  PTS: %d" if KiLang.is_en() else "  •  PKT: %d") % free_stat_points) if free_stat_points > 0 else ""
+	c.draw_string(f, Vector2(lx + 18.0, stats_y + 30.0), ("ATTRIBUTES (LV. %d)%s" if KiLang.is_en() else "ATRYBUTY (POZ. %d)%s") % [hero_level, pts_tag], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.46, 0.98, 0.64) if free_stat_points > 0 else Color(1.0, 0.88, 0.54))
+	var ki_power_txt := ("KI POWER: %d" if KiLang.is_en() else "MOC KI: %d") % get_ki_power()
 	var kpw := f.get_string_size(ki_power_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
 	c.draw_string(f, Vector2(lx + lw - 18.0 - kpw, stats_y + 30.0), ki_power_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.42, 0.96, 1.0))
 	c.draw_line(Vector2(lx + 18.0, stats_y + 42.0), Vector2(lx + lw - 18.0, stats_y + 42.0), Color(0.80, 0.62, 0.32, 0.50), 1.4, true)
 
 	var stats_rows: Array = [
-		["hud-hp.webp", "Życie (HP)", "%d" % int(round(hero_max_hp)), "hp"],
-		["hud-ki.webp", "Energia KI", "%d" % int(round(hero_max_ki)), "ki"],
-		["hud-fist.webp", "Atak", "%d" % get_total_attack(), "atk"],
-		["hud-shield.webp", "Obrona", "%d" % get_total_defense(), "def"],
-		["gear-boots.webp", "Szybkość", "%d j." % get_total_speed(), "spd"],
-		["emblem_slash.webp", "Kryt", "%.1f%%" % get_total_crit(), "crit"],
-		["emblem_crystal.webp", "Regen KI", "%.2f/s" % get_total_ki_regen(), ""],
-		["gear-coin.webp", "Złoto", "%d zł" % hero_gold, ""],
+		["hud-hp.webp", "Health (HP)" if KiLang.is_en() else "Życie (HP)", "%d" % int(round(hero_max_hp)), "hp"],
+		["hud-ki.webp", "KI Energy" if KiLang.is_en() else "Energia KI", "%d" % int(round(hero_max_ki)), "ki"],
+		["hud-fist.webp", "Attack" if KiLang.is_en() else "Atak", "%d" % get_total_attack(), "atk"],
+		["hud-shield.webp", "Defense" if KiLang.is_en() else "Obrona", "%d" % get_total_defense(), "def"],
+		["gear-boots.webp", "Speed" if KiLang.is_en() else "Szybkość", ("%d u." if KiLang.is_en() else "%d j.") % get_total_speed(), "spd"],
+		["emblem_slash.webp", "Crit" if KiLang.is_en() else "Kryt", "%.1f%%" % get_total_crit(), "crit"],
+		["emblem_crystal.webp", "KI Regen" if KiLang.is_en() else "Regen KI", "%.2f/s" % get_total_ki_regen(), ""],
+		["gear-coin.webp", "Gold" if KiLang.is_en() else "Złoto", ("%d g" if KiLang.is_en() else "%d zł") % hero_gold, ""],
 	]
 	stat_plus_hitboxes.clear()
 	var col_w := (lw - 42.0) * 0.5
@@ -3312,8 +3317,8 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 	for b_it: Dictionary in backpack_items:
 		if not b_it.is_empty():
 			used_slots += 1
-	c.draw_string(f, Vector2(rx + 20.0, ry + 31.0), "PLECAK (%d/%d)" % [used_slots, BACKPACK_SLOTS], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.88, 0.52))
-	var hint_s := "1× szczegóły  •  2× użyj / załóż"
+	c.draw_string(f, Vector2(rx + 20.0, ry + 31.0), ("BACKPACK (%d/%d)" if KiLang.is_en() else "PLECAK (%d/%d)") % [used_slots, BACKPACK_SLOTS], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.88, 0.52))
+	var hint_s := "1× details  •  2× use / equip" if KiLang.is_en() else "1× szczegóły  •  2× użyj / załóż"
 	var hw := fb.get_string_size(hint_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	c.draw_string(fb, Vector2(rx + rw_box - 20.0 - hw, ry + 30.0), hint_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.78, 0.88, 0.98))
 	c.draw_line(Vector2(rx + 20.0, ry + 42.0), Vector2(rx + rw_box - 20.0, ry + 42.0), Color(0.80, 0.62, 0.32, 0.50), 1.4, true)
@@ -3361,12 +3366,12 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 
 	var sel_item := _get_selected_char_item()
 	if sel_item.is_empty():
-		var empty_t := "SZCZEGÓŁY PRZEDMIOTU"
+		var empty_t := "ITEM DETAILS" if KiLang.is_en() else "SZCZEGÓŁY PRZEDMIOTU"
 		c.draw_string(f, Vector2(rx + 22.0, stats_y + 38.0), empty_t, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(1.0, 0.88, 0.52))
-		c.draw_string(fb, Vector2(rx + 22.0, stats_y + 84.0), "Dotknij dowolny przedmiot w plecaku lub na postaci,", HORIZONTAL_ALIGNMENT_LEFT, int(rw_box - 44.0), 19, Color(0.92, 0.90, 0.86))
-		c.draw_string(fb, Vector2(rx + 22.0, stats_y + 114.0), "aby zobaczyć jego dokładne statystyki i opis.", HORIZONTAL_ALIGNMENT_LEFT, int(rw_box - 44.0), 19, Color(0.92, 0.90, 0.86))
-		c.draw_string(fb, Vector2(rx + 22.0, stats_y + 158.0), "• 2× klik: natychmiastowe założenie lub użycie", HORIZONTAL_ALIGNMENT_LEFT, int(rw_box - 44.0), 18, Color(0.56, 0.98, 0.74))
-		c.draw_string(fb, Vector2(rx + 22.0, stats_y + 188.0), "• Lub użyj złotego przycisku akcji w rogu", HORIZONTAL_ALIGNMENT_LEFT, int(rw_box - 44.0), 18, Color(0.56, 0.98, 0.74))
+		c.draw_string(fb, Vector2(rx + 22.0, stats_y + 84.0), "Tap any item in your backpack or equipped slots" if KiLang.is_en() else "Dotknij dowolny przedmiot w plecaku lub na postaci,", HORIZONTAL_ALIGNMENT_LEFT, int(rw_box - 44.0), 19, Color(0.92, 0.90, 0.86))
+		c.draw_string(fb, Vector2(rx + 22.0, stats_y + 114.0), "to view its exact statistics and description." if KiLang.is_en() else "aby zobaczyć jego dokładne statystyki i opis.", HORIZONTAL_ALIGNMENT_LEFT, int(rw_box - 44.0), 19, Color(0.92, 0.90, 0.86))
+		c.draw_string(fb, Vector2(rx + 22.0, stats_y + 158.0), "• Double-tap: instant equip or use" if KiLang.is_en() else "• 2× klik: natychmiastowe założenie lub użycie", HORIZONTAL_ALIGNMENT_LEFT, int(rw_box - 44.0), 18, Color(0.56, 0.98, 0.74))
+		c.draw_string(fb, Vector2(rx + 22.0, stats_y + 188.0), "• Or use the golden action button in the corner" if KiLang.is_en() else "• Lub użyj złotego przycisku akcji w rogu", HORIZONTAL_ALIGNMENT_LEFT, int(rw_box - 44.0), 18, Color(0.56, 0.98, 0.74))
 	else:
 		var rcol_s: Color = sel_item.get("rarity", Color(0.95, 0.90, 0.76)) as Color
 		var ico_box := Rect2(rx + 20.0, stats_y + 18.0, 82.0, 82.0)
@@ -3378,19 +3383,19 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 
 		var tx_x := rx + 116.0
 		var tx_w := rw_box - 134.0
-		var nm_s := "%s  [Poz.%d]" % [str(sel_item.get("name", "Przedmiot")), int(sel_item.get("minLevel", 1))]
+		var nm_s := ("%s  [Lv.%d]" if KiLang.is_en() else "%s  [Poz.%d]") % [KiLang.tr_text(str(sel_item.get("name", "Item" if KiLang.is_en() else "Przedmiot"))), int(sel_item.get("minLevel", 1))]
 		c.draw_string(f, Vector2(tx_x, stats_y + 42.0), nm_s, HORIZONTAL_ALIGNMENT_LEFT, int(tx_w), 23, rcol_s)
 
 		var cat_s := str(sel_item.get("cat", ""))
 		var eq_slot_i := int(sel_item.get("slot", -1))
-		var type_tag := "Surowiec rzemieślniczy" if cat_s == "material" else (
-			("Ekwipunek · %s" % str(EQUIP_SLOT_NAMES[eq_slot_i])) if (eq_slot_i >= 0 and eq_slot_i < EQUIP_SLOT_NAMES.size()) else "Przedmiot użytkowy"
+		var type_tag := ("Crafting material" if KiLang.is_en() else "Surowiec rzemieślniczy") if cat_s == "material" else (
+			(("Equipment · %s" if KiLang.is_en() else "Ekwipunek · %s") % KiLang.tr_text(str(EQUIP_SLOT_NAMES[eq_slot_i]))) if (eq_slot_i >= 0 and eq_slot_i < EQUIP_SLOT_NAMES.size()) else ("Consumable" if KiLang.is_en() else "Przedmiot użytkowy")
 		)
 		if selected_char_source == "equip":
-			type_tag += "  •  ZAŁOŻONY"
+			type_tag += "  •  EQUIPPED" if KiLang.is_en() else "  •  ZAŁOŻONY"
 		var sell_v := int(sel_item.get("sellPrice", 0))
 		if sell_v > 0:
-			type_tag += "  •  %d zł" % sell_v
+			type_tag += ("  •  %d g" if KiLang.is_en() else "  •  %d zł") % sell_v
 		c.draw_string(fb, Vector2(tx_x, stats_y + 70.0), type_tag, HORIZONTAL_ALIGNMENT_LEFT, int(tx_w), 18, Color(0.88, 0.84, 0.74))
 
 		# Stat bonuses + comparison vs equipped item
@@ -3412,11 +3417,11 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 				stat_y += 26.0
 
 		# Description text (bottom-left of inspector, leaving space for big Action Button on bottom-right)
-		var desc_s := str(sel_item.get("desc", ""))
+		var desc_s := KiLang.tr_text(str(sel_item.get("desc", "")))
 		var btn_w := 220.0
 		var desc_max_w := rw_box - btn_w - 48.0
 		c.draw_multiline_string(fb, Vector2(rx + 20.0, stats_y + stats_h - 68.0), desc_s, HORIZONTAL_ALIGNMENT_LEFT, maxf(180.0, desc_max_w), 18, 2, Color(0.92, 0.90, 0.86))
-		var action_hint := "2× klik na ikonę lub przycisk obok"
+		var action_hint := "Double-tap icon or press button" if KiLang.is_en() else "2× klik na ikonę lub przycisk obok"
 		c.draw_string(fb, Vector2(rx + 20.0, stats_y + stats_h - 16.0), action_hint, HORIZONTAL_ALIGNMENT_LEFT, int(maxf(180.0, desc_max_w)), 16, Color(0.62, 0.94, 0.76))
 
 		# Explicit BIG Forged Gold Action Button on bottom-right of Inspector
@@ -3424,19 +3429,19 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 		if selected_char_source == "equip":
 			char_action_btn_rect = btn_rect
 			_draw_forged_pill(c, btn_rect, false)
-			var albl := "ZDEJMIJ"
+			var albl := "UNEQUIP" if KiLang.is_en() else "ZDEJMIJ"
 			var alw := f.get_string_size(albl, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
 			c.draw_string(f, Vector2(btn_rect.position.x + (btn_rect.size.x - alw) * 0.5, btn_rect.position.y + 36.0), albl, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(1.0, 0.94, 0.78))
 		elif selected_char_source == "backpack" and cat_s != "material":
 			char_action_btn_rect = btn_rect
 			_draw_forged_pill(c, btn_rect, true)
-			var albl := "ZAŁÓŻ" if eq_slot_i >= 0 else "UŻYJ"
+			var albl := ("EQUIP" if eq_slot_i >= 0 else "USE") if KiLang.is_en() else ("ZAŁÓŻ" if eq_slot_i >= 0 else "UŻYJ")
 			var alw := f.get_string_size(albl, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
 			c.draw_string(f, Vector2(btn_rect.position.x + (btn_rect.size.x - alw) * 0.5, btn_rect.position.y + 36.0), albl, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(1.0, 0.98, 0.86))
 		elif cat_s == "material":
 			c.draw_rect(btn_rect, Color(0.10, 0.09, 0.12, 0.88), true)
 			c.draw_rect(btn_rect, Color(0.56, 0.48, 0.34, 0.65), false, 1.6)
-			var mlbl := "KUŹNIA / SKLEP"
+			var mlbl := "SMITHY / SHOP" if KiLang.is_en() else "KUŹNIA / SKLEP"
 			var mlw := fb.get_string_size(mlbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 			c.draw_string(fb, Vector2(btn_rect.position.x + (btn_rect.size.x - mlw) * 0.5, btn_rect.position.y + 35.0), mlbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.88, 0.82, 0.68))
 

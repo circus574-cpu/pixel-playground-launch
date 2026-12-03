@@ -11,6 +11,7 @@ const GlobeViewScript := preload("res://scripts/globe_view.gd")
 const MapMathScript := preload("res://scripts/map_math.gd")
 const MapStyleScript := preload("res://scripts/map_style.gd")
 const ForgedUI := preload("res://scripts/forged_ui.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")
 
 var world: Node2D
 var atlas_tex: Texture2D
@@ -831,13 +832,14 @@ func _draw_continent_real_details(rid: String, mr: Rect2, f: Font, fb: Font, pla
 		placed_labels.append(cbox)
 		draw_rect(cbox, Color(0.04, 0.03, 0.05, 0.80), true)
 		draw_rect(cbox, Color(0.92, 0.74, 0.34, 0.78), false, 1.2)
-		draw_string_outline(f, Vector2(lx, ly), ctitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0.03, 0.02, 0.02, 0.96))
-		draw_string(f, Vector2(lx, ly), ctitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.92, 0.52))
+		var ctitle_tr := KiLang.tr_text(ctitle)
+		draw_string_outline(f, Vector2(lx, ly), ctitle_tr, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0.03, 0.02, 0.02, 0.96))
+		draw_string(f, Vector2(lx, ly), ctitle_tr, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.92, 0.52))
 
 	for twn: Dictionary in pending_towns:
 		var sp: Vector2 = twn["sp"]
 		var td: float = float(twn["d"])
-		var tname: String = str(twn["text"])
+		var tname: String = KiLang.tr_text(str(twn["text"]))
 		var tw := fb.get_string_size(tname, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		var lx := clampf(sp.x - tw * 0.5, safe_lbl.position.x + 2.0, safe_lbl.end.x - tw - 2.0)
 		var cand_ys := [sp.y - td * 0.64 - 4.0, sp.y + td * 0.64 + 14.0]
@@ -861,7 +863,7 @@ func _draw_continent_real_details(rid: String, mr: Rect2, f: Font, fb: Font, pla
 	for bld: Dictionary in pending_bldgs:
 		var sp: Vector2 = bld["sp"]
 		var sd: float = float(bld["d"])
-		var btitle: String = str(bld["text"])
+		var btitle: String = KiLang.tr_text(str(bld["text"]))
 		var tw := fb.get_string_size(btitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		var lx := clampf(sp.x - tw * 0.5, safe_lbl.position.x + 2.0, safe_lbl.end.x - tw - 2.0)
 		var ly := clampf(sp.y - sd * 0.60 - 2.0, safe_lbl.position.y + 14.0, safe_lbl.end.y - 4.0)
@@ -897,7 +899,7 @@ func _draw() -> void:
 
 	var mr := _map_rect()
 	var gm_tp_on: bool = world != null and world.can_use_gm() and bool(world.gm_map_teleport_mode)
-	var title_txt := "⚡ TELEPORT GM — DOTKNIJ PUNKT NA MAPIE (%.1f×)" % atlas_zoom if (mode == "atlas" and gm_tp_on) else ("GLOBUS PLANETY SUPERIOR" if mode == "globe" else ("MAPA ŚWIATA • %.1f× • STOLICA LUB ✦ SZLAK" % atlas_zoom if atlas_zoom >= 1.35 else "MAPA ŚWIATA SUPERIOR • %.1f×" % atlas_zoom))
+	var title_txt := (("⚡ GM TELEPORT — TAP POINT ON MAP (%.1f×)" if KiLang.is_en() else "⚡ TELEPORT GM — DOTKNIJ PUNKT NA MAPIE (%.1f×)") % atlas_zoom) if (mode == "atlas" and gm_tp_on) else (("PLANET SUPERIOR GLOBE" if KiLang.is_en() else "GLOBUS PLANETY SUPERIOR") if mode == "globe" else ((("WORLD MAP • %.1f× • CAPITAL OR ✦ WAYSTONE" if KiLang.is_en() else "MAPA ŚWIATA • %.1f× • STOLICA LUB ✦ SZLAK") % atlas_zoom) if atlas_zoom >= 1.35 else (("PLANET SUPERIOR WORLD MAP • %.1f×" if KiLang.is_en() else "MAPA ŚWIATA SUPERIOR • %.1f×") % atlas_zoom)))
 	var title_col := Color(0.40, 0.96, 1.0) if (mode == "atlas" and gm_tp_on) else Color(1.0, 0.90, 0.60)
 	var title_max_w := maxf(size.x - 758.0, 260.0)
 	draw_string_outline(f, Vector2(188.0, 42.0), title_txt, HORIZONTAL_ALIGNMENT_LEFT, int(title_max_w), 17, 5, Color(0.02, 0.02, 0.03, 0.95))
@@ -971,8 +973,8 @@ func _draw() -> void:
 				"discovered": true,
 			})
 
-			var fee_tag := "FREE" if fee <= 0 else ("%d zł" % fee)
-			var itag := "%s • Poz.%d–%d (%s)" % [str(isl.get("short_name", iid)), int(lb[0]), int(lb[1]), fee_tag]
+			var fee_tag := "FREE" if fee <= 0 else (("%d g" if KiLang.is_en() else "%d zł") % fee)
+			var itag := ("%s • Lv.%d–%d (%s)" if KiLang.is_en() else "%s • Poz.%d–%d (%s)") % [KiLang.tr_text(str(isl.get("short_name", iid))), int(lb[0]), int(lb[1]), fee_tag]
 			var tw := fb.get_string_size(itag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 			var lx := clampf(sp.x - tw * 0.5, safe_isl_lbl.position.x + 2.0, safe_isl_lbl.end.x - tw - 2.0)
 			var ly := clampf(sp.y + r_pin + 16.0, safe_isl_lbl.position.y + 14.0, safe_isl_lbl.end.y - 4.0)
@@ -1009,7 +1011,8 @@ func _draw() -> void:
 				if r_lbl is Dictionary:
 					var lp := _atlas_to_screen(Vector2(float(r_lbl.get("x", 1000.0)), float(r_lbl.get("y", 500.0))), mr)
 					if mr.has_point(lp):
-						var rname := str(reg.get("name", rid.capitalize())).to_upper() if is_cont else str(reg.get("name", rid.capitalize()))
+						var raw_rn := KiLang.tr_text(str(reg.get("name", rid.capitalize())))
+						var rname := raw_rn.to_upper() if is_cont else raw_rn
 						var fsize := 18 if is_cont else 13
 						var tcol := Color(1.0, 0.93, 0.62) if (is_active or is_hover) else (Color(0.98, 0.94, 0.84) if is_cont else Color(0.88, 0.92, 0.98))
 						var tw := f.get_string_size(rname, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
@@ -1028,22 +1031,24 @@ func _draw() -> void:
 			draw_arc(hp, hd * 0.64, 0.0, TAU, 24, Color(0.32, 0.98, 1.0, 0.95), 2.8, true)
 			_draw_pin("hero_" + race_land, hp, hd)
 			if atlas_zoom >= 2.2:
-				var tag_w := f.get_string_size("TY", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+				var you_lbl := "YOU" if KiLang.is_en() else "TY"
+				var tag_w := f.get_string_size(you_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 				var tag_box := Rect2(hp.x - tag_w * 0.5 - 6.0, hp.y + hd * 0.60, tag_w + 12.0, 18.0)
 				draw_rect(tag_box, Color(0.03, 0.06, 0.10, 0.88), true)
 				draw_rect(tag_box, Color(0.38, 0.96, 1.0, 0.92), false, 1.2)
-				draw_string(f, Vector2(hp.x - tag_w * 0.5, tag_box.position.y + 13.5), "TY", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.56, 0.98, 1.0))
+				draw_string(f, Vector2(hp.x - tag_w * 0.5, tag_box.position.y + 13.5), you_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.56, 0.98, 1.0))
 
 		# Compass rose (bottom-left inside map)
 		MapStyleScript.compass(self, Vector2(mr.position.x + 56.0, mr.end.y - 56.0), 30.0)
 
 		# Inline fast-travel status notice banner
 		if not atlas_notice.is_empty() and atlas_notice_t > 0.0:
-			var ntw := fb.get_string_size(atlas_notice, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			var n_tr := KiLang.tr_text(atlas_notice)
+			var ntw := fb.get_string_size(n_tr, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 			var nbox := Rect2(mr.position.x + (mr.size.x - ntw - 32.0) * 0.5, mr.position.y + 14.0, ntw + 32.0, 32.0)
 			draw_rect(nbox, Color(0.04, 0.05, 0.08, 0.92), true)
 			draw_rect(nbox, Color(0.38, 0.92, 1.0, 0.90), false, 1.6)
-			draw_string(fb, Vector2(nbox.position.x + 16.0, nbox.position.y + 21.0), atlas_notice, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.92, 0.98, 1.0))
+			draw_string(fb, Vector2(nbox.position.x + 16.0, nbox.position.y + 21.0), n_tr, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.92, 0.98, 1.0))
 
 	draw_rect(mr, Color(0.84, 0.66, 0.36, 0.85), false, 2.2)
 
@@ -1057,39 +1062,39 @@ func _draw() -> void:
 		var im: Dictionary = islands_meta[inspect_id]
 		var lb: Array = im.get("level_band", [5, 8])
 		var fee_v: int = int(world.sea_voyage_fee_for(inspect_id)) if (world != null and world.has_method("sea_voyage_fee_for")) else int(im.get("voyage_cost", 10))
-		var fee_s := "ZA DARMO (1. rejs)" if fee_v <= 0 else ("%d zł (powrót darmowy)" % fee_v)
-		draw_string(f, bar.position + Vector2(18, 26), "⚓ %s  •  Wyspa Archipelagu (Poz.%d–%d)  •  Rejs: %s" % [
-			str(im.get("name", inspect_id)), int(lb[0]), int(lb[1]), fee_s
+		var fee_s := ("FREE (1st voyage)" if fee_v <= 0 else "%d g (free return)" % fee_v) if KiLang.is_en() else ("ZA DARMO (1. rejs)" if fee_v <= 0 else "%d zł (powrót darmowy)" % fee_v)
+		draw_string(f, bar.position + Vector2(18, 26), ("⚓ %s  •  Archipelago Island (Lv.%d–%d)  •  Voyage: %s" if KiLang.is_en() else "⚓ %s  •  Wyspa Archipelagu (Poz.%d–%d)  •  Rejs: %s") % [
+			KiLang.tr_text(str(im.get("name", inspect_id))), int(lb[0]), int(lb[1]), fee_s
 		], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.48, 0.98, 1.0))
-		draw_string(fb, bar.position + Vector2(18, 48), str(im.get("lore", "")), HORIZONTAL_ALIGNMENT_LEFT, int(bar.size.x - 36.0), 13, Color(0.90, 0.94, 0.96))
+		draw_string(fb, bar.position + Vector2(18, 48), KiLang.tr_text(str(im.get("lore", ""))), HORIZONTAL_ALIGNMENT_LEFT, int(bar.size.x - 36.0), 13, Color(0.90, 0.94, 0.96))
 	else:
 		var meta: Dictionary = CONTINENT_META.get(inspect_id, CONTINENT_META["pyra"])
-		draw_string(f, bar.position + Vector2(18, 26), "%s  •  Lud: %s  •  Stolica: %s" % [
-			str(meta.name), str(meta.race), str(meta.capital)
+		draw_string(f, bar.position + Vector2(18, 26), ("%s  •  People: %s  •  Capital: %s" if KiLang.is_en() else "%s  •  Lud: %s  •  Stolica: %s") % [
+			KiLang.tr_text(str(meta.name)), KiLang.tr_text(str(meta.race)), KiLang.tr_text(str(meta.capital))
 		], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.90, 0.62))
-		draw_string(fb, bar.position + Vector2(18, 48), str(meta.lore), HORIZONTAL_ALIGNMENT_LEFT, int(bar.size.x - 36.0), 13, Color(0.90, 0.88, 0.84))
+		draw_string(fb, bar.position + Vector2(18, 48), KiLang.tr_text(str(meta.lore)), HORIZONTAL_ALIGNMENT_LEFT, int(bar.size.x - 36.0), 13, Color(0.90, 0.88, 0.84))
 
 	# Painted Medallion Legend Row
 	var ly := bar.position.y + 74.0
 	var lx := bar.position.x + 26.0
 	_draw_pin("capital", Vector2(lx, ly - 3.0), 22.0)
-	draw_string(fb, Vector2(lx + 16.0, ly + 2.0), "Stolica (TP)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.90, 0.56))
+	draw_string(fb, Vector2(lx + 16.0, ly + 2.0), "Capital (TP)" if KiLang.is_en() else "Stolica (TP)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.90, 0.56))
 	lx += 112.0
 	var ldia := PackedVector2Array([Vector2(lx, ly - 10.0), Vector2(lx + 7.0, ly - 3.0), Vector2(lx, ly + 4.0), Vector2(lx - 7.0, ly - 3.0)])
 	draw_colored_polygon(ldia, Color(0.24, 0.94, 1.0, 0.96))
-	draw_string(fb, Vector2(lx + 14.0, ly + 2.0), "Szlak (TP)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.64, 0.96, 1.0))
-	lx += 96.0
+	draw_string(fb, Vector2(lx + 14.0, ly + 2.0), "Waystone (TP)" if KiLang.is_en() else "Szlak (TP)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.64, 0.96, 1.0))
+	lx += 108.0 if KiLang.is_en() else 96.0
 	draw_circle(Vector2(lx, ly - 3.0), 7.5, Color(0.04, 0.16, 0.24, 0.96))
 	draw_arc(Vector2(lx, ly - 3.0), 7.5, 0.0, TAU, 16, Color(0.32, 0.96, 1.0, 0.96), 2.0, true)
-	draw_string(fb, Vector2(lx + 14.0, ly + 2.0), "⚓ Wyspy Archipelagu (Rejs)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.56, 0.98, 1.0))
+	draw_string(fb, Vector2(lx + 14.0, ly + 2.0), "⚓ Archipelago Islands (Sail)" if KiLang.is_en() else "⚓ Wyspy Archipelagu (Rejs)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.56, 0.98, 1.0))
 	lx += 206.0
 	_draw_pin("smithy", Vector2(lx, ly - 3.0), 20.0)
-	draw_string(fb, Vector2(lx + 15.0, ly + 2.0), "Budynki", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.88, 0.94, 0.86))
+	draw_string(fb, Vector2(lx + 15.0, ly + 2.0), "Buildings" if KiLang.is_en() else "Budynki", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.88, 0.94, 0.86))
 	lx += 88.0
 	draw_arc(Vector2(lx, ly - 3.0), 7.0, 0.0, TAU, 16, Color(1.0, 0.36, 0.30, 0.92), 2.0, true)
-	draw_string(fb, Vector2(lx + 14.0, ly + 2.0), "Potwory", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.72, 0.66))
+	draw_string(fb, Vector2(lx + 14.0, ly + 2.0), "Monsters" if KiLang.is_en() else "Potwory", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.72, 0.66))
 	lx += 96.0
 	draw_line(Vector2(lx - 6.0, ly - 3.0), Vector2(lx + 14.0, ly - 3.0), Color(0.96, 0.86, 0.60, 0.95), 3.0, true)
-	draw_string(fb, Vector2(lx + 20.0, ly + 2.0), "Drogi (+10% SPD)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.94, 0.88, 0.74))
+	draw_string(fb, Vector2(lx + 20.0, ly + 2.0), "Roads (+10% SPD)" if KiLang.is_en() else "Drogi (+10% SPD)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.94, 0.88, 0.74))
 	lx += 136.0
-	draw_string(fb, Vector2(lx, ly + 2.0), "|  + / − przybliż  •  ◎ Bohater", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.76, 0.88, 0.98))
+	draw_string(fb, Vector2(lx, ly + 2.0), "|  + / − zoom  •  ◎ Hero" if KiLang.is_en() else "|  + / − przybliż  •  ◎ Bohater", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.76, 0.88, 0.98))

@@ -30,4 +30,32 @@ Gałąź robocza: `feat/anime-landing-en-and-admin-godview-20261203` (do odbioru
 
 - Uzupełnienie zaślepek `[...]` w `/regulamin` i `/prywatnosc` po podaniu danych kontaktowych przez właściciela.
 - Przełączenie `KI_INDEXING=allow` na produkcji w momencie oficjalnego otwarcia dla wyszukiwarek.
-- Ewentualne dodanie pełnego słownika `PL / EN` wewnątrz klienta Android (Godot 4) w kolejnym etapie.
+
+---
+
+## 2. Pełna wersja angielska (`PL / EN`) w grze Android (Godot 4) — host startowy + świat izometryczny
+
+Gałąź robocza: `feat/android-godot-en-full-i18n-20261203` (utworzona z `main` po scaleniu PR #193 `84890493`; gotowa do przeglądu/PR i wdrożenia OTA po akceptacji właściciela).
+
+### Zakres zmian
+
+1. **Silnik lokalizacji `KiLang` (`ports/godot-isometric-world/scripts/ki_lang.gd`, zsynchronizowany z `ports/godot-pyra/scripts/ki_lang.gd`):**
+   - Trwały zapis wyboru języka w `user://lang.json` oraz nadpisanie z linii poleceń (`--lang=en` / `--lang=pl`) na potrzeby testów automatycznych i QA.
+   - Wbudowany słownik bazowy (`CORE_EXACT` / `CORE_PHRASES`) zapewniający pełne tłumaczenie ekranu tytułowego, bramy logowania, wyboru postaci i wyboru pochodzenia zanim jeszcze zamontują się paczki OTA, połączony z pełnym słownikiem świata `data/i18n_en.json`.
+   - Dwukierunkowe przełączanie w locie (`PL ↔ EN`) z przywracaniem oryginalnych etykiet przez metadane `_ki_pl_*` / `_ki_en_*` oraz reużywalna pigułka przełącznika `PL | EN` (`KiLang.make_toggle_pill()`).
+   - Dodanie `scripts/ki_lang.gd` do `HOST_SCRIPTS` w `scripts/godot/build_preview_update.py`, dzięki czemu pełna lokalizacja trafi do graczy Androida bezpośrednio przez paczkę OTA `core-c101` bez konieczności przeinstalowywania APK.
+
+2. **Deterministyczny generator słownika (`scripts/godot/build_i18n_en.py` → `ports/godot-isometric-world/data/i18n_en.json`, 94 KB, `exact=815`, `phrases=654`):**
+   - Kompletne tłumaczenia: 8 bossów (imiona, tytuły, areny), 41 potworów, 4×29=116 węzłów talentów + 12 gałęzi + typy węzłów i opisy startowe, 83 budynki/osady/labirynty ze wszystkich 4 kontynentów, 72 role NPC, 14 wydarzeń świata, 6 Wysp Archipelagu (nazwy + opisy lore), 4 kontynenty (stolice + lore), sloty ekwipunku, rangi mistrzostwa, wnętrza (Sklep, Kuźnia, Bank, Arena, Karczma), Dziennik Zadań, czat/drużyna/gildia oraz Panel GM.
+
+3. **Integracja w ekranach hosta i świata gry:**
+   - Przełącznik `PL | EN` dodany na ekranie tytułowym (`title_screen.gd`), bramie logowania (`gate_screen.gd`, z poprawką dopasowania szerokości karty przy 3 przyciskach), wyborze postaci (`character_select.gd`) i wyborze pochodzenia (`race_screen.gd`), pełne tłumaczenie `service_screen.gd`.
+   - Dedykowana sekcja **`JĘZYK GRY / LANGUAGE` (`[ 🇵🇱 POLSKI ] [ 🇬🇧 ENGLISH ]`)** w Menu Gry (`game_menu.gd` → zakładka `GRA / GAME`) z natychmiastowym odświeżeniem całego świata (`world.apply_language()`).
+   - Pełne tłumaczenie napisów rysowanych bezpośrednio na płótnie (`draw_string`) w `rpg_hud.gd` (portret, zasoby, pasek bossa, ramka celu, tracker zadań, edytor HUD, Karta Postaci i Ekwipunku, Konstelacja Umiejętności) oraz `atlas_overlay.gd` (Atlas 2D, Globus 3D, wyspy, lore i legenda).
+
+### Wyniki kontroli
+
+- Godot 4.6.3 (`--headless --check-only`) na wszystkich 11 zmienionych skryptach (`ports/godot-pyra` + `ports/godot-isometric-world`): PASS (0 błędów składni).
+- Wizualne QA w prawdziwym Godot 4.6.3 (`xvfb-run`, OpenGL3, `1600×720`, `--lang=en`): 9 zrzutów zweryfikowanych wizualnie (Title, Login Gate, Race Select, World HUD, Game Menu, Character Sheet, Skill Constellation, World Atlas 2D, Quest Journal) + potwierdzony test dwukierunkowego przełączania `PL ↔ EN` (`⚔ GRA` ↔ `⚔ GAME`).
+- `python3 scripts/docs/check_documentation.py`: PASS.
+

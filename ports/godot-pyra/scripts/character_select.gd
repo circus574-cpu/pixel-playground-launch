@@ -7,6 +7,7 @@ extends Control
 ## - Consistent "← WSTECZ" header navigation + Android display safe-area padding + server-backed deletion.
 
 const Look := preload("res://scripts/look.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")
 
 const FORGED_BASE := "res://service_preview/pyra/assets/ui/forged/"
 const ICON_BASE := "res://service_preview/pyra/assets/ui/icons/"
@@ -374,6 +375,7 @@ func _ready() -> void:
 	subtitle.add_theme_color_override("font_color", Color("dfd2b8"))
 	title_box.add_child(subtitle)
 	bar.add_child(title_box)
+	bar.add_child(KiLang.make_toggle_pill(func() -> void: KiLang.apply_tree(self)))
 
 	# Main Split: Left Vertical Column List (42%) + Right Slide-Out Stats Inspector (58%)
 	var split := HBoxContainer.new()
@@ -866,6 +868,7 @@ func select(id: String, animate: bool = true) -> void:
 		inspector_tween.tween_property(inspector_panel, "modulate:a", 1.0, 0.20)
 		inspector_tween.tween_property(inspector_panel, "offset_left", 0.0, 0.22)
 		inspector_tween.tween_property(inspector_panel, "offset_right", 0.0, 0.22)
+	KiLang.apply_tree(self)
 
 func on_delete() -> void:
 	if selected == "":
@@ -874,6 +877,7 @@ func on_delete() -> void:
 		_play_ui_sfx("click")
 		armed_delete = true
 		delete_button.text = "NA PEWNO? USUŃ"
+		KiLang.apply_tree(self)
 		return
 	_play_ui_sfx("cancel")
 	armed_delete = false
