@@ -22,6 +22,8 @@ def prepare(source: Path, project: Path, *, citadel: bool = False, gemini: bool 
             raise ValueError(f"Missing Gemini asset target: {rel}")
         if not path.is_file() or any(p.startswith(".") for p in rel.parts):
             continue
+        if gemini and str(rel) == "scripts/ki_lang.gd":
+            continue
         if rel.parts[0] == "tests" or rel.name == "project.godot" or path.suffix in (".uid", ".import"):
             continue
         if citadel:
@@ -39,6 +41,7 @@ def prepare(source: Path, project: Path, *, citadel: bool = False, gemini: bool 
         if path.suffix in (".gd", ".gdshader", ".tscn", ".json"):
             text = data.decode().replace("res://", PREFIX)
             if gemini:
+                text = text.replace(f'preload("{PREFIX}scripts/ki_lang.gd")', 'preload("res://scripts/ki_lang.gd")')
                 text = text.replace("class_name MapMath\n", "").replace("class_name MapStyle\n", "").replace("class_name IsoWorldActor\n", "")
                 if str(rel) == "scripts/world.gd":
                     text = text.split("\nfunc snap(", 1)[0]
