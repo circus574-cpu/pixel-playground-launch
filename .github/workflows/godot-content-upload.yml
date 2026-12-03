@@ -121,20 +121,9 @@ jobs:
           du -sh "$HOME/ki-legends-aruba-staging"/* 2>/dev/null || true
           docker system df || true
           rm -rf "$HOME/ki-legends-aruba-staging/godot-content-incoming"/* || true
-          # Prune old source release staging dirs in $HOME/ki-legends-aruba-staging/releases (keep 2 newest)
-          if [ -d "$HOME/ki-legends-aruba-staging/releases" ]; then
-            KEEP_SRC="$(ls -1t "$HOME/ki-legends-aruba-staging/releases" | head -n 2)"
-            for sd in "$HOME/ki-legends-aruba-staging/releases"/*; do
-              [ -e "$sd" ] || continue
-              sb="$(basename "$sd")"
-              if echo "$KEEP_SRC" | grep -Fxq "$sb"; then
-                echo "KEEP_SRC_RELEASE: $sb"
-              else
-                echo "PRUNE_SRC_RELEASE: $sb"
-                rm -rf "$sd"
-              fi
-            done
-          fi
+          # Source staging folders are only used during deploy scripts, never at runtime (frees ~3.1 GB)
+          rm -rf "$HOME/ki-legends-aruba-staging/releases"/* || true
+          docker ps -s --format "{{.Names}}\t{{.Size}}" | sort -k2 -h | tail -n 10 || true
           docker container prune -f || true
           docker image prune -af || true
           docker builder prune -af || true
