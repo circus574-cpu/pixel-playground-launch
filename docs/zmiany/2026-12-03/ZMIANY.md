@@ -59,3 +59,31 @@ Gałąź robocza: `feat/android-godot-en-full-i18n-20261203` (utworzona z `main`
 - Wizualne QA w prawdziwym Godot 4.6.3 (`xvfb-run`, OpenGL3, `1600×720`, `--lang=en`): 9 zrzutów zweryfikowanych wizualnie (Title, Login Gate, Race Select, World HUD, Game Menu, Character Sheet, Skill Constellation, World Atlas 2D, Quest Journal) + potwierdzony test dwukierunkowego przełączania `PL ↔ EN` (`⚔ GRA` ↔ `⚔ GAME`).
 - `python3 scripts/docs/check_documentation.py`: PASS.
 
+---
+
+## 3. Krytyczna naprawa czarnego ekranu w Androidzie (`service_screen.gd`) oraz przebudowa kamery `Zobacz Live` na prawdziwy widok izometryczny świata Godot
+
+Gałąź robocza: `feat/android-godot-en-full-i18n-20261203` (gotowa do scalenia i publikacji OTA `1.14.43` po akceptacji właściciela).
+
+### Zakres zmian
+
+1. **Krytyczna naprawa montowania 8 paczek `world-*` w release APK (`ports/godot-pyra/scripts/service_screen.gd`):**
+   - **Przyczyna czarnego świata na telefonie:** workflow `.github/workflows/godot-android-apk.yml` pakuje do release APK 132-bajtowy legacy plik `res://service_preview/pyra/data/height.r32`. Warunek szybkiej ścieżki w `_ensure_world_packs()` sprawdzał `or FileAccess.file_exists("res://service_preview/pyra/data/height.r32")`, przez co każdy release APK po pobraniu `core-c101` pomijał pobieranie i montowanie wszystkich 8 modularnych paczek `world-*` (`world-actors-a/b/c`, `world-objects`, `world-monsters`, `world-regions`, `world-audio`, `world-interiors`) — skutkowało to 4 pustymi czarnymi ramkami na ekranie wyboru rasy oraz czarną pustką zamiast terenu i minimapy w grze.
+   - **Naprawa:** `_ensure_world_packs()` rozróżnia modularny świat wielokontynentalny (`is_modular_world := FileAccess.file_exists("res://service_preview/pyra/scripts/rpg_hud.gd")`) od starego testu CI (`ports/godot-isometric-pyra`). Szybka ścieżka akceptuje wyłącznie obecność prawdziwych zasobów modularnych (`regions/pyra/height.r32`, `regions/nexus/height.r32`, `hero3d/pyra-hero3d-idle.webp`, `hero3d/nexus-hero3d-idle.webp`), a w razie braku manifestu pokazuje ekran ponowienia zamiast wpuszczać gracza w czarny świat.
+   - **Bez przeinstalowywania APK:** `service_screen.gd` jest dostarczany przez paczkę `core-c101` (`HOST_SCRIPTS`), więc naprawa zadziała automatycznie przez OTA `1.14.43` na istniejącym APK `1.14`.
+
+2. **Prawdziwa izometryczna kamera świata `Zobacz Live` w `/admin` → `Świat Superior` (`scripts/godot/build_admin_godview_assets.py`, `public/game/admin/godview/*.webp`, `src/components/admin/AdminGodotLiveViewport.tsx`):**
+   - Wyeksportowano 56 zoptymalizowanych sprajtów WebP (984 KB łącznie) bezpośrednio z zasobów Godota (`ports/godot-isometric-world/assets/`): bezszwowe podłoża 4 kontynentów, drogi, 5 typów malowanych budynków na kontynent (Cytadela, Kuźnia, Sklep, Arena, Dom), drzewa, skały, latarnie, NPC, potwory (pojedyncze klatki z `monsters.json`) oraz 4 rasy bohaterów 3D (idle + forma KI).
+   - Zastąpiono poprzedni podgląd radarowy (siatka + kropki + celownik) prawdziwą izometryczną kamerą 2:1 (Y-sortowanie głębi, kafelkowany teren Godota, kamienne drogi, kręgi aren bossów, malowane budynki stolicy, pełne sprajty bossów, patrolujące stada potworów, NPC, płynnie interpolowane 60 FPS sprajty 3D graczy z aurą KI / lotem GM oraz paskami HP/KI, cząsteczki pogodowe kontynentu i winieta kamery — bez celownika ani kropek).
+
+### Wyniki kontroli
+
+- Godot 4.6.3 (`--headless --check-only`) na `ports/godot-pyra/scripts/service_screen.gd` + regresyjna weryfikacja warunku `is_modular_world`: PASS.
+- `npm run typecheck` (wszystkie 3 tsconfigi): PASS.
+- `npx eslint src/components/admin/AdminGodotLiveViewport.tsx`: PASS (0 błędów, 0 ostrzeżeń).
+- `npx vitest run src/test/admin-superior-live.test.tsx src/test/landing.test.tsx src/server/world/androidOverview.test.ts`: PASS (9/9 testów).
+- `npm run build`: PASS.
+- Wizualne QA kamery izometrycznej `Zobacz Live` (Playwright Firefox): zrzuty areny bossa (`Pyrrhax` + gracze `KamilGM`/`Sora` + potwory) i stolicy (`Twierdza Popiołu` + budynki + NPC + bohater `Vihj`) zweryfikowane.
+- `python3 scripts/docs/check_documentation.py`: PASS.
+
+

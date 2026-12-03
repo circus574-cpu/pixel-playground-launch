@@ -611,8 +611,21 @@ func _mount_world_pack(id: String, path: String) -> bool:
 func _ensure_world_packs() -> bool:
 	if _world_packs_ready:
 		return true
-	# Fast path: monolithic core-c101, desktop embedded, or legacy service-preview fixture already carries world assets.
-	if (FileAccess.file_exists("res://service_preview/pyra/regions/pyra/height.r32") and FileAccess.file_exists("res://service_preview/pyra/assets/actors/hero-legend-walk-v3-idle-0.webp")) or FileAccess.file_exists("res://service_preview/pyra/data/height.r32"):
+	# Distinguish the modular multi-continent world (core-c101, which ships rpg_hud.gd) from the legacy
+	# single-zone CI fixture (ports/godot-isometric-pyra, which only has data/height.r32 and no rpg_hud.gd).
+	# Release APKs bundle the legacy 132-byte data/height.r32 underneath core-c101, so checking data/height.r32
+	# unconditionally caused Android clients to skip downloading/mounting all 8 modular world-* packs!
+	var is_modular_world := FileAccess.file_exists("res://service_preview/pyra/scripts/rpg_hud.gd")
+	var has_modular_assets := (
+		FileAccess.file_exists("res://service_preview/pyra/regions/pyra/height.r32")
+		and FileAccess.file_exists("res://service_preview/pyra/regions/nexus/height.r32")
+		and FileAccess.file_exists("res://service_preview/pyra/assets/actors/hero3d/pyra-hero3d-idle.webp")
+		and FileAccess.file_exists("res://service_preview/pyra/assets/actors/hero3d/nexus-hero3d-idle.webp")
+	)
+	if has_modular_assets:
+		_world_packs_ready = true
+		return true
+	if not is_modular_world and FileAccess.file_exists("res://service_preview/pyra/data/height.r32"):
 		_world_packs_ready = true
 		return true
 	_downloading_packs = true
@@ -639,8 +652,19 @@ func _ensure_world_packs() -> bool:
 	var world_ids: Array = world_ids_v if world_ids_v is Array else []
 	if world_ids.is_empty():
 		_downloading_packs = false
-		_world_packs_ready = true
-		return true
+		if not is_modular_world:
+			_world_packs_ready = true
+			return true
+		caption.text = KiLang.tr_text("Nie udało się pobrać listy zasobów świata z serwera. Sprawdź połączenie i spróbuj ponownie.")
+		for child in page.get_children():
+			if child is Button: child.queue_free()
+		button("SPRÓBUJ PONOWNIE", func():
+			user_backed_out = false
+			open_world(full_mode)
+		, "gold")
+		button("ZAMKNIJ GRĘ", func(): picked.emit("quit"), "crimson")
+		page_card.show()
+		return false
 
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(WORLD_PACK_DIR))
 	var ok_index := _read_pack_index()
