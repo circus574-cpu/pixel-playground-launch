@@ -172,6 +172,8 @@ func _silence_external_music() -> void:
 
 func _start_menu_music() -> void:
 	_silence_external_music()
+	if AudioServer.get_driver_name() == "Dummy":
+		return
 	var prefs := _read_audio_prefs()
 	var mv := float(prefs["music"])
 	if mv <= 0.01:
@@ -204,6 +206,8 @@ var _ui_sfx := AudioStreamPlayer.new()
 var _ui_sfx_cache: Dictionary = {}
 
 func _play_ui_sfx(kind: String = "click") -> void:
+	if AudioServer.get_driver_name() == "Dummy":
+		return
 	var prefs := _read_audio_prefs()
 	var sv := float(prefs.get("sfx", 0.80))
 	if sv <= 0.01:
@@ -236,11 +240,22 @@ func _play_ui_sfx(kind: String = "click") -> void:
 	_ui_sfx.volume_db = linear_to_db(maxf(sv * 0.88, 0.0001))
 	_ui_sfx.play()
 
+func _exit_tree() -> void:
+	if is_instance_valid(menu_music):
+		menu_music.stop()
+		menu_music.stream = null
+	if is_instance_valid(_ui_sfx):
+		_ui_sfx.stop()
+		_ui_sfx.stream = null
+	_ui_sfx_cache.clear()
+	_tex_cache.clear()
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(menu_music)
 	add_child(_ui_sfx)
+	add_child(autosave)
 	_start_menu_music.call_deferred()
 
 	var back := ColorRect.new()
@@ -1353,8 +1368,9 @@ func spawn_world(full: bool) -> void:
 	if full and char_id != "":
 		autosave.wait_time = 20.0
 		if autosave.get_parent() == null:
-			autosave.timeout.connect(save_progress)
 			add_child(autosave)
+		if not autosave.timeout.is_connected(save_progress):
+			autosave.timeout.connect(save_progress)
 		autosave.start()
 	viewport.add_child(world)
 	if not full:

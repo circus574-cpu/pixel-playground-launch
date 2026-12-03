@@ -473,6 +473,8 @@ func _load_tex(path: String) -> Texture2D:
 	return null
 
 func _play_sfx(rel_path: String) -> void:
+	if AudioServer.get_driver_name() == "Dummy":
+		return
 	var candidates := [
 		"res://service_preview/pyra/assets/hero_sfx/" + rel_path,
 		"res://service_preview/pyra/assets/audio_hot/" + rel_path,

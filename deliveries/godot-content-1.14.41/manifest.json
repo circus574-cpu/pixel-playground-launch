@@ -2,7 +2,7 @@
   "format": "ki-godot-content-1",
   "version": "1.14.41",
   "engine": "4.6.3",
-  "createdAt": "2026-12-03T03:22:49+00:00",
+  "createdAt": "2026-12-03T03:31:49+00:00",
   "packs": {
     "heroes": {
       "file": "heroes-d400681fd3df.pck",
@@ -179,9 +179,9 @@
       "files": 137
     },
     "core-c101": {
-      "file": "core-c101-2f2f198d8d95.pck",
-      "bytes": 22782916,
-      "sha256": "2f2f198d8d9555194405b1077144ecef044b40a58ead5122e4beaa4f40717f3a",
+      "file": "core-c101-b784a62d1f9e.pck",
+      "bytes": 22783524,
+      "sha256": "b784a62d1f9e9527b9682c75b6fadf657ef24b0e06a322da7cfd98099921569d",
       "files": 622
     },
     "world-actors-a": {

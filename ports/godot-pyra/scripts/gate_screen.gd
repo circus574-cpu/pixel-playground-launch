@@ -36,6 +36,8 @@ var _ui_sfx := AudioStreamPlayer.new()
 var _ui_sfx_cache: Dictionary = {}
 
 func _play_ui_sfx(kind: String = "click") -> void:
+	if AudioServer.get_driver_name() == "Dummy":
+		return
 	var sv := 0.80
 	if FileAccess.file_exists("user://audio.json"):
 		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://audio.json"))
