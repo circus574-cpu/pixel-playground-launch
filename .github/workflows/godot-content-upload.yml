@@ -112,8 +112,36 @@ jobs:
           trap 'rm -f "$key_file"' EXIT
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
           ssh_opts=(-i "$key_file" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/coolify_known_hosts")
+          ssh "${ssh_opts[@]}" codex@85.235.150.189 "bash -s -- '$VERSION' '$EXPECTED_ACTIVE'" <<'CLEANUP'
+          set -euo pipefail
+          NEW_VER="$1"; KEEP_ACTIVE="$2"
+          APP=app-xh4qbckykxsq1iofxdoe5t3h
+          echo "=== Disk BEFORE cleanup ==="
+          df -h /
+          rm -rf "$HOME/ki-legends-aruba-staging/godot-content-incoming"/* || true
+          docker image prune -af || true
+          docker builder prune -af || true
+          # Keep the active release, the incoming release, and the 2 most recent existing releases in /data/godot-content/releases
+          docker exec -u root "$APP" sh -eu -c '
+            NEW_V="$1"; ACT_V="$2"; RDIR="/data/godot-content/releases"
+            [ -d "$RDIR" ] || exit 0
+            KEEP="$(ls -1t "$RDIR" | head -n 2)"
+            for d in "$RDIR"/*; do
+              [ -d "$d" ] || continue
+              b="$(basename "$d")"
+              if [ "$b" = "$NEW_V" ] || [ "$b" = "$ACT_V" ] || echo "$KEEP" | grep -Fxq "$b"; then
+                echo "KEEP_RELEASE: $b"
+              else
+                echo "PRUNE_RELEASE: $b"
+                rm -rf "$d"
+              fi
+            done
+          ' sh "$NEW_VER" "$KEEP_ACTIVE"
+          echo "=== Disk AFTER cleanup ==="
+          df -h /
+          CLEANUP
           tar -C "deliveries/godot-content-$VERSION" -cf - . | ssh "${ssh_opts[@]}" codex@85.235.150.189 \
-            "set -e; base=\"\$HOME/ki-legends-aruba-staging/godot-content-incoming\"; mkdir -p \"\$base\"; find \"\$base\" -mindepth 1 -maxdepth 1 -exec rm -rf {} +; df -h / | tail -n 1; d=\"\$base/$VERSION\"; mkdir -p \"\$d\"; tar -xf - -C \"\$d\"; ls \"\$d\" | wc -l"
+            "set -e; base=\"\$HOME/ki-legends-aruba-staging/godot-content-incoming\"; mkdir -p \"\$base\"; d=\"\$base/$VERSION\"; rm -rf \"\$d\"; mkdir -p \"\$d\"; tar -xf - -C \"\$d\"; ls \"\$d\" | wc -l"
       - name: Put the release on the content volume, register it and (optionally) activate it
         if: ${{ inputs.publish }}
         env:
