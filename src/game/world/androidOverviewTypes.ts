@@ -87,3 +87,50 @@ export type AndroidAtlasSnapshot = {
   index: AndroidAtlasIndex;
   regions: Record<string, AndroidAtlasRegion>;
 };
+
+export type LiveWorldActor = {
+  id: string;
+  account: string;
+  nick: string;
+  name: string;
+  race: string;
+  level: number;
+  land: string;
+  x: number;
+  z: number;
+  facing: number;
+  pose: string;
+  transformed: boolean;
+  isStaff: boolean;
+  gmForm: boolean;
+  gmFly: boolean;
+  gmBoost: boolean;
+  visible: boolean;
+  guildTag: string | null;
+  partyId: string | null;
+  hp: number;
+  maxHp: number;
+  ki: number;
+  maxKi: number;
+  power: number;
+  lastPosAgeMs: number;
+};
+
+export type LiveWorldFeedItem = {
+  id: number;
+  at: number;
+  kind: "join" | "leave" | "land" | "chat" | "system";
+  land: string;
+  actor: string;
+  text: string;
+  x?: number;
+  z?: number;
+};
+
+export type LiveWorldSnapshot = {
+  serverTime: string;
+  count: number;
+  byLand: Record<string, number>;
+  players: LiveWorldActor[];
+  feed: LiveWorldFeedItem[];
+};

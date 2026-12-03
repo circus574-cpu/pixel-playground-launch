@@ -1,247 +1,1119 @@
-/* Home page for visitors and the legal pages: the game's dark parchment frame, readable on a phone. */
+@font-face {
+  font-family: "KiDisplay";
+  src: url("/game/fonts/cinzel-latin-ext-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KiDisplay";
+  src: url("/game/fonts/cinzel-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KiQuote";
+  src: url("/game/fonts/alegreya-latin-ext-600-italic.woff2") format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KiQuote";
+  src: url("/game/fonts/alegreya-latin-600-italic.woff2") format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
 .ki-landing,
 .ki-legal {
+  --ki-bg: #070c14;
+  --ki-surface: #0e1724;
+  --ki-surface-2: #142234;
+  --ki-ink: #f5efe0;
+  --ki-muted: #b8c6d4;
+  --ki-gold: #f5c451;
+  --ki-gold-deep: #c9861f;
+  --ki-flame: #ff6b35;
+  --ki-cyan: #38bdf8;
+  --ki-teal: #2dd4bf;
   min-height: 100dvh;
-  background: radial-gradient(circle at 50% 0%, #2a2333 0%, #0f0d14 65%);
-  color: #f1e6cc;
-  font-family: system-ui, sans-serif;
+  background: var(--ki-bg);
+  color: var(--ki-ink);
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
   line-height: 1.55;
+  overflow-x: clip;
 }
+
 .ki-landing a,
 .ki-legal a {
-  color: #f5d48a;
+  color: var(--ki-gold);
 }
+
 .ki-landing a:focus-visible,
 .ki-landing button:focus-visible,
 .ki-legal a:focus-visible,
 .ki-account-card :is(input, button, a):focus-visible {
-  outline: 2px solid #8ee8da;
+  outline: 2px solid var(--ki-teal);
   outline-offset: 2px;
 }
-.ki-landing-hero {
-  max-width: 880px;
+
+/* ===========================
+   STICKY ANIME GLASS TOP BAR
+   =========================== */
+.ki-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(7, 12, 20, 0.84);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(245, 196, 81, 0.24);
+}
+
+.ki-topbar-inner {
+  max-width: 1220px;
   margin: 0 auto;
-  padding: 72px 16px 40px;
-  text-align: center;
-}
-.ki-landing-kicker {
-  margin: 0 0 8px;
-  color: #8ee8da;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.ki-landing-hero h1 {
-  margin: 0 0 16px;
-  font-family: Georgia, serif;
-  font-size: clamp(2.4rem, 9vw, 4.2rem);
-  letter-spacing: 0.08em;
-  color: #f5d48a;
-  text-shadow: 0 2px 24px #c8a35a55;
-}
-.ki-landing-lead {
-  max-width: 640px;
-  margin: 0 auto 24px;
-  font-size: 1.1rem;
-}
-.ki-landing-cta {
+  padding: 10px 18px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 }
-.ki-landing-cta a {
-  display: inline-block;
-  padding: 11px 20px;
-  border: 1px solid #6b5a3a;
-  border-radius: 8px;
-  background: #2a2333;
-  color: #f1e6cc;
+
+.ki-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
 }
-.ki-landing-cta .ki-landing-primary {
-  border-color: #c8a35a;
-  background: #8a6a2c;
-  color: #fff8e6;
+
+.ki-brand-crest {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-family: "KiDisplay", Georgia, serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #161006;
+  background: linear-gradient(135deg, #ffe28a 0%, #f59e0b 55%, #ff6b35 100%);
+  clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+}
+
+.ki-brand-name {
+  font-family: "KiDisplay", Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.1em;
+  color: #fff3cf;
+}
+
+.ki-topbar-links {
+  display: none;
+  align-items: center;
+  gap: 20px;
+}
+
+.ki-topbar-links a {
+  color: #dce6f0;
+  text-decoration: none;
+  font-size: 0.92rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: color 0.18s ease;
 }
-.ki-landing-section {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 32px 16px;
+
+.ki-topbar-links a:hover {
+  color: var(--ki-gold);
 }
-.ki-landing-section h2 {
-  margin: 0 0 8px;
-  font-family: Georgia, serif;
-  font-size: 1.7rem;
-  color: #f5d48a;
-}
-.ki-landing-sub {
-  max-width: 680px;
-  margin: 0 0 20px;
-  color: #d8c9a6;
-}
-.ki-landing-facts {
-  display: grid;
+
+.ki-topbar-right {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.ki-landing-facts li {
-  padding: 12px 14px;
-  border: 1px solid #3a3146;
-  border-radius: 10px;
-  background: #1a1620cc;
+
+.ki-lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: #101b2a;
+  border: 1px solid rgba(245, 196, 81, 0.3);
 }
-.ki-landing-races {
-  display: grid;
-  gap: 18px;
+
+.ki-lang-switch button {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #a9bacb;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
 }
-.ki-landing-race {
-  display: grid;
-  align-self: start;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--race, #c8a35a) 55%, #3a3146);
-  border-radius: 14px;
-  background: #1a1620ee;
+
+.ki-lang-switch button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #f5c451 0%, #f97316 100%);
+  color: #140c04;
 }
-.ki-landing-race img {
-  width: 100%;
-  height: 220px;
-  object-fit: cover;
-  object-position: 50% 20%;
-  background: #0f0d14;
-}
-.ki-landing-race-body {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 16px;
-}
-.ki-landing-race h3 {
-  margin: 0;
-  font-family: Georgia, serif;
-  font-size: 1.5rem;
-  color: var(--race, #f5d48a);
-}
-.ki-landing-race p {
-  margin: 0;
-}
-.ki-landing-world {
-  color: #bfae85;
-  font-size: 0.82rem;
+
+.ki-topbar-cta {
+  display: inline-block;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #f5c451 0%, #ea580c 100%);
+  color: #160c03 !important;
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-decoration: none;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+}
+
+.ki-topbar-cta:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* ===========================
+   FULL-BLEED ANIME HERO
+   =========================== */
+.ki-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 56px 18px 68px;
+  border-bottom: 2px solid rgba(245, 196, 81, 0.32);
+}
+
+.ki-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.ki-hero-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 24%;
+  filter: saturate(1.18) contrast(1.06) brightness(0.42);
+  transform: scale(1.03);
+}
+
+.ki-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 78% 22%, rgba(255, 138, 60, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 18% 78%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+    linear-gradient(
+      105deg,
+      rgba(7, 12, 20, 0.94) 0%,
+      rgba(7, 12, 20, 0.72) 52%,
+      rgba(7, 12, 20, 0.45) 100%
+    ),
+    linear-gradient(180deg, rgba(7, 12, 20, 0.35) 0%, rgba(7, 12, 20, 0.96) 100%);
+}
+
+.ki-hero-halftone {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image: radial-gradient(rgba(255, 224, 150, 0.55) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, transparent 55%);
+}
+
+.ki-hero-grid {
+  position: relative;
+  z-index: 2;
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+
+.ki-hero-kicker {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 5px 14px;
+  background: rgba(255, 107, 53, 0.2);
+  border-left: 3px solid var(--ki-flame);
+  color: #ffd79a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-.ki-landing-title {
-  font-style: italic;
-  color: #e8dcc0;
+
+.ki-hero-title {
+  margin: 0 0 8px;
+  font-family: "KiDisplay", Georgia, serif;
+  font-size: clamp(2.8rem, 8.5vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: 0.08em;
+  color: #ffe8a8;
+  text-shadow:
+    0 4px 0 rgba(120, 48, 8, 0.85),
+    0 10px 32px rgba(255, 126, 46, 0.45);
 }
-.ki-landing-meta {
-  display: grid;
-  gap: 6px;
-  margin: 6px 0;
-  font-size: 0.92rem;
+
+.ki-hero-subtitle {
+  margin: 0 0 14px;
+  font-family: "KiQuote", Georgia, serif;
+  font-size: clamp(1.2rem, 2.8vw, 1.65rem);
+  color: #9ceee3;
 }
-.ki-landing-meta div {
+
+.ki-hero-lead {
+  max-width: 640px;
+  margin: 0 0 18px;
+  color: #e4ebf2;
+  font-size: 1.03rem;
+}
+
+.ki-hero-live-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 22px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: rgba(14, 34, 48, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.ki-live-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+}
+
+.ki-hero-platforms {
   display: grid;
-  grid-template-columns: 7.5rem 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.ki-platform-tile {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: rgba(12, 22, 35, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
 }
-.ki-landing-meta dt {
-  color: #bfae85;
+
+.ki-platform-android {
+  border-color: rgba(245, 196, 81, 0.6);
+  background: linear-gradient(145deg, rgba(36, 24, 10, 0.92) 0%, rgba(14, 23, 36, 0.92) 100%);
 }
-.ki-landing-meta dd {
+
+.ki-platform-browser {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: linear-gradient(145deg, rgba(10, 28, 44, 0.9) 0%, rgba(12, 20, 32, 0.9) 100%);
+}
+
+.ki-platform-tag {
+  align-self: flex-start;
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.ki-platform-android .ki-platform-tag {
+  background: linear-gradient(90deg, #f5c451, #ff6b35);
+  color: #160c03;
+}
+
+.ki-platform-browser .ki-platform-tag {
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+.ki-platform-tile strong {
+  font-family: "KiDisplay", Georgia, serif;
+  font-size: 1.12rem;
+  color: #fff6df;
+}
+
+.ki-platform-tile p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #cad6e3;
+}
+
+.ki-btn-primary,
+.ki-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding: 11px 18px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-align: center;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+}
+
+.ki-btn-primary {
+  background: linear-gradient(135deg, #ffd86b 0%, #f59e0b 48%, #ea580c 100%);
+  color: #160c03 !important;
+  box-shadow: 0 8px 24px rgba(234, 88, 12, 0.35);
+}
+
+.ki-btn-secondary {
+  background: linear-gradient(135deg, #164e63 0%, #0e7490 100%);
+  color: #e0f7ff !important;
+}
+
+.ki-btn-primary:hover,
+.ki-btn-secondary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.ki-hero-sublinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.ki-hero-sublinks a {
+  text-decoration: none;
+  color: #fde68a;
+}
+
+.ki-hero-sublinks a:hover {
+  text-decoration: underline;
+}
+
+/* Manga Cover Poster Card */
+.ki-hero-poster {
+  margin: 0;
+  justify-self: center;
+  width: 100%;
+  max-width: 390px;
+}
+
+.ki-poster-frame {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(245, 196, 81, 0.65);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 0 42px rgba(255, 122, 46, 0.24);
+  background: #0b111c;
+}
+
+.ki-poster-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ki-poster-ribbon {
+  position: absolute;
+  bottom: 14px;
+  right: -4px;
+  padding: 6px 18px 6px 22px;
+  background: linear-gradient(90deg, #ea580c 0%, #f5c451 100%);
+  color: #180d03;
+  font-weight: 900;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* ===========================
+   SHARED SECTIONS & HEADERS
+   =========================== */
+.ki-section {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 64px 18px;
+}
+
+.ki-section-head {
+  margin-bottom: 30px;
+}
+
+.ki-section-kicker {
+  margin: 0 0 6px;
+  color: var(--ki-flame);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ki-section h2 {
+  margin: 0 0 10px;
+  font-family: "KiDisplay", Georgia, serif;
+  font-size: clamp(1.75rem, 4.2vw, 2.55rem);
+  line-height: 1.12;
+  color: #fff2cc;
+}
+
+.ki-section-sub {
+  max-width: 720px;
+  margin: 0;
+  color: var(--ki-muted);
+  font-size: 1rem;
+}
+
+/* ===========================
+   MANGA WORLD FEATURE CARDS
+   =========================== */
+.ki-manga-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.ki-manga-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #101b2a 0%, #0b131f 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.ki-manga-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--card-accent, var(--ki-gold));
+}
+
+.ki-manga-card-art {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  background: #060a12;
+}
+
+.ki-manga-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.ki-manga-card:hover .ki-manga-card-art img {
+  transform: scale(1.06);
+}
+
+.ki-manga-tag {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  padding: 4px 14px 4px 12px;
+  background: rgba(7, 12, 20, 0.88);
+  border-left: 4px solid var(--card-accent, var(--ki-gold));
+  color: var(--card-accent, var(--ki-gold));
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.ki-manga-card-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.ki-manga-card-body h3 {
+  margin: 0;
+  font-family: "KiDisplay", Georgia, serif;
+  font-size: 1.25rem;
+  color: #fff3d2;
+}
+
+.ki-manga-card-body p {
+  margin: 0;
+  color: #c8d5e2;
+  font-size: 0.94rem;
+}
+
+.ki-manga-link {
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--card-accent, var(--ki-gold)) !important;
+}
+
+.ki-manga-link:hover {
+  text-decoration: underline;
+}
+
+/* ===========================
+   FOUR ORIGINS ANIME CARDS
+   =========================== */
+.ki-section-races {
+  position: relative;
+}
+
+.ki-races-grid {
+  display: grid;
+  gap: 24px;
+}
+
+.ki-race-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #101b2b 0%, #0a111c 100%);
+  border: 1px solid color-mix(in srgb, var(--race-accent, #f5c451) 48%, #1e2d40);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.ki-race-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.62),
+    0 0 28px color-mix(in srgb, var(--race-accent, #f5c451) 24%, transparent);
+}
+
+.ki-race-artwork {
+  position: relative;
+  height: 360px;
+  overflow: hidden;
+  background: #060a12;
+}
+
+.ki-race-artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  transition: transform 0.4s ease;
+}
+
+.ki-race-card:hover .ki-race-artwork img {
+  transform: scale(1.05);
+}
+
+.ki-race-artwork-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 12, 20, 0.18) 0%,
+    rgba(7, 12, 20, 0.12) 44%,
+    rgba(10, 17, 28, 0.96) 100%
+  );
+}
+
+.ki-race-world-chip {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  padding: 5px 16px 5px 14px;
+  background: rgba(7, 12, 20, 0.88);
+  border-left: 4px solid var(--race-accent, #f5c451);
+  color: #f4ebd8;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.ki-race-banner-title {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+}
+
+.ki-race-banner-title h3 {
+  margin: 0;
+  font-family: "KiDisplay", Georgia, serif;
+  font-size: 1.85rem;
+  color: var(--race-accent, #f5c451);
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9);
+}
+
+.ki-race-quote {
+  margin: 2px 0 0;
+  font-family: "KiQuote", Georgia, serif;
+  font-size: 1.05rem;
+  color: #f3e8cf;
+}
+
+.ki-race-body {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.ki-race-desc {
+  margin: 0;
+  color: #dbe4ee;
+  font-size: 0.96rem;
+}
+
+.ki-race-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin: 0;
 }
-.ki-landing-more {
-  justify-self: start;
-  padding: 8px 14px;
-  border: 1px solid #6b5a3a;
-  border-radius: 6px;
-  background: #2a2333;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+
+.ki-race-specs div {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(18, 30, 46, 0.85);
+  border-top: 2px solid color-mix(in srgb, var(--race-accent, #f5c451) 65%, transparent);
 }
-.ki-landing-bio {
+
+.ki-race-specs dt {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9bb1c6;
+  margin-bottom: 2px;
+}
+
+.ki-race-specs dd {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f6efe0;
+}
+
+.ki-race-starter {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--race-accent, #f5c451) 14%, #0f1b2b) 0%,
+    rgba(10, 18, 30, 0.92) 100%
+  );
+  border-left: 3px solid var(--race-accent, #f5c451);
+}
+
+.ki-starter-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--race-accent, #f5c451);
+}
+
+.ki-race-starter strong {
+  display: block;
+  margin: 2px 0 4px;
+  font-size: 1rem;
+  color: #fff6e0;
+}
+
+.ki-race-starter p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #cbd7e3;
+}
+
+.ki-race-bio-btn {
+  align-self: flex-start;
+  padding: 9px 16px;
+  border: 1px solid color-mix(in srgb, var(--race-accent, #f5c451) 65%, #33465a);
+  background: rgba(14, 24, 38, 0.9);
+  color: #fff2d0;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: background 0.16s ease;
+}
+
+.ki-race-bio-btn:hover {
+  background: color-mix(in srgb, var(--race-accent, #f5c451) 20%, #101d2e);
+}
+
+.ki-race-bio {
   display: grid;
   gap: 10px;
-  padding-top: 6px;
-  border-top: 1px solid #3a3146;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.9rem;
+  color: #d6dfea;
 }
-.ki-landing-bio[hidden] {
+
+.ki-race-bio p {
+  margin: 0;
+}
+
+.ki-race-bio[hidden] {
   display: none;
 }
-.ki-landing-join .ki-account-embedded {
+
+/* ===========================
+   WORLD BOSSES GALLERY
+   =========================== */
+.ki-bosses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.ki-boss-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--boss-accent, #ff6b35) 55%, #1e2a38);
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--boss-accent, #ff6b35) 26%, #111b2a) 0%,
+    #080e18 75%
+  );
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ki-boss-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.ki-boss-art {
+  position: relative;
+  height: 230px;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  overflow: hidden;
+}
+
+.ki-boss-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.8));
+  transition: transform 0.3s ease;
+}
+
+.ki-boss-card:hover .ki-boss-art img {
+  transform: scale(1.08);
+}
+
+.ki-boss-lv {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 10px;
+  background: rgba(7, 12, 20, 0.88);
+  border: 1px solid var(--boss-accent, #ff6b35);
+  border-radius: 999px;
+  color: #fff0cb;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.ki-boss-info {
+  padding: 12px 16px 16px;
+  background: rgba(7, 12, 20, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ki-boss-info h3 {
+  margin: 0;
+  font-family: "KiDisplay", Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--boss-accent, #ff6b35);
+}
+
+.ki-boss-info p {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: #bfd0df;
+}
+
+/* ===========================
+   ANDROID VS BROWSER COMPARE
+   =========================== */
+.ki-compare-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.ki-compare-card {
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0e1826;
+}
+
+.ki-compare-android {
+  border-color: rgba(245, 196, 81, 0.55);
+  background: linear-gradient(155deg, rgba(35, 24, 11, 0.9) 0%, #0d1724 72%);
+}
+
+.ki-compare-browser {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: linear-gradient(155deg, rgba(11, 29, 46, 0.9) 0%, #0d1724 72%);
+}
+
+.ki-compare-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.ki-compare-android .ki-compare-badge {
+  background: linear-gradient(90deg, #f5c451, #ff6b35);
+  color: #160c03;
+}
+
+.ki-compare-browser .ki-compare-badge {
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+.ki-compare-card h3 {
+  margin: 0 0 12px;
+  font-family: "KiDisplay", Georgia, serif;
+  font-size: 1.35rem;
+  color: #fff4d6;
+}
+
+.ki-compare-card ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 8px;
+  color: #d6e1ec;
+  font-size: 0.94rem;
+}
+
+/* ===========================
+   JOIN / ACCOUNT OVER ARTWORK
+   =========================== */
+.ki-section-join {
+  position: relative;
+  overflow: hidden;
+  padding: 72px 18px;
+  border-top: 2px solid rgba(245, 196, 81, 0.26);
+}
+
+.ki-join-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.ki-join-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.24) saturate(1.15);
+}
+
+.ki-join-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.ki-join-inner .ki-section-head {
+  text-align: center;
+}
+
+.ki-join-inner .ki-section-sub {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ki-section-join .ki-account-embedded {
   min-height: 0;
   padding: 0;
   background: none;
 }
-.ki-landing-join .ki-account-card {
+
+.ki-section-join .ki-account-card {
   margin: 0 auto;
+  background: rgba(10, 17, 28, 0.92);
+  border: 1px solid rgba(245, 196, 81, 0.45);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(10px);
 }
+
 .ki-account-consent {
   grid-template-columns: auto 1fr;
   align-items: start;
   gap: 8px;
 }
+
 .ki-account-consent input {
   width: auto;
   margin-top: 3px;
 }
+
 .ki-account .ki-account-consent a {
   display: inline;
   padding: 0;
   border: 0;
   background: none;
-  color: #f5d48a;
+  color: var(--ki-gold);
   text-decoration: underline;
 }
+
+/* ===========================
+   FOOTER & LEGAL PAGES
+   =========================== */
 .ki-landing-footer {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 24px 16px 48px;
-  border-top: 1px solid #3a3146;
-  color: #bfae85;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: #05080f;
+  color: #9cb0c4;
   font-size: 0.88rem;
 }
+
+.ki-footer-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 18px 44px;
+}
+
 .ki-landing-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 20px;
   margin-bottom: 10px;
 }
+
+.ki-landing-footer p {
+  margin: 0;
+}
+
 .ki-legal article {
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 32px 16px 64px;
+  padding: 36px 18px 68px;
 }
+
 .ki-legal h1 {
-  font-family: Georgia, serif;
-  color: #f5d48a;
+  font-family: "KiDisplay", Georgia, serif;
+  color: var(--ki-gold);
 }
+
 .ki-legal h2 {
   margin-top: 24px;
   font-size: 1.15rem;
-  color: #f5d48a;
+  color: var(--ki-gold);
 }
+
 .ki-legal-draft {
-  padding: 10px 12px;
-  border: 1px solid #c8a35a;
+  padding: 12px 14px;
+  border: 1px solid #d4a446;
   border-radius: 8px;
-  background: #3a2c10aa;
+  background: rgba(68, 46, 12, 0.65);
   font-size: 0.9rem;
 }
-@media (min-width: 880px) {
-  .ki-landing-races {
+
+/* ===========================
+   RESPONSIVE BREAKPOINTS
+   =========================== */
+@media (min-width: 720px) {
+  .ki-hero-platforms {
     grid-template-columns: 1fr 1fr;
   }
-  .ki-landing-facts {
+  .ki-manga-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ki-compare-grid {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+@media (min-width: 960px) {
+  .ki-topbar-links {
+    display: flex;
+  }
+  .ki-hero {
+    padding: 68px 24px 82px;
+  }
+  .ki-hero-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.85fr);
+    gap: 44px;
+  }
+  .ki-races-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .ki-race-specs {
+    grid-template-columns: 1fr;
+  }
+  .ki-brand-name {
+    font-size: 0.98rem;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

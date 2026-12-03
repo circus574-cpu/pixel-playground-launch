@@ -3,6 +3,7 @@ import { useState } from "react";
 import { logout } from "@/game/account/vpsAuth";
 import { useAccount } from "@/components/account/useAccount";
 import { AccountForm } from "@/components/account/AccountForm";
+import { useSiteLang } from "@/lib/siteLang";
 import "@/components/account/account.css";
 
 export const Route = createFileRoute("/konto")({
@@ -21,23 +22,41 @@ export const Route = createFileRoute("/konto")({
 
 function AccountPage() {
   const account = useAccount();
+  const [lang, setLang] = useSiteLang();
   const [message, setMessage] = useState<{ kind: "notice" | "error"; text: string } | null>(null);
 
-  if (!account.ready) return <main className="ki-account">Wczytywanie…</main>;
+  if (!account.ready)
+    return <main className="ki-account">{lang === "pl" ? "Wczytywanie…" : "Loading…"}</main>;
 
   if (account.session)
     return (
       <main className="ki-account">
         <section className="ki-account-card">
-          <h1>Twoje konto</h1>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <h1>{lang === "pl" ? "Twoje konto" : "Your Account"}</h1>
+            <button
+              type="button"
+              style={{ padding: "4px 10px", fontSize: "0.78rem", fontWeight: 700 }}
+              onClick={() => setLang(lang === "pl" ? "en" : "pl")}
+            >
+              {lang === "pl" ? "EN" : "PL"}
+            </button>
+          </div>
           <p>
-            Nick: <b>{account.profile?.nick ?? "—"}</b>
+            {lang === "pl" ? "Nick" : "Nickname"}: <b>{account.profile?.nick ?? "—"}</b>
             <br />
             E-mail: {account.session.user.email}
             {account.roles.length > 0 && (
               <>
                 <br />
-                Rola:{" "}
+                {lang === "pl" ? "Rola" : "Role"}:{" "}
                 {account.roles
                   .map((r) => (r === "admin" ? "administrator" : "game master"))
                   .join(", ")}
@@ -45,8 +64,9 @@ function AccountPage() {
             )}
           </p>
           <p className="ki-account-hint">
-            Postacie i postęp zapisuje serwer gry. Na innym urządzeniu zaloguj się na to samo konto.
-            Do rozgrywki potrzebne jest połączenie z serwerem.
+            {lang === "pl"
+              ? "Główna gra działa na Androidzie (Godot 4) z tym samym kontem i zapisem na serwerze. W przeglądarce uruchomisz lekki Prototyp beta."
+              : "The flagship game runs on Android (Godot 4) with this same cloud account. In your browser you can launch the lightweight Beta Prototype."}
           </p>
           {message && (
             <p
@@ -58,10 +78,14 @@ function AccountPage() {
           )}
           <div className="ki-account-actions">
             <Link to="/" className="ki-account-primary">
-              Graj
+              {lang === "pl"
+                ? "Graj w przeglądarce (Prototyp beta)"
+                : "Play in Browser (Beta Prototype)"}
             </Link>
-            {account.roles.length > 0 && <Link to="/admin">Panel administracyjny</Link>}
-            <button onClick={() => void logout()}>Wyloguj</button>
+            {account.roles.length > 0 && (
+              <Link to="/admin">{lang === "pl" ? "Panel administracyjny" : "Admin Panel"}</Link>
+            )}
+            <button onClick={() => void logout()}>{lang === "pl" ? "Wyloguj" : "Sign Out"}</button>
           </div>
         </section>
       </main>
@@ -69,9 +93,9 @@ function AccountPage() {
 
   return (
     <main className="ki-account">
-      <AccountForm onMessage={(kind, text) => setMessage({ kind, text })} />
+      <AccountForm lang={lang} onMessage={(kind, text) => setMessage({ kind, text })} />
       <p className="ki-account-back">
-        <Link to="/">← Wróć do strony głównej</Link>
+        <Link to="/">{lang === "pl" ? "← Wróć do strony głównej" : "← Back to home page"}</Link>
       </p>
     </main>
   );

@@ -9,7 +9,7 @@ import { ANDROID_ITEM_CATALOG, AndroidEconomyError } from "./economy";
 import { ANDROID_GOALS_CATALOG } from "./goals";
 import { SERVICE_MESSAGE } from "../serviceAccess";
 
-import type { LivePlayerSummary } from "./live";
+import type { LivePlayerSummary, LiveWorldSnapshot } from "./live";
 
 export type GodotHttpDeps = {
   store: GodotStore | null;
@@ -17,6 +17,7 @@ export type GodotHttpDeps = {
   /** Players currently on the live channel (admin overview). */
   online: () => { count: number; byLand: Record<string, number> };
   onlinePlayers?: () => LivePlayerSummary[];
+  liveWorld?: (land?: string) => LiveWorldSnapshot;
   broadcast?: (message: string) => number;
   settingsChanged?: () => void;
 };
@@ -324,6 +325,19 @@ export async function godotHttp(
           stats: await store.stats(),
           online: live,
           onlinePlayers: deps.onlinePlayers ? deps.onlinePlayers() : [],
+        });
+      }
+      if (method === "GET" && path === "/admin/live-world") {
+        await staff(false);
+        const land = url.searchParams.get("land") ?? undefined;
+        if (deps.liveWorld) return send(200, deps.liveWorld(land));
+        const live = deps.online();
+        return send(200, {
+          serverTime: new Date().toISOString(),
+          count: live.count,
+          byLand: live.byLand,
+          players: [],
+          feed: [],
         });
       }
       if (method === "POST" && path === "/admin/broadcast") {

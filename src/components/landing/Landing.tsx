@@ -1,121 +1,278 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AccountForm } from "../account/AccountForm";
 import { RACES, RACE_IDS, type RaceId } from "../../game/world/races";
 import { WORLDS } from "../../game/world/worlds";
 import { RACE_LORE } from "../../game/world/raceLore";
+import { useSiteLang } from "../../lib/siteLang";
+import { BOSS_SHOWCASE, EN_RACES, LANDING_COPY } from "./landingCopy";
 import "../account/account.css";
 import "./landing.css";
 
-/** Home page for visitors without a session: what the game is, the four origins and the account panel. */
+const ORIGIN_ART: Record<RaceId, string> = {
+  planetary: "/game/assets/origins-v1/planetary-960.webp",
+  sage: "/game/assets/origins-v1/sage-960.webp",
+  android: "/game/assets/origins-v1/android-960.webp",
+  legend: "/game/assets/origins-v1/legend-960.webp",
+};
+
+const RACE_ACCENT: Record<RaceId, string> = {
+  planetary: "#34d399",
+  sage: "#2dd4bf",
+  android: "#38bdf8",
+  legend: "#ff6b35",
+};
+
+type LiveStatus = { online: number; activeVersion: string };
+
+/** Home page for visitors without a session: anime/manga showcase, Android-first + Browser Beta Prototype, PL/EN, 4 origins & account panel. */
 export function Landing() {
+  const [lang, setLang] = useSiteLang();
   const [open, setOpen] = useState<RaceId | null>(null);
+  const [live, setLive] = useState<LiveStatus | null>(null);
+  const copy = LANDING_COPY[lang];
+
+  useEffect(() => {
+    let cancelled = false;
+    if (typeof fetch !== "function") return;
+    fetch("/ws/godot/status", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { online?: number; activeVersion?: string } | null) => {
+        if (!cancelled && data && typeof data.online === "number" && data.activeVersion) {
+          setLive({ online: data.online, activeVersion: data.activeVersion });
+        }
+      })
+      .catch(() => {
+        // Ignore offline/test environment
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="ki-landing">
-      <header className="ki-landing-hero">
-        <p className="ki-landing-kicker">Przygoda PvE na serwerze</p>
-        <h1>KI LEGENDS</h1>
-        <p className="ki-landing-lead">
-          Cztery pochodzenia, cztery krainy i jedna zagadka: Cisza, która co jakiś czas wyłącza
-          energię KI. Wybierz swoje pochodzenie, rozwijaj postać i poznaj świat Superior.
-        </p>
-        <div className="ki-landing-cta">
-          <a className="ki-landing-primary" href="#konto">
-            Załóż konto i zagraj
+      {/* Sticky Anime/Manga Top Bar */}
+      <nav
+        className="ki-topbar"
+        aria-label={lang === "pl" ? "Nawigacja główna" : "Main navigation"}
+      >
+        <div className="ki-topbar-inner">
+          <a href="#top" className="ki-brand-logo">
+            <span className="ki-brand-crest" aria-hidden="true">
+              KI
+            </span>
+            <span className="ki-brand-name">KI LEGENDS</span>
           </a>
-          <a href="#rasy">Poznaj cztery pochodzenia</a>
+          <div className="ki-topbar-links">
+            <a href="#swiat">{copy.navWorld}</a>
+            <a href="#rasy">{copy.navRaces}</a>
+            <a href="#bossowie">{copy.navBosses}</a>
+            <Link to="/mapa">{copy.navMap}</Link>
+            <a href="#konto">{copy.navAccount}</a>
+          </div>
+          <div className="ki-topbar-right">
+            <div
+              className="ki-lang-switch"
+              role="group"
+              aria-label={lang === "pl" ? "Wybierz język" : "Choose language"}
+            >
+              <button type="button" aria-pressed={lang === "pl"} onClick={() => setLang("pl")}>
+                PL
+              </button>
+              <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+                EN
+              </button>
+            </div>
+            <a className="ki-topbar-cta" href="#konto">
+              {copy.navCta}
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* Full-Bleed Cinematic Anime Hero */}
+      <header className="ki-hero" id="top">
+        <div className="ki-hero-bg" aria-hidden="true">
+          <img src="/game/assets/brand/loading-wide.webp" alt="" />
+        </div>
+        <div className="ki-hero-scrim" aria-hidden="true" />
+        <div className="ki-hero-halftone" aria-hidden="true" />
+
+        <div className="ki-hero-grid">
+          <div className="ki-hero-content">
+            <p className="ki-hero-kicker">{copy.heroTag}</p>
+            <h1 className="ki-hero-title">{copy.heroTitle}</h1>
+            <p className="ki-hero-subtitle">{copy.heroSubtitle}</p>
+            <p className="ki-hero-lead">{copy.heroLead}</p>
+
+            <div className="ki-hero-live-strip">
+              <span className="ki-live-pulse" aria-hidden="true" />
+              <span>
+                {live ? copy.liveOnline(live.online, live.activeVersion) : copy.liveFallback}
+              </span>
+            </div>
+
+            <div className="ki-hero-platforms">
+              <div className="ki-platform-tile ki-platform-android">
+                <span className="ki-platform-tag">{copy.androidBadge}</span>
+                <strong>{copy.androidTitle}</strong>
+                <p>{copy.androidDesc}</p>
+                <a className="ki-btn-primary" href="#konto">
+                  {copy.androidBtn}
+                </a>
+              </div>
+              <div className="ki-platform-tile ki-platform-browser">
+                <span className="ki-platform-tag">{copy.browserBadge}</span>
+                <strong>{copy.browserTitle}</strong>
+                <p>{copy.browserDesc}</p>
+                <a className="ki-btn-secondary" href="#konto">
+                  {copy.browserBtn}
+                </a>
+              </div>
+            </div>
+
+            <div className="ki-hero-sublinks">
+              <a href="#rasy">{copy.exploreRaces} ↓</a>
+              <Link to="/mapa">{copy.exploreMap} →</Link>
+            </div>
+          </div>
+
+          <figure className="ki-hero-poster">
+            <div className="ki-poster-frame">
+              <img
+                src="/game/assets/brand/key-art.webp"
+                alt="Ki Legends — cztery pochodzenia planety Superior"
+              />
+              <span className="ki-poster-ribbon">ANDROID · GODOT 4</span>
+            </div>
+          </figure>
         </div>
       </header>
 
-      <section className="ki-landing-section" aria-labelledby="o-grze">
-        <h2 id="o-grze">O grze</h2>
-        <ul className="ki-landing-facts">
-          <li>
-            <b>Cztery rasy, cztery kontynenty.</b> Każda ma własne miasto, rozwój i sposób walki.
-          </li>
-          <li>
-            <b>Postać na serwerze.</b> Zapis jest na koncie: kontynuujesz na dowolnym urządzeniu,
-            także na telefonie.
-          </li>
-          <li>
-            <b>Bezpieczne miasta.</b> Wrogowie nie wchodzą do dzielnic miasta, a walka zaczyna się
-            za jego granicą.
-          </li>
-          <li>
-            <b>Własne drzewka umiejętności.</b> Zdolności rozwijasz z poziomu na poziom, a ekwipunek
-            wybierasz sam.
-          </li>
-          <li>
-            <b>Mapa planety.</b> Zobacz cały świat na <Link to="/mapa">mapie Superior</Link>, zanim
-            wybierzesz drogę.
-          </li>
-        </ul>
+      {/* Manga World & Features Visual Showcase */}
+      <section className="ki-section ki-section-world" id="swiat" aria-labelledby="o-grze">
+        <div className="ki-section-head">
+          <p className="ki-section-kicker">{copy.worldKicker}</p>
+          <h2 id="o-grze">{copy.worldHeading}</h2>
+          <p className="ki-section-sub">{copy.worldSub}</p>
+        </div>
+
+        <div className="ki-manga-grid">
+          {copy.features.map((feat) => (
+            <article
+              key={feat.title}
+              className="ki-manga-card"
+              style={{ ["--card-accent" as string]: feat.accent }}
+            >
+              <div className="ki-manga-card-art">
+                <img src={feat.image} alt={feat.title} loading="lazy" />
+                <span className="ki-manga-tag">{feat.tag}</span>
+              </div>
+              <div className="ki-manga-card-body">
+                <h3>{feat.title}</h3>
+                <p>{feat.text}</p>
+                {feat.linkTo && feat.linkLabel && (
+                  <Link className="ki-manga-link" to={feat.linkTo}>
+                    {feat.linkLabel}
+                  </Link>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
-      <section className="ki-landing-section" id="rasy" aria-labelledby="rasy-h">
-        <h2 id="rasy-h">Cztery pochodzenia</h2>
-        <p className="ki-landing-sub">
-          Rasę wybierasz przy tworzeniu postaci. Nie zmienia się później, ale na jednym koncie
-          możesz mieć kilka postaci.
-        </p>
-        <div className="ki-landing-races">
+      {/* Four Origins Full-Color Anime Showcase */}
+      <section className="ki-section ki-section-races" id="rasy" aria-labelledby="rasy-h">
+        <div className="ki-section-head">
+          <p className="ki-section-kicker">{copy.racesKicker}</p>
+          <h2 id="rasy-h">{copy.racesHeading}</h2>
+          <p className="ki-section-sub">{copy.racesSub}</p>
+        </div>
+
+        <div className="ki-races-grid">
           {RACE_IDS.map((id) => {
             const race = RACES[id];
             const lore = RACE_LORE[id];
             const world = WORLDS[race.world];
+            const en = EN_RACES[id];
+            const accent = RACE_ACCENT[id];
             const expanded = open === id;
+
+            const name = lang === "pl" ? race.name : en.name;
+            const worldLabel =
+              lang === "pl"
+                ? `${world.name} · ${lore.settlement}`
+                : `${en.worldName} · ${en.settlement}`;
+            const title = lang === "pl" ? race.title : en.title;
+            const description = lang === "pl" ? race.description : en.description;
+            const role = lang === "pl" ? lore.role : en.role;
+            const mechanic = lang === "pl" ? lore.mechanic : en.mechanic;
+            const principle = lang === "pl" ? lore.principle : en.principle;
+            const starterName = lang === "pl" ? lore.starter.name : en.starterName;
+            const starterText = lang === "pl" ? lore.starter.text : en.starterText;
+            const biography = lang === "pl" ? lore.biography : en.biography;
+
             return (
               <article
                 key={id}
-                className="ki-landing-race"
-                style={{ ["--race" as string]: race.color }}
+                className="ki-race-card"
+                style={{ ["--race-accent" as string]: accent }}
                 data-race={id}
               >
-                <img
-                  src={race.portrait}
-                  alt={`Postać rasy ${race.name}`}
-                  loading="lazy"
-                  width="320"
-                  height="320"
-                />
-                <div className="ki-landing-race-body">
-                  <p className="ki-landing-world">
-                    {world.name} · {lore.settlement}
-                  </p>
-                  <h3>{race.name}</h3>
-                  <p className="ki-landing-title">{race.title}</p>
-                  <p>{race.description}</p>
-                  <dl className="ki-landing-meta">
+                <div className="ki-race-artwork">
+                  <img
+                    src={ORIGIN_ART[id]}
+                    alt={lang === "pl" ? `Postać rasy ${race.name}` : `${en.name} hero`}
+                    loading="lazy"
+                    width="480"
+                    height="560"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = race.portrait;
+                    }}
+                  />
+                  <div className="ki-race-artwork-overlay" />
+                  <span className="ki-race-world-chip">{worldLabel}</span>
+                  <div className="ki-race-banner-title">
+                    <h3>{name}</h3>
+                    <p className="ki-race-quote">„{title}”</p>
+                  </div>
+                </div>
+
+                <div className="ki-race-body">
+                  <p className="ki-race-desc">{description}</p>
+                  <dl className="ki-race-specs">
                     <div>
-                      <dt>Rola</dt>
-                      <dd>{lore.role}</dd>
+                      <dt>{copy.roleLabel}</dt>
+                      <dd>{role}</dd>
                     </div>
                     <div>
-                      <dt>Mechanika</dt>
-                      <dd>{lore.mechanic}</dd>
+                      <dt>{copy.mechanicLabel}</dt>
+                      <dd>{mechanic}</dd>
                     </div>
                     <div>
-                      <dt>Zasada kultury</dt>
-                      <dd>{lore.principle}</dd>
-                    </div>
-                    <div>
-                      <dt>Pierwsza zdolność</dt>
-                      <dd>
-                        <b>{lore.starter.name}.</b> {lore.starter.text}
-                      </dd>
+                      <dt>{copy.principleLabel}</dt>
+                      <dd>{principle}</dd>
                     </div>
                   </dl>
+                  <div className="ki-race-starter">
+                    <span className="ki-starter-label">{copy.starterLabel}</span>
+                    <strong>{starterName}</strong>
+                    <p>{starterText}</p>
+                  </div>
+
                   <button
                     type="button"
-                    className="ki-landing-more"
+                    className="ki-race-bio-btn"
                     aria-expanded={expanded}
                     aria-controls={`bio-${id}`}
                     onClick={() => setOpen(expanded ? null : id)}
                   >
-                    {expanded ? "Zwiń biografię" : "Przeczytaj biografię"}
+                    {expanded ? copy.hideBio : copy.readBio}
                   </button>
-                  <div id={`bio-${id}`} className="ki-landing-bio" hidden={!expanded}>
-                    {lore.biography.map((paragraph) => (
+                  <div id={`bio-${id}`} className="ki-race-bio" hidden={!expanded}>
+                    {biography.map((paragraph) => (
                       <p key={paragraph.slice(0, 24)}>{paragraph}</p>
                     ))}
                   </div>
@@ -126,25 +283,91 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="ki-landing-section ki-landing-join" id="konto" aria-labelledby="konto-h">
-        <h2 id="konto-h">Dołącz</h2>
-        <p className="ki-landing-sub">
-          Załóż konto, aktywuj je linkiem z e-maila i wybierz swoje pochodzenie. Masz już konto?
-          Zaloguj się w tym samym panelu.
-        </p>
-        <div className="ki-account ki-account-embedded">
-          <AccountForm initialMode="register" headingLevel={2} />
+      {/* World Bosses Anime Gallery */}
+      <section className="ki-section ki-section-bosses" id="bossowie" aria-labelledby="bossowie-h">
+        <div className="ki-section-head">
+          <p className="ki-section-kicker">{copy.bossesKicker}</p>
+          <h2 id="bossowie-h">{copy.bossesHeading}</h2>
+          <p className="ki-section-sub">{copy.bossesSub}</p>
+        </div>
+
+        <div className="ki-bosses-grid">
+          {BOSS_SHOWCASE.map((boss) => (
+            <article
+              key={boss.id}
+              className="ki-boss-card"
+              style={{ ["--boss-accent" as string]: boss.accent }}
+            >
+              <div className="ki-boss-art">
+                <img src={boss.image} alt={boss.name} loading="lazy" />
+                <span className="ki-boss-lv">{copy.bossLevel(boss.level)}</span>
+              </div>
+              <div className="ki-boss-info">
+                <h3>{boss.name}</h3>
+                <p>{lang === "pl" ? boss.continentPl : boss.continentEn}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Android Main Game vs Browser Beta Prototype Comparison */}
+      <section className="ki-section ki-section-platforms" aria-labelledby="platformy-h">
+        <div className="ki-section-head">
+          <p className="ki-section-kicker">{copy.platformKicker}</p>
+          <h2 id="platformy-h">{copy.platformHeading}</h2>
+          <p className="ki-section-sub">{copy.platformSub}</p>
+        </div>
+
+        <div className="ki-compare-grid">
+          <article className="ki-compare-card ki-compare-android">
+            <span className="ki-compare-badge">{copy.androidCardTag}</span>
+            <h3>{copy.androidCardTitle}</h3>
+            <ul>
+              {copy.androidBullets.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </article>
+          <article className="ki-compare-card ki-compare-browser">
+            <span className="ki-compare-badge">{copy.webCardTag}</span>
+            <h3>{copy.webCardTitle}</h3>
+            <ul>
+              {copy.webBullets.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      {/* Join & Account Panel over Anime Backdrop */}
+      <section className="ki-section-join" id="konto" aria-labelledby="konto-h">
+        <div className="ki-join-bg" aria-hidden="true">
+          <img src="/game/assets/brand/roster-path.webp" alt="" loading="lazy" />
+        </div>
+        <div className="ki-join-inner">
+          <div className="ki-section-head">
+            <p className="ki-section-kicker">{copy.joinKicker}</p>
+            <h2 id="konto-h">{copy.joinHeading}</h2>
+            <p className="ki-section-sub">{copy.joinSub}</p>
+          </div>
+          <div className="ki-account ki-account-embedded">
+            <AccountForm initialMode="register" headingLevel={2} lang={lang} />
+          </div>
         </div>
       </section>
 
       <footer className="ki-landing-footer">
-        <nav aria-label="Informacje">
-          <Link to="/regulamin">Regulamin</Link>
-          <Link to="/prywatnosc">Polityka prywatności</Link>
-          <Link to="/mapa">Mapa świata</Link>
-          <Link to="/konto">Konto</Link>
-        </nav>
-        <p>Ki Legends · gra w rozwoju. Teksty i grafiki chronione prawem autorskim.</p>
+        <div className="ki-footer-inner">
+          <nav aria-label={lang === "pl" ? "Informacje" : "Information"}>
+            <Link to="/regulamin">{copy.footerTerms}</Link>
+            <Link to="/prywatnosc">{copy.footerPrivacy}</Link>
+            <Link to="/mapa">{copy.footerMap}</Link>
+            <Link to="/konto">{copy.footerAccount}</Link>
+          </nav>
+          <p>{copy.footerNote}</p>
+        </div>
       </footer>
     </div>
   );

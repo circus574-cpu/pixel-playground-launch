@@ -160,6 +160,7 @@ export class GameServer {
         accounts: this.accounts,
         online: () => this.godotLive.count(),
         onlinePlayers: () => this.godotLive.players(),
+        liveWorld: (land) => this.godotLive.worldSnapshot(land),
         broadcast: (text) => this.godotLive.broadcastSystem(text),
         settingsChanged: () => this.serviceAccess.invalidate(),
       });

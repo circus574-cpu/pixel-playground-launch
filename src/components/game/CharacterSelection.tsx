@@ -112,6 +112,23 @@ export function CharacterSelection({
           </a>
         </nav>
       </header>
+      <div
+        role="note"
+        style={{
+          maxWidth: 1120,
+          margin: "0 auto 10px",
+          padding: "7px 14px",
+          borderRadius: 8,
+          border: "1px solid rgba(56, 189, 248, 0.42)",
+          background: "rgba(9, 27, 42, 0.85)",
+          color: "#cceeff",
+          fontSize: "0.84rem",
+          textAlign: "center",
+        }}
+      >
+        <strong style={{ color: "#7dd3fc" }}>PROTOTYP BETA · Wersja przeglądarkowa</strong> — główna
+        gra Ki Legends powstaje na Androida (Godot 4) na tym samym koncie gracza.
+      </div>
       {warning && (
         <p className="ki-origin-warning" role="alert">
           {warning}

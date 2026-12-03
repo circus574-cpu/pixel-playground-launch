@@ -87,4 +87,18 @@ describe("home page for visitors", () => {
     fireEvent.submit(form);
     expect(register).toHaveBeenCalledWith("gracz@example.com", "dlugie-haslo-1", "Wedrowiec");
   });
+  it("highlights Android as main platform, marks browser as Beta Prototype, and switches PL/EN", () => {
+    window.localStorage.removeItem("ki-legends:site-lang-v1");
+    render(<Landing />);
+    expect(screen.getAllByText(/Prototyp beta/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Android/i).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getByRole("heading", { name: "Four Origins" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Create Account" })).toBeTruthy();
+    expect(screen.getAllByText(/Beta Prototype/i).length).toBeGreaterThan(0);
+
+    // Restore Polish default for subsequent tests
+    fireEvent.click(screen.getByRole("button", { name: "PL" }));
+  });
 });
