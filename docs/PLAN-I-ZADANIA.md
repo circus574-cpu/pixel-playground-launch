@@ -3,17 +3,15 @@
 ## Stan przedpremierowy — 02.12.2026 (`OTA 1.14.40` LIVE, przygotowanie do upublicznienia)
 
 - **Co jest zrealizowane i LIVE (`OTA 1.14.33`–`1.14.40`):** wszystkie 4 etapy przebudowy MMORPG (bezpieczeństwo/ekonomia, obecność online + czat 6-kanałowy + znajomi/drużyny/gildie, pełna walka 4 ras + tylko wyuczone skille na pasku, 41 AI potworów + 8 wielofazowych bossów z 8-kierunkowymi modelami Meshy `boss-premium/*.webp` + 14 wydarzeń + 102 zadania + 455 przedmiotów / 265 receptur / `+1..+9` + Dojo + 6 wysp), 8 przygód na rubieżach, postać 3D GameMastera (z gatingiem przycisku Lot na formę GM), 4-wątkowy dolny pasek pobierania OTA, usunięcie niewidzialnych ścian, 48 zmasterowanych plików stereo audio premium, przebudowa 8 labiryntów AAA 2.5D, czytelny HUD mobilny (`16–27 px`) oraz chroniony prywatny atlas Androida w `/admin`.
-- **Porządki wykonane 02.12.2026 ([dziennik](zmiany/2026-12-02/ZMIANY.md)):** zsynchronizowano `main` (`5463bd1a`) oraz `release/android-superior-1.14.40` (`5fb8dbb9`) w jedną spójną gałąź, usunięto zmergowane gałęzie lokalne, ulepszono workflow `.github/workflows/godot-android-apk.yml` o produkcyjny eksport `release` (`--export-release`, brak `debuggable`, weryfikacja `apksigner` + `aapt2` + `SHA256SUMS.txt`), zweryfikowano 8 bossów Meshy i zaktualizowano dokumentację pod aktualną grę.
+- **Porządki i wdrożenie przedpremierowe 02.12.2026 ([dziennik](zmiany/2026-12-02/ZMIANY.md)):** zsynchronizowano `main@b085e25e` + `OTA 1.14.40` LIVE, ustawiono stały klucz podpisu release APK (`ANDROID_KEYSTORE_*`), zbudowano zweryfikowane podpisane `release` APK (`ki-legends-1.14.apk`, brak `debuggable`, `v2+v3`), wyczyszczono repozytorium z 277 gałęzi do 5, a na gałęzi `feat/boss-animations-and-aaa-vfx-20261202` przygotowano pełne 6-klipowe animacje 3D wszystkich 8 bossów (48 arkuszy WebP) i przebudowę AAA efektów walki, wyładowań, KI i aur (`OTA 1.14.41`, gotowe do wdrożenia po decyzji właściciela).
 
 ### Otwarte przed publicznym otwarciem gry
 
 | Priorytet | Zadanie | Warunek zamknięcia |
 | --- | --- | --- |
-| P0 | Stały klucz podpisu Android APK (`release keystore`) | Ustawienie sekretów GitHub `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_USER`, `ANDROID_KEYSTORE_PASS` i wygenerowanie podpisanego release `ki-legends-1.14.apk` na `main`. |
-| P0 | Scalenie zsynchronizowanej gałęzi do `main` i porządek zdalnych gałęzi | Akceptacja właściciela na merge PR do `main`, publikacja spójnego serwera + strony `kilegends.pl` i zatwierdzenie listy starych gałęzi zdalnych do usunięcia. |
+| P0 | Wdrożenie `OTA 1.14.41` (animacje 8 bossów + AAA VFX) na `main` i VPS | Akceptacja właściciela na merge PR z `feat/boss-animations-and-aaa-vfx-20261202` do `main` i aktywację `OTA 1.14.41` na produkcji. |
 | P0 | Rozstrzygnięcie licencji i dokumentów prawnych ([LICENCJE.md](LICENCJE.md)) | Decyzja właściciela ws. dowodów praw do starszych ilustracji (PDF, pochodne Mędrca/Planetarnego, atlas/kosmos, `cover.png`/`test-background.png`, DreamShaper), nowszych zasobów (Meshy 3D, audio) oraz `THIRD-PARTY-NOTICES`, `/regulamin` i `/prywatnosc`. |
-| P1 | Odbiór na fizycznym telefonie Android (nowe konto gracza) | Czysta instalacja release APK → rejestracja → pobranie `OTA 1.14.40` → walka + audio premium → labirynt AAA → kuźnia/ekwipunek → restart i weryfikacja zapisu w chmurze. |
-| P1 | Decyzja ws. animacji szkieletowych 8 bossów z Meshy | W `1.14.40` bossowie mają 8-kierunkowe statyczne modele z Meshy (`animations=0, skins=0`) z ruchem proceduralnym; pełne animacje (walk/attack/skill/death) wymagają zrigowania i wyanimowania 8 `.glb` oraz przerenderowania arkuszy. |
+| P1 | Odbiór na fizycznym telefonie Android (nowe konto gracza) | Czysta instalacja podpisanego release APK → rejestracja → pobranie `OTA 1.14.41` → walka z nowymi efektami i animacjami bossów + audio premium → labirynt AAA → kuźnia/ekwipunek → restart i weryfikacja zapisu w chmurze. |
 | P1 | Wyłączenie trybu konserwacji (`ServiceAccess`) i monitoring VPS | Zdjęcie blokady w `/admin` dopiero po przejściu powyższych kroków + weryfikacja backupów PostgreSQL i miejsca na dysku VPS. |
 
 ---

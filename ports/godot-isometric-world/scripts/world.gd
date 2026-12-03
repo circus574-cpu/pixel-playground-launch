@@ -246,6 +246,7 @@ var _tap_peer_ms := 0
 var tex_cache: Dictionary = {}
 var current_exp_idx := 0
 var world_time := 0.0
+var _was_in_water := false
 var camera_shake_t := 0.0
 var camera_shake_dur := 0.01
 var camera_shake_amp := 0.0
@@ -274,6 +275,8 @@ func _ready() -> void:
 	audio = AudioScript.new()
 	add_child(audio)
 	audio.set_volumes(initial_music_vol, initial_sfx_vol, initial_ambience_vol)
+	if audio.has_method("attach_ui_tree"):
+		audio.attach_ui_tree(self)
 	shadow_tex = make_shadow_tex()
 	wind_shader = load("res://shaders/wind_sway.gdshader")
 	if wind_shader != null:
@@ -2033,7 +2036,8 @@ func interact_gatherable(g: Dictionary) -> void:
 			else:
 				_mark_gathered(gid)
 				if audio != null:
-					audio.sfx("crafting/harvest-ore", 0.84, 0.07)
+					var is_wood := ("ziol" in gtitle.to_lower() or "kwiat" in gtitle.to_lower() or "drewn" in gtitle.to_lower() or "korzen" in gtitle.to_lower() or "grzyb" in gtitle.to_lower())
+					audio.sfx("crafting/harvest-wood" if is_wood else "crafting/harvest-ore", 0.88, 0.07)
 				show_combat_toast(str(res.get("notice", "")), Color(0.78, 0.94, 0.56))
 		)
 		return
@@ -2070,13 +2074,16 @@ func interact_gatherable(g: Dictionary) -> void:
 			if rpg_hud.has_method("grant_local_xp"):
 				var lvl_up: bool = rpg_hud.grant_local_xp(rxp)
 				if lvl_up and audio != null:
-					audio.sfx("common/level-up", 0.95, 0.03)
+					audio.sfx("common/level-up", 0.96, 0.03)
+					if audio.has_method("play_hero_voice"):
+						audio.play_hero_voice(_hero_race_key(), "shout", 0.90)
 			else:
 				rpg_hud._refresh_visuals()
 		if hero != null and hero.has_method("show_damage_number"):
 			hero.show_damage_number("+1 %s" % iname, Color(1.0, 0.92, 0.42), false)
 		if audio != null:
-			audio.sfx("crafting/harvest-ore", 0.84, 0.07)
+			var is_wood2 := ("ziol" in iname.to_lower() or "kwiat" in iname.to_lower() or "drewn" in iname.to_lower() or "korzen" in iname.to_lower() or "grzyb" in iname.to_lower())
+			audio.sfx("crafting/harvest-wood" if is_wood2 else "crafting/harvest-ore", 0.88, 0.07)
 		show_combat_toast("✦ Zebrano: %s (+%d PD, +%d zł)" % [iname, rxp, rgold], Color(0.56, 0.98, 0.72))
 	sync_hero()
 
@@ -2267,7 +2274,7 @@ func _step_ground_loot(delta: float) -> void:
 						rpg_hud.hero_gold += gv
 						rpg_hud._refresh_visuals()
 					if audio != null:
-						audio.sfx("ui/coin", 0.80, 0.06)
+						audio.sfx("common/gold", 0.94, 0.06)
 					if hero != null and hero.has_method("show_damage_number"):
 						hero.show_damage_number("+%d zł" % gv, Color(1.0, 0.90, 0.28), false)
 				else:
@@ -2278,7 +2285,7 @@ func _step_ground_loot(delta: float) -> void:
 							alive.append(d)
 							continue
 					if audio != null:
-						audio.sfx("ui/chest", 0.78, 0.06)
+						audio.sfx("common/loot", 0.94, 0.06)
 					if hero != null and hero.has_method("show_damage_number"):
 						hero.show_damage_number("+%d %s" % [q, str(it_d.get("name", d["label"]))], col, false)
 				nd.queue_free()
@@ -2319,7 +2326,7 @@ func try_pickup_server_loot(drop: Dictionary, position: Vector2, feedback: Calla
 		var code := str(res.get("errorCode", ""))
 		drop["removed"] = ok or code == "NOT_FOUND"
 		if ok and audio != null:
-			audio.sfx("ui/chest" if not (drop.get("items", []) as Array).is_empty() else "ui/coin", 0.80)
+			audio.sfx("common/loot" if not (drop.get("items", []) as Array).is_empty() else "common/gold", 0.94, 0.05)
 		if code == "BACKPACK_FULL":
 			drop["step_away"] = true
 		drop["retry_at"] = Time.get_ticks_msec() + 1800
@@ -2377,7 +2384,9 @@ func report_monster_kill(spawn_id: String, lvl: int, mname: String, hp_cost: int
 		if rpg_hud.has_method("grant_local_xp"):
 			var lvl_up: bool = rpg_hud.grant_local_xp(rxp)
 			if lvl_up and audio != null:
-				audio.sfx("common/level-up", 0.95, 0.03)
+				audio.sfx("common/level-up", 0.96, 0.03)
+				if audio.has_method("play_hero_voice"):
+					audio.play_hero_voice(_hero_race_key(), "shout", 0.92)
 		else:
 			rpg_hud._refresh_visuals()
 	if is_elite:
@@ -2390,7 +2399,9 @@ func handle_hero_defeat() -> void:
 		exit_labyrinth()
 	recall_channel = 0.0
 	if audio != null:
-		audio.sfx("common/player-death", 0.95)
+		audio.sfx("common/player-death", 0.92)
+		if audio.has_method("play_hero_voice"):
+			audio.play_hero_voice(_hero_race_key(), "death", 1.0)
 	if hero != null and hero.has_method("set_ki_mode"):
 		ki_mode_timer = 0.0
 		hero.set_ki_mode(false)
@@ -2581,7 +2592,9 @@ func perform_dodge(is_planetary_a1: bool = false) -> void:
 			var dash_to: Vector2 = (hero.position as Vector2) + Vector2(dodge_dash_dir.x - dodge_dash_dir.y, (dodge_dash_dir.x + dodge_dash_dir.y) * 0.5).normalized() * 68.0
 			combat_vfx.spawn_dash_afterimage(hero.position as Vector2, dash_to, race_k)
 	if audio != null:
-		audio.play_race_skill("planetary", "A1")
+		audio.sfx("common/dodge", 0.90, 0.05)
+		if audio.has_method("play_hero_voice"):
+			audio.play_hero_voice(race_k, "dodge", 0.90)
 
 func start_ki_channel(dur: float = 2.0, ki_pct: float = 0.28, hp_pct: float = 0.0) -> void:
 	if in_interior or in_labyrinth or map_expanded or atlas_expanded or rpg_hud == null:
@@ -2597,7 +2610,7 @@ func start_ki_channel(dur: float = 2.0, ki_pct: float = 0.28, hp_pct: float = 0.
 		if combat_vfx != null and combat_vfx.has_method("spawn_channel_ring"):
 			combat_vfx.spawn_channel_ring(hero.position, _hero_race_key(), ki_channel_t)
 	if audio != null:
-		audio.sfx("development/ki-charge", 0.74)
+		audio.sfx("development/ki-charge", 0.78)
 
 func _spawn_ground_circle(world_p: Vector2, radius: float, life: float, kind: String, def_bonus: float, slow_pct: float, burn_dps: float) -> void:
 	active_circles.append({
@@ -2621,6 +2634,8 @@ func _grant_hero_shield(amount: float, dur: float, reflect_pct: float = 0.0) -> 
 	rpg_hud.hero_shield_timer = maxf(float(rpg_hud.hero_shield_timer), dur)
 	if reflect_pct > 0.0:
 		hero_buffs["reflect_pct"] = maxf(float(hero_buffs.get("reflect_pct", 0.0)), reflect_pct)
+	if audio != null and audio.has_method("play_hero_voice"):
+		audio.play_hero_voice(_hero_race_key(), "guard", 0.88)
 	if hero != null and combat_vfx != null:
 		combat_vfx.spawn_shield_dome(hero.position, _hero_race_key())
 		if hero.has_method("show_damage_number"):
@@ -2660,10 +2675,16 @@ func _apply_damage_to_agent(h_idx: int, raw_dmg: int, is_crit: bool, race_k: Str
 	if apply_burn > 0.0:
 		target["burn_t"] = maxf(float(target.get("burn_t", 0.0)), apply_burn)
 		target["burn_dps"] = maxf(float(target.get("burn_dps", 0.0)), maxf(8.0, float(dmg) * 0.22))
+		if audio != null and audio.has_method("play_status_sfx"):
+			audio.play_status_sfx("burn", 0.78)
 	if apply_stun > 0.0 and not is_animal:
 		target["stun_t"] = maxf(float(target.get("stun_t", 0.0)), apply_stun)
+		if audio != null and audio.has_method("play_status_sfx"):
+			audio.play_status_sfx("stun", 0.82)
 	if apply_slow > 0.0:
 		target["slow_t"] = maxf(float(target.get("slow_t", 0.0)), apply_slow)
+		if audio != null and audio.has_method("play_status_sfx"):
+			audio.play_status_sfx("slow", 0.76)
 	if apply_mark > 0.0:
 		target["marked_t"] = maxf(float(target.get("marked_t", 0.0)), apply_mark)
 	if is_animal and int(target["cur_hp"]) > 0:
@@ -2672,7 +2693,9 @@ func _apply_damage_to_agent(h_idx: int, raw_dmg: int, is_crit: bool, race_k: Str
 	if is_crit:
 		trigger_camera_shake(4.5, 0.14)
 	if audio != null:
-		audio.sfx("common/hit-crit" if is_crit else "common/hit", 0.82)
+		audio.sfx("common/hit-crit" if is_crit else "common/hit", 0.94 if is_crit else 0.88)
+		if int(target["cur_hp"]) > 0 and audio.has_method("play_monster_hurt"):
+			audio.play_monster_hurt(str(target.get("actor_id", "")), is_boss, bool(target.get("boss_shield_active", false)), str(target.get("boss_id", "")))
 	if is_instance_valid(mnode):
 		mnode.hp_ratio = clampf(float(target["cur_hp"]) / maxf(float(target["max_hp"]), 1.0), 0.0, 1.0)
 		_sync_agent_status_flags(target)
@@ -2721,7 +2744,7 @@ func _apply_damage_to_agent(h_idx: int, raw_dmg: int, is_crit: bool, race_k: Str
 			if mnode.has_method("play_action"):
 				mnode.play_action("death", "hit", 0.85)
 		if audio != null:
-			audio.play_monster_sfx(str(target.get("actor_id", "")), "die")
+			audio.play_monster_sfx(str(target.get("actor_id", "")), "die", str(target.get("boss_id", "")))
 		if is_animal:
 			if not _report_surface_defeat(str(target["id"]), target["pos"] as Vector2, hp_cost, false):
 				_report_local_animal_kill(target)
@@ -3057,6 +3080,8 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 		if audio != null:
 			if gm_form_active and hero != null and bool(hero.is_gm_avatar):
 				audio.play_gm_sfx("gm_heavy_strike", 0.96, 0.04)
+			elif audio.has_method("play_hero_combo_attack"):
+				audio.play_hero_combo_attack(race_k, cur_step, ki_mode_timer > 0.0)
 			else:
 				audio.play_race_skill(race_k, "R")
 		if race_k == "planetary":
@@ -3135,7 +3160,10 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 					combat_vfx.spawn_ki_burst(end_pos, race_k, 145.0)
 			elif nid == "C9":
 				apply_burn = 5.0
-				if combat_vfx != null and hero != null: combat_vfx.spawn_ki_burst(hero.position, race_k, 240.0)
+				if combat_vfx != null and hero != null:
+					combat_vfx.spawn_ki_burst(hero.position, race_k, 240.0)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(end_pos + Vector2(0.0, -340.0), end_pos, race_k, 4.4)
 		elif race_k == "android":
 			if nid == "A1":
 				apply_mark = 6.0
@@ -3156,10 +3184,15 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 					combat_vfx.spawn_bolt(hero.position, end_pos, race_k, 1.25)
 					combat_vfx.spawn_bolt(hero.position + Vector2(0, -10), end_pos + Vector2(8, -6), race_k, 1.15)
 					combat_vfx.spawn_bolt(hero.position + Vector2(0, 10), end_pos + Vector2(-8, 6), race_k, 1.15)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(hero.position + Vector2(0.0, -48.0), end_pos + Vector2(0.0, -42.0), race_k, 3.8)
 			elif nid == "B4":
 				apply_stun = 1.2
 				push_back = 55.0
-				if combat_vfx != null and hero != null: combat_vfx.spawn_ki_burst(hero.position, race_k, 175.0)
+				if combat_vfx != null and hero != null:
+					combat_vfx.spawn_ki_burst(hero.position, race_k, 175.0)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(hero.position + Vector2(0.0, -340.0), hero.position, race_k, 4.4)
 			elif nid == "A9":
 				if best_idx >= 0:
 					var thp_r := float(live_agents[best_idx].get("cur_hp", 100)) / maxf(1.0, float(live_agents[best_idx].get("max_hp", 100)))
@@ -3168,6 +3201,8 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 				if combat_vfx != null and hero != null:
 					combat_vfx.spawn_target_reticle(end_pos, race_k, 1.4)
 					combat_vfx.spawn_beam(hero.position, end_pos, race_k, 32.0, 0.48)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(end_pos + Vector2(0.0, -360.0), end_pos, race_k, 4.8)
 		elif race_k == "planetary":
 			if nid == "B1":
 				apply_slow = 3.5
@@ -3217,13 +3252,18 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 			elif nid == "A4":
 				if combat_vfx != null and hero != null:
 					combat_vfx.spawn_beam(hero.position, end_pos, race_k, 24.0, 0.45)
+					if combat_vfx.has_method("spawn_lightning_strike"):
+						combat_vfx.spawn_lightning_strike(hero.position + Vector2(0.0, -52.0), end_pos + Vector2(0.0, -44.0), race_k, 3.8)
 			elif nid == "B4":
 				var c_pos: Vector2 = (live_agents[best_idx]["pos"] as Vector2) if best_idx >= 0 else hero_pos
 				_spawn_ground_circle(c_pos, 160.0, 6.0, "slow", 0.0, 0.40, 0.0)
 				apply_slow = 4.0
 			elif nid == "A9":
 				var c9_pos: Vector2 = (live_agents[best_idx]["pos"] as Vector2) if best_idx >= 0 else hero_pos
+				var c9_iso: Vector2 = iso(c9_pos.x, c9_pos.y, height_at(c9_pos.x, c9_pos.y))
 				_spawn_ground_circle(c9_pos, 190.0, 1.2, "light", 0.0, 0.25, 0.0)
+				if combat_vfx != null and combat_vfx.has_method("spawn_lightning_strike"):
+					combat_vfx.spawn_lightning_strike(c9_iso + Vector2(0.0, -360.0), c9_iso, race_k, 4.6)
 				delayed_seals.append({
 					"target_id": str(live_agents[best_idx]["id"]) if best_idx >= 0 else "",
 					"pos": c9_pos,
@@ -4543,9 +4583,13 @@ func step_world(delta: float) -> void:
 				_discover_waystone(ws_item)
 
 	var in_safe_now := hero_pos.distance_to(capital_center) <= safe_city_radius
+	var in_water_now := is_in_water(hero_pos.x, hero_pos.y) and not gm_flying
 	var audio_theme := get_theme_land(current_land)
 	if audio != null:
-		audio.step(delta, is_moving and not gm_flying, audio_theme, false, is_running, is_in_water(hero_pos.x, hero_pos.y), in_safe_now)
+		if in_water_now and not _was_in_water:
+			audio.sfx("movement/water-enter", 0.84, 0.06)
+		_was_in_water = in_water_now
+		audio.step(delta, is_moving and not gm_flying, audio_theme, false, is_running, in_water_now, in_safe_now)
 		audio.play_ambience(audio_theme, in_safe_now)
 		if audio.has_method("set_gm_flight_audio"):
 			audio.set_gm_flight_audio(gm_form_active and gm_flying and not in_interior and not in_labyrinth, gm_boost_active, is_moving)

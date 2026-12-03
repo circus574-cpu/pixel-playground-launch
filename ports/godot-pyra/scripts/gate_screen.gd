@@ -32,10 +32,51 @@ var dl_speed_lbl := Label.new()
 var dl_bar := ProgressBar.new()
 var dl_bytes_lbl := Label.new()
 var dl_meta_lbl := Label.new()
+var _ui_sfx := AudioStreamPlayer.new()
+var _ui_sfx_cache: Dictionary = {}
+
+func _play_ui_sfx(kind: String = "click") -> void:
+	if AudioServer.get_driver_name() == "Dummy":
+		return
+	var sv := 0.80
+	if FileAccess.file_exists("user://audio.json"):
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://audio.json"))
+		if v is Dictionary:
+			sv = clampf(float((v as Dictionary).get("sfx", 0.80)), 0.0, 1.0)
+	if sv <= 0.01:
+		return
+	var stream: AudioStream = _ui_sfx_cache.get(kind, null) as AudioStream
+	if stream == null:
+		for path in [
+			"res://service_preview/pyra/assets/audio_hot/ui/%s.mp3" % kind,
+			"res://service_preview/pyra/assets/audio/sfx/ui/%s.mp3" % kind,
+			"res://assets/audio/sfx/ui/%s.mp3" % kind,
+		]:
+			if FileAccess.file_exists(path):
+				var bytes := FileAccess.get_file_as_bytes(path)
+				if not bytes.is_empty():
+					var mp3 := AudioStreamMP3.new()
+					mp3.data = bytes
+					stream = mp3
+					break
+			if ResourceLoader.exists(path):
+				var res := load(path)
+				if res is AudioStream:
+					stream = res as AudioStream
+					break
+		if stream != null:
+			_ui_sfx_cache[kind] = stream
+	if stream == null:
+		return
+	_ui_sfx.stream = stream
+	_ui_sfx.pitch_scale = randf_range(0.97, 1.03)
+	_ui_sfx.volume_db = linear_to_db(maxf(sv * 0.88, 0.0001))
+	_ui_sfx.play()
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_ui_sfx)
 	var shade := ColorRect.new()
 	shade.color = Color(0.02, 0.025, 0.04, 0.6)   # the title picture stays visible behind the sign-in window
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -75,13 +116,17 @@ func _ready() -> void:
 	remember_box.add_theme_color_override("font_color", Color("e6dcc4"))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		remember_box.add_theme_stylebox_override(state, StyleBoxEmpty.new())   # a check box, not a button: no pill behind it
+	remember_box.toggled.connect(func(on: bool) -> void: _play_ui_sfx("toggle-on" if on else "toggle-off"))
 	form.add_child(remember_box)
 	show_box.text = "Pokaż hasło"
 	show_box.focus_mode = Control.FOCUS_NONE
 	show_box.add_theme_font_size_override("font_size", 19)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		show_box.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	show_box.toggled.connect(func(on: bool) -> void: password_field.secret = not on)   # to see what the phone's keyboard really typed
+	show_box.toggled.connect(func(on: bool) -> void:
+		password_field.secret = not on
+		_play_ui_sfx("toggle-on" if on else "toggle-off")
+	)   # to see what the phone's keyboard really typed
 	form.add_child(show_box)
 	nick_field.visible = false
 	bar.custom_minimum_size = Vector2(0, 26)
@@ -186,7 +231,12 @@ func offer(options: Array) -> int:
 		button.text = text
 		button.custom_minimum_size = Vector2(190, 56)
 		button.add_theme_font_size_override("font_size", 18)
-		button.pressed.connect(func(i := index) -> void: choice_made.emit(i))
+		var btn_label := text.to_upper()
+		var sfx_kind := "close" if ("WYJDŹ" in btn_label or "ANULUJ" in btn_label or "WSTECZ" in btn_label) else ("confirm" if ("ZALOGUJ" in btn_label or "UTWÓRZ" in btn_label or "GRAJ" in btn_label) else "click")
+		button.pressed.connect(func(i := index, sk := sfx_kind) -> void:
+			_play_ui_sfx(sk)
+			choice_made.emit(i)
+		)
 		buttons.add_child(button)
 		index += 1
 	var picked: int = await choice_made

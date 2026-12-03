@@ -435,6 +435,8 @@ func add_line(frame: Dictionary) -> void:
 		if not is_mine:
 			unread_count = mini(unread_count + 1, 99)
 			_update_trigger_label()
+			if world != null and world.get("audio") != null:
+				world.audio.sfx("ui/chat", 0.65, 0.04)
 		var sc_lbl := str(CHANNELS.get(str(frame.get("scope", "local")), "Czat"))
 		var line_txt := "[%s] %s: %s" % [sc_lbl, str(frame.get("nick", "")), str(frame.get("text", ""))]
 		_mini_lines.append(line_txt)
@@ -468,12 +470,16 @@ func _scroll_to_end() -> void:
 func _send() -> void:
 	if channel == "whisper" and recipient.text.strip_edges().is_empty():
 		status.text = "Wpisz nick adresata."
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/error", 0.78, 0.03)
 		return
 	if not _draft_sent.is_empty() and Time.get_ticks_msec() < _send_deadline:
 		return
 	if link != null and link.send_chat(channel, input.text, recipient.text):
 		_draft_sent = input.text.strip_edges()
 		_send_deadline = Time.get_ticks_msec() + 3000
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/chat", 0.78, 0.04)
 
 # ==============================================================================
 # INCOMING INVITE BANNER (PARTY / GUILD / FRIEND)

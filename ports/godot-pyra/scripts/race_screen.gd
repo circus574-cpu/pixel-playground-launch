@@ -473,9 +473,13 @@ func _load_tex(path: String) -> Texture2D:
 	return null
 
 func _play_sfx(rel_path: String) -> void:
+	if AudioServer.get_driver_name() == "Dummy":
+		return
 	var candidates := [
-		"res://assets/audio/sfx/" + rel_path,
+		"res://service_preview/pyra/assets/hero_sfx/" + rel_path,
+		"res://service_preview/pyra/assets/audio_hot/" + rel_path,
 		"res://service_preview/pyra/assets/audio/sfx/" + rel_path,
+		"res://assets/audio/sfx/" + rel_path,
 	]
 	for p in candidates:
 		if FileAccess.file_exists(p):
@@ -487,7 +491,7 @@ func _play_sfx(rel_path: String) -> void:
 					_ui_sfx = AudioStreamPlayer.new()
 					add_child(_ui_sfx)
 				_ui_sfx.stream = stream
-				_ui_sfx.volume_db = -6.0
+				_ui_sfx.volume_db = -3.0
 				_ui_sfx.play()
 				return
 
@@ -619,7 +623,10 @@ func setup(can_close: bool = false) -> void:
 		back_btn.text = "← WSTECZ"
 		back_btn.custom_minimum_size = Vector2(182, 54)
 		_style_btn(back_btn, "slate", 16, false)
-		back_btn.pressed.connect(func() -> void: closed.emit())
+		back_btn.pressed.connect(func() -> void:
+			_play_sfx("ui/close.mp3")
+			closed.emit()
+		)
 		top.add_child(back_btn)
 
 	var title := Label.new()
@@ -664,6 +671,7 @@ func setup(can_close: bool = false) -> void:
 	_style_btn(confirm, "gold", 21, true)
 	confirm.pressed.connect(func() -> void:
 		if selected != "":
+			_play_sfx("ui/confirm.mp3")
 			chosen.emit(selected)
 	)
 	bar.add_child(confirm)
@@ -762,4 +770,4 @@ func select(race: String) -> void:
 	details.text = "%s (%s) — %s" % [rname, str(lore.get("world", "")), desc]
 	confirm.disabled = false
 	confirm.text = "DALEJ: %s" % rname.to_upper()
-	_play_sfx("races/%s-transform.mp3" % race)
+	_play_sfx("%s/shout.mp3" % race)

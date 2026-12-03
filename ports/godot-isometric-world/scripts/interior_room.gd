@@ -628,8 +628,26 @@ func apply_server_bank(st: Dictionary) -> void:
 func _srv_act(payload: Dictionary) -> bool:
 	if world != null and world.has_method("dispatch_server_action"):
 		return world.dispatch_server_action(payload, func(res: Dictionary) -> void:
-			if payload.get("type") == "inn_rest" and bool(res.get("ok", false)):
+			var act_t := str(payload.get("type", ""))
+			var ok := bool(res.get("ok", false))
+			if act_t == "inn_rest" and ok:
 				world.notify_hero_healed()
+			if world.get("audio") != null:
+				if not ok:
+					world.audio.sfx("ui/error", 0.90, 0.03)
+				elif act_t in ["shop_buy", "shop_sell"]:
+					world.audio.sfx("ui/buy-sell", 0.95, 0.04)
+				elif act_t in ["craft", "craft_recipe"]:
+					world.audio.sfx("crafting/craft", 0.95, 0.04)
+				elif act_t in ["enhance_equip", "heritage_forge", "forge_heritage_weapon"]:
+					world.audio.sfx("development/forge", 0.92, 0.04)
+					world.audio.sfx("ui/upgrade-ok", 0.95, 0.03)
+				elif act_t in ["bank_deposit_gold", "bank_withdraw_gold"]:
+					world.audio.sfx("common/gold", 0.90, 0.04)
+				elif act_t.begins_with("bank_"):
+					world.audio.sfx("ui/item-place", 0.90, 0.05)
+				elif act_t == "inn_rest":
+					world.audio.sfx("common/respawn", 0.88, 0.03)
 			service_status.text = str(res.get("notice", ""))
 			_refresh_service_ui()
 		)
@@ -727,14 +745,20 @@ func _build_shop_ui(hud_ref) -> void:
 			if _srv_act({"type": "shop_buy", "itemId": str(it_c["id"])}):
 				return
 			if int(hud_ref.hero_gold) < price:
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/error", 0.84, 0.03)
 				service_status.text = "Za mało złota! Potrzebujesz %d zł." % price
 				return
 			if hud_ref.add_item_to_backpack(it_c, 1):
 				hud_ref.hero_gold -= price
 				hud_ref.recalc_stats()
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/buy-sell", 0.92, 0.04)
 				service_status.text = "Kupiono: %s (-%d zł)" % [str(it_c["name"]), price]
 				_refresh_service_ui()
 			else:
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/error", 0.84, 0.03)
 				service_status.text = "Plecak jest pełny (24/24)!"
 		)
 		row.add_child(b_buy)
@@ -789,6 +813,8 @@ func _build_shop_ui(hud_ref) -> void:
 				hud_ref.backpack_items[slot_idx] = cur
 			hud_ref.hero_gold += unit_sell
 			hud_ref.recalc_stats()
+			if world != null and world.get("audio") != null:
+				world.audio.sfx("ui/buy-sell", 0.92, 0.04)
 			service_status.text = "Sprzedano: %s (+%d zł)" % [str(cur.get("name", "")), unit_sell]
 			_refresh_service_ui()
 		)
@@ -809,6 +835,8 @@ func _build_shop_ui(hud_ref) -> void:
 				hud_ref.backpack_items[slot_idx] = {}
 				hud_ref.hero_gold += unit_sell * cur_q
 				hud_ref.recalc_stats()
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/buy-sell", 0.96, 0.04)
 				service_status.text = "Sprzedano: %s ×%d (+%d zł)" % [str(cur.get("name", "")), cur_q, unit_sell * cur_q]
 				_refresh_service_ui()
 			)
@@ -1050,9 +1078,13 @@ func _build_crafting_ui(hud_ref) -> void:
 			if _srv_act(payload):
 				return
 			if int(hud_ref.hero_level) < min_lv:
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/locked", 0.85, 0.03)
 				service_status.text = "Wymagany poziom %d, aby wykuć %s!" % [min_lv, str(it_c["name"])]
 				return
 			if int(hud_ref.hero_gold) < cost:
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/error", 0.84, 0.03)
 				service_status.text = "Za mało złota na kucie (%d zł)!" % cost
 				return
 			for ing in recipe_arr:
@@ -1062,6 +1094,8 @@ func _build_crafting_ui(hud_ref) -> void:
 					var need := int(ing_d.get("qty", 1))
 					if _count_item_in_backpack(hud_ref, ing_id) < need:
 						var ing_def := GmPanelScript.find_item(ing_id)
+						if world != null and world.get("audio") != null:
+							world.audio.sfx("ui/error", 0.84, 0.03)
 						service_status.text = "Brak składnika: %s (wymagane ×%d)!" % [str(ing_def.get("name", ing_id)), need]
 						return
 			for ing in recipe_arr:
@@ -1071,9 +1105,13 @@ func _build_crafting_ui(hud_ref) -> void:
 			if hud_ref.add_item_to_backpack(it_c, res_cnt):
 				hud_ref.hero_gold -= cost
 				hud_ref.recalc_stats()
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("crafting/craft", 0.94, 0.04)
 				service_status.text = "Wykuto w kuźni: %s%s!" % [str(it_c["name"]), (" ×%d" % res_cnt) if res_cnt > 1 else ""]
 				_refresh_service_ui()
 			else:
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/error", 0.84, 0.03)
 				service_status.text = "Brak miejsca w plecaku (24/24)!"
 		)
 		row.add_child(b_craft)
@@ -1174,6 +1212,8 @@ func _build_smithy_enhance_tab(hud_ref) -> void:
 			if _srv_act({"type": "enhance_equip", "equipSlot": slot_idx}):
 				return
 			if int(hud_ref.hero_gold) < g_cost:
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/error", 0.84, 0.03)
 				service_status.text = "Za mało złota na ulepszenie +%d (%d zł)!" % [next_t, g_cost]
 				return
 			for ing in ings:
@@ -1183,6 +1223,8 @@ func _build_smithy_enhance_tab(hud_ref) -> void:
 					var need := int(ing_d.get("qty", 1))
 					if _count_item_in_backpack(hud_ref, iid) < need:
 						var idef := GmPanelScript.find_item(iid)
+						if world != null and world.get("audio") != null:
+							world.audio.sfx("ui/error", 0.84, 0.03)
 						service_status.text = "Brak składnika: %s (×%d)!" % [str(idef.get("name", iid)), need]
 						return
 			for ing in ings:
@@ -1193,7 +1235,8 @@ func _build_smithy_enhance_tab(hud_ref) -> void:
 			hud_ref.equip_upgrades[str(slot_idx)] = next_t
 			hud_ref.recalc_stats()
 			if world != null and world.get("audio") != null:
-				world.audio.sfx("common/level-up", 0.88, 0.04)
+				world.audio.sfx("development/forge", 0.94, 0.04)
+				world.audio.sfx("ui/upgrade-ok", 0.92, 0.03)
 			service_status.text = "✦ Ulepszono %s do +%d (+%d%% statystyk)!" % [str(eq.get("name", sname)), next_t, next_t * 8]
 			_refresh_service_ui()
 		)
@@ -1281,9 +1324,13 @@ func _build_smithy_heritage_tab(hud_ref) -> void:
 				if _srv_act({"type": "forge_heritage_weapon"}):
 					return
 				if int(hud_ref.hero_level) < min_lv:
+					if world != null and world.get("audio") != null:
+						world.audio.sfx("ui/locked", 0.85, 0.03)
 					service_status.text = "Etap %d/6 wymaga poziomu %d!" % [st_num, min_lv]
 					return
 				if int(hud_ref.hero_gold) < g_cost:
+					if world != null and world.get("audio") != null:
+						world.audio.sfx("ui/error", 0.84, 0.03)
 					service_status.text = "Za mało złota (%d zł)!" % g_cost
 					return
 				for ing in ings:
@@ -1293,6 +1340,8 @@ func _build_smithy_heritage_tab(hud_ref) -> void:
 						var need := int(ing_d.get("qty", 1))
 						if _count_item_in_backpack(hud_ref, iid) < need:
 							var idef := GmPanelScript.find_item(iid)
+							if world != null and world.get("audio") != null:
+								world.audio.sfx("ui/error", 0.84, 0.03)
 							service_status.text = "Brak składnika: %s (×%d)!" % [str(idef.get("name", iid)), need]
 							return
 				for ing in ings:
@@ -1322,7 +1371,8 @@ func _build_smithy_heritage_tab(hud_ref) -> void:
 					hud_ref.add_item_to_backpack(eq_item, 1)
 				hud_ref.recalc_stats()
 				if world != null and world.get("audio") != null:
-					world.audio.sfx("common/level-up", 0.94, 0.02)
+					world.audio.sfx("development/forge", 0.96, 0.03)
+					world.audio.sfx("ui/upgrade-ok", 0.96, 0.02)
 				service_status.text = "★ Wykuto Broń Dziedzictwa Etap %d/6: %s!" % [st_num, str(hw_c.get("name", ""))]
 				_refresh_service_ui()
 			)
@@ -1353,8 +1403,12 @@ func _build_bank_ui(hud_ref) -> void:
 			hud_ref.hero_gold -= 100
 			bank_gold += 100
 			hud_ref.recalc_stats()
+			if world != null and world.get("audio") != null:
+				world.audio.sfx("common/gold", 0.88, 0.04)
 			service_status.text = "Wpłacono 100 zł do Skarbca Banku."
 			_refresh_service_ui()
+		elif world != null and world.get("audio") != null:
+			world.audio.sfx("ui/error", 0.84, 0.03)
 	)
 	g_row.add_child(b_dep)
 
@@ -1368,8 +1422,12 @@ func _build_bank_ui(hud_ref) -> void:
 			bank_gold -= 100
 			hud_ref.hero_gold += 100
 			hud_ref.recalc_stats()
+			if world != null and world.get("audio") != null:
+				world.audio.sfx("common/gold", 0.88, 0.04)
 			service_status.text = "Wypłacono 100 zł z Banku."
 			_refresh_service_ui()
+		elif world != null and world.get("audio") != null:
+			world.audio.sfx("ui/error", 0.84, 0.03)
 	)
 	g_row.add_child(b_wd)
 
@@ -1391,9 +1449,13 @@ func _build_bank_ui(hud_ref) -> void:
 					bank_items[bi] = hud_ref.backpack_items[idx].duplicate(true)
 					hud_ref.backpack_items[idx] = {}
 					hud_ref.recalc_stats()
+					if world != null and world.get("audio") != null:
+						world.audio.sfx("ui/item-place", 0.86, 0.04)
 					service_status.text = "Zdeponowano w Skarbcu: %s" % str(bank_items[bi].get("name", ""))
 					_refresh_service_ui()
 					return
+			if world != null and world.get("audio") != null:
+				world.audio.sfx("ui/error", 0.84, 0.03)
 			service_status.text = "Skarbiec Banku jest pełny (%d/%d)!" % [BANK_SLOTS, BANK_SLOTS]
 		)
 		service_vbox.add_child(btn)
@@ -1414,8 +1476,12 @@ func _build_bank_ui(hud_ref) -> void:
 			if hud_ref.add_item_to_backpack(bank_items[bidx], int(bank_items[bidx].get("qty", 1))):
 				var nm := str(bank_items[bidx].get("name", ""))
 				bank_items[bidx] = {}
+				if world != null and world.get("audio") != null:
+					world.audio.sfx("ui/item-place", 0.86, 0.04)
 				service_status.text = "Odebrano z Banku: %s" % nm
 				_refresh_service_ui()
+			elif world != null and world.get("audio") != null:
+				world.audio.sfx("ui/error", 0.84, 0.03)
 		)
 		service_vbox.add_child(btn2)
 
@@ -1427,6 +1493,8 @@ func _build_inn_ui(hud_ref) -> void:
 	b_rest.pressed.connect(func() -> void:
 		if world != null:
 			if world.recent_world_combat():
+				if world.get("audio") != null:
+					world.audio.sfx("ui/error", 0.84, 0.03)
 				service_status.text = "Odpocznij po zakończeniu walki."
 				return
 			var point: Vector2 = world.hero_pos
@@ -1435,6 +1503,8 @@ func _build_inn_ui(hud_ref) -> void:
 		hud_ref.hero_hp = hud_ref.hero_max_hp
 		hud_ref.hero_ki = hud_ref.hero_max_ki
 		hud_ref.recalc_stats()
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("common/respawn", 0.92, 0.03)
 		service_status.text = "Wypoczęto w gospodzie! Przywrócono 100% HP i 100% KI."
 		_refresh_service_ui()
 	)
@@ -1445,10 +1515,14 @@ func _start_training_drill(hud_ref, stat_key: String, title: String, gain_desc: 
 	var cap: int = 3 + maxi(0, lv - 1) * 2
 	var cur_rank: int = int(hud_ref.training_ranks.get(stat_key, 0)) if hud_ref.get("training_ranks") is Dictionary else 0
 	if cur_rank >= cap:
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/locked", 0.85, 0.03)
 		service_status.text = "Osiągnięto limit %d/%d dla Poz.%d — awansuj poziom, aby trenować dalej!" % [cur_rank, cap, lv]
 		return
 	var cost: int = 0 if cur_rank < 3 else (15 + (cur_rank - 2) * 10)
 	if int(hud_ref.hero_gold) < cost:
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("ui/error", 0.84, 0.03)
 		service_status.text = "Za mało złota (%d / %d zł)!" % [int(hud_ref.hero_gold), cost]
 		return
 	drill_dojo_trial_id = ""
@@ -1464,7 +1538,7 @@ func _start_training_drill(hud_ref, stat_key: String, title: String, gain_desc: 
 	drill_hits = [0, 0, 0]
 	drill_feedback = "Trafiaj w ZŁOTĄ STREFĘ, aby zdobyć premię Perfekcyjnej Serii!"
 	if world != null and world.get("audio") != null:
-		world.audio.sfx("ui/open", 0.85)
+		world.audio.sfx("development/training-start", 0.90, 0.03)
 	_refresh_service_ui()
 
 func _start_dojo_trial(hud_ref, trial_id: String, title: String, gain_desc: String, anim_stat: String) -> void:
@@ -1481,7 +1555,7 @@ func _start_dojo_trial(hud_ref, trial_id: String, title: String, gain_desc: Stri
 	drill_hits = [0, 0, 0]
 	drill_feedback = "Próba Mistrza Dojo! Ukończ 3 idealne reakcje rytmu Ki!"
 	if world != null and world.get("audio") != null:
-		world.audio.sfx("ui/open", 0.85)
+		world.audio.sfx("development/training-start", 0.92, 0.03)
 	_refresh_service_ui()
 
 func _trigger_drill_strike(hud_ref) -> void:
@@ -1493,22 +1567,28 @@ func _trigger_drill_strike(hud_ref) -> void:
 	var tier := 1
 	var pop_txt := "• PRÓBA"
 	var pop_col := Color(0.76, 0.84, 0.94)
+	var rkey: String = str(hud_ref._race_key()) if hud_ref.has_method("_race_key") else "legend"
 	if dist <= perfect_half:
 		tier = 3
 		drill_perfects += 1
 		pop_txt = "★ IDEALNIE!"
 		pop_col = Color(1.0, 0.90, 0.34)
 		if world != null and world.get("audio") != null:
+			world.audio.sfx("development/dummy-hit", 0.90, 0.05)
 			world.audio.sfx("common/hit-crit", 0.92, 0.04)
+			if world.audio.has_method("play_hero_combo_attack"):
+				world.audio.play_hero_combo_attack(rkey, drill_step + 1, true)
 	elif dist <= good_half:
 		tier = 2
 		pop_txt = "✓ DOBRZE!"
 		pop_col = Color(0.42, 0.96, 1.0)
 		if world != null and world.get("audio") != null:
-			world.audio.sfx("common/hit", 0.85, 0.05)
+			world.audio.sfx("development/dummy-hit", 0.86, 0.06)
+			if world.audio.has_method("play_hero_combo_attack"):
+				world.audio.play_hero_combo_attack(rkey, drill_step, false)
 	else:
 		if world != null and world.get("audio") != null:
-			world.audio.sfx("ui/click", 0.80, 0.04)
+			world.audio.sfx("ui/miss", 0.84, 0.04)
 
 	drill_hits[drill_step] = tier
 	drill_step += 1

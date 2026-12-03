@@ -6,7 +6,8 @@
 - **Zasoby 3D i audio dodane w `1.14.35`–`1.14.40`:**
   - **GameMaster 3D (`ports/godot-isometric-world/assets/gm/`):** 8 klipów 8-kierunkowych WebP wyrenderowanych w Godot 4.6.3 + 8 zmasterowanych stereo MP3 (`assets/gm/sfx/`).
   - **Audio premium (`ports/godot-isometric-world/assets/premium_sfx/`):** 48 stereo MP3 `44.1 kHz / 160 kbps` (40 odgłosów potworów dla 10 archetypów + 4 soundtracki i 4 SFX labiryntowe, generator `scripts/godot/build_premium_audio.py`).
-  - **8 Bossów z Meshy (`ports/godot-isometric-world/assets/monsters/boss-premium/*.webp`):** 8-kierunkowe arkusze `4×2` (komórka `256 px`) wyrenderowane w Blender Cycles CPU (`scripts/godot/render_boss_sheets.py`) ze statycznych modeli `.glb` z Meshy (`animations=0, skins=0`; archiwum 18 `.glb` na gałęzi `feat/android-boss-models-20261128`).
+  - **8 Bossów z Meshy (`ports/godot-isometric-world/assets/monsters/boss-premium/*.webp`):** w `1.14.40` statyczne 8-kierunkowe arkusze `4×2` (`256 px`); w kandydacie `OTA 1.14.41` pełne **48 animowanych arkuszy WebP** (6 klipów × 8 kierunków, `2432` klatki `192×192`, `7,79 MiB`, manifest `boss_clips.json`).
+  - **Oryginalne audio bohaterów i rdzeniowe SFX 0 ms (`OTA 1.14.41`, pakowane w `core-c101`):** `ports/godot-isometric-world/assets/hero_sfx/` (40 stereo MP3 z nagrań wideo Gemini właściciela, `0,70 MiB`, generator `scripts/godot/extract_hero_audio.py`) oraz `ports/godot-isometric-world/assets/audio_hot/` (80 przyciętych do 0 ms i wyrównanych pod mobile kopii kluczowych efektów ElevenLabs, `1,38 MiB`, bez modyfikacji oryginałów w `public/game/sfx/` i `world-audio`).
 - **Zasada GPU pozostaje niezmienna:** wyłącznie właściciel uruchamia, zatrzymuje, restartuje i zmienia instancje GPU.
 
 ---

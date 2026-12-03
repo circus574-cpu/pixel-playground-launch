@@ -1,7 +1,9 @@
 extends Node
 ## Sound of the isometric world: continent soundtracks (crossfading), city/world ambience beds,
-## 40 race skill SFX, per-monster SFX, footsteps & UI feedback with organic pitch variation.
-## Searches OTA preview audio first (res://service_preview/pyra/assets/audio/) then host APK audio (res://assets/audio/).
+## 40 original character voice/combo/reaction clips (hero_sfx), 48 original ElevenLabs monster
+## & boss species sets (atk/die/roar + generic hurt/skill), 40 race skill SFX, 30 UI SFX with
+## automatic button click hooking, status & crafting cues, footsteps & dungeon audio.
+## Priority: zero-latency core audio_hot/ & hero_sfx/ -> OTA world-audio -> host APK audio.
 
 const MUSIC := {
 	"pyra": "pyra",
@@ -11,16 +13,28 @@ const MUSIC := {
 	"loading": "loading_theme",
 	"menu": "menu",
 }
+const BOSS_SFX_DIR := {
+	"ygdrasha": "verdant-ygdrasha",
+	"thorgar": "verdant-thorgar",
+	"arcykaplan-pustki": "aether-arcykaplan-pustki",
+	"aurelith": "aether-aurelith",
+	"arbiter-zero": "nexus-arbiter-zero",
+	"hydra-rdzen": "nexus-hydra-rdzen",
+	"kharzul": "pyra-kharzul",
+	"pyrrhax": "pyra-pyrrhax",
+}
 const HOST_ROOT := "res:" + "//assets/audio/"
+const HOST_HOT_ROOT := "res:" + "//assets/audio_hot/"
+const HOST_HERO_ROOT := "res:" + "//assets/hero_sfx/"
 const HOST_GM_ROOT := "res:" + "//assets/gm/sfx/"
 const HOST_PREMIUM_ROOT := "res:" + "//assets/premium_sfx/"
 const FADE := 1.4
 const STEP_INTERVAL := 0.44
-const POOL := 16
+const POOL := 24
 
 var music_volume := 0.45
 var ambience_volume := 0.55
-var sfx_volume := 0.80
+var sfx_volume := 0.85
 var muted := false
 var music_a := AudioStreamPlayer.new()
 var music_b := AudioStreamPlayer.new()
@@ -41,6 +55,15 @@ var fade_t := 1.0
 var step_clock := 0.0
 var _step_alt := false
 var _mon_atk_alt := false
+var _ui_tree_attached := false
+var _ui_tree_root: Node = null
+var _last_explicit_ui_ms := -1000
+
+func _exit_tree() -> void:
+	if _ui_tree_attached and get_tree() != null and get_tree().node_added.is_connected(_on_tree_node_added):
+		get_tree().node_added.disconnect(_on_tree_node_added)
+	_ui_tree_attached = false
+	_ui_tree_root = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -94,7 +117,16 @@ func _load_from(path: String) -> AudioStream:
 func load_stream(rel_path: String) -> AudioStream:
 	if cache.has(rel_path):
 		return cache[rel_path] as AudioStream
-	# Bespoke GameMaster SFX live in assets/gm/sfx/ (ships in core-c101, relocated automatically in OTA preview)
+	# Original character voices, combo impacts & reactions extracted from owner videos (ships in core-c101)
+	if rel_path.begins_with("sfx/hero/"):
+		var hf := rel_path.trim_prefix("sfx/hero/")
+		for hp in ["res://assets/hero_sfx/" + hf, HOST_HERO_ROOT + hf]:
+			var hs := _load_from(hp)
+			if hs != null:
+				cache[rel_path] = hs
+				return hs
+		return null
+	# Bespoke GameMaster SFX live in assets/gm/sfx/ (ships in core-c101)
 	if rel_path.begins_with("sfx/gm/"):
 		var gm_file := rel_path.trim_prefix("sfx/gm/")
 		for gp in ["res://assets/gm/sfx/" + gm_file, HOST_GM_ROOT + gm_file]:
@@ -103,7 +135,7 @@ func load_stream(rel_path: String) -> AudioStream:
 				cache[rel_path] = gs
 				return gs
 		return null
-	# Premium mastered monster archetype SFX & dungeon soundtracks/SFX (ships in core-c101)
+	# Premium mastered monster fallback & dungeon soundtracks/SFX (ships in core-c101)
 	if rel_path.begins_with("sfx/premium_mon/"):
 		var mf := rel_path.trim_prefix("sfx/premium_mon/")
 		for mp in ["res://assets/premium_sfx/monsters/" + mf, HOST_PREMIUM_ROOT + "monsters/" + mf]:
@@ -120,7 +152,15 @@ func load_stream(rel_path: String) -> AudioStream:
 				cache[rel_path] = ds
 				return ds
 		return null
-	# Try OTA pack path (rewritten to res://service_preview/pyra/assets/audio/...) FIRST, then APK host path!
+	# Zero-latency, mobile-balanced core ElevenLabs SFX in assets/audio_hot/ (ships in core-c101)
+	if rel_path.begins_with("sfx/"):
+		var sub := rel_path.trim_prefix("sfx/")
+		for hot_p in ["res://assets/audio_hot/" + sub, HOST_HOT_ROOT + sub]:
+			var hots := _load_from(hot_p)
+			if hots != null:
+				cache[rel_path] = hots
+				return hots
+	# Full ElevenLabs SFX & music library in OTA world-audio, then host APK fallback
 	for p in ["res://assets/audio/" + rel_path, HOST_ROOT + rel_path]:
 		var s := _load_from(p)
 		if s != null:
@@ -134,14 +174,14 @@ func is_ours(n: Node) -> bool:
 func music_db() -> float:
 	if muted or music_volume <= 0.01:
 		return -80.0
-	return linear_to_db(maxf(music_volume * 0.78, 0.0001))
+	# Balanced so crisp SFX, voices, monster roars and UI clicks cut cleanly through music on phone speakers
+	return linear_to_db(maxf(music_volume * 0.66, 0.0001))
 
 func ambience_db() -> float:
 	if muted or ambience_volume <= 0.01:
 		return -80.0
-	# City crowd chatter reduced by 20% (0.80x) per owner feedback so city voices stay soft and natural
 	var bed_mult := 0.80 if active_ambience == "city" else 1.0
-	return linear_to_db(maxf(ambience_volume * 0.46 * bed_mult, 0.0001))
+	return linear_to_db(maxf(ambience_volume * 0.44 * bed_mult, 0.0001))
 
 func play_music(key: String) -> void:
 	if not MUSIC.has(key) or key == active_music:
@@ -179,12 +219,17 @@ func sfx(name: String, gain: float = 1.0, pitch_jitter: float = 0.06, pitch_base
 	if muted or sfx_volume <= 0.01:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - float(last_played.get(name, -10.0)) < 0.045:
+	var min_gap := 0.032 if name.begins_with("ui/") else 0.045
+	if now - float(last_played.get(name, -10.0)) < min_gap:
 		return
 	var s := load_stream("sfx/%s.mp3" % name)
 	if s == null:
 		return
 	last_played[name] = now
+	if name.begins_with("ui/") or name in ["crafting/craft", "development/forge", "development/training-start", "development/dummy-hit", "common/potion", "common/gold", "common/respawn", "common/no-energy"]:
+		_last_explicit_ui_ms = Time.get_ticks_msec()
+	if pool.is_empty():
+		return
 	for p in pool:
 		if not p.playing:
 			p.stream = s
@@ -192,8 +237,100 @@ func sfx(name: String, gain: float = 1.0, pitch_jitter: float = 0.06, pitch_base
 			p.volume_db = linear_to_db(maxf(sfx_volume * gain, 0.0001))
 			p.play()
 			return
+	# Pool saturated: recycle oldest active player so critical strikes & clicks never drop
+	var p0 := pool[0]
+	p0.stream = s
+	p0.pitch_scale = pitch_base * (randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter) if pitch_jitter > 0.0 else 1.0)
+	p0.volume_db = linear_to_db(maxf(sfx_volume * gain, 0.0001))
+	p0.play()
 
-func play_race_skill(race: String, node_id: String, gain: float = 0.96) -> void:
+# ==============================================================================
+# GLOBAL UI CLICK AUTO-HOOKING (ensures EVERY button in every modal clicks!)
+# ==============================================================================
+func play_ui(kind: String = "click", gain: float = 0.92, pitch_jitter: float = 0.03) -> void:
+	sfx("ui/" + kind, gain, pitch_jitter)
+
+func attach_ui_tree(root_node: Node) -> void:
+	if root_node == null:
+		return
+	_ui_tree_root = root_node
+	_hook_buttons_recursive(root_node)
+	var tree: SceneTree = get_tree() if is_inside_tree() else (root_node.get_tree() if root_node.is_inside_tree() else null)
+	if not _ui_tree_attached and tree != null:
+		_ui_tree_attached = true
+		tree.node_added.connect(_on_tree_node_added)
+
+func _on_tree_node_added(node: Node) -> void:
+	if node is BaseButton and _ui_tree_root != null and is_instance_valid(_ui_tree_root):
+		if _ui_tree_root == node or _ui_tree_root.is_ancestor_of(node):
+			_hook_single_button(node as BaseButton)
+
+func _hook_buttons_recursive(node: Node) -> void:
+	if node is BaseButton:
+		_hook_single_button(node as BaseButton)
+	for ch in node.get_children():
+		_hook_buttons_recursive(ch)
+
+func _play_auto_ui_click(btn: BaseButton, press_ms: int) -> void:
+	if not is_instance_valid(btn) or btn.has_meta("custom_sfx") or btn.has_meta("no_ui_sfx"):
+		return
+	# If the button's own pressed handler already fired a semantic SFX (buy/craft/equip/close/etc.), skip fallback click
+	if _last_explicit_ui_ms >= press_ms:
+		return
+	var txt := ""
+	if btn is Button:
+		txt = (btn as Button).text.strip_edges().to_lower()
+	if btn.has_meta("ui_tab"):
+		play_ui("tab", 0.84, 0.03)
+	elif txt in ["✕", "x", "zamknij", "anuluj", "wstecz"] or txt.begins_with("←"):
+		play_ui("close", 0.86, 0.03)
+	elif btn is CheckButton or btn is CheckBox:
+		play_ui("toggle-on" if btn.button_pressed else "toggle-off", 0.88, 0.02)
+	else:
+		play_ui("click", 0.88, 0.04)
+
+func _hook_single_button(btn: BaseButton) -> void:
+	if btn == null or btn.has_meta("_ki_sfx_hooked"):
+		return
+	btn.set_meta("_ki_sfx_hooked", true)
+	btn.pressed.connect(func() -> void:
+		if not is_instance_valid(btn) or btn.has_meta("custom_sfx") or btn.has_meta("no_ui_sfx"):
+			return
+		var press_ms := Time.get_ticks_msec()
+		_play_auto_ui_click.call_deferred(btn, press_ms)
+	)
+
+# ==============================================================================
+# CHARACTER VOICES, 4-HIT COMBO STRIKES, DODGE, GUARD, HURT, DEATH & SHOUTS
+# ==============================================================================
+func play_hero_voice(race: String, kind: String, gain: float = 0.96, pitch_jitter: float = 0.04) -> void:
+	var rk := race if race in ["legend", "planetary", "sage", "android"] else "legend"
+	var key := "hero/%s/%s" % [rk, kind]
+	if load_stream("sfx/%s.mp3" % key) != null:
+		sfx(key, gain, pitch_jitter)
+
+func play_hero_combo_attack(race: String, combo_step: int, ki_active: bool = false) -> void:
+	var rk := race if race in ["legend", "planetary", "sage", "android"] else "legend"
+	var clip := "atk1"
+	var pitch := 1.0
+	match combo_step % 4:
+		0:
+			clip = "atk1"
+			pitch = 1.02
+		1:
+			clip = "atk2"
+			pitch = 0.98
+		2:
+			clip = "atk3"
+			pitch = 1.04
+		_:
+			clip = "finisher"
+			pitch = 0.96
+	play_hero_voice(rk, clip, 1.02 if clip == "finisher" else 0.94, 0.04)
+	if ki_active or clip == "finisher":
+		sfx("%s/R" % rk, 0.72 if ki_active else 0.56, 0.05, pitch)
+
+func play_race_skill(race: String, node_id: String, gain: float = 0.98) -> void:
 	var rk := race if race in ["legend", "planetary", "sage", "android"] else "legend"
 	var clean_id := node_id if node_id in ["R", "A1", "A4", "A9", "B1", "B4", "B9", "C1", "C4", "C9"] else "R"
 	var path := "%s/%s" % [rk, clean_id]
@@ -201,15 +338,33 @@ func play_race_skill(race: String, node_id: String, gain: float = 0.96) -> void:
 		sfx(path, gain, 0.05)
 	else:
 		sfx("common/hit", gain * 0.92, 0.08)
+	# Layer authentic character vocal effort on major offensive/ultimate abilities
+	if clean_id in ["A9", "B9", "C9"]:
+		play_hero_voice(rk, "shout", 0.88, 0.03)
+	elif clean_id in ["A1", "A4", "B1", "C4"]:
+		play_hero_voice(rk, "atk3" if clean_id in ["A4", "C4"] else "atk1", 0.68, 0.05)
+	elif clean_id in ["B4"]:
+		play_hero_voice(rk, "guard", 0.78, 0.04)
 
 func play_transform_sfx(race: String) -> void:
-	sfx("development/ki-charge", 0.94, 0.02)
-	sfx("development/ki-source", 0.68, 0.02)
-	play_race_skill(race, "A9", 0.62)
+	var rk := race if race in ["legend", "planetary", "sage", "android"] else "legend"
+	sfx("development/ki-charge", 0.96, 0.02)
+	play_hero_voice(rk, "shout", 1.05, 0.02)
+	sfx("development/ki-source", 0.72, 0.02)
 
+func play_status_sfx(status_kind: String, gain: float = 0.84) -> void:
+	var sk := status_kind.to_lower()
+	if sk == "root":
+		sk = "slow"
+	if sk in ["burn", "poison", "freeze", "slow", "stun"]:
+		sfx("status/" + sk, gain, 0.06)
+
+# ==============================================================================
+# ORIGINAL ELEVENLABS MONSTER & BOSS AUDIO (40 SPECIES + 8 BOSSES + GENERIC)
+# ==============================================================================
 func _monster_archetype(actor_id: String) -> String:
 	var k := actor_id.to_lower()
-	if k.contains("boss") or k.contains("arbiter") or k.contains("arcykaplan") or k.contains("hydra") or k.contains("aurelith") or k.contains("kustosz") or k.contains("egzekutor"):
+	if k.contains("boss") or k.contains("arbiter") or k.contains("arcykaplan") or k.contains("hydra") or k.contains("aurelith") or k.contains("kustosz") or k.contains("egzekutor") or k.contains("pyrrhax") or k.contains("kharzul") or k.contains("ygdrasha") or k.contains("thorgar"):
 		return "boss_colossus"
 	if k.contains("golem") or k.contains("skalny") or k.contains("ruin") or k.contains("bazalt") or k.contains("tytan"):
 		return "stone_golem"
@@ -237,8 +392,27 @@ func _monster_archetype(actor_id: String) -> String:
 		return "frost_crystal"
 	return "beast"
 
-func play_monster_sfx(actor_id: String, kind: String) -> void:
-	var arch := _monster_archetype(actor_id)
+func _resolve_monster_sfx_dir(actor_id: String, boss_id: String = "") -> String:
+	var clean_b := boss_id.trim_prefix("boss:").to_lower()
+	if not clean_b.is_empty() and BOSS_SFX_DIR.has(clean_b):
+		return str(BOSS_SFX_DIR[clean_b])
+	var clean_a := actor_id.trim_prefix("boss:").to_lower()
+	if BOSS_SFX_DIR.has(clean_a):
+		return str(BOSS_SFX_DIR[clean_a])
+	if actor_id == "verdant-mala-osa":
+		return "verdant-bursztynowa-osa"
+	return actor_id
+
+func play_monster_sfx(actor_id: String, kind: String, boss_id: String = "") -> void:
+	var target_dir := _resolve_monster_sfx_dir(actor_id, boss_id)
+	var orig_path := "monsters/%s/%s" % [target_dir, kind]
+	# PRIORITY 1: Authentic per-species & per-boss ElevenLabs studio recordings (40 monsters + 8 bosses)!
+	if load_stream("sfx/%s.mp3" % orig_path) != null:
+		var g := 1.02 if kind == "roar" else (0.96 if kind == "die" else 0.94)
+		sfx(orig_path, g, 0.06)
+		return
+	# PRIORITY 2: Mastered archetype fallback (e.g. non-boss elite roars that lack a dedicated roar.mp3)
+	var arch := _monster_archetype(target_dir)
 	var track_kind := kind
 	if kind == "atk":
 		_mon_atk_alt = not _mon_atk_alt
@@ -247,18 +421,48 @@ func play_monster_sfx(actor_id: String, kind: String) -> void:
 		track_kind = "atk1"
 	var prem_key := "premium_mon/%s_%s" % [arch, track_kind]
 	if load_stream("sfx/%s.mp3" % prem_key) != null:
-		var g := 0.94 if kind == "roar" else (0.92 if kind == "die" else 0.90)
-		sfx(prem_key, g, 0.07)
+		sfx(prem_key, 0.88, 0.07)
 		return
-	var path := "monsters/%s/%s" % [actor_id, kind]
-	if load_stream("sfx/%s.mp3" % path) != null:
-		sfx(path, 0.88, 0.08)
-	elif kind == "die":
-		sfx("common/monster-death", 0.90, 0.08)
+	if kind == "die":
+		sfx("common/monster-death", 0.94, 0.08)
 	elif kind == "atk":
-		sfx("common/hit", 0.78, 0.10)
+		sfx("common/hit", 0.82, 0.10)
 	elif kind == "roar":
-		sfx("common/boss-warning", 0.76, 0.06)
+		sfx("common/boss-warning", 0.86, 0.05)
+
+func play_monster_hurt(actor_id: String, is_boss: bool = false, shielded: bool = false, boss_id: String = "") -> void:
+	var target_dir := _resolve_monster_sfx_dir(actor_id, boss_id)
+	var arch := _monster_archetype(target_dir)
+	if shielded or arch in ["stone_golem", "mech_cyber"]:
+		sfx("common/hit-armor", 0.86 if shielded else 0.74, 0.08)
+	var hurt_cat := "beast"
+	if arch in ["mech_cyber"]:
+		hurt_cat = "robot"
+	elif arch in ["stone_golem", "frost_crystal"]:
+		hurt_cat = "stone"
+	elif arch in ["arcane_spirit"]:
+		hurt_cat = "magic"
+	var g := 0.88 if is_boss else 0.78
+	sfx("monsters/generic/hurt-" + hurt_cat, g, 0.08)
+
+func play_monster_skill(skill_id: String, mode: String = "burst") -> void:
+	var s := skill_id.to_lower()
+	var cue := "stomp"
+	if mode == "charge" or mode == "leap" or "szarz" in s or "skok" in s:
+		cue = "charge"
+	elif "siec" in s or "pajec" in s or "korzen" in s or "oplat" in s:
+		cue = "web"
+	elif "truc" in s or "zarod" in s or "jad" in s or "chmur" in s:
+		cue = "poison"
+	elif "zadl" in s or "kolec" in s or "kluc" in s:
+		cue = "sting"
+	elif "plu" in s or "kwas" in s or "oddech" in s or "wiaz" in s or mode == "ranged":
+		cue = "spit"
+	elif "roj" in s or "przywol" in s or "stad" in s:
+		cue = "swarm"
+	elif "wybuch" in s or "erupcj" in s or "przeciaz" in s or "bomba" in s or "explod" in s:
+		cue = "explosion"
+	sfx("monsters/generic/" + cue, 0.94, 0.06)
 
 func play_dungeon_music(theme: String) -> void:
 	var tk := theme if theme in ["pyra", "verdant", "aether", "nexus"] else "pyra"
@@ -321,7 +525,6 @@ func step(delta: float, moving: bool, land: String, interior: bool, running: boo
 		surface = "metal" if land == "nexus" else "wood"
 	elif in_city and not in_water:
 		surface = "metal" if land == "nexus" else "stone"
-	# Soft, organic, subtle footsteps with gentle left/right stride pitch alternation
 	var lr_pitch := 1.04 if _step_alt else 0.95
 	var run_boost := 1.03 if running else 0.96
 	sfx("steps/" + surface, 0.36 if running else 0.24, 0.04, lr_pitch * run_boost)
