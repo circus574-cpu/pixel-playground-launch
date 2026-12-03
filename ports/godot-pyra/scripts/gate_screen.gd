@@ -73,73 +73,269 @@ func _play_ui_sfx(kind: String = "click") -> void:
 	_ui_sfx.volume_db = linear_to_db(maxf(sv * 0.88, 0.0001))
 	_ui_sfx.play()
 
+class GateAtmosphereFX extends Control:
+	var t := 0.0
+	var motes: Array[Dictionary] = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 20261203
+		for i in 28:
+			motes.append({
+				"x": rng.randf(),
+				"y": rng.randf(),
+				"vx": rng.randf_range(-0.010, 0.012),
+				"vy": rng.randf_range(0.018, 0.052),
+				"sz": rng.randf_range(2.0, 5.2),
+				"ph": rng.randf_range(0.0, TAU),
+				"cyan": (i % 3 == 1),
+			})
+
+	func _process(delta: float) -> void:
+		if not visible or DisplayServer.get_name() == "headless":
+			return
+		t += delta
+		for m: Dictionary in motes:
+			m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * delta + 1.0, 1.0)
+			m["y"] = fposmod(float(m["y"]) - float(m["vy"]) * delta + 1.0, 1.0)
+			m["ph"] = float(m["ph"]) + delta * 2.2
+		queue_redraw()
+
+	func _draw() -> void:
+		var s := size
+		if s.x < 16.0 or s.y < 16.0:
+			return
+		# Seamless GPU-interpolated obsidian veil (zero vertical banding/hairlines!)
+		var mid_x := s.x * 0.44
+		var c_left := Color(0.014, 0.020, 0.038, 0.14)
+		var c_mid := Color(0.014, 0.020, 0.038, 0.44)
+		var c_right := Color(0.012, 0.018, 0.034, 0.80)
+		draw_polygon(
+			PackedVector2Array([Vector2(0, 0), Vector2(mid_x, 0), Vector2(mid_x, s.y), Vector2(0, s.y)]),
+			PackedColorArray([c_left, c_mid, c_mid, c_left])
+		)
+		draw_polygon(
+			PackedVector2Array([Vector2(mid_x, 0), Vector2(s.x, 0), Vector2(s.x, s.y), Vector2(mid_x, s.y)]),
+			PackedColorArray([c_mid, c_right, c_right, c_mid])
+		)
+		# Silky bottom vignette for download dock & brand crest
+		var b_top := Color(0.010, 0.014, 0.028, 0.0)
+		var b_bot := Color(0.010, 0.014, 0.028, 0.72)
+		draw_polygon(
+			PackedVector2Array([Vector2(0, s.y * 0.68), Vector2(s.x, s.y * 0.68), Vector2(s.x, s.y), Vector2(0, s.y)]),
+			PackedColorArray([b_top, b_top, b_bot, b_bot])
+		)
+		# Rising atmospheric Ki embers
+		for m: Dictionary in motes:
+			var px := float(m["x"]) * s.x + sin(float(m["ph"]) * 0.8) * 12.0
+			var py := float(m["y"]) * s.y
+			var sz := float(m["sz"])
+			var tw := 0.42 + 0.58 * sin(float(m["ph"]) * 1.4)
+			var pos := Vector2(px, py)
+			if bool(m["cyan"]):
+				draw_circle(pos, sz * 2.6, Color(0.26, 0.84, 1.0, 0.10 * tw))
+				draw_circle(pos, sz * 0.55, Color(0.86, 0.98, 1.0, 0.74 * tw))
+			else:
+				draw_circle(pos, sz * 2.5, Color(1.0, 0.66, 0.18, 0.12 * tw))
+				draw_circle(pos, sz * 0.60, Color(1.0, 0.94, 0.72, 0.80 * tw))
+
+var _gate_bg: TextureRect
+var _gate_atmo: GateAtmosphereFX
+var _hero_crest_box: VBoxContainer
+var _ken_t := 0.0
+
+func _obsidian_glass_panel() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.032, 0.040, 0.070, 0.88)
+	sb.border_color = Color(0.84, 0.66, 0.30, 0.82)
+	sb.border_width_left = 2
+	sb.border_width_right = 2
+	sb.border_width_top = 2
+	sb.border_width_bottom = 2
+	sb.corner_radius_top_left = 20
+	sb.corner_radius_top_right = 20
+	sb.corner_radius_bottom_left = 20
+	sb.corner_radius_bottom_right = 20
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.62)
+	sb.shadow_size = 24
+	sb.content_margin_left = 30
+	sb.content_margin_right = 30
+	sb.content_margin_top = 26
+	sb.content_margin_bottom = 26
+	return sb
+
+func _style_glass_input(field: LineEdit) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.055, 0.070, 0.115, 0.90)
+	normal.border_color = Color(0.34, 0.40, 0.54, 0.78)
+	normal.set_border_width_all(1)
+	normal.border_width_bottom = 2
+	normal.set_corner_radius_all(11)
+	normal.content_margin_left = 16
+	normal.content_margin_right = 16
+	normal.content_margin_top = 10
+	normal.content_margin_bottom = 10
+	var focused := normal.duplicate() as StyleBoxFlat
+	focused.bg_color = Color(0.075, 0.092, 0.145, 0.96)
+	focused.border_color = Color(0.95, 0.76, 0.34, 0.98)
+	focused.border_width_bottom = 3
+	field.add_theme_stylebox_override("normal", normal)
+	field.add_theme_stylebox_override("focus", focused)
+	field.add_theme_color_override("font_color", Color("fff6e0"))
+	field.add_theme_color_override("font_placeholder_color", Color(0.62, 0.68, 0.78, 0.78))
+	field.add_theme_color_override("caret_color", Color("ffd46a"))
+
+func _style_gate_button(btn: Button, variant: String) -> void:
+	btn.focus_mode = Control.FOCUS_NONE
+	var normal := StyleBoxFlat.new()
+	normal.set_corner_radius_all(12)
+	normal.set_border_width_all(2)
+	normal.content_margin_left = 20
+	normal.content_margin_right = 20
+	normal.content_margin_top = 10
+	normal.content_margin_bottom = 10
+	if variant == "gold":
+		normal.bg_color = Color(0.24, 0.13, 0.04, 0.96)
+		normal.border_color = Color(1.0, 0.82, 0.30, 0.98)
+		normal.shadow_color = Color(1.0, 0.68, 0.18, 0.38)
+		normal.shadow_size = 14
+		btn.add_theme_font_override("font", Look.title_font())
+		btn.add_theme_color_override("font_color", Color("fff8e4"))
+	elif variant == "crimson":
+		normal.bg_color = Color(0.32, 0.09, 0.11, 0.92)
+		normal.border_color = Color(0.86, 0.36, 0.32, 0.88)
+		btn.add_theme_color_override("font_color", Color("ffe0dc"))
+	else:
+		normal.bg_color = Color(0.08, 0.10, 0.16, 0.90)
+		normal.border_color = Color(0.54, 0.60, 0.72, 0.78)
+		btn.add_theme_color_override("font_color", Color("e6ecf6"))
+	var hov := normal.duplicate() as StyleBoxFlat
+	hov.bg_color = normal.bg_color.lightened(0.14)
+	hov.border_color = normal.border_color.lightened(0.14)
+	var prs := normal.duplicate() as StyleBoxFlat
+	prs.bg_color = normal.bg_color.darkened(0.14)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", hov)
+	btn.add_theme_stylebox_override("pressed", prs)
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	btn.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.03, 0.92))
+	btn.add_theme_constant_override("outline_size", 3)
+
+func _exit_tree() -> void:
+	if is_instance_valid(_ui_sfx):
+		_ui_sfx.stop()
+		_ui_sfx.stream = null
+	_ui_sfx_cache.clear()
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_ui_sfx)
-	var shade := ColorRect.new()
-	shade.color = Color(0.02, 0.025, 0.04, 0.6)   # the title picture stays visible behind the sign-in window
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(shade)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH   # it grows from the middle of the screen, not from its top-left corner
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(700, 0)
-	panel.add_theme_stylebox_override("panel", Look.window(44.0))
+
+	var bg_col := ColorRect.new()
+	bg_col.color = Color(0.018, 0.022, 0.040, 1.0)
+	bg_col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg_col)
+
+	if ResourceLoader.exists("res://assets/branding/intro-wide.webp"):
+		_gate_bg = TextureRect.new()
+		_gate_bg.texture = load("res://assets/branding/intro-wide.webp")
+		_gate_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_gate_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_gate_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_gate_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_gate_bg)
+
+	_gate_atmo = GateAtmosphereFX.new()
+	_gate_atmo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_gate_atmo)
+
+	# Left-side editorial hero branding visible on wide landscape screens
+	_hero_crest_box = VBoxContainer.new()
+	_hero_crest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hero_crest_box.add_theme_constant_override("separation", 6)
+	var crest_title := Label.new()
+	crest_title.text = "KI LEGENDS"
+	Look.style_heading(crest_title, 44)
+	crest_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hero_crest_box.add_child(crest_title)
+	var crest_sub := Label.new()
+	crest_sub.text = "✦  CZTERY ŚWIATY  ·  PLANETA SUPERIOR  ✦"
+	crest_sub.add_theme_font_size_override("font_size", 16)
+	crest_sub.add_theme_color_override("font_color", Color("f4e0b6"))
+	crest_sub.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.03, 0.96))
+	crest_sub.add_theme_constant_override("outline_size", 5)
+	crest_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hero_crest_box.add_child(crest_sub)
+	add_child(_hero_crest_box)
+
+	panel.add_theme_stylebox_override("panel", _obsidian_glass_panel())
 	add_child(panel)
 	panel.add_child(box)
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 11)
 	heading.add_theme_font_override("font", Look.title_font())
-	heading.add_theme_font_size_override("font_size", 34)
-	heading.add_theme_color_override("font_color", Color.WHITE)   # the letters carry their own gold
+	heading.add_theme_font_size_override("font_size", 30)
+	heading.add_theme_color_override("font_color", Color.WHITE)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(heading)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message.add_theme_font_size_override("font_size", 18)
-	message.add_theme_color_override("font_color", Color("e6dcc4"))
+	message.add_theme_font_size_override("font_size", 16)
+	message.add_theme_color_override("font_color", Color("dfd4bc"))
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(message)
 	box.add_child(form)
-	form.add_theme_constant_override("separation", 8)
-	for pair in [[email_field, "E-mail", false], [nick_field, "Nick (tylko przy zakładaniu konta)", false], [password_field, "Hasło", true]]:
+	form.add_theme_constant_override("separation", 10)
+	for pair in [[email_field, "Adres e-mail", false], [nick_field, "Nazwa konta (nowe konto)", false], [password_field, "Hasło", true]]:
 		var field: LineEdit = pair[0]
 		field.placeholder_text = pair[1]
 		field.secret = pair[2]
-		field.custom_minimum_size = Vector2(0, 46)
-		field.add_theme_font_size_override("font_size", 20)
+		field.custom_minimum_size = Vector2(0, 50)
+		field.add_theme_font_size_override("font_size", 19)
+		_style_glass_input(field)
 		form.add_child(field)
+	var opt_row := HBoxContainer.new()
+	opt_row.add_theme_constant_override("separation", 16)
+	opt_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	remember_box.text = "Zapamiętaj mnie"
 	remember_box.button_pressed = true
 	remember_box.focus_mode = Control.FOCUS_NONE
-	remember_box.add_theme_font_size_override("font_size", 19)
+	remember_box.add_theme_font_size_override("font_size", 16)
 	remember_box.add_theme_color_override("font_color", Color("e6dcc4"))
+	remember_box.add_theme_color_override("font_hover_color", Color("fff4d4"))
+	remember_box.add_theme_color_override("font_pressed_color", Color("ffd46a"))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		remember_box.add_theme_stylebox_override(state, StyleBoxEmpty.new())   # a check box, not a button: no pill behind it
+		remember_box.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	remember_box.toggled.connect(func(on: bool) -> void: _play_ui_sfx("toggle-on" if on else "toggle-off"))
-	form.add_child(remember_box)
+	opt_row.add_child(remember_box)
 	show_box.text = "Pokaż hasło"
 	show_box.focus_mode = Control.FOCUS_NONE
-	show_box.add_theme_font_size_override("font_size", 19)
+	show_box.add_theme_font_size_override("font_size", 16)
+	show_box.add_theme_color_override("font_color", Color("c8d4e6"))
+	show_box.add_theme_color_override("font_hover_color", Color.WHITE)
+	show_box.add_theme_color_override("font_pressed_color", Color("ffd46a"))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		show_box.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	show_box.toggled.connect(func(on: bool) -> void:
 		password_field.secret = not on
 		_play_ui_sfx("toggle-on" if on else "toggle-off")
-	)   # to see what the phone's keyboard really typed
-	form.add_child(show_box)
+	)
+	opt_row.add_child(show_box)
+	form.add_child(opt_row)
 	nick_field.visible = false
-	bar.custom_minimum_size = Vector2(0, 26)
+	bar.custom_minimum_size = Vector2(0, 18)
 	bar.show_percentage = false
 	bar.visible = false
 	box.add_child(bar)
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail.add_theme_font_size_override("font_size", 15)
-	detail.add_theme_color_override("font_color", Color("b8b09c"))
+	detail.add_theme_font_size_override("font_size", 14)
+	detail.add_theme_color_override("font_color", Color("f0b47c"))
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(detail)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override("separation", 12)
+	buttons.add_theme_constant_override("separation", 10)
 	box.add_child(buttons)
 	form.visible = false
 
@@ -198,8 +394,35 @@ func _ready() -> void:
 	row_bot.add_child(dl_meta_lbl)
 	dock_vb.add_child(row_bot)
 	add_child(dl_dock)
+	_layout_gate()
+	resized.connect(_layout_gate)
+
+func _process(delta: float) -> void:
+	if _gate_bg != null and DisplayServer.get_name() != "headless":
+		_ken_t += delta
+		var sc := 1.02 + 0.016 * sin(_ken_t * 0.20)
+		_gate_bg.pivot_offset = size * 0.5
+		_gate_bg.scale = Vector2(sc, sc)
+		_gate_bg.position = Vector2(sin(_ken_t * 0.14) * 8.0, cos(_ken_t * 0.12) * 4.0)
+
+func _layout_gate() -> void:
 	_layout_dl_dock()
-	resized.connect(_layout_dl_dock)
+	var s := size
+	if s.x <= 10.0 or s.y <= 10.0:
+		return
+	var wide := s.x >= 960.0
+	if _hero_crest_box != null:
+		_hero_crest_box.visible = wide
+		_hero_crest_box.position = Vector2(54.0, s.y * 0.5 - 52.0)
+		_hero_crest_box.size = Vector2(maxf(320.0, s.x * 0.40), 116.0)
+	var card_w := clampf(s.x * 0.44 if wide else s.x - 48.0, 440.0, 560.0)
+	panel.custom_minimum_size = Vector2(card_w, 0.0)
+	panel.reset_size()
+	var card_h := maxf(panel.get_combined_minimum_size().y, 260.0)
+	if wide:
+		panel.position = Vector2(s.x - card_w - 48.0, maxf(24.0, (s.y - card_h) * 0.5))
+	else:
+		panel.position = Vector2((s.x - card_w) * 0.5, maxf(20.0, (s.y - card_h) * 0.5))
 
 func _layout_dl_dock() -> void:
 	var left_pad := 36.0
@@ -221,6 +444,8 @@ func say(title: String, text: String, extra: String = "") -> void:
 	heading.text = title
 	message.text = text
 	detail.text = extra
+	detail.visible = not extra.strip_edges().is_empty()
+	_layout_gate.call_deferred()
 
 func offer(options: Array) -> int:
 	for child in buttons.get_children():
@@ -229,16 +454,20 @@ func offer(options: Array) -> int:
 	for text: String in options:
 		var button := Button.new()
 		button.text = text
-		button.custom_minimum_size = Vector2(190, 56)
-		button.add_theme_font_size_override("font_size", 18)
+		button.custom_minimum_size = Vector2(168, 54)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 17)
 		var btn_label := text.to_upper()
-		var sfx_kind := "close" if ("WYJDŹ" in btn_label or "ANULUJ" in btn_label or "WSTECZ" in btn_label) else ("confirm" if ("ZALOGUJ" in btn_label or "UTWÓRZ" in btn_label or "GRAJ" in btn_label) else "click")
+		var variant := "crimson" if ("WYJDŹ" in btn_label or "ANULUJ" in btn_label) else ("gold" if (index == 0 or "ZALOGUJ" in btn_label or "GRAJ" in btn_label) else "slate")
+		_style_gate_button(button, variant)
+		var sfx_kind := "close" if variant == "crimson" else ("confirm" if variant == "gold" else "click")
 		button.pressed.connect(func(i := index, sk := sfx_kind) -> void:
 			_play_ui_sfx(sk)
 			choice_made.emit(i)
 		)
 		buttons.add_child(button)
 		index += 1
+	_layout_gate.call_deferred()
 	var picked: int = await choice_made
 	for child in buttons.get_children():
 		child.queue_free()
@@ -374,10 +603,14 @@ func login_form(allow_offline: bool = true) -> String:
 	var registering := false
 	while true:
 		nick_field.visible = registering
-		say("KI LEGENDS ONLINE", "Zaloguj się kontem Ki Legends (to samo konto co w przeglądarce)." if not registering else "Załóż konto: dostaniesz e-mail z linkiem aktywacyjnym.", "Serwer: " + online.server)
-		var labels := ["ZALOGUJ", "UTWÓRZ KONTO" if not registering else "MAM KONTO"]
+		say(
+			"WEJŚCIE DO ŚWIATA" if not registering else "NOWE KONTO",
+			"Wprowadź dane swojego konta Ki Legends, aby wejść na Planetę Superior." if not registering else "Załóż konto — na podany adres e-mail otrzymasz link aktywacyjny.",
+			""
+		)
+		var labels := ["ZALOGUJ SIĘ" if not registering else "UTWÓRZ KONTO", "NOWE KONTO" if not registering else "MAM JUŻ KONTO"]
 		if allow_offline and offline_possible():
-			labels.append("GRAJ OFFLINE")
+			labels.append("TRYB OFFLINE")
 		var pick := await offer(labels)
 		if pick == 1:
 			registering = not registering
@@ -388,13 +621,15 @@ func login_form(allow_offline: bool = true) -> String:
 		var email := email_field.text.strip_edges()
 		var password := password_field.text
 		if email == "" or password == "":
-			detail.text = "Podaj e-mail i hasło."
+			_play_ui_sfx("error")
+			detail.text = "Wpisz adres e-mail oraz hasło."
+			detail.visible = true
 			continue
-		say("KI LEGENDS ONLINE", "Chwileczkę…", "Serwer: " + online.server)
+		say("WEJŚCIE DO ŚWIATA", "Łączenie z Planetą Superior…", "")
 		if registering:
 			var made := await online.register(email, password, nick_field.text.strip_edges())
 			var ok := int(made.status) == 201
-			say("KI LEGENDS ONLINE", "Konto utworzone. Kliknij link w e-mailu aktywacyjnym i zaloguj się." if ok else PyraOnline.message_of(made, "Nie udało się założyć konta."))
+			say("NOWE KONTO", "Konto zostało utworzone! Kliknij link w e-mailu aktywacyjnym i zaloguj się." if ok else PyraOnline.message_of(made, "Nie udało się założyć konta."), "")
 			if ok:
 				registering = false
 			await get_tree().create_timer(1.8).timeout
@@ -409,10 +644,10 @@ func login_form(allow_offline: bool = true) -> String:
 			form.visible = false
 			password_field.text = ""
 			return "login"
-		# what the app really sent (never the password itself, only its length), so a refused sign-in can be explained instead of guessed at
-		var sent := "Serwer: %s · odpowiedź %d · wysłano e-mail „%s” (%d znaków) i hasło z %d znaków" % [online.server, int(result.status), email, email.length(), password.length()]
-		say("KI LEGENDS ONLINE", PyraOnline.message_of(result, "Logowanie nie powiodło się."), sent)
-		await get_tree().create_timer(6.0).timeout   # long enough to read what was sent
+		_play_ui_sfx("error")
+		var err_note := "Sprawdź e-mail i hasło (kod %d)." % int(result.status)
+		say("WEJŚCIE DO ŚWIATA", PyraOnline.message_of(result, "Logowanie nie powiodło się."), err_note)
+		await get_tree().create_timer(4.0).timeout
 	return "quit"
 
 # ---- cloud save ---------------------------------------------------------------------------------------

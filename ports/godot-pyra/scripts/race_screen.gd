@@ -578,6 +578,60 @@ func _ready() -> void:
 	if not resized.is_connected(_apply_safe_margins):
 		resized.connect(_apply_safe_margins)
 
+class RaceAtmosphereFX extends Control:
+	var race := "legend"
+	var cur_col := Color(0.95, 0.58, 0.22)
+	var target_col := Color(0.95, 0.58, 0.22)
+	var motes: Array[Dictionary] = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 20261206
+		for i in 30:
+			motes.append({
+				"x": rng.randf(),
+				"y": rng.randf(),
+				"vx": rng.randf_range(-0.012, 0.014),
+				"vy": rng.randf_range(0.018, 0.056),
+				"sz": rng.randf_range(2.2, 5.4),
+				"ph": rng.randf_range(0.0, TAU),
+			})
+
+	func set_race(r: String, col: Color) -> void:
+		race = r
+		target_col = col
+
+	func _process(delta: float) -> void:
+		if not visible or DisplayServer.get_name() == "headless":
+			return
+		cur_col = cur_col.lerp(target_col, clampf(delta * 4.5, 0.0, 1.0))
+		var dy := -1.0 if (race == "legend" or race == "android") else 1.0
+		for m: Dictionary in motes:
+			m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * delta + 1.0, 1.0)
+			m["y"] = fposmod(float(m["y"]) + float(m["vy"]) * dy * delta + 1.0, 1.0)
+			m["ph"] = float(m["ph"]) + delta * 2.4
+		queue_redraw()
+
+	func _draw() -> void:
+		var s := size
+		if s.x < 16.0 or s.y < 16.0:
+			return
+		var c := Vector2(s.x * 0.5, s.y * 0.48)
+		for ri in 4:
+			var frac := float(ri + 1) / 4.0
+			draw_circle(c, maxf(s.x, s.y) * (0.16 + frac * 0.16), Color(cur_col.r, cur_col.g, cur_col.b, 0.068 * (1.0 - frac * 0.72)))
+		for m: Dictionary in motes:
+			var px := float(m["x"]) * s.x + sin(float(m["ph"]) * 0.8) * 12.0
+			var py := float(m["y"]) * s.y
+			var sz := float(m["sz"])
+			var tw := 0.38 + 0.62 * sin(float(m["ph"]) * 1.4)
+			var pos := Vector2(px, py)
+			draw_circle(pos, sz * 2.2, Color(cur_col.r, cur_col.g, cur_col.b, 0.14 * tw))
+			draw_circle(pos, sz * 0.58, Color(1.0, 0.96, 0.88, 0.76 * tw))
+
+var _race_atmo: RaceAtmosphereFX
+
 func setup(can_close: bool = false) -> void:
 	allow_close = can_close
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -589,7 +643,7 @@ func setup(can_close: bool = false) -> void:
 		actors_data = parsed_actors as Dictionary
 
 	var shade := ColorRect.new()
-	shade.color = Color(0.022, 0.018, 0.032, 0.98)
+	shade.color = Color(0.020, 0.018, 0.032, 0.98)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
@@ -600,8 +654,12 @@ func setup(can_close: bool = false) -> void:
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.modulate = Color(0.20, 0.18, 0.24, 0.42)
+	background.modulate = Color(0.28, 0.26, 0.34, 0.48)
 	add_child(background)
+
+	_race_atmo = RaceAtmosphereFX.new()
+	_race_atmo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_race_atmo)
 
 	root_box = VBoxContainer.new()
 	root_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -765,6 +823,9 @@ func select(race: String) -> void:
 		if stages.has(r):
 			(stages[r] as RaceStageView).set_selected_ki(r == race, true)
 	var lore: Dictionary = data.get("lore", {})
+	if _race_atmo != null:
+		var pal: Dictionary = RACE_AURA.get(race, RACE_AURA["legend"])
+		_race_atmo.set_race(race, (pal.get("core", Color(0.95, 0.58, 0.22)) as Color))
 	var desc := str(lore.get("description", lore.get("summary", lore.get("title", ""))))
 	var rname := str(data.get("raceName", race))
 	details.text = "%s (%s) — %s" % [rname, str(lore.get("world", "")), desc]

@@ -904,7 +904,7 @@ func _draw() -> void:
 	draw_string(f, Vector2(188.0, 42.0), title_txt, HORIZONTAL_ALIGNMENT_LEFT, int(title_max_w), 17, title_col)
 
 	if mode == "atlas":
-		draw_rect(mr, Color(0.04, 0.11, 0.20, 1.0))
+		draw_rect(mr, Color(0.078, 0.196, 0.322, 1.0))
 		if atlas_tex != null:
 			var img_sz := Vector2(mr.size.x, mr.size.y) * atlas_zoom
 			var tl := mr.position + mr.size * 0.5 - Vector2(atlas_center.x / 2000.0, atlas_center.y / 1000.0) * img_sz
@@ -921,12 +921,12 @@ func _draw() -> void:
 			var ax := float(gx) / 12.0 * 2000.0
 			var x_s := _atlas_to_screen(Vector2(ax, 0.0), mr).x
 			if x_s > mr.position.x and x_s < mr.end.x:
-				draw_line(Vector2(x_s, mr.position.y), Vector2(x_s, mr.end.y), Color(1.0, 0.95, 0.80, 0.07), 1.0)
+				draw_line(Vector2(x_s, mr.position.y), Vector2(x_s, mr.end.y), Color(1.0, 0.95, 0.80, 0.042), 1.0)
 		for gy in range(1, 6):
 			var ay := float(gy) / 6.0 * 1000.0
 			var y_s := _atlas_to_screen(Vector2(0.0, ay), mr).y
 			if y_s > mr.position.y and y_s < mr.end.y:
-				draw_line(Vector2(mr.position.x, y_s), Vector2(mr.end.x, y_s), Color(1.0, 0.95, 0.80, 0.07), 1.0)
+				draw_line(Vector2(mr.position.x, y_s), Vector2(mr.end.x, y_s), Color(1.0, 0.95, 0.80, 0.042), 1.0)
 
 		# Reserve hero pin area & right-side zoom buttons so NO label collides with them
 		var placed_labels: Array[Rect2] = []

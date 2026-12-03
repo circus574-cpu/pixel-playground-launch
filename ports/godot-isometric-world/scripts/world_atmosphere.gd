@@ -4,11 +4,13 @@ extends Control
 ## rich biome-specific weather particles (Pyra ash & glowing embers, Verdantia golden fireflies & leaves,
 ## Aetheria sakura petals & snow flurries, Nexus-9 holographic rain & cyan sparks), plus drifting sky birds/wisps!
 
+const AmbientFXRef := preload("res://scripts/ambient_fx.gd")
+
 const TIME_MODES := [
-	{"id": "day", "label": "Dzień", "tint": Color(1.0, 0.98, 0.92, 0.0), "cloud": 0.10},
-	{"id": "golden", "label": "Złota Godzina", "tint": Color(1.0, 0.62, 0.24, 0.14), "cloud": 0.12},
-	{"id": "dusk", "label": "Zmierzch", "tint": Color(0.24, 0.16, 0.42, 0.22), "cloud": 0.14},
-	{"id": "night", "label": "Noc", "tint": Color(0.04, 0.07, 0.18, 0.34), "cloud": 0.07},
+	{"id": "day", "label": "Dzień", "tint": Color(1.0, 0.98, 0.92, 0.0), "cloud": 0.10, "night": 0.06},
+	{"id": "golden", "label": "Złota Godzina", "tint": Color(1.0, 0.62, 0.24, 0.14), "cloud": 0.12, "night": 0.36},
+	{"id": "dusk", "label": "Zmierzch", "tint": Color(0.24, 0.16, 0.42, 0.22), "cloud": 0.14, "night": 0.74},
+	{"id": "night", "label": "Noc", "tint": Color(0.04, 0.07, 0.18, 0.34), "cloud": 0.07, "night": 1.0},
 ]
 
 var world: Node2D
@@ -19,6 +21,8 @@ var land_id := "pyra"
 var particles: Array[Dictionary] = []
 var flyers: Array[Dictionary] = []
 var _redraw_acc := 0.0
+var _low_hp_intensity := 0.0
+var _pulse_t := 0.0
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -38,30 +42,35 @@ func _seed_particles() -> void:
 	flyers.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261122
-	for i in 28:
+	for i in 36:
 		particles.append({
 			"x": rng.randf(),
 			"y": rng.randf(),
-			"vx": rng.randf_range(-0.028, 0.032),
-			"vy": rng.randf_range(0.018, 0.068),
-			"sz": rng.randf_range(2.2, 5.0),
+			"vx": rng.randf_range(-0.026, 0.032),
+			"vy": rng.randf_range(0.020, 0.072),
+			"sz": rng.randf_range(2.4, 5.4),
 			"ph": rng.randf_range(0.0, TAU),
 			"kind": i % 3,
 		})
-	# Ambient flocks of distant sky birds / luminous forest butterflies / floating holo-drones
-	for j in 4:
+	for j in 5:
 		flyers.append({
 			"x": rng.randf(),
 			"y": rng.randf_range(0.10, 0.78),
-			"vx": rng.randf_range(0.035, 0.075) * (1.0 if j % 2 == 0 else -1.0),
+			"vx": rng.randf_range(0.034, 0.074) * (1.0 if j % 2 == 0 else -1.0),
 			"vy": rng.randf_range(-0.008, 0.008),
 			"wing": rng.randf_range(0.0, TAU),
-			"sz": rng.randf_range(6.5, 10.5),
+			"sz": rng.randf_range(6.8, 11.2),
 		})
 
 func set_region(new_land: String) -> void:
 	land_id = new_land
 	queue_redraw()
+
+func set_low_hp_ratio(hp_frac: float) -> void:
+	if hp_frac > 0.001 and hp_frac <= 0.25:
+		_low_hp_intensity = clampf((0.25 - hp_frac) / 0.22, 0.18, 1.0)
+	else:
+		_low_hp_intensity = 0.0
 
 func set_time_mode(idx: int) -> String:
 	time_idx = posmod(idx, TIME_MODES.size())
@@ -78,17 +87,19 @@ func apply_time_mode() -> void:
 	var tm: Dictionary = TIME_MODES[time_idx]
 	cloud_mat.set_shader_parameter("tint_color", tm["tint"])
 	cloud_mat.set_shader_parameter("intensity", float(tm["cloud"]))
+	AmbientFXRef.night = float(tm.get("night", 0.15))
 	queue_redraw()
 
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	_pulse_t += delta
 	_redraw_acc += delta
 	if _redraw_acc < 0.042:
 		return
 	var step := _redraw_acc
 	_redraw_acc = 0.0
-	var dir_y := -1.0 if (land_id == "pyra" or land_id == "nexus") else 1.0
+	var dir_y := -1.0 if land_id == "pyra" else 1.0
 	for p: Dictionary in particles:
 		p["x"] = fposmod(float(p["x"]) + float(p["vx"]) * step + 1.0, 1.0)
 		p["y"] = fposmod(float(p["y"]) + float(p["vy"]) * dir_y * step + 1.0, 1.0)
@@ -109,60 +120,93 @@ func _draw() -> void:
 		var ph := float(p["ph"])
 		var sz := float(p["sz"])
 		var k := int(p["kind"])
-		var pulse := 0.48 + 0.52 * sin(ph)
-		var pos := Vector2(px + sin(ph * 0.75) * 11.0, py)
+		var pulse := 0.46 + 0.54 * sin(ph)
+		var pos := Vector2(px + sin(ph * 0.75) * 12.0, py)
 
 		match land_id:
 			"pyra":
 				if k == 0:
-					draw_circle(pos, sz * 2.2, Color(1.0, 0.32, 0.05, 0.22 * pulse))
-					draw_circle(pos, sz * 0.72, Color(1.0, 0.86, 0.34, 0.88 * pulse))
+					# Glowing rising magma ember with luminous tail
+					var tail := pos + Vector2(-float(p["vx"]) * 130.0, sz * 3.0)
+					draw_line(tail, pos, Color(1.0, 0.36, 0.08, 0.36 * pulse), sz * 0.65, true)
+					draw_circle(pos, sz * 2.5, Color(1.0, 0.30, 0.04, 0.16 * pulse))
+					draw_circle(pos, sz * 1.25, Color(1.0, 0.58, 0.14, 0.44 * pulse))
+					draw_circle(pos, sz * 0.58, Color(1.0, 0.94, 0.62, 0.92 * pulse))
 				else:
-					draw_circle(pos, sz * 1.15, Color(0.24, 0.18, 0.16, 0.42 * pulse))
+					var ang := ph * 0.65
+					var rot_v := Vector2(cos(ang), sin(ang)) * sz
+					var perp_v := Vector2(-rot_v.y, rot_v.x) * 0.45
+					draw_colored_polygon(PackedVector2Array([pos - rot_v, pos + perp_v, pos + rot_v, pos - perp_v]), Color(0.24, 0.17, 0.15, 0.36 * pulse))
 			"verdant":
 				if k == 0:
-					draw_circle(pos, sz * 2.4, Color(0.68, 1.0, 0.38, 0.20 * pulse))
-					draw_circle(pos, sz * 0.70, Color(1.0, 0.98, 0.65, 0.86 * pulse))
+					# Luminous firefly with drifting golden-emerald tail
+					var tpos := pos + Vector2(-cos(ph) * 6.5, 4.5)
+					draw_line(tpos, pos, Color(0.76, 1.0, 0.42, 0.28 * pulse), 2.0, true)
+					draw_circle(pos, sz * 2.8, Color(0.58, 1.0, 0.36, 0.15 * pulse))
+					draw_circle(pos, sz * 1.35, Color(0.88, 1.0, 0.52, 0.44 * pulse))
+					draw_circle(pos, sz * 0.55, Color(1.0, 0.99, 0.78, 0.94 * pulse))
 				else:
-					var ang := ph * 0.9
-					var dvec := Vector2(cos(ang), sin(ang)) * sz
-					draw_line(pos - dvec, pos + dvec, Color(0.46, 0.88, 0.36, 0.62 * pulse), 2.2, true)
+					# Tumbling painterly leaf diamond
+					var ang := ph * 0.95
+					var dv := Vector2(cos(ang), sin(ang)) * (sz * 1.35)
+					var pv := Vector2(-dv.y, dv.x) * 0.42
+					draw_colored_polygon(PackedVector2Array([pos - dv, pos + pv, pos + dv, pos - pv]), Color(0.42, 0.84, 0.34, 0.56 * pulse))
 			"aether":
 				if k == 0:
-					var ang := ph * 0.8
-					var dvec := Vector2(cos(ang), sin(ang)) * (sz * 1.1)
-					draw_line(pos - dvec, pos + dvec, Color(1.0, 0.74, 0.86, 0.78 * pulse), 2.6, true)
+					# Floating sakura / crystalline petal polygon
+					var ang := ph * 0.85
+					var dv := Vector2(cos(ang), sin(ang)) * (sz * 1.3)
+					var pv := Vector2(-dv.y, dv.x) * 0.52
+					draw_colored_polygon(PackedVector2Array([pos - dv, pos + pv, pos + dv, pos - pv]), Color(1.0, 0.76, 0.88, 0.68 * pulse))
 				else:
-					draw_circle(pos, sz * 1.5, Color(0.76, 0.94, 1.0, 0.20 * pulse))
-					draw_circle(pos, sz * 0.78, Color(0.94, 0.99, 1.0, 0.80 * pulse))
+					# Soft glowing ice crystal flake
+					draw_circle(pos, sz * 1.9, Color(0.72, 0.92, 1.0, 0.16 * pulse))
+					draw_circle(pos, sz * 0.68, Color(0.96, 0.99, 1.0, 0.84 * pulse))
 			"nexus":
-				draw_circle(pos, sz * 2.1, Color(0.12, 0.88, 1.0, 0.20 * pulse))
-				draw_rect(Rect2(pos - Vector2(sz * 0.55, sz * 0.55), Vector2(sz * 1.1, sz * 1.1)), Color(0.42, 0.98, 1.0, 0.82 * pulse))
+				if k == 0:
+					# Angled holographic cyan rain streak
+					var streak := Vector2(-4.5, sz * 4.2)
+					draw_line(pos - streak, pos, Color(0.18, 0.94, 1.0, 0.48 * pulse), 1.6, true)
+					draw_circle(pos, sz * 0.7, Color(0.76, 0.99, 1.0, 0.78 * pulse))
+				else:
+					draw_circle(pos, sz * 2.2, Color(0.12, 0.86, 1.0, 0.16 * pulse))
+					var dp := sz * 0.75
+					draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -dp), pos + Vector2(dp, 0), pos + Vector2(0, dp), pos + Vector2(-dp, 0)]), Color(0.56, 0.98, 1.0, 0.82 * pulse))
 
 	# Ambient sky wildlife (gliding birds / glowing butterflies / micro-drones)
 	for fl: Dictionary in flyers:
 		var fx := float(fl["x"]) * s.x
 		var fy := float(fl["y"]) * s.y
 		var w := float(fl["sz"])
-		var flap := sin(float(fl["wing"])) * w * 0.58
+		var flap := sin(float(fl["wing"])) * w * 0.56
 		var fpos := Vector2(fx, fy)
 		match land_id:
 			"pyra":
-				# Ash-hawks gliding in thermals
-				var col := Color(0.18, 0.10, 0.08, 0.62)
-				draw_line(fpos + Vector2(-w, -flap), fpos, col, 2.2, true)
-				draw_line(fpos, fpos + Vector2(w, -flap), col, 2.2, true)
+				var col := Color(0.18, 0.10, 0.08, 0.60)
+				draw_polyline(PackedVector2Array([fpos + Vector2(-w * 1.15, -flap), fpos + Vector2(-w * 0.45, -flap * 0.35), fpos, fpos + Vector2(w * 0.45, -flap * 0.35), fpos + Vector2(w * 1.15, -flap)]), col, 2.2, true)
 			"verdant":
-				# Bright forest butterflies / songbirds
-				var col := Color(1.0, 0.88, 0.34, 0.75)
-				draw_circle(fpos + Vector2(-w * 0.38, -flap * 0.4), w * 0.34, col)
-				draw_circle(fpos + Vector2(w * 0.38, -flap * 0.4), w * 0.34, col)
+				var col := Color(1.0, 0.88, 0.36, 0.76)
+				draw_circle(fpos + Vector2(-w * 0.36, -flap * 0.38), w * 0.34, col)
+				draw_circle(fpos + Vector2(w * 0.36, -flap * 0.38), w * 0.34, col)
+				draw_circle(fpos, w * 0.16, Color(0.32, 0.24, 0.10, 0.80))
 			"aether":
-				# Pale frost-cranes / spirit wisps gliding across the snow
 				var col := Color(0.86, 0.96, 1.0, 0.66)
-				draw_line(fpos + Vector2(-w * 1.1, -flap), fpos, col, 2.0, true)
-				draw_line(fpos, fpos + Vector2(w * 1.1, -flap), col, 2.0, true)
+				draw_polyline(PackedVector2Array([fpos + Vector2(-w * 1.2, -flap), fpos + Vector2(-w * 0.5, -flap * 0.3), fpos, fpos + Vector2(w * 0.5, -flap * 0.3), fpos + Vector2(w * 1.2, -flap)]), col, 2.0, true)
 			"nexus":
-				# Tiny cyan patrol micro-drones blinking overhead
-				draw_circle(fpos, w * 0.55, Color(0.16, 0.92, 1.0, 0.24))
-				draw_circle(fpos, 2.4, Color(0.68, 0.98, 1.0, 0.86))
+				draw_circle(fpos, w * 0.62, Color(0.16, 0.92, 1.0, 0.22))
+				draw_circle(fpos, 2.5, Color(0.76, 0.99, 1.0, 0.88))
+
+	# Pulsing Crimson Low-HP Edge Vignette (active when Hero HP <= 25%)
+	if _low_hp_intensity > 0.01:
+		var heart := 0.55 + 0.45 * sin(_pulse_t * 5.2)
+		var base_a := _low_hp_intensity * heart * 0.42
+		var band := clampf(minf(s.x, s.y) * 0.12, 42.0, 96.0)
+		for step_i in 4:
+			var frac := float(step_i) / 4.0
+			var thickness := band * (1.0 - frac * 0.72)
+			var a := base_a * pow(1.0 - frac, 1.7) * 0.45
+			var vc := Color(0.88, 0.06, 0.08, a)
+			draw_rect(Rect2(0.0, 0.0, s.x, thickness), vc)
+			draw_rect(Rect2(0.0, s.y - thickness, s.x, thickness), vc)
+			draw_rect(Rect2(0.0, thickness, thickness, maxf(0.0, s.y - thickness * 2.0)), vc)
+			draw_rect(Rect2(s.x - thickness, thickness, thickness, maxf(0.0, s.y - thickness * 2.0)), vc)

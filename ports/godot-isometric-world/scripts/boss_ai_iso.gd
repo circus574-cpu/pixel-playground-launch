@@ -452,6 +452,8 @@ func _enter_boss_phase(ag: Dictionary, ph: Dictionary) -> void:
 			else:
 				world.combat_vfx.spawn_ki_burst(nd.position, "legend" if pnum >= 3 else "sage", 220.0)
 	world.trigger_camera_shake(10.0, 0.45)
+	if world.has_method("trigger_camera_zoom_pulse"):
+		world.trigger_camera_zoom_pulse(0.075, 0.55)
 	if world.audio != null:
 		world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar", bid)
 		world.audio.sfx("common/boss-warning", 0.78, 0.03)
@@ -843,6 +845,17 @@ func step_monster_ai(idx: int, ag: Dictionary, delta: float, hero_in_safe: bool,
 	if not wants_aggro:
 		ag["roared"] = false
 		ag["was_aggro"] = false
+		# Gentle out-of-combat leash regeneration when monster returns to territory
+		if int(ag.get("cur_hp", 0)) < int(ag.get("max_hp", 1)) and dist_to_hero > agro_r * 1.15:
+			var r_acc := float(ag.get("ooc_regen_acc", 0.0)) + delta
+			if r_acc >= 0.65:
+				r_acc = 0.0
+				var rh := maxi(2, int(round(float(ag.get("max_hp", 100)) * 0.04)))
+				ag["cur_hp"] = mini(int(ag.get("max_hp", 100)), int(ag.get("cur_hp", 0)) + rh)
+				if is_instance_valid(node):
+					node.hp_ratio = clampf(float(ag["cur_hp"]) / maxf(1.0, float(ag["max_hp"])), 0.0, 1.0)
+					node.queue_redraw()
+			ag["ooc_regen_acc"] = r_acc
 		if is_boss and str(ag.get("boss_id", "")) == _active_boss_id and dist_to_hero > 300.0:
 			_active_boss_id = ""
 		if float(ag.get("chase_speed", 18.0)) <= 0.01:
@@ -855,29 +868,74 @@ func step_monster_ai(idx: int, ag: Dictionary, delta: float, hero_in_safe: bool,
 
 	if not bool(ag.get("was_aggro", false)):
 		ag["was_aggro"] = true
-		ag["aggro_windup"] = 0.48
+		ag["aggro_windup"] = 0.44
+		if is_instance_valid(node) and node.has_method("show_aggro_alert"):
+			node.show_aggro_alert(0.95)
 	if not bool(ag.get("roared", false)):
 		ag["roared"] = true
-		if world.audio != null and (bool(ag.get("is_elite", false)) or is_boss):
-			world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar", str(ag.get("boss_id", "")))
+		if world.audio != null:
+			if bool(ag.get("is_elite", false)) or is_boss:
+				world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar", str(ag.get("boss_id", "")))
+			elif idx % 2 == 0:
+				world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "atk", "")
 
-	# Movement: stationary, ranged kiter, or melee chaser
+	# Apply physical knockback velocity first (damped cleanly with walkability + safe-city guards)
 	var next_p := prev_p
+	var kb_v: Vector2 = ag.get("kb_vel", Vector2.ZERO) as Vector2
+	if kb_v.length_squared() > 1.0:
+		var kb_cand := next_p + kb_v * delta
+		if kb_cand.distance_to(world.capital_center as Vector2) > float(world.safe_city_radius) + 14.0 and world.is_walkable(kb_cand.x, kb_cand.y):
+			next_p = kb_cand
+		ag["kb_vel"] = kb_v * pow(0.0012, delta)
+	elif kb_v != Vector2.ZERO:
+		ag["kb_vel"] = Vector2.ZERO
+
+	# Movement: stationary, ranged kiter, or flanking melee chaser with pairwise pack separation!
 	var chase_spd := float(ag.get("chase_speed", 20.0)) * slow_mult * b_spd_mult
 	var atk_r := float(ag.get("atk_range", 50.0))
 	var basic_m := str(ag.get("basic", "melee"))
-	var pref_d := (atk_r * 0.74) if (basic_m == "ranged" or traits.has("keep")) else 28.0
-	if chase_spd > 0.1:
-		if dist_to_hero > pref_d + 6.0:
-			var step_v: Vector2 = (hpos - prev_p).normalized() * chase_spd * delta
-			var cand_p: Vector2 = prev_p + step_v
+	var pref_d := (atk_r * 0.74) if (basic_m == "ranged" or traits.has("keep")) else 29.0
+	if chase_spd > 0.1 and float(ag.get("aggro_windup", 0.0)) <= 0.24:
+		# Pairwise flocking separation keeps packs spread into a readable tactical semicircle (no stacking!)
+		var sep_vec := Vector2.ZERO
+		var min_sep := 28.0 if is_boss else 22.0
+		var agents_ref: Array = world.live_agents
+		for j in agents_ref.size():
+			if j == idx:
+				continue
+			var other: Dictionary = agents_ref[j]
+			if str(other.get("kind", "")) != "monster" or not bool(other.get("alive", true)):
+				continue
+			var diff_o: Vector2 = next_p - (other["pos"] as Vector2)
+			var d2 := diff_o.length_squared()
+			if d2 < min_sep * min_sep:
+				if d2 < 0.04:
+					var fallback_ang := float((idx * 7 + j * 13) % 16) * (TAU / 16.0)
+					sep_vec += Vector2(cos(fallback_ang), sin(fallback_ang)) * 1.4
+				else:
+					var d_o := sqrt(d2)
+					sep_vec += (diff_o / d_o) * ((min_sep - d_o) / min_sep) * 1.65
+
+		var desired_v := Vector2.ZERO
+		if basic_m == "ranged" or traits.has("keep"):
+			if dist_to_hero > pref_d + 8.0:
+				desired_v = (hpos - next_p).normalized() * chase_spd
+			elif dist_to_hero < pref_d * 0.62:
+				desired_v = (next_p - hpos).normalized() * chase_spd * 0.72
+		else:
+			# Golden-angle flanking slot around hero so pack members encircle instead of piling up
+			var slot_ang := fposmod(float(idx) * 2.3999632, TAU)
+			var slot_pos := hpos + Vector2(cos(slot_ang), sin(slot_ang)) * (pref_d * 0.92)
+			var to_slot := slot_pos - next_p
+			if to_slot.length() > 5.0:
+				desired_v = to_slot.normalized() * chase_spd
+
+		var total_v := desired_v + sep_vec * maxf(chase_spd * 0.85, 16.0)
+		if total_v.length_squared() > 0.25:
+			var clamped_v := total_v.limit_length(chase_spd * 1.18)
+			var cand_p := next_p + clamped_v * delta
 			if cand_p.distance_to(world.capital_center as Vector2) > float(world.safe_city_radius) + 16.0 and world.is_walkable(cand_p.x, cand_p.y):
 				next_p = cand_p
-		elif (basic_m == "ranged" or traits.has("keep")) and dist_to_hero < pref_d * 0.55:
-			var away_v: Vector2 = (prev_p - hpos).normalized() * chase_spd * 0.65 * delta
-			var cand_a: Vector2 = prev_p + away_v
-			if cand_a.distance_to(world.capital_center as Vector2) > float(world.safe_city_radius) + 16.0 and world.is_walkable(cand_a.x, cand_a.y):
-				next_p = cand_a
 
 	# Try casting a species/boss signature skill first if off cooldown!
 	if float(ag.get("aggro_windup", 0.0)) <= 0.0 and _try_cast_agent_skill(ag, next_p, dist_to_hero):

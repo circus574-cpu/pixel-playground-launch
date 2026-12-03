@@ -138,7 +138,8 @@ func _fit_intro_overlay() -> void:
 		intro_last_frame.size = rect.size
 
 func _try_play_ota_intro() -> bool:
-	if DisplayServer.get_name() == "headless" or "--skip-intro" in OS.get_cmdline_user_args():
+	var uargs := OS.get_cmdline_user_args()
+	if DisplayServer.get_name() == "headless" or "--skip-intro" in uargs or "--fresh" in uargs or "--qa-output" in uargs:
 		return false
 	var stream := _load_intro_stream()
 	if stream == null:
@@ -237,6 +238,88 @@ func _finish_ota_intro() -> void:
 	start_menu_music()
 	start_city.call_deferred()
 
+class TitleAtmosphereFX extends Control:
+	var t := 0.0
+	var motes: Array[Dictionary] = []
+	var cta_rect := Rect2()
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 20261202
+		for i in 34:
+			var kind := i % 3
+			motes.append({
+				"x": rng.randf(),
+				"y": rng.randf(),
+				"vx": rng.randf_range(-0.012, 0.014),
+				"vy": rng.randf_range(0.022, 0.068),
+				"sz": rng.randf_range(2.2, 6.4),
+				"ph": rng.randf_range(0.0, TAU),
+				"kind": kind,
+			})
+
+	func _process(delta: float) -> void:
+		if not visible or DisplayServer.get_name() == "headless":
+			return
+		t += delta
+		for m: Dictionary in motes:
+			m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * delta + 1.0, 1.0)
+			m["y"] = fposmod(float(m["y"]) - float(m["vy"]) * delta + 1.0, 1.0)
+			m["ph"] = float(m["ph"]) + delta * 2.4
+		queue_redraw()
+
+	func _draw() -> void:
+		var s := size
+		if s.x < 16.0 or s.y < 16.0:
+			return
+		# Subtle golden Ki light shaft & radial pulse behind primary CTA
+		if cta_rect.has_area():
+			var c := cta_rect.get_center()
+			var pulse := 0.72 + 0.28 * sin(t * 2.6)
+			for ring_i in 4:
+				var frac := float(ring_i + 1) / 4.0
+				var rx := cta_rect.size.x * (0.46 + frac * 0.26)
+				var ry := cta_rect.size.y * (0.62 + frac * 0.55)
+				var pts := PackedVector2Array()
+				for k in 24:
+					var a := TAU * float(k) / 24.0
+					pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+				draw_colored_polygon(pts, Color(1.0, 0.74, 0.24, (0.095 * (1.0 - frac * 0.65)) * pulse))
+			# Shimmering sweeping highlight line across CTA top/bottom frame
+			var sweep := fposmod(t * 0.42, 1.4) - 0.2
+			if sweep >= 0.0 and sweep <= 1.0:
+				var sx := lerpf(cta_rect.position.x + 22.0, cta_rect.end.x - 22.0, sweep)
+				var sa := sin(sweep * PI) * 0.55
+				draw_line(Vector2(sx - 34.0, cta_rect.position.y + 2.0), Vector2(sx + 34.0, cta_rect.position.y + 2.0), Color(1.0, 0.94, 0.72, sa), 2.4, true)
+				draw_line(Vector2(sx - 26.0, cta_rect.end.y - 2.0), Vector2(sx + 26.0, cta_rect.end.y - 2.0), Color(1.0, 0.86, 0.48, sa * 0.8), 2.0, true)
+
+		# Rising golden embers, warm volcanic sparks & pale cyan Ki wisps
+		for m: Dictionary in motes:
+			var px := float(m["x"]) * s.x + sin(float(m["ph"]) * 0.9) * 14.0
+			var py := float(m["y"]) * s.y
+			var sz := float(m["sz"])
+			var edge_fade := clampf(minf(py / (s.y * 0.22), (s.y - py) / (s.y * 0.14)), 0.0, 1.0)
+			var tw := (0.45 + 0.55 * sin(float(m["ph"]) * 1.3)) * edge_fade
+			if tw <= 0.02:
+				continue
+			var pos := Vector2(px, py)
+			var kind := int(m["kind"])
+			if kind == 0:
+				draw_circle(pos, sz * 2.8, Color(1.0, 0.62, 0.16, 0.12 * tw))
+				draw_circle(pos, sz * 1.4, Color(1.0, 0.82, 0.36, 0.28 * tw))
+				draw_circle(pos, sz * 0.55, Color(1.0, 0.96, 0.78, 0.86 * tw))
+			elif kind == 1:
+				draw_circle(pos, sz * 3.0, Color(0.28, 0.84, 1.0, 0.10 * tw))
+				draw_circle(pos, sz * 1.35, Color(0.55, 0.94, 1.0, 0.24 * tw))
+				draw_circle(pos, sz * 0.50, Color(0.92, 0.99, 1.0, 0.78 * tw))
+			else:
+				draw_circle(pos, sz * 2.4, Color(1.0, 0.38, 0.10, 0.14 * tw))
+				draw_circle(pos, sz * 0.65, Color(1.0, 0.78, 0.32, 0.72 * tw))
+
+var _atmo_fx: TitleAtmosphereFX
+var _ken_burns_t := 0.0
+
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	PyraSkin.install(get_tree())
@@ -253,8 +336,8 @@ func _ready() -> void:
 	intro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(intro)
 	var gradient := Gradient.new()
-	gradient.set_color(0, Color(0.02, 0.035, 0.055, 0.0))
-	gradient.set_color(1, Color(0.02, 0.035, 0.055, 0.94))
+	gradient.set_color(0, Color(0.02, 0.032, 0.058, 0.0))
+	gradient.set_color(1, Color(0.015, 0.022, 0.042, 0.92))
 	var gradient_texture := GradientTexture2D.new()
 	gradient_texture.gradient = gradient
 	gradient_texture.fill_from = Vector2(0, 0)
@@ -263,29 +346,32 @@ func _ready() -> void:
 	floor_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	floor_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(floor_shade)
+	_atmo_fx = TitleAtmosphereFX.new()
+	_atmo_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_atmo_fx)
 	add_child(safe_root)
 	safe_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	safe_root.add_child(content)
-	content.add_theme_constant_override("separation", 10)
+	content.add_theme_constant_override("separation", 12)
 	content.alignment = BoxContainer.ALIGNMENT_END
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	status.text = "CZTERY ŚWIATY  ·  JEDNA LEGENDA"
+	status.text = "✦  CZTERY ŚWIATY  ·  JEDNA LEGENDA  ✦"
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size", 15)
-	status.add_theme_color_override("font_color", Color("e6dcc4"))
-	status.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.95))
+	status.add_theme_color_override("font_color", Color("f6e4bc"))
+	status.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.96))
 	status.add_theme_constant_override("outline_size", 6)
 	content.add_child(status)
-	start_button.text = "ZACZNIJ PRZYGODĘ"
-	start_button.custom_minimum_size = Vector2(380, 70)
+	start_button.text = "DOTKNIJ, ABY WEJŚĆ"
+	start_button.custom_minimum_size = Vector2(400, 72)
 	start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	start_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	start_button.focus_mode = Control.FOCUS_NONE
 	start_button.add_theme_font_override("font", Look.title_font())
-	start_button.add_theme_font_size_override("font_size", 25)
-	start_button.add_theme_color_override("font_color", Color("fff1ce"))
+	start_button.add_theme_font_size_override("font_size", 24)
+	start_button.add_theme_color_override("font_color", Color("fff4d6"))
 	PyraSkin.style_button(start_button)
-	start_button.add_theme_stylebox_override("normal", PyraSkin.button_box("hover", 30.0, 12.0))   # the start button always shines
+	start_button.add_theme_stylebox_override("normal", PyraSkin.button_box("hover", 34.0, 12.0))   # the start button always shines
 	start_button.pressed.connect(start_city)
 	content.add_child(start_button)
 	powered.texture = load("res://assets/branding/godot/logo-large-color-dark.svg")
@@ -342,8 +428,9 @@ func _layout() -> void:
 			area = (get_tree().root.get_screen_transform().affine_inverse() * Rect2(safe)).intersection(area)
 	safe_root.position = area.position
 	safe_root.size = area.size
-	floor_shade.position = Vector2(0, size.y - 260)
-	floor_shade.size = Vector2(size.x, 260)
+	floor_shade.position = Vector2(0, size.y - 300)
+	floor_shade.size = Vector2(size.x, 300)
+	intro.pivot_offset = size * 0.5
 	# Landscape: the start button sits bottom-centre, the engine credit in the bottom-right corner.
 	powered.size = Vector2(120, 49)
 	powered.position = Vector2(area.size.x - 136, area.size.y - 60)
@@ -352,8 +439,13 @@ func _layout() -> void:
 	powered_caption.size = Vector2(320, 20)
 	version_label.position = Vector2(16, area.size.y - 30)
 	version_label.size = Vector2(320, 20)
-	content.size = Vector2(minf(560, area.size.x - 360), 120)
+	content.size = Vector2(minf(560, area.size.x - 360), 124)
 	content.position = Vector2((area.size.x - content.size.x) / 2, area.size.y - content.size.y - 26)
+	if _atmo_fx != null:
+		_atmo_fx.cta_rect = Rect2(
+			area.position + content.position + Vector2((content.size.x - minf(400.0, content.size.x)) * 0.5, content.size.y - 72.0),
+			Vector2(minf(400.0, content.size.x), 72.0)
+		)
 	_fit_intro_overlay()
 
 func start_city() -> void:
@@ -426,6 +518,11 @@ func load_failed() -> void:
 	status.text = "Nie udało się wczytać gry. Spróbuj ponownie."
 
 func _process(delta: float) -> void:
+	if DisplayServer.get_name() != "headless" and not intro_playing and not gate_active and not overlay_active:
+		_ken_burns_t += delta
+		var breathe := 1.022 + 0.020 * sin(_ken_burns_t * 0.22)
+		intro.scale = Vector2(breathe, breathe)
+		intro.position = Vector2(sin(_ken_burns_t * 0.16) * 10.0, cos(_ken_burns_t * 0.13) * 6.0)
 	if intro_playing:
 		intro_elapsed += delta
 		if intro_skip_pill != null and intro_elapsed >= INTRO_SKIP_AFTER:

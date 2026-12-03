@@ -56,8 +56,16 @@ void fragment() {
 		emissive += vec3(0.14, 0.18, 0.24) * snow * 0.35;
 	}
 
+	// Seamless perimeter feathering into unified DEEP_OCEAN (#143252) so ZERO square frame border ever appears
+	float edge_d = min(min(UV.x, 1.0 - UV.x), min(UV.y, 1.0 - UV.y));
+	float edge_fade = smoothstep(0.0, 0.085, edge_d);
+	vec3 deep_ocean = vec3(0.078, 0.196, 0.322);
+	shaded = mix(deep_ocean, shaded, edge_fade);
+	emissive *= edge_fade;
+	float ocean_eff = mix(1.0, ocean, edge_fade);
+
 	ALBEDO = shaded;
 	EMISSION = emissive;
-	ROUGHNESS = mix(0.76, 0.16, ocean);
-	METALLIC = mix(0.0, 0.08, ocean);
+	ROUGHNESS = mix(0.76, 0.22, ocean_eff);
+	METALLIC = mix(0.0, 0.06, ocean_eff);
 }
