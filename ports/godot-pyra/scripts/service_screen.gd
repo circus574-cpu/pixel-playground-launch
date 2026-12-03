@@ -13,6 +13,7 @@ const MENU_MUSIC_PATHS := [
 const AUDIO_PREFS_PATH := "user://audio.json"
 const HUD_LAYOUT_PATH := "user://hud_layout.json"
 const Look := preload("res://scripts/look.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")
 
 var request: Callable
 var allowed := false
@@ -470,7 +471,7 @@ static func permits_preview(status: Dictionary) -> bool:
 	return status.get("maintenance") == true and status.get("canPreview") == true and status.get("canEnter") == true
 
 func run() -> String:
-	caption.text = "Łączenie z Planetą Superior…"
+	caption.text = KiLang.tr_text("Łączenie z Planetą Superior…")
 	var status := await read_status()
 	if status.get("maintenance") == false and status.get("canEnter") == true:
 		if ResourceLoader.exists(SCENE):
@@ -504,6 +505,7 @@ func show_menu_card() -> void:
 	, "slate")
 	button("ZAMKNIJ GRĘ", func(): picked.emit("quit"), "crimson")
 	page_card.show()
+	KiLang.apply_tree(page_card)
 
 func show_status(status: Dictionary) -> void:
 	allowed = permits_preview(status)
@@ -523,10 +525,11 @@ func show_status(status: Dictionary) -> void:
 		refresh_access()
 	, "slate")
 	button("ZAMKNIJ", func(): picked.emit("quit"), "crimson")
+	KiLang.apply_tree(page_card)
 
 func button(text: String, action: Callable, variant: String = "slate") -> void:
 	var control := Button.new()
-	control.text = text
+	control.text = KiLang.tr_text(text)
 	control.custom_minimum_size = Vector2(540, 68)
 	_style_forged_btn(control, variant, 20)
 	var sfx_kind := "confirm" if variant == "gold" else ("close" if variant == "crimson" else "click")
@@ -608,8 +611,21 @@ func _mount_world_pack(id: String, path: String) -> bool:
 func _ensure_world_packs() -> bool:
 	if _world_packs_ready:
 		return true
-	# Fast path: monolithic core-c101, desktop embedded, or legacy service-preview fixture already carries world assets.
-	if (FileAccess.file_exists("res://service_preview/pyra/regions/pyra/height.r32") and FileAccess.file_exists("res://service_preview/pyra/assets/actors/hero-legend-walk-v3-idle-0.webp")) or FileAccess.file_exists("res://service_preview/pyra/data/height.r32"):
+	# Distinguish the modular multi-continent world (core-c101, which ships rpg_hud.gd) from the legacy
+	# single-zone CI fixture (ports/godot-isometric-pyra, which only has data/height.r32 and no rpg_hud.gd).
+	# Release APKs bundle the legacy 132-byte data/height.r32 underneath core-c101, so checking data/height.r32
+	# unconditionally caused Android clients to skip downloading/mounting all 8 modular world-* packs!
+	var is_modular_world := FileAccess.file_exists("res://service_preview/pyra/scripts/rpg_hud.gd")
+	var has_modular_assets := (
+		FileAccess.file_exists("res://service_preview/pyra/regions/pyra/height.r32")
+		and FileAccess.file_exists("res://service_preview/pyra/regions/nexus/height.r32")
+		and FileAccess.file_exists("res://service_preview/pyra/assets/actors/hero3d/pyra-hero3d-idle.webp")
+		and FileAccess.file_exists("res://service_preview/pyra/assets/actors/hero3d/nexus-hero3d-idle.webp")
+	)
+	if has_modular_assets:
+		_world_packs_ready = true
+		return true
+	if not is_modular_world and FileAccess.file_exists("res://service_preview/pyra/data/height.r32"):
 		_world_packs_ready = true
 		return true
 	_downloading_packs = true
@@ -636,8 +652,19 @@ func _ensure_world_packs() -> bool:
 	var world_ids: Array = world_ids_v if world_ids_v is Array else []
 	if world_ids.is_empty():
 		_downloading_packs = false
-		_world_packs_ready = true
-		return true
+		if not is_modular_world:
+			_world_packs_ready = true
+			return true
+		caption.text = KiLang.tr_text("Nie udało się pobrać listy zasobów świata z serwera. Sprawdź połączenie i spróbuj ponownie.")
+		for child in page.get_children():
+			if child is Button: child.queue_free()
+		button("SPRÓBUJ PONOWNIE", func():
+			user_backed_out = false
+			open_world(full_mode)
+		, "gold")
+		button("ZAMKNIJ GRĘ", func(): picked.emit("quit"), "crimson")
+		page_card.show()
+		return false
 
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(WORLD_PACK_DIR))
 	var ok_index := _read_pack_index()
@@ -796,16 +823,16 @@ func _ensure_world_packs() -> bool:
 			last_b = cur_total
 		var pct := int(clampf(100.0 * cur_total / total_bytes, 0.0, 100.0))
 		dl_bar.value = cur_total
-		dl_title_lbl.text = "Pobieranie zasobów świata (%d/%d)…" % [mini(completed_count + active.size(), total_packs), total_packs]
+		dl_title_lbl.text = KiLang.tr_text("Pobieranie zasobów świata (%d/%d)…" % [mini(completed_count + active.size(), total_packs), total_packs])
 		dl_speed_lbl.text = "⚡ %s" % _fmt_speed(smooth_bps)
 		dl_bytes_lbl.text = "%s / %s · %d%%" % [_fmt_mb(cur_total), _fmt_mb(total_bytes), pct]
-		dl_meta_lbl.text = _fmt_streams(active.size())
+		dl_meta_lbl.text = KiLang.tr_text(_fmt_streams(active.size()))
 		await get_tree().process_frame
 
 	dl_dock.visible = false
 	_downloading_packs = false
 	if not failed_ids.is_empty():
-		caption.text = "Nie udało się pobrać części zasobów (%s). Sprawdź połączenie i spróbuj ponownie." % ", ".join(failed_ids)
+		caption.text = KiLang.tr_text("Nie udało się pobrać części zasobów (%s). Sprawdź połączenie i spróbuj ponownie." % ", ".join(failed_ids))
 		for child in page.get_children():
 			if child is Button: child.queue_free()
 		button("SPRÓBUJ PONOWNIE", func():
@@ -899,10 +926,10 @@ func _download_world_pack_ranged(online: Variant, pack_base: String, job: Dictio
 			last_b = cur_b
 		var pct := int(clampf(100.0 * cur_b / total_f, 0.0, 100.0))
 		dl_bar.value = cur_b
-		dl_title_lbl.text = "Pobieranie zasobów świata (1/1)…"
+		dl_title_lbl.text = KiLang.tr_text("Pobieranie zasobów świata (1/1)…")
 		dl_speed_lbl.text = "⚡ %s" % _fmt_speed(smooth_bps)
 		dl_bytes_lbl.text = "%s / %s · %d%%" % [_fmt_mb(cur_b), _fmt_mb(total_f), pct]
-		dl_meta_lbl.text = _fmt_streams(active_count)
+		dl_meta_lbl.text = KiLang.tr_text(_fmt_streams(active_count))
 		await get_tree().process_frame
 
 	for w in workers:
@@ -932,7 +959,7 @@ func _download_world_pack_ranged(online: Variant, pack_base: String, job: Dictio
 				break
 		if all_len_ok:
 			dl_bar.value = total_f
-			dl_title_lbl.text = "Weryfikacja i uruchamianie zasobów…"
+			dl_title_lbl.text = KiLang.tr_text("Weryfikacja i uruchamianie zasobów…")
 			dl_bytes_lbl.text = "%s / %s · 100%%" % [_fmt_mb(total_f), _fmt_mb(total_f)]
 			await get_tree().process_frame
 			var out := FileAccess.open(part_p, FileAccess.WRITE)
@@ -1223,22 +1250,22 @@ func ask_name(race: String) -> String:
 	box.add_theme_constant_override("separation", 14)
 	card.add_child(box)
 
-	var race_pl := str({"legend": "LEGENDA", "planetary": "PLANETARNY", "sage": "MĘDRZEC", "android": "ANDROID"}.get(race, race))
+	var race_pl := KiLang.tr_text(str({"legend": "LEGENDA", "planetary": "PLANETARNY", "sage": "MĘDRZEC", "android": "ANDROID"}.get(race, race)))
 	var title := Label.new()
-	title.text = "NAZWIJ BOHATERA · " + race_pl
+	title.text = ("NAME YOUR HERO · " if KiLang.is_en() else "NAZWIJ BOHATERA · ") + race_pl
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Look.style_heading(title, 24)
 	box.add_child(title)
 
 	var err_lbl := Label.new()
-	err_lbl.text = "Wpisz od 3 do 16 znaków (litery, cyfry lub myślnik)."
+	err_lbl.text = KiLang.tr_text("Wpisz od 3 do 16 znaków (litery, cyfry lub myślnik).")
 	err_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	err_lbl.add_theme_font_size_override("font_size", 15)
 	err_lbl.add_theme_color_override("font_color", Color("dfd2b8"))
 	box.add_child(err_lbl)
 
 	var field := LineEdit.new()
-	field.placeholder_text = "Np. Ignis, Jan, Aurelius..."
+	field.placeholder_text = "e.g. Ignis, Kael, Aurelius..." if KiLang.is_en() else "Np. Ignis, Jan, Aurelius..."
 	field.max_length = 16
 	field.custom_minimum_size = Vector2(0, 62)
 	field.add_theme_font_size_override("font_size", 24)
@@ -1263,21 +1290,21 @@ func ask_name(race: String) -> String:
 	box.add_child(btn_row)
 
 	var cancel := Button.new()
-	cancel.text = "← WSTECZ"
+	cancel.text = "← BACK" if KiLang.is_en() else "← WSTECZ"
 	cancel.custom_minimum_size = Vector2(180, 62)
 	_style_forged_btn(cancel, "slate", 18)
 	cancel.pressed.connect(func() -> void: done[0] = true)
 	btn_row.add_child(cancel)
 
 	var ok := Button.new()
-	ok.text = "UTWÓRZ POSTAĆ"
+	ok.text = "CREATE HERO" if KiLang.is_en() else "UTWÓRZ POSTAĆ"
 	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ok.custom_minimum_size = Vector2(260, 62)
 	_style_forged_btn(ok, "gold", 20)
 	ok.pressed.connect(func() -> void:
 		var cleaned := field.text.strip_edges()
 		if cleaned.length() < 3:
-			err_lbl.text = "Nick musi mieć co najmniej 3 znaki!"
+			err_lbl.text = KiLang.tr_text("Nick musi mieć co najmniej 3 znaki!")
 			err_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.36))
 			return
 		done[1] = cleaned
@@ -1303,7 +1330,7 @@ func notice(text: String) -> void:
 	panel_n.offset_bottom = -28
 	panel_n.add_theme_stylebox_override("panel", _forged_panel(18.0, 12.0))
 	var note := Label.new()
-	note.text = text
+	note.text = KiLang.tr_text(text)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.add_theme_font_size_override("font_size", 18)

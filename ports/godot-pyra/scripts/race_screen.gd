@@ -6,6 +6,7 @@ extends Control
 ## multi-layered racial Ki Aura VFX, pixel-aligned cards, and consistent "← WSTECZ" header.
 
 const Look := preload("res://scripts/look.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")
 const FORGED_BASE := "res://service_preview/pyra/assets/ui/forged/"
 
 signal chosen(race: String)
@@ -439,7 +440,7 @@ class RaceStageView extends Control:
 				_draw_glow(Vector2(cx, foot_y - body_h * 0.42), ped_r * (1.05 + e * 0.85), body_h * 0.65, Color(1.0, 0.96, 0.82, burst_p * 0.56))
 
 			var f := ThemeDB.fallback_font
-			var badge_txt := "✦ TRANSFORMACJA KI ✦" if current_clip == "transform" else "✦ FORMA KI ✦"
+			var badge_txt := KiLang.tr_text("✦ TRANSFORMACJA KI ✦" if current_clip == "transform" else "✦ FORMA KI ✦")
 			var bw := f.get_string_size(badge_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 20.0
 			var br := Rect2(cx - bw * 0.5, 10.0, bw, 24.0)
 			draw_rect(br, Color(0.05, 0.04, 0.07, 0.88), true)
@@ -693,11 +694,7 @@ func setup(can_close: bool = false) -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Look.style_heading(title, 30)
 	top.add_child(title)
-	if allow_close:
-		var spacer := Control.new()
-		spacer.custom_minimum_size = Vector2(182, 0)
-		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		top.add_child(spacer)
+	top.add_child(KiLang.make_toggle_pill(func() -> void: KiLang.apply_tree(self)))
 
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -734,6 +731,7 @@ func setup(can_close: bool = false) -> void:
 	)
 	bar.add_child(confirm)
 	root_box.add_child(bar)
+	KiLang.apply_tree(self)
 
 func make_card(race: String, data: Dictionary) -> Control:
 	var lore: Dictionary = data.get("lore", {})
@@ -831,4 +829,5 @@ func select(race: String) -> void:
 	details.text = "%s (%s) — %s" % [rname, str(lore.get("world", "")), desc]
 	confirm.disabled = false
 	confirm.text = "DALEJ: %s" % rname.to_upper()
+	KiLang.apply_tree(self)
 	_play_sfx("%s/shout.mp3" % race)

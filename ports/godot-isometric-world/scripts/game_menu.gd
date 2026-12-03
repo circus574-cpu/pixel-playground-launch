@@ -8,6 +8,7 @@ extends Control
 
 const ForgedUI := preload("res://scripts/forged_ui.gd")
 const MapStyle := preload("res://scripts/map_style.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")
 
 var world: Node2D
 var panel := PanelContainer.new()
@@ -17,6 +18,8 @@ var tab_pages: Dictionary = {}
 var header_sub_lbl: Label
 
 # Live synced controls
+var btn_lang_pl := Button.new()
+var btn_lang_en := Button.new()
 var zoom_slider := HSlider.new()
 var zoom_val_lbl := Label.new()
 var zoom_preset_btns: Array[Button] = []
@@ -272,6 +275,38 @@ func _build_game_tab() -> VBoxContainer:
 			world.teleport_to_capital()
 	)
 	top_row.add_child(btn_cap)
+
+	# Language Switcher Card (PL / EN) — switches entire live world immediately!
+	var lang_pair := _section_card("JĘZYK GRY / LANGUAGE")
+	box.add_child(lang_pair[0] as Control)
+	var lang_vb: VBoxContainer = lang_pair[1]
+	var lang_row := HBoxContainer.new()
+	lang_row.add_theme_constant_override("separation", 10)
+	lang_vb.add_child(lang_row)
+	btn_lang_pl.text = "🇵🇱  POLSKI"
+	btn_lang_pl.custom_minimum_size = Vector2(0, 50)
+	btn_lang_pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_lang_pl.set_meta("_ki_skip_i18n", true)
+	btn_lang_pl.pressed.connect(func() -> void:
+		_play_click()
+		KiLang.set_lang("pl")
+		if world != null and world.has_method("apply_language"):
+			world.apply_language()
+		_sync_ui_values()
+	)
+	lang_row.add_child(btn_lang_pl)
+	btn_lang_en.text = "🇬🇧  ENGLISH"
+	btn_lang_en.custom_minimum_size = Vector2(0, 50)
+	btn_lang_en.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_lang_en.set_meta("_ki_skip_i18n", true)
+	btn_lang_en.pressed.connect(func() -> void:
+		_play_click()
+		KiLang.set_lang("en")
+		if world != null and world.has_method("apply_language"):
+			world.apply_language()
+		_sync_ui_values()
+	)
+	lang_row.add_child(btn_lang_en)
 
 	# Performance & Network Telemetry Card (FPS + Ping) — visible immediately without scrolling!
 	var perf_pair := _section_card("WYDAJNOŚĆ I SIEĆ (FPS / PING)")
@@ -591,6 +626,9 @@ func _play_click() -> void:
 
 func _sync_ui_values() -> void:
 	_syncing_ui = true
+	var is_en := KiLang.is_en()
+	ForgedUI.style_button(btn_lang_pl, "slate" if is_en else "gold", 18, 14.0, 8.0)
+	ForgedUI.style_button(btn_lang_en, "gold" if is_en else "slate", 18, 14.0, 8.0)
 	var zl: float = float(world.zoom_level) if world != null else 1.15
 	zoom_slider.value = zl
 	zoom_val_lbl.text = "%.2f×" % zl
@@ -649,6 +687,7 @@ func _sync_ui_values() -> void:
 			hname, hlv, hgold, str(world.region_title), int(round(hp_pos.x)), int(round(hp_pos.y))
 		]
 	_syncing_ui = false
+	KiLang.apply_tree(self)
 
 func _layout() -> void:
 	var vs := get_viewport_rect().size

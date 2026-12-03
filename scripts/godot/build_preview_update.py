@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PREFIX = 'service_preview/pyra/'
 # 1.14.13+: host entry/character/race/title/content/gate scripts ship in core-c101 so OTA updates UI, parallel downloader & menu music.
 HOST_SCRIPTS = (
+    'scripts/ki_lang.gd',
     'scripts/service_screen.gd',
     'scripts/character_select.gd',
     'scripts/race_screen.gd',

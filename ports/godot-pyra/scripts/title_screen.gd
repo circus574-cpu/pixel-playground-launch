@@ -6,6 +6,7 @@ signal city_started(city: PyraGame)
 
 const CITY_PATH := "res://scenes/city.tscn"
 const Characters := preload("res://scripts/characters.gd")
+const KiLang := preload("res://scripts/ki_lang.gd")
 const INTRO_VIDEO_PATHS := ["res://assets/branding/intro.ogv", "res://service_preview/pyra/assets/branding/intro.ogv"]
 const INTRO_LAST_PATHS := ["res://assets/branding/intro-last.webp", "res://service_preview/pyra/assets/branding/intro-last.webp"]
 const INTRO_SIZE := Vector2(1280.0, 720.0)
@@ -21,6 +22,7 @@ var powered_caption := Label.new()
 var version_label := Label.new()
 var content := VBoxContainer.new()
 var safe_root := Control.new()
+var lang_pill: HBoxContainer
 var active_pointer := -1
 var mouse_armed := false
 var gate_active := false
@@ -393,8 +395,11 @@ func _ready() -> void:
 	version_label.add_theme_constant_override("outline_size", 5)
 	version_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	safe_root.add_child(version_label)
+	lang_pill = KiLang.make_toggle_pill(func() -> void: KiLang.apply_tree(self))
+	safe_root.add_child(lang_pill)
 	resized.connect(_layout)
 	_layout()
+	KiLang.apply_tree(self)
 	if Engine.has_meta("ki_autostart"):
 		Engine.remove_meta("ki_autostart")   # set by scripts/boot.gd after the entry film already played
 		Engine.set_meta("ki_intro_played", true)
@@ -439,6 +444,9 @@ func _layout() -> void:
 	powered_caption.size = Vector2(320, 20)
 	version_label.position = Vector2(16, area.size.y - 30)
 	version_label.size = Vector2(320, 20)
+	if lang_pill != null:
+		lang_pill.size = Vector2(96, 36)
+		lang_pill.position = Vector2(area.size.x - 112, 16)
 	content.size = Vector2(minf(560, area.size.x - 360), 124)
 	content.position = Vector2((area.size.x - content.size.x) / 2, area.size.y - content.size.y - 26)
 	if _atmo_fx != null:
