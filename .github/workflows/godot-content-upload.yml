@@ -113,7 +113,7 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
           ssh_opts=(-i "$key_file" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/coolify_known_hosts")
           tar -C "deliveries/godot-content-$VERSION" -cf - . | ssh "${ssh_opts[@]}" codex@85.235.150.189 \
-            "set -e; d=\"\$HOME/ki-legends-aruba-staging/godot-content-incoming/$VERSION\"; rm -rf \"\$d\"; mkdir -p \"\$d\"; tar -xf - -C \"\$d\"; ls \"\$d\" | wc -l"
+            "set -e; base=\"\$HOME/ki-legends-aruba-staging/godot-content-incoming\"; mkdir -p \"\$base\"; find \"\$base\" -mindepth 1 -maxdepth 1 -exec rm -rf {} +; df -h / | tail -n 1; d=\"\$base/$VERSION\"; mkdir -p \"\$d\"; tar -xf - -C \"\$d\"; ls \"\$d\" | wc -l"
       - name: Put the release on the content volume, register it and (optionally) activate it
         if: ${{ inputs.publish }}
         env:
@@ -202,4 +202,6 @@ jobs:
           SELECT version FROM godot_android.releases ORDER BY created_at DESC LIMIT 3;
           SELECT active_version FROM godot_android.settings;
           SQL
+          rm -rf "$SRC"
+          df -h / | tail -n 1
           REMOTE
