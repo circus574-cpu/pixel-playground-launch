@@ -138,7 +138,8 @@ func _fit_intro_overlay() -> void:
 		intro_last_frame.size = rect.size
 
 func _try_play_ota_intro() -> bool:
-	if DisplayServer.get_name() == "headless" or "--skip-intro" in OS.get_cmdline_user_args():
+	var uargs := OS.get_cmdline_user_args()
+	if DisplayServer.get_name() == "headless" or "--skip-intro" in uargs or "--fresh" in uargs or "--qa-output" in uargs:
 		return false
 	var stream := _load_intro_stream()
 	if stream == null:
