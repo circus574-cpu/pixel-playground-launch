@@ -8,6 +8,14 @@ type CharacterReader = (account: string, id: string) => Promise<AndroidCharacter
 type SocialProvider = () => GodotSocialStore | null;
 type ChatScope = "world" | "land" | "local" | "whisper" | "party" | "guild";
 
+import type {
+  LiveWorldActor,
+  LiveWorldFeedItem,
+  LiveWorldSnapshot,
+} from "../../game/world/androidOverviewTypes";
+
+export type { LiveWorldActor, LiveWorldFeedItem, LiveWorldSnapshot };
+
 export type LivePlayerSummary = {
   id: string;
   nick: string;
@@ -180,6 +188,8 @@ export class GodotLive {
   private parties = new Map<string, Party>();
   private partyInvites = new Map<string, PendingInvite>(); // key: `${targetAccount}:${partyId}`
   private guildInvites = new Map<string, PendingInvite>(); // key: `${targetAccount}:${guildId}`
+  private feed: LiveWorldFeedItem[] = [];
+  private feedSeq = 0;
   private timer: NodeJS.Timeout | null = null;
   private seq = 0;
   private partySeq = 0;
@@ -190,6 +200,25 @@ export class GodotLive {
     private readonly readCharacter?: CharacterReader,
     private readonly socialProvider?: SocialProvider,
   ) {}
+
+  private pushFeed(
+    kind: LiveWorldFeedItem["kind"],
+    land: string,
+    actor: string,
+    text: string,
+    coords?: { x: number; z: number },
+  ) {
+    this.feed.push({
+      id: ++this.feedSeq,
+      at: Date.now(),
+      kind,
+      land,
+      actor,
+      text,
+      ...(coords ? { x: Math.round(coords.x), z: Math.round(coords.z) } : {}),
+    });
+    if (this.feed.length > 60) this.feed.splice(0, this.feed.length - 60);
+  }
 
   private activePeers() {
     return [...this.peers.values()].filter((p) => p.socket.readyState === 1 && !p.checkingAccess);
@@ -246,6 +275,55 @@ export class GodotLive {
       .sort((a, b) => b.level - a.level || a.nick.localeCompare(b.nick, "pl"));
   }
 
+  /** Complete real-time world state for the admin God-View monitoring window. */
+  worldSnapshot(land?: string): LiveWorldSnapshot {
+    const now = Date.now();
+    const byLand: Record<string, number> = {};
+    const all = [...this.peers.values()].filter((p) => p.socket.readyState === 1);
+    for (const peer of all) byLand[peer.land] = (byLand[peer.land] ?? 0) + 1;
+    const filter = land && LANDS.includes(land as never) ? land : null;
+    const players: LiveWorldActor[] = all
+      .filter((p) => !filter || p.land === filter)
+      .map((p) => ({
+        id: p.id,
+        account: p.account,
+        nick: p.nick,
+        name: p.character?.name ?? p.nick,
+        race: p.race,
+        level: p.level,
+        land: p.land,
+        x: Math.round(p.x * 10) / 10,
+        z: Math.round(p.y * 10) / 10,
+        facing: p.facing,
+        pose: p.pose,
+        transformed: p.transformed,
+        isStaff: p.isStaff,
+        gmForm: p.gmForm,
+        gmFly: p.gmFly,
+        gmBoost: p.gmBoost,
+        visible: p.visible,
+        guildTag: p.guildTag,
+        partyId: p.partyId,
+        hp: p.character?.stats.maxHp ?? 100,
+        maxHp: p.character?.stats.maxHp ?? 100,
+        ki: p.character?.stats.maxKi ?? 100,
+        maxKi: p.character?.stats.maxKi ?? 100,
+        power: p.character ? power(p.character, p.transformed) : 0,
+        lastPosAgeMs: Math.max(0, now - p.lastPos),
+      }))
+      .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, "pl"));
+    const feed = (filter ? this.feed.filter((f) => !f.land || f.land === filter) : this.feed).slice(
+      -30,
+    );
+    return {
+      serverTime: new Date(now).toISOString(),
+      count: all.length,
+      byLand,
+      players,
+      feed,
+    };
+  }
+
   broadcastSystem(rawText: string): number {
     const text = cleanMessage(rawText, 240);
     if (!text) return 0;
@@ -256,6 +334,7 @@ export class GodotLive {
       send(peer, { t: "system", text, at: now });
       delivered++;
     }
+    this.pushFeed("system", "", "SYSTEM", text);
     return delivered;
   }
 
@@ -361,6 +440,13 @@ export class GodotLive {
         };
         clearTimeout(deadline);
         this.peers.set(socket, me);
+        this.pushFeed(
+          "join",
+          me.land,
+          me.character?.name ?? me.nick,
+          `wszedł do gry (${me.land}, poz. ${me.level})`,
+          { x: me.x, z: me.y },
+        );
         send(me, {
           t: "hello_ok",
           id: me.id,
@@ -436,6 +522,18 @@ export class GodotLive {
       const leaving = me;
       this.connections.delete(socket);
       this.peers.delete(socket);
+      if (leaving) {
+        this.pushFeed(
+          "leave",
+          leaving.land,
+          leaving.character?.name ?? leaving.nick,
+          "opuścił grę",
+          {
+            x: leaving.x,
+            z: leaving.y,
+          },
+        );
+      }
       if (leaving?.partyId) this.removeFromParty(leaving);
       if (this.peers.size === 0) this.stop();
     };
@@ -468,7 +566,15 @@ export class GodotLive {
           return;
         }
       }
+      const prevLand = me.land;
       me.land = land;
+      this.pushFeed(
+        "land",
+        land,
+        me.character?.name ?? me.nick,
+        `przeniósł się z ${prevLand} do ${land}`,
+        { x, z: y },
+      );
     }
     me.x = x;
     me.y = y;
@@ -543,6 +649,12 @@ export class GodotLive {
       ...(me.guildTag ? { guildTag: me.guildTag } : {}),
       ...(recipient ? { to: recipient.id, toNick: recipient.nick } : {}),
     };
+    if (scope === "world" || scope === "land" || scope === "local") {
+      this.pushFeed("chat", me.land, me.character?.name ?? me.nick, `[${scope}] ${text}`, {
+        x: me.x,
+        z: me.y,
+      });
+    }
     for (const peer of peers) {
       if (
         peer === me ||

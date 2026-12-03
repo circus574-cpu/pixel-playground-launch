@@ -184,9 +184,543 @@
   color: #ffc2aa;
 }
 
+/* Sub-navigation tabs inside Świat Superior */
+.ki-superior-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.4rem 0 0.9rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid #263643;
+}
+.ki-superior-subtabs button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #273d50 0%, #172734 100%);
+  border-color: #d6b267;
+  color: #fff2ce;
+  font-weight: 700;
+}
+
+.ki-live-inline-pill {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.18);
+  border: 1px solid rgba(94, 234, 212, 0.55);
+  color: #7ef7e4;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.ki-superior-live-btn {
+  background: linear-gradient(180deg, #0d4a5a 0%, #09303d 100%) !important;
+  border-color: #38d6ea !important;
+  color: #e6fbff !important;
+  font-weight: 700;
+}
+.ki-superior-live-btn:hover {
+  filter: brightness(1.16);
+}
+
+.ki-planet-live-bar {
+  margin-bottom: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(56, 214, 234, 0.4);
+  border-radius: 0.45rem;
+  background: rgba(9, 34, 46, 0.6);
+}
+
+.ki-picked-coord-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #2c4352;
+  border-radius: 0.45rem;
+  background: #0e1c27;
+  font-size: 0.9rem;
+}
+
+/* 3-column layout when side-by-side Live God-View Window is open */
+.ki-android-atlas-content.has-live-viewport {
+  grid-template-columns: minmax(0, 1.35fr) minmax(310px, 1.05fr) minmax(240px, 0.85fr);
+}
+
+/* Side-by-side Live God-View monitoring window */
+.ki-live-god-window {
+  position: sticky;
+  top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  border: 1px solid rgba(56, 214, 234, 0.55);
+  border-radius: 0.55rem;
+  background: linear-gradient(180deg, #0d1d29 0%, #08121a 100%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  min-width: 0;
+}
+.ki-live-god-window.is-expanded {
+  grid-column: 1 / -1;
+  position: relative;
+  top: 0;
+}
+.ki-live-god-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0 !important;
+}
+.ki-live-god-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ki-live-god-title strong {
+  display: block;
+  color: #7ee8fa;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+}
+.ki-live-god-title small {
+  display: block;
+  font-size: 0.76rem;
+  color: #a9c1cf;
+}
+.ki-live-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 10px #22d3ee;
+}
+.ki-live-dot.is-paused {
+  background: #f59e0b;
+  box-shadow: none;
+}
+.ki-live-god-actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+.ki-live-god-actions button {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.78rem;
+}
+.ki-live-god-focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: #cfe0ea;
+}
+.ki-live-follow-badge {
+  min-height: 28px !important;
+  padding: 0.15rem 0.5rem !important;
+  font-size: 0.75rem !important;
+  border-color: #fbbf24 !important;
+  color: #fde68a !important;
+}
+.ki-live-god-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #2b495d;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: #061018;
+}
+.ki-live-god-window.is-expanded .ki-live-god-stage {
+  aspect-ratio: 16 / 9;
+  max-height: 62vh;
+}
+.ki-live-god-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.ki-live-god-canvas:active {
+  cursor: grabbing;
+}
+.ki-live-god-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #9cb6c7;
+  font-size: 0.88rem;
+}
+.ki-live-god-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+  font-size: 0.8rem;
+}
+.ki-live-zoom-control {
+  flex: 1 1 130px;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.5rem !important;
+}
+.ki-live-zoom-control input {
+  flex: 1;
+  min-height: auto !important;
+  padding: 0 !important;
+}
+.ki-live-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.35rem !important;
+  min-height: 30px !important;
+}
+.ki-live-god-section {
+  border-top: 1px solid #1e3342;
+  padding-top: 0.45rem;
+  font-size: 0.82rem;
+}
+.ki-live-god-section > strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: #e9d197;
+  font-size: 0.8rem;
+}
+.ki-live-empty {
+  margin: 0.2rem 0 !important;
+  color: #8ea5b5;
+  font-size: 0.78rem;
+}
+.ki-live-player-list,
+.ki-live-feed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+  max-height: 8.5rem;
+  overflow-y: auto;
+}
+.ki-live-player-list button {
+  width: 100%;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  font-size: 0.8rem;
+}
+.ki-live-feed-list li {
+  padding: 0.2rem 0.35rem;
+  border-radius: 0.3rem;
+  background: rgba(16, 33, 46, 0.75);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.ki-live-feed-time {
+  color: #7ea0b5;
+  font-family: monospace;
+}
+.ki-live-jump-tiny {
+  min-height: 22px !important;
+  min-width: 22px !important;
+  padding: 0 0.3rem !important;
+  margin-left: 0.3rem;
+  font-size: 0.72rem !important;
+}
+.ki-live-god-broadcast {
+  display: flex;
+  gap: 0.35rem;
+  border-top: 1px solid #1e3342;
+  padding-top: 0.5rem;
+}
+.ki-live-god-broadcast input {
+  flex: 1;
+  min-height: 36px !important;
+  font-size: 0.82rem !important;
+}
+.ki-live-god-broadcast button {
+  min-height: 36px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.82rem;
+}
+.ki-live-broadcast-status {
+  color: #7ef7e4;
+  font-size: 0.76rem;
+}
+
+/* Catalog views: Bossowie, Potwory, Przedmioty */
+.ki-superior-catalog {
+  display: grid;
+  gap: 0.85rem;
+}
+.ki-superior-catalog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.ki-superior-catalog-bar input {
+  flex: 1 1 220px;
+}
+.ki-superior-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.ki-superior-boss-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 0.9rem;
+}
+.ki-superior-boss-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #3c4d5b;
+  border-radius: 0.65rem;
+  background: linear-gradient(180deg, #121e28 0%, #0d151d 100%);
+  overflow: hidden;
+}
+.ki-superior-boss-media {
+  position: relative;
+  height: 220px;
+  background: radial-gradient(circle at 50% 45%, #233344 0%, #0a1017 75%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ki-superior-boss-media img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.ki-superior-badge-lv {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(10, 16, 24, 0.85);
+  border: 1px solid #d6b267;
+  color: #ffe8ad;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.ki-superior-anim-toggle {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  min-height: 32px !important;
+  padding: 0.2rem 0.55rem !important;
+  font-size: 0.76rem !important;
+  background: rgba(8, 16, 24, 0.86) !important;
+}
+.ki-superior-boss-body {
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.ki-superior-meta-top {
+  margin: 0 !important;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93b4c7;
+}
+.ki-superior-subtitle {
+  margin: 0 !important;
+  font-style: italic;
+  color: #cfbe99;
+  font-size: 0.88rem;
+}
+.ki-superior-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+}
+.ki-superior-stat-row span {
+  padding: 0.16rem 0.48rem;
+  border-radius: 0.32rem;
+  background: #172735;
+  border: 1px solid #2b4152;
+  color: #e6f0f6;
+}
+.ki-superior-coords,
+.ki-superior-weakness {
+  margin: 0 !important;
+  font-size: 0.82rem;
+  color: #c7d6e0;
+}
+.ki-superior-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+.ki-superior-card-actions button {
+  min-height: 36px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+}
+.ki-superior-boss-details,
+.ki-superior-monster-details,
+.ki-superior-item-sources {
+  border-top: 1px solid #243746;
+  padding-top: 0.55rem;
+  font-size: 0.82rem;
+  color: #d2dfe8;
+}
+.ki-superior-boss-details h4,
+.ki-superior-monster-details h4 {
+  margin: 0.5rem 0 0.25rem;
+  color: #f1d590;
+  font-size: 0.86rem;
+}
+.ki-superior-boss-details ul,
+.ki-superior-monster-details ul,
+.ki-superior-item-sources ul {
+  margin: 0.2rem 0 0.4rem;
+  padding-left: 1.1rem;
+}
+.ki-superior-loot-list {
+  list-style: none;
+  padding-left: 0 !important;
+  display: grid;
+  gap: 0.3rem;
+}
+.ki-superior-loot-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.22rem 0.4rem;
+  border-radius: 0.32rem;
+  background: #15232e;
+}
+.ki-superior-drop-pct {
+  margin-left: auto;
+  color: #7ef7e4;
+  font-weight: 700;
+}
+
+.ki-superior-monster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 0.75rem;
+}
+.ki-superior-monster-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border: 1px solid #2e4252;
+  border-radius: 0.55rem;
+  background: #101b24;
+}
+.ki-superior-monster-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.ki-superior-monster-head .ki-catalog-thumbnail {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 0.45rem;
+  background: #0a1219;
+  border: 1px solid #2b3f4f;
+}
+.ki-superior-monster-meta {
+  margin: 0 !important;
+  font-size: 0.78rem;
+  color: #9cb4c4;
+}
+
+.ki-superior-item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.7rem;
+}
+.ki-superior-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border: 1px solid #354959;
+  border-radius: 0.55rem;
+  background: #101a23;
+}
+.ki-superior-item-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.ki-superior-item-icon {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 0.45rem;
+  border: 1px solid #4c6273;
+  background: #091118;
+  overflow: hidden;
+}
+.ki-superior-item-icon img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.ki-superior-rarity-tag {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ki-superior-item-desc,
+.ki-superior-item-effect {
+  margin: 0 !important;
+  font-size: 0.8rem;
+  color: #c4d3de;
+}
+.ki-superior-item-effect {
+  color: #8ee8da;
+}
+.ki-superior-item-more {
+  align-self: flex-start;
+  min-height: 32px !important;
+  padding: 0.2rem 0.55rem !important;
+  font-size: 0.76rem !important;
+}
+
+@media (max-width: 72rem) {
+  .ki-android-atlas-content.has-live-viewport {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .ki-android-atlas-content.has-live-viewport > aside:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 48rem) {
-  .ki-android-atlas-content {
+  .ki-android-atlas-content,
+  .ki-android-atlas-content.has-live-viewport {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ki-live-god-window {
+    position: relative;
+    top: 0;
   }
   .ki-android-atlas-toolbar label:has(input:not([type="checkbox"])) {
     flex: 1 0 100%;

@@ -35,21 +35,23 @@ import { ServiceGate } from "../components/game/ServiceGate";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ki Legends — Superior" },
+      { title: "Ki Legends — Anime Action RPG (Android & Prototyp Beta)" },
       { name: "ki-build", content: STAGE21_BUILD },
-      { property: "og:title", content: "Ki Legends — Superior" },
+      { property: "og:title", content: "Ki Legends — Anime Action RPG · Superior" },
       {
         property: "og:description",
         content:
-          "Cztery pochodzenia, cztery krainy. Dołącz do serwerowej przygody PvE w Ki Legends.",
+          "Cztery pochodzenia, cztery kontynenty i żywy świat online na Androidzie (Godot 4) + przeglądarkowy Prototyp beta. Four origins, one living world.",
       },
+      { property: "og:image", content: "/game/assets/brand/key-art.webp" },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "pl_PL" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/game/assets/brand/key-art.webp" },
       {
         name: "description",
         content:
-          "Cztery pochodzenia, cztery krainy. Dołącz do serwerowej przygody PvE w Ki Legends.",
+          "Ki Legends — gra Anime Action RPG na Androida (Godot 4) oraz przeglądarkowy Prototyp beta. Cztery pochodzenia, cztery kontynenty i 8 bossów.",
       },
     ],
   }),
