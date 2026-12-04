@@ -3,7 +3,7 @@ import { TrialRoom } from "../components/game/TrialRoom";
 import type { TrialAttempt } from "../game/development/trials/attempt";
 import { remoteExam } from "../game/online/exam";
 import { OnlineClient } from "../game/online/client";
-import { accessToken } from "../game/account/vpsAuth";
+import { accessToken, logout } from "../game/account/vpsAuth";
 import { DevelopmentExam } from "../components/game/DevelopmentExam";
 import type { ExamAttempt } from "../game/development/exams";
 import { bossPreviewEnabled } from "../game/bosses/preview";
@@ -73,6 +73,11 @@ function OnlineIndex() {
   const [warning, setWarning] = useState("");
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [browserBeta, setBrowserBeta] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("graj") === "1",
+  );
   const token = useCallback(async () => {
     try {
       return await accessToken();
@@ -82,7 +87,7 @@ function OnlineIndex() {
   }, []);
   const [client] = useState(() => new OnlineClient(token, setWarning));
   useEffect(() => {
-    if (!account.ready || !account.session || active) return;
+    if (!account.ready || !account.session || active || !browserBeta) return;
     let cancelled = false;
     setBusy(true);
     void client
@@ -104,9 +109,24 @@ function OnlineIndex() {
     return () => {
       cancelled = true;
     };
-  }, [account.ready, account.session, active, refresh, client]);
+  }, [account.ready, account.session, active, browserBeta, refresh, client]);
   if (!account.ready) return <GameLoadingScreen state={preparingWorld()} />;
   if (!account.session) return <Landing />;
+  if (!active && !browserBeta)
+    return (
+      <Landing
+        signedIn={{
+          nick: account.profile?.nick || account.session.user.email || "Gracz",
+          email: account.session.user.email,
+          isStaff: account.roles.length > 0,
+        }}
+        onEnterBrowserBeta={() => setBrowserBeta(true)}
+        onLogout={() => {
+          setBrowserBeta(false);
+          void logout();
+        }}
+      />
+    );
   if (active)
     return (
       <GameScreen

@@ -32,8 +32,18 @@ const RACE_ACCENT: Record<RaceId, string> = {
 
 type LiveStatus = { online: number; activeVersion: string };
 
-/** Home page for visitors without a session: anime/manga showcase, Android-first + Browser Beta Prototype, PL/EN, 4 origins & account panel. */
-export function Landing() {
+type LandingProps = {
+  signedIn?: {
+    nick: string;
+    email?: string | undefined;
+    isStaff?: boolean | undefined;
+  } | null;
+  onEnterBrowserBeta?: (() => void) | undefined;
+  onLogout?: (() => void) | undefined;
+};
+
+/** Home page: anime/manga showcase, Android-first + Browser Beta Prototype, PL/EN, 4 origins & account panel (for both visitors and signed-in players). */
+export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: LandingProps = {}) {
   const [lang, setLang] = useSiteLang();
   const [open, setOpen] = useState<RaceId | null>(null);
   const [live, setLive] = useState<LiveStatus | null>(null);
@@ -91,9 +101,22 @@ export function Landing() {
                 EN
               </button>
             </div>
-            <a className="ki-topbar-cta" href="#konto">
-              {copy.navCta}
-            </a>
+            {signedIn ? (
+              <>
+                <Link className="ki-topbar-cta" to="/konto">
+                  👤 {signedIn.nick}
+                </Link>
+                {signedIn.isStaff && (
+                  <Link className="ki-topbar-cta" to="/admin">
+                    Admin
+                  </Link>
+                )}
+              </>
+            ) : (
+              <a className="ki-topbar-cta" href="#konto">
+                {copy.navCta}
+              </a>
+            )}
           </div>
         </div>
       </nav>
@@ -126,16 +149,28 @@ export function Landing() {
                 <strong>{copy.androidTitle}</strong>
                 <p>{copy.androidDesc}</p>
                 <a className="ki-btn-primary" href="#konto">
-                  {copy.androidBtn}
+                  {signedIn
+                    ? lang === "pl"
+                      ? "Twoje konto Android gotowe →"
+                      : "Your Android account is ready →"
+                    : copy.androidBtn}
                 </a>
               </div>
               <div className="ki-platform-tile ki-platform-browser">
                 <span className="ki-platform-tag">{copy.browserBadge}</span>
                 <strong>{copy.browserTitle}</strong>
                 <p>{copy.browserDesc}</p>
-                <a className="ki-btn-secondary" href="#konto">
-                  {copy.browserBtn}
-                </a>
+                {signedIn && onEnterBrowserBeta ? (
+                  <button type="button" className="ki-btn-secondary" onClick={onEnterBrowserBeta}>
+                    {lang === "pl"
+                      ? "Uruchom Prototyp Beta w przeglądarce →"
+                      : "Launch Browser Beta Prototype →"}
+                  </button>
+                ) : (
+                  <a className="ki-btn-secondary" href="#konto">
+                    {copy.browserBtn}
+                  </a>
+                )}
               </div>
             </div>
 
@@ -361,7 +396,48 @@ export function Landing() {
             <p className="ki-section-sub">{copy.joinSub}</p>
           </div>
           <div className="ki-account ki-account-embedded">
-            <AccountForm initialMode="register" headingLevel={2} lang={lang} />
+            {signedIn ? (
+              <section className="ki-account-card" aria-label="Aktywne konto">
+                <h2>{lang === "pl" ? `Witaj, ${signedIn.nick}!` : `Welcome, ${signedIn.nick}!`}</h2>
+                <p className="ki-account-ok" role="status">
+                  {lang === "pl"
+                    ? "Twoje konto Ki Legends jest aktywne i gotowe do gry."
+                    : "Your Ki Legends account is active and ready to play."}
+                </p>
+                <p className="ki-account-hint">
+                  {lang === "pl"
+                    ? "Zaloguj się tym samym e-mailem i hasłem w aplikacji Ki Legends na Androida (Godot 4) — wszystkie postacie i postępy zapisują się w chmurze."
+                    : "Sign in with this same email and password in the Ki Legends Android app (Godot 4) — all characters and progress sync in the cloud."}
+                </p>
+                <div className="ki-account-actions">
+                  {onEnterBrowserBeta && (
+                    <button
+                      type="button"
+                      className="ki-account-primary"
+                      onClick={onEnterBrowserBeta}
+                    >
+                      {lang === "pl"
+                        ? "🌐 Uruchom Prototyp Beta w przeglądarce"
+                        : "🌐 Launch Browser Beta Prototype"}
+                    </button>
+                  )}
+                  <Link to="/konto">{lang === "pl" ? "👤 Panel konta" : "👤 Account Panel"}</Link>
+                  <Link to="/mapa">{lang === "pl" ? "🌍 Mapa 3D" : "🌍 3D World Map"}</Link>
+                  {signedIn.isStaff && (
+                    <Link to="/admin">
+                      {lang === "pl" ? "⚙️ Panel administracyjny" : "⚙️ Admin Panel"}
+                    </Link>
+                  )}
+                  {onLogout && (
+                    <button type="button" onClick={onLogout}>
+                      {lang === "pl" ? "Wyloguj" : "Sign Out"}
+                    </button>
+                  )}
+                </div>
+              </section>
+            ) : (
+              <AccountForm initialMode="register" headingLevel={2} lang={lang} />
+            )}
           </div>
         </div>
       </section>

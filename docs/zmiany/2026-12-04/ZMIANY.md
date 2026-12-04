@@ -27,3 +27,7 @@
 
 - Podmieniono wszystkie 4 ilustracje ras w `public/game/assets/origins-v1/` (`legend`, `planetary`, `android`, `sage` — warianty `480`, `960`, `full` WebP) oraz zaktualizowano metadane w `src/game/world/origin-art.json` na nowe obrazy dostarczone przez właściciela.
 - Dodano kadrowanie `ORIGIN_ART_FOCUS` w `src/components/landing/Landing.tsx`, dzięki czemu każda postać (w tym szerokokątne sceny 16:9 Pyry, Aetherii i Nexus-9) jest idealnie wyśrodkowana na kartach ras.
+
+## 5. Nowa strona anime także po rejestracji i zalogowaniu gracza
+
+- Po założeniu konta lub zalogowaniu gracz pozostaje na nowej stronie głównej anime (`Landing.tsx`) z kartą powitalną, statusem konta Android i przyciskiem uruchomienia przeglądarkowego Prototypu Beta (`/?graj=1`), zamiast automatycznego przerzucania na stary ekran wyboru postaci.
