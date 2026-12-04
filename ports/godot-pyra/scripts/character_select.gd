@@ -117,7 +117,7 @@ func _play_ui_sfx(name: String) -> void:
 			var s := load(path)
 			if s is AudioStream:
 				sfx_player.stream = s
-				sfx_player.volume_db = linear_to_db(0.75)
+				sfx_player.volume_db = linear_to_db(0.50)
 				sfx_player.play()
 				return
 		if FileAccess.file_exists(path):
@@ -126,7 +126,7 @@ func _play_ui_sfx(name: String) -> void:
 				var mp3 := AudioStreamMP3.new()
 				mp3.data = raw
 				sfx_player.stream = mp3
-				sfx_player.volume_db = linear_to_db(0.75)
+				sfx_player.volume_db = linear_to_db(0.50)
 				sfx_player.play()
 				return
 

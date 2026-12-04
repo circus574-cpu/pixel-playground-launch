@@ -71,7 +71,7 @@ func _play_ui_sfx(kind: String = "click") -> void:
 		return
 	_ui_sfx.stream = stream
 	_ui_sfx.pitch_scale = randf_range(0.97, 1.03)
-	_ui_sfx.volume_db = linear_to_db(maxf(sv * 0.88, 0.0001))
+	_ui_sfx.volume_db = linear_to_db(maxf(sv * 0.55, 0.0001))
 	_ui_sfx.play()
 
 class GateAtmosphereFX extends Control:

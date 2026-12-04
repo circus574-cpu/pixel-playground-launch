@@ -342,6 +342,19 @@
   aspect-ratio: 16 / 9;
   max-height: 62vh;
 }
+.ki-live-god-webgl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ki-live-god-hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .ki-live-god-canvas {
   display: block;
   width: 100%;
@@ -351,6 +364,38 @@
 }
 .ki-live-god-canvas:active {
   cursor: grabbing;
+}
+.ki-live-quick-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.ki-live-quick-jumps button {
+  padding: 0.18rem 0.5rem;
+  font-size: 0.74rem;
+  border-radius: 0.35rem;
+  border: 1px solid #2f556e;
+  background: rgba(12, 32, 46, 0.9);
+  color: #cfe9ff;
+  cursor: pointer;
+}
+.ki-live-quick-jumps button:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+.ki-live-water-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.55rem;
+  transform: translateX(-50%);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(7, 22, 36, 0.88);
+  border: 1px solid #38bdf8;
+  color: #bae6fd;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  pointer-events: none;
 }
 .ki-live-god-loading {
   display: grid;
