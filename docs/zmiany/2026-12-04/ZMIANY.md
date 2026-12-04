@@ -10,3 +10,15 @@
 - **Kamera 3D WebGL (`AdminGodotLiveViewport.tsx`)**: zastąpiono płaski widok 2D prawdziwą kamerą perspektywiczną Three.js WebGL nad rzeczywistą mapą kontynentu z atlasu Androida (`region.image`) z wykrywaniem oceanu vs. lądu (koniec z drzewami i latarniami na oceanie), animowaną wodą 3D, budynkami 3D, bossami/potworami/NPC i graczami na żywo oraz skrótami `★ Stolica`, `👑 Boss`, `↻ Obrót 3D`.
 - **Dźwięki klikania w menu (Android OTA 1.14.44 + Web)**: zastąpiono ostre, długie (442–766 ms, 3–9 kHz) pliki `click/confirm/close/cancel/tab.mp3` czystymi, subtelnymi, krótkimi dźwiękami UI (38–180 ms, 380–840 Hz) oraz obniżono głośność kliknięć w `gate_screen.gd`, `service_screen.gd`, `character_select.gd`.
 - **Stopka strony głównej (`landingCopy.ts`)**: zaktualizowano do „Gra MMORPG ANIME PvE. Wszelkie prawa zastrzeżone 2026 Maffer.” (oraz wersja EN).
+
+## 3. Audyt kolizji całego świata (5-agentowy swarm) + wyłączenie przydzielania szybkości ruchu (OTA 1.14.45)
+
+- **Wyłączenie dodawania szybkości ruchu w statystykach postaci**:
+  - `ports/godot-isometric-world/scripts/rpg_hud.gd`: usunięto przycisk `[+]` przy atrybucie Szybkość (statystyka pozostaje widoczna tylko do odczytu) oraz zablokowano `spend_free_stat_point("spd")`.
+  - `src/server/godot/economy.ts`: serwer autorytatywny odrzuca akcję `allocate_stat` dla `"spd"` z błędem `INVALID_ACTION`.
+- **Audyt kolizji i przejść kratka po kratce (Pyra, Verdantia, Aetheria, Nexus-9, Archipelag 1–6, 8 labiryntów, 24 wnętrza) + testy 7× w Godot 4.6.3 headless**:
+  - `world.gd`: poszerzono strefę przejścia mostów (28u → 44u) i dodano stemplowanie wszystkich polilinii dróg (`roads`, promień 12u co 7u) w `_sanitize_walkable_grid()`. Wszystkie 309/309 dróg na 4 kontynentach (Aetheria 83/83 + odblokowana wyspa SW, Nexus-9 82/82, Pyra 52/52, Verdantia 92/92) przechodzą bez blokad.
+  - `regions/aether/buildings.json`: przesunięto 2 potwory z wody na suchy brzeg oraz 1 faunę spoza ściany karczmy.
+  - `regions/pyra/buildings.json` & `data/quests.json`: przesunięto 1 krzew surowcowy z lawy oraz 7 celów questów Pyry z oceanu na suchy ląd.
+  - `regions/verdant/buildings.json`: przesunięto kotwicę etykiety sub-biomu `sakura` z jeziora na ląd.
+  - `labyrinth_room.gd` & `world.gd`: poprawiono inicjalizację `exit_px` z `data["exit"]` oraz zsynchronizowano tytuły wysp 4–6 z `data/islands.json`.

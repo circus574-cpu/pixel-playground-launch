@@ -569,8 +569,9 @@ func enter_labyrinth(land: String, data: Dictionary) -> void:
 	maze_h = grid_rows.size()
 	maze_w = grid_rows[0].length() if maze_h > 0 else 15
 	var sp: Array = data.get("spawn", [1, 1])
+	var ex: Array = data.get("exit", sp)
 	hero_px = Vector2((float(sp[0]) + 0.5) * TILE_PX, (float(sp[1]) + 0.5) * TILE_PX)
-	exit_px = hero_px
+	exit_px = Vector2((float(ex[0]) + 0.5) * TILE_PX, (float(ex[1]) + 0.5) * TILE_PX)
 	visited.clear()
 	float_texts.clear()
 	elapsed = 0.0

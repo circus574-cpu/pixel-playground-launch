@@ -2854,6 +2854,11 @@ export function applyAndroidAction(
     }
 
     case "allocate_stat": {
+      if (action.stat === "spd")
+        throw new AndroidEconomyError(
+          "INVALID_ACTION",
+          "Szybkość ruchu nie może być zwiększana punktami statystyk.",
+        );
       if (state.freeStatPoints <= 0)
         throw new AndroidEconomyError("NO_STAT_POINTS", "Brak wolnych punktów statystyk.");
       const before = computeAndroidStats(current.race, level, state, nowMs);
