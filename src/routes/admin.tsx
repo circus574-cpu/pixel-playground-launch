@@ -53,37 +53,85 @@ function AdminPage() {
       ? "superior-world"
       : "server-chars",
   );
-  if (!account.ready) return <main className="ki-account">Wczytywanie…</main>;
+  const adminTopbar = (
+    <header className="ki-shell-topbar">
+      <div className="ki-shell-topbar-inner">
+        <Link to="/" className="ki-shell-brand">
+          <span className="ki-shell-crest" aria-hidden="true">
+            KI
+          </span>
+          <span className="ki-shell-brand-text">KI LEGENDS</span>
+          <span className="ki-shell-badge">ADMIN CENTER</span>
+        </Link>
+        <nav className="ki-shell-nav" aria-label="Nawigacja administratora">
+          <Link to="/">🏠 Strona główna</Link>
+          <Link to="/konto">👤 Konto</Link>
+          <Link to="/mapa">🌍 Mapa 3D</Link>
+          <a href="/?graj=1">🌐 Gra Beta</a>
+        </nav>
+      </div>
+    </header>
+  );
+
+  if (!account.ready)
+    return (
+      <main className="ki-account">
+        {adminTopbar}
+        <div className="ki-account-wrap">
+          <section className="ki-account-card">
+            <h1>Wczytywanie panelu…</h1>
+          </section>
+        </div>
+      </main>
+    );
   if (!account.session || account.roles.length === 0)
     return (
       <main className="ki-account">
-        <section className="ki-account-card">
-          <h1>Brak dostępu</h1>
-          <p>Panel jest dostępny tylko dla administratorów i game masterów.</p>
-          <Link to="/konto">Przejdź do konta</Link>
-        </section>
+        {adminTopbar}
+        <div className="ki-account-wrap">
+          <section className="ki-account-card">
+            <h1>Brak dostępu</h1>
+            <p className="ki-account-hint">
+              Panel jest dostępny tylko dla administratorów i game masterów.
+            </p>
+            <div className="ki-account-actions">
+              <Link to="/konto" className="ki-account-primary">
+                Przejdź do konta
+              </Link>
+            </div>
+          </section>
+        </div>
       </main>
     );
   const isAdmin = account.roles.includes("admin");
   return (
     <main className="ki-account">
+      {adminTopbar}
       <div className="ki-admin">
-        <h1>Panel administracyjny</h1>
-        <small>
-          {account.profile?.nick} · {account.roles.map((r) => ROLE_NAME[r]).join(", ")} ·{" "}
-          <Link to="/konto">konto</Link> · <Link to="/">gra</Link>
-        </small>
+        <section className="ki-admin-hero">
+          <div>
+            <h1>Panel administracyjny</h1>
+            <div className="ki-admin-hero-meta">
+              <span>
+                Operator: <b>{account.profile?.nick}</b>
+              </span>
+              <span className="ki-shell-badge">
+                {account.roles.map((r) => ROLE_NAME[r]).join(" · ")}
+              </span>
+            </div>
+          </div>
+        </section>
         <div className="ki-admin-tabs" role="tablist">
           {(
             [
-              ["server-chars", "Postacie (live)"],
-              ["players", "Konta i role"],
-              ["monitoring", "Serwer"],
-              ...(isAdmin ? [["superior-world", "Świat Superior"] as const] : []),
-              ["android", "Gra Android"],
-              ["audit", "Dziennik"],
-              ["logins", "Logowania"],
-              ["diagnostyka", "Diagnostyka urządzenia"],
+              ["server-chars", "⚔️ Postacie (live)"],
+              ["players", "👥 Konta i role"],
+              ["monitoring", "📡 Serwer"],
+              ...(isAdmin ? [["superior-world", "🌍 Świat Superior"] as const] : []),
+              ["android", "📱 Gra Android"],
+              ["audit", "📜 Dziennik"],
+              ["logins", "🔑 Logowania"],
+              ["diagnostyka", "🔧 Diagnostyka urządzenia"],
             ] as const
           ).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
