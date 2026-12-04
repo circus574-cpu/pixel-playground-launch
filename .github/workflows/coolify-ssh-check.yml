@@ -23,6 +23,34 @@ jobs:
             root@85.235.150.189 'bash -s' <<'REMOTE'
           set -eu
           echo 'DEPLOY CHANGE'
+          docker exec -i -w /var/www/html coolify php <<'PHP'
+          <?php
+          require '/var/www/html/vendor/autoload.php';
+          $app = require '/var/www/html/bootstrap/app.php';
+          $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+          $application = App\Models\Application::where('uuid', 'bkpmhzn2i7lsbexam86radr6')
+              ->where('git_repository', 'circus574-cpu/pixel-playground-launch')
+              ->where('git_branch', 'main')->firstOrFail();
+          if ($application->settings->is_auto_deploy_enabled) {
+              throw new RuntimeException('Automatic deploy is still enabled');
+          }
+          $deployment = App\Models\ApplicationDeploymentQueue::whereKey(197)
+              ->where('application_id', (string) $application->id)
+              ->where('commit', 'like', '3c494444%')->firstOrFail();
+          if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $deployment->deployment_uuid)) {
+              throw new RuntimeException('Unexpected deployment UUID');
+          }
+          $cancellable = ['queued', 'in_progress'];
+          $changed = App\Models\ApplicationDeploymentQueue::whereKey($deployment->id)
+              ->whereIn('status', $cancellable)
+              ->update(['status' => App\Enums\ApplicationDeploymentStatus::CANCELLED_BY_USER->value, 'finished_at' => now()]);
+          if ($changed === 1) {
+              $deployment->refresh();
+              $deployment->addLogEntry('Duplicate native deployment cancelled after disabling native auto deploy.', 'stderr');
+              App\Actions\Application\CleanupCancelledDeployment::run($deployment, (int) $application->team()->id);
+          }
+          echo 'Deployment 197 status: '.$deployment->fresh()->status.PHP_EOL;
+          PHP
           docker exec -i coolify-db sh -ec 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At' <<'SQL'
           SELECT 'native_auto_deploy',a.uuid,s.is_auto_deploy_enabled
           FROM applications a JOIN application_settings s ON s.application_id=a.id WHERE a.uuid='bkpmhzn2i7lsbexam86radr6';
