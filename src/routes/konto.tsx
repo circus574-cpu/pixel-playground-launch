@@ -77,11 +77,12 @@ function AccountPage() {
             </p>
           )}
           <div className="ki-account-actions">
-            <Link to="/" className="ki-account-primary">
+            <a href="/?graj=1" className="ki-account-primary">
               {lang === "pl"
                 ? "Graj w przeglądarce (Prototyp beta)"
                 : "Play in Browser (Beta Prototype)"}
-            </Link>
+            </a>
+            <Link to="/">{lang === "pl" ? "Strona główna" : "Home Page"}</Link>
             {account.roles.length > 0 && (
               <Link to="/admin">{lang === "pl" ? "Panel administracyjny" : "Admin Panel"}</Link>
             )}
