@@ -21,70 +21,33 @@ jobs:
           ssh -T -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 \
             -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
             root@85.235.150.189 'bash -s' <<'REMOTE'
-          set -eu
-          echo 'RECOVERY START'
-          id -un
-          df -h /
-          docker ps -a --filter name=coolify --format '{{.Names}} {{.Status}}'
-          until=$(date -u +%FT%TZ)
-          echo 'Recent Docker events for Coolify'
-          timeout 5 docker events --since 72h --until "$until" --format '{{.Time}} {{.Type}} {{.Action}} {{index .Actor.Attributes "name"}}' |
-            awk '$4 ~ /^coolify/ && $3 ~ /^(die|destroy|oom|create|start|stop|kill|disconnect)$/ {print "EVENT", $0}' || true
-          if ! docker container inspect coolify-db >/dev/null 2>&1; then
-            echo 'DB container absent'
-            docker volume inspect --format 'Database volume {{.Name}} exists' coolify-db
-            cd /data/coolify/source
-            project=$(docker container inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' coolify)
-            test -n "$project"
-            compose=(docker compose -p "$project" -f docker-compose.yml -f docker-compose.prod.yml)
-            service=$("${compose[@]}" config --format json | python3 -c '
-          import json,sys
-          cfg=json.load(sys.stdin)
-          volumes=cfg.get("volumes",{})
-          for name,item in cfg["services"].items():
-              if item.get("container_name")!="coolify-db":
-                  continue
-              for m in item.get("volumes",[]):
-                  source=m.get("source","")
-                  if m.get("type")=="volume" and volumes.get(source,{}).get("name",source)=="coolify-db":
-                      print(name)
-                      sys.exit(0)
-          sys.exit("No matching existing database volume in Compose")
-          ')
-            "${compose[@]}" up -d --no-deps --no-recreate "$service"
-            echo 'Recreated missing database container using existing volume'
-          fi
-          pg_volume=$(docker container inspect --format '{{range .Mounts}}{{if eq .Name "coolify-db"}}{{.Name}}{{end}}{{end}}' coolify-db)
-          if [ "$pg_volume" != coolify-db ]; then
-            echo 'Expected database volume not mounted'
-            exit 3
-          fi
-          state() { docker container inspect --format '{{.State.Status}}' "$1"; }
-          if [ "$(state coolify-db)" = exited ] || [ "$(state coolify-db)" = created ]; then
-            docker start coolify-db
-            echo 'Started existing DB container'
-          fi
-          for n in {1..10}; do
-            if docker exec coolify-db pg_isready -q; then break; fi
-            sleep 2
+          set -u
+          echo 'INCIDENT AUDIT'
+          for container in coolify coolify-db coolify-redis coolify-sentinel coolify-proxy; do
+            docker container inspect --format '{{.Name}} image={{.Config.Image}} created={{.Created}} started={{.State.StartedAt}} state={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$container" || true
           done
-          if ! docker exec coolify-db pg_isready; then
-            docker container inspect --format 'DB state={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' coolify-db
-            docker logs --tail 150 coolify-db 2>&1 | grep -Eo 'No space left on device|invalid checkpoint record|Permission denied|PANIC|FATAL|database files are incompatible with server|database system is starting up' | sort | uniq -c || true
-            exit 4
-          fi
-          if [ "$(state coolify)" = exited ] || [ "$(state coolify)" = created ]; then
-            docker start coolify
-            echo 'Started existing Coolify container'
-          fi
-          docker exec coolify-db sh -ec 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT 1;"'
-          docker container inspect --format 'DB final state={{.State.Status}} health={{.State.Health.Status}} restart_policy={{.HostConfig.RestartPolicy.Name}} {{range .Mounts}}mount={{.Name}} {{end}}' coolify-db
-          for n in {1..4}; do
-            status=$(curl -sS --max-time 6 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/login) || true
-            echo "Coolify /login HTTP $status"
-            if [ "$status" = 200 ]; then exit 0; fi
-            sleep 2
-          done
-          docker logs --since 1h --tail 500 coolify 2>&1 | grep -Eo 'SQLSTATE\[[A-Z0-9]+\]|could not translate host name|Connection refused|Connection timed out|Permission denied' | sort | uniq -c || true
-          exit 5
+          start='2026-12-04 13:15 UTC'
+          end='2026-12-04 13:50 UTC'
+          journalctl --utc --since="$start" --until="$end" --no-pager -q -o short-iso |
+            awk 'BEGIN{IGNORECASE=1}
+              /Starting Docker|Stopping Docker|daemon shutdown|daemon has completed initialization/ {print "Docker lifecycle",$1}
+              /COMMAND=.*(docker|coolify)/ {print "sudo Docker or Coolify",$1}
+              /sshd.*Accepted (publickey|password)/ {print "SSH login",$1}
+              /cron.*cmd.*(docker|coolify|prune)/ {print "scheduled Docker or Coolify command",$1}
+              /coolify-db/ {print "database name in system log",$1}
+              /oom-kill|No space left on device/ {print "resource failure",$1}
+              END{print "System journal lines",NR}'
+          echo 'Coolify source metadata'
+          find /data/coolify/source -maxdepth 2 -type f ! -name '.env*' -printf '%TY-%Tm-%Td %TH:%TM %f\n' | sort -r | head -24
+          echo 'Coolify recent operation log markers'
+          while IFS= read -r -d '' file; do
+            awk 'BEGIN{IGNORECASE=1}
+                /docker system prune|docker container prune/ {prune++}
+                /upgrade|updating coolify/ {upgrade++}
+                /removing|remove-orphans/ {remove++}
+                /coolify-db/ {db++}
+                END{printf "operation markers prune=%d upgrade=%d remove=%d db=%d\n",prune,upgrade,remove,db}' "$file"
+          done < <(find /data/coolify/source -maxdepth 2 -type f -name '*.log' -mmin -180 -print0)
+          echo 'Current login'
+          curl -sS --max-time 10 -o /dev/null -w 'Coolify HTTP %{http_code}\n' http://127.0.0.1:8000/login
           REMOTE
