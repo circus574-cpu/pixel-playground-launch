@@ -57,9 +57,9 @@ const REGION_TITLES := {
 	"island-1": "Wyspa Pierwszego Echa — Archipelag Poz. 5–8",
 	"island-2": "Wyspa Złamanej Pieczęci — Archipelag Poz. 8–12",
 	"island-3": "Wyspa Odwróconej Latarki — Archipelag Poz. 11–15",
-	"island-4": "Wyspa Pękniętego Paleniska — Archipelag Poz. 14–18",
-	"island-5": "Wyspa Cichego Obserwatorium — Archipelag Poz. 18–25",
-	"island-6": "Sanktuarium Złamanej Pieczęci — Endgame Poz. 25–40",
+	"island-4": "Wyspa Czterech Cum — Archipelag Poz. 14–18",
+	"island-5": "Wyspa Milczącego Nieba — Archipelag Poz. 18–24",
+	"island-6": "Wyspa Ostatniego Tonu — Endgame Poz. 22–40",
 }
 const HERO_ACTORS := {
 	"pyra": ["pyra.hero", "Ignis (Wojownik Pyry)"],
@@ -1115,13 +1115,30 @@ func _sanitize_walkable_grid() -> void:
 	for b: Dictionary in buildings:
 		var role := str(b.get("role", ""))
 		if role == "bridge":
-			_set_walkable_disc(float(b.get("x", 0.0)), float(b.get("z", 0.0)), 28.0, 255, false)
+			_set_walkable_disc(float(b.get("x", 0.0)), float(b.get("z", 0.0)), 44.0, 255, false)
 		elif role == "gate" or role == "labyrinth":
 			_set_walkable_disc(float(b.get("x", 0.0)), float(b.get("z", 0.0)), 24.0, 255, false)
 		if b.has("entrance"):
 			var ent: Array = b.get("entrance", [])
 			if ent.size() >= 2:
 				_set_walkable_disc(float(ent[0]), float(ent[1]), 24.0, 255, false)
+	# Guarantee every road polyline (including bridge approaches, canals & low troughs) is continuously walkable
+	for rd: Dictionary in roads:
+		var pts: Array = rd.get("pts", [])
+		for pi in range(pts.size() - 1):
+			var p0: Array = pts[pi]
+			var p1: Array = pts[pi + 1]
+			if p0.size() < 2 or p1.size() < 2:
+				continue
+			var x0 := float(p0[0])
+			var z0 := float(p0[1])
+			var x1 := float(p1[0])
+			var z1 := float(p1[1])
+			var seg_len := Vector2(x1 - x0, z1 - z0).length()
+			var steps := maxi(1, int(ceil(seg_len / 7.0)))
+			for si in range(steps + 1):
+				var t := float(si) / float(steps)
+				_set_walkable_disc(lerpf(x0, x1, t), lerpf(z0, z1, t), 12.0, 255, false)
 	for n: Dictionary in npcs_data:
 		_set_walkable_disc(float(n.get("x", 0.0)), float(n.get("z", 0.0)), 18.0, 255, false)
 	for ws_item: Dictionary in waystones_data:

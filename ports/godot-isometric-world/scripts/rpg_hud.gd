@@ -1045,7 +1045,7 @@ func apply_server_character(ch: Dictionary) -> void:
 	_refresh_visuals()
 
 func spend_free_stat_point(stat_key: String) -> bool:
-	if free_stat_points <= 0 or not bonus_stat_pts.has(stat_key):
+	if stat_key == "spd" or free_stat_points <= 0 or not bonus_stat_pts.has(stat_key):
 		return false
 	if world != null and world.has_method("dispatch_server_action") and world.dispatch_server_action({"type": "allocate_stat", "stat": stat_key}):
 		return true
@@ -3274,7 +3274,7 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 		["hud-ki.webp", "KI Energy" if KiLang.is_en() else "Energia KI", "%d" % int(round(hero_max_ki)), "ki"],
 		["hud-fist.webp", "Attack" if KiLang.is_en() else "Atak", "%d" % get_total_attack(), "atk"],
 		["hud-shield.webp", "Defense" if KiLang.is_en() else "Obrona", "%d" % get_total_defense(), "def"],
-		["gear-boots.webp", "Speed" if KiLang.is_en() else "Szybkość", ("%d u." if KiLang.is_en() else "%d j.") % get_total_speed(), "spd"],
+		["gear-boots.webp", "Speed" if KiLang.is_en() else "Szybkość", ("%d u." if KiLang.is_en() else "%d j.") % get_total_speed(), ""],
 		["emblem_slash.webp", "Crit" if KiLang.is_en() else "Kryt", "%.1f%%" % get_total_crit(), "crit"],
 		["emblem_crystal.webp", "KI Regen" if KiLang.is_en() else "Regen KI", "%.2f/s" % get_total_ki_regen(), ""],
 		["gear-coin.webp", "Gold" if KiLang.is_en() else "Złoto", ("%d g" if KiLang.is_en() else "%d zł") % hero_gold, ""],
