@@ -420,8 +420,8 @@ export function ServerCharacterManager() {
           </div>
 
           <p style={{ margin: "4px 0 8px", fontSize: "0.8rem", opacity: 0.8 }}>
-            Postaci w bazie: <b>{characters.length}</b> (
-            {characters.filter((c) => c.isOnline).length} online)
+            Postaci w bazie: <b>{characters.filter((c) => !c.retired).length}</b> (
+            {characters.filter((c) => !c.retired && c.isOnline).length} online)
           </p>
 
           {loading ? (
@@ -430,53 +430,54 @@ export function ServerCharacterManager() {
             <p style={{ opacity: 0.7 }}>Brak postaci na serwerze spełniających kryteria.</p>
           ) : (
             <div className="ki-admin-list" style={{ maxHeight: "72dvh" }}>
-              {characters.map((c) => (
-                <button
-                  key={c.characterId}
-                  aria-pressed={c.characterId === selectedId}
-                  onClick={() => setSelectedId(c.characterId)}
-                  style={{
-                    padding: "10px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 3,
-                    background: c.characterId === selectedId ? "#2e243b" : "#17141d",
-                    borderLeft: `4px solid ${c.isOnline ? "#46d369" : c.retired ? "#777" : "#c8a35a"}`,
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                    <b style={{ color: "#f5d48a" }}>{c.characterName}</b>
-                    <span style={{ fontSize: "0.75rem", opacity: 0.9 }}>
-                      {c.isOnline ? (
-                        <span style={{ color: "#46d369" }}>🟢 ONLINE</span>
-                      ) : (
-                        <span style={{ opacity: 0.5 }}>⚪ Offline</span>
-                      )}
-                    </span>
-                  </div>
+              {characters
+                .filter((c) => !c.retired)
+                .map((c) => (
+                  <button
+                    key={c.characterId}
+                    aria-pressed={c.characterId === selectedId}
+                    onClick={() => setSelectedId(c.characterId)}
+                    style={{
+                      padding: "10px",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 3,
+                      background: c.characterId === selectedId ? "#2e243b" : "#17141d",
+                      borderLeft: `4px solid ${c.isOnline ? "#46d369" : c.retired ? "#777" : "#c8a35a"}`,
+                    }}
+                  >
+                    <div
+                      style={{ display: "flex", justifyContent: "space-between", width: "100%" }}
+                    >
+                      <b style={{ color: "#f5d48a" }}>{c.characterName}</b>
+                      <span style={{ fontSize: "0.75rem", opacity: 0.9 }}>
+                        {c.isOnline ? (
+                          <span style={{ color: "#46d369" }}>🟢 ONLINE</span>
+                        ) : (
+                          <span style={{ opacity: 0.5 }}>⚪ Offline</span>
+                        )}
+                      </span>
+                    </div>
 
-                  <div style={{ fontSize: "0.8rem", display: "flex", gap: 8, opacity: 0.85 }}>
-                    <span>
-                      Lvl <b>{c.level}</b>
-                    </span>
-                    <span>{RACES[c.race]?.name || c.race}</span>
-                    <span>💰 {c.gold}</span>
-                  </div>
+                    <div style={{ fontSize: "0.8rem", display: "flex", gap: 8, opacity: 0.85 }}>
+                      <span>
+                        Lvl <b>{c.level}</b>
+                      </span>
+                      <span>{RACES[c.race]?.name || c.race}</span>
+                      <span>💰 {c.gold}</span>
+                    </div>
 
-                  <div style={{ fontSize: "0.75rem", opacity: 0.7 }}>
-                    Konto: <b>{c.playerNick}</b>
-                  </div>
+                    <div style={{ fontSize: "0.75rem", opacity: 0.7 }}>
+                      Konto: <b>{c.playerNick}</b>
+                    </div>
 
-                  {c.dead && (
-                    <span style={{ fontSize: "0.75rem", color: "#ff6b6b", fontWeight: 600 }}>
-                      💀 MARTWY
-                    </span>
-                  )}
-                  {c.retired && (
-                    <span style={{ fontSize: "0.75rem", color: "#aaa" }}>🗑️ WYCOFANA</span>
-                  )}
-                </button>
-              ))}
+                    {c.dead && (
+                      <span style={{ fontSize: "0.75rem", color: "#ff6b6b", fontWeight: 600 }}>
+                        💀 MARTWY
+                      </span>
+                    )}
+                  </button>
+                ))}
             </div>
           )}
         </section>

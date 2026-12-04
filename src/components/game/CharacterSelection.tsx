@@ -436,15 +436,8 @@ export function CharacterSelection({
             </div>
           </section>
           <footer className="ki-origins-footer">
-            <span>
-              {online
-                ? "Gra serwerowa PvE · postęp w bazie serwera"
-                : "Lokalna przygoda PvE · postęp na tym urządzeniu"}
-            </span>
-            <span>
-              Oryginalne ilustracje Ki Legends. W rozgrywce wspólny ludzki sprite; nowe krainy
-              korzystają z tymczasowej grafiki.
-            </span>
+            <span>Gra MMORPG ANIME PvE.</span>
+            <span>Wszelkie prawa zastrzeżone 2026 Maffer.</span>
           </footer>
         </>
       )}
