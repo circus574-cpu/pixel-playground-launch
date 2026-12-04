@@ -237,5 +237,21 @@ jobs:
           SELECT active_version FROM godot_android.settings;
           SQL
           rm -rf "$SRC"
+          docker exec -u root "$APP" sh -eu -c '
+            KEEP_A="$1"
+            KEEP_B="$2"
+            for d in /data/godot-content/releases/*; do
+              [ -d "$d" ] || continue
+              name=$(basename "$d")
+              [ "$name" = "$KEEP_A" ] || [ "$name" = "$KEEP_B" ] && continue
+              rm -rf "$d"
+            done
+            for f in /data/godot-content/admin-atlas/*.json; do
+              [ -f "$f" ] || continue
+              base=$(basename "$f" .json)
+              [ "$base" = "$KEEP_A" ] || [ "$base" = "$KEEP_B" ] && continue
+              rm -f "$f"
+            done
+          ' sh "$VERSION" "$EXPECTED_ACTIVE" || true
           df -h / | tail -n 1
           REMOTE
