@@ -37,3 +37,8 @@
 - Wygenerowano i podmieniono wszystkie 8 ilustracji bossów w `public/game/bosses/premium/*.webp` (`768×1024`, pełne sylwetki anime w proporcji `3:4` wierne modelom 3D z gry, zero pikselozy): Pyrrhax, Kharzul, Ygdrasha, Thorgar, Aurelith, Arcykapłan Pustki, Arbiter Zero, Hydra-Rdzeń.
 - Rozszerzono `BOSS_SHOWCASE` (`landingCopy.ts`) do wszystkich 8 bossów z dokładnymi poziomami z `data/bosses.json` (15/20).
 - Naprawiono CSS `.ki-boss-art` (`landing.css`) i `.ki-superior-boss-media` (`android-superior.css`): zastąpiono sztywną wysokość `230px` (która ucinała dolne 25% bossów w CSS Grid) pełną proporcją `aspect-ratio: 3 / 4` oraz równą siatką 4×2 na PC / 2×4 na telefonie.
+
+## 7. Spójny styl Anime/Manga na całym serwisie (/konto, /admin, Prototyp Beta, /regulamin, /prywatnosc)
+
+- `src/components/account/account.css`, `src/routes/konto.tsx`, `src/routes/admin.tsx`, `src/components/landing/LegalPage.tsx`: ujednolicono cały serwis z nowym motywem Ki Legends Anime (tło graficzne anime, przyklejony górny pasek `KI LEGENDS`, szklane panele w kolorze głębokiego granatu z obramowaniem złoto-cyjanowym, gradientowe przyciski ognistego złota, avatary/odznaki ról, czytelny układ na telefonie).
+- `src/components/game/character-selection.css`: zaktualizowano ekran wyboru postaci Prototypu Beta (`/?graj=1`) do tej samej palety anime z pełnokadrowym kadrowaniem ilustracji 4 ras i nowym przyciskiem CTA.
