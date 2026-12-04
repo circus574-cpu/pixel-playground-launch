@@ -83,6 +83,7 @@ jobs:
           trap 'rm -f "$key_file"' EXIT
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
           ssh_opts=(-i "$key_file" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/coolify_known_hosts")
+          ssh "${ssh_opts[@]}" codex@85.235.150.189 'keep=$(cat "$HOME/ki-legends-aruba-staging/coolify-live-release" 2>/dev/null || true); for d in "$HOME/ki-legends-aruba-staging/releases"/*; do [ -d "$d" ] && [ "$(basename "$d")" != "$keep" ] && rm -rf "$d" || true; done; rm -rf "$HOME/ki-legends-aruba-staging/godot-content-incoming"/* || true; docker image prune -f >/dev/null 2>&1 || true; docker builder prune -af >/dev/null 2>&1 || true; df -h /'
           ssh "${ssh_opts[@]}" codex@85.235.150.189 'mkdir -p "$HOME/ki-legends-aruba-staging/automation"; tar -xzf - -C "$HOME/ki-legends-aruba-staging/automation"; cp "$HOME/ki-legends-aruba-staging/automation/start-aruba-staging.sh" "$HOME/ki-legends-aruba-staging/deploy-candidate.sh"' < /tmp/ki-deploy-scripts.tar.gz
           ssh "${ssh_opts[@]}" codex@85.235.150.189 "rm -rf \"\$HOME/ki-legends-aruba-staging/releases/${{ github.sha }}\" && mkdir -p \"\$HOME/ki-legends-aruba-staging/releases/${{ github.sha }}\" && tar -xzf - -C \"\$HOME/ki-legends-aruba-staging/releases/${{ github.sha }}\"" < /tmp/ki-release-source.tar.gz
           ssh "${ssh_opts[@]}" codex@85.235.150.189 "bash ki-legends-aruba-staging/automation/promote-coolify-release.sh '${{ github.sha }}'"
