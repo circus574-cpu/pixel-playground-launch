@@ -21,20 +21,20 @@ jobs:
           ssh -T -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 \
             -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
             root@85.235.150.189 'bash -s' <<'REMOTE'
-          set -u
-          echo 'INCIDENT AUDIT'
-          for container in coolify coolify-db coolify-redis coolify-sentinel coolify-proxy; do
-            docker container inspect --format '{{.Name}} image={{.Config.Image}} created={{.Created}} started={{.State.StartedAt}} state={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$container" || true
+          set -eu
+          echo 'DEPLOY DIAGNOSTICS'
+          docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}' | grep -Ei 'deploy|runner|coolify' || true
+          docker container inspect ki-project-auto-deploy --format 'Watch mounts={{range .Mounts}}{{.Source}} -> {{.Destination}}; {{end}} image={{.Config.Image}}' || true
+          docker exec coolify-db sh -ec 'exec psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At' <<'SQL'
+          select table_name,column_name from information_schema.columns where table_schema='public' and (table_name in ('applications','application_settings','services','service_applications') and (column_name like '%deploy%' or column_name in ('name','id','uuid','fqdn','git_branch','application_id','service_id')));
+          select id,uuid,name,fqdn,git_branch from applications where deleted_at is null order by id;
+          select id,uuid,name from services order by id;
+          SQL
+          dir=/home/codex/ki-legends-aruba-staging/automation
+          find "$dir" -maxdepth 1 -type f -printf '%f\n'
+          for file in "$dir/watch-projects.php" "$dir/install-project-watcher.sh"; do
+           [ -r "$file" ] || continue
+           echo "Available: $(basename "$file")"
+           grep -inE 'ki-legends|kilegends|watch-projects|queue_application_deployment' "$file" | cut -d: -f1 | paste -sd, -
           done
-          echo 'Storage incident detail'
-          journalctl -u rsyslog --utc --since='2026-12-04 13:40:00 UTC' --until='2026-12-04 13:41:30 UTC' -q --no-pager -o cat |
-            grep -m 5 -F 'No space left on device' |
-            grep -Eo '/var/log/[A-Za-z0-9._/-]+|omfile|write error|No space left on device' | sort -u || true
-          echo 'Largest filesystem categories, bytes on disk'
-          timeout 20 du -x -B1 -d1 /var/lib/docker /data /home /var/log 2>/dev/null | sort -nr | head -22 || true
-          echo 'Log retention'
-          journalctl --disk-usage
-          docker info --format 'Docker logging driver={{.LoggingDriver}}'
-          docker ps --filter name=coolify --format '{{.Names}} {{.Status}}'
-          curl -sS --max-time 10 -o /dev/null -w 'Coolify HTTP %{http_code}\n' http://127.0.0.1:8000/login
           REMOTE
