@@ -26,28 +26,31 @@ jobs:
           for container in coolify coolify-db coolify-redis coolify-sentinel coolify-proxy; do
             docker container inspect --format '{{.Name}} image={{.Config.Image}} created={{.Created}} started={{.State.StartedAt}} state={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$container" || true
           done
-          start='2026-12-04 13:15 UTC'
-          end='2026-12-04 13:50 UTC'
-          journalctl --utc --since="$start" --until="$end" --no-pager -q -o short-iso |
-            awk 'BEGIN{IGNORECASE=1}
-              /Starting Docker|Stopping Docker|daemon shutdown|daemon has completed initialization/ {print "Docker lifecycle",$1}
-              /COMMAND=.*(docker|coolify)/ {print "sudo Docker or Coolify",$1}
-              /sshd.*Accepted (publickey|password)/ {print "SSH login",$1}
-              /cron.*cmd.*(docker|coolify|prune)/ {print "scheduled Docker or Coolify command",$1}
-              /coolify-db/ {print "database name in system log",$1}
-              /oom-kill|No space left on device/ {print "resource failure",$1}
-              END{print "System journal lines",NR}'
-          echo 'Coolify source metadata'
-          find /data/coolify/source -maxdepth 2 -type f ! -name '.env*' -printf '%TY-%Tm-%Td %TH:%TM %f\n' | sort -r | head -24
-          echo 'Coolify recent operation log markers'
-          while IFS= read -r -d '' file; do
-            awk 'BEGIN{IGNORECASE=1}
-                /docker system prune|docker container prune/ {prune++}
-                /upgrade|updating coolify/ {upgrade++}
-                /removing|remove-orphans/ {remove++}
-                /coolify-db/ {db++}
-                END{printf "operation markers prune=%d upgrade=%d remove=%d db=%d\n",prune,upgrade,remove,db}' "$file"
-          done < <(find /data/coolify/source -maxdepth 2 -type f -name '*.log' -mmin -180 -print0)
-          echo 'Current login'
+          start='2026-12-04 13:39:30 UTC'
+          end='2026-12-04 13:42:00 UTC'
+          echo 'Kernel OOM records'
+          journalctl -k --utc --since="$start" --until="$end" -q --no-pager -o short-iso |
+           grep -Ei 'invoked oom-killer|oom-kill:|out of memory: killed process|Memory cgroup out of memory' | head -15 || true
+          echo 'Journal disk or memory error sources'
+          journalctl --utc --since="$start" --until="$end" -q --no-pager -o short-iso |
+           awk 'BEGIN{IGNORECASE=1}
+            /No space left on device/ {disk[$3]++}
+            /oom-kill|Out of memory/ {oom[$3]++}
+            /COMMAND=.*(docker|coolify)/ {sudo[$3]++}
+            END{for(x in disk) print "ENOSPC",x,disk[x]; for(x in oom) print "OOM",x,oom[x]; for(x in sudo) print "sudo Docker",x,sudo[x]}'
+          echo 'First ENOSPC message category'
+          journalctl --utc --since="$start" --until="$end" -q --no-pager -o cat |
+           awk 'BEGIN{IGNORECASE=1}
+            /No space left on device/ && seen++==0 {
+                if ($0 ~ /failed to write.*journal/) print "journal write failure";
+                else if ($0 ~ /open.*\/var\/lib\/docker|write.*\/var\/lib\/docker/) print "Docker storage write failure";
+                else if ($0 ~ /coolify|postgres/) print "database or panel message";
+                else if ($0 ~ /inotify|watch/) print "inotify or watch quota message";
+                else print "unclassified ENOSPC";
+            }'
+          df -h /
+          df -i /
+          free -h
+          docker ps --filter name=coolify --format '{{.Names}} {{.Status}}'
           curl -sS --max-time 10 -o /dev/null -w 'Coolify HTTP %{http_code}\n' http://127.0.0.1:8000/login
           REMOTE
