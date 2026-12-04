@@ -43,6 +43,15 @@
 		respond "ok" 200
 	}
 
+	@apk {
+		path /downloads/ki-legends.apk
+	}
+	handle @apk {
+		reverse_proxy {$WS_UPSTREAM:app:7420} {
+			flush_interval -1
+		}
+	}
+
 	@websockets {
 		path /ws /ws/*
 	}

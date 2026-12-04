@@ -7,6 +7,8 @@
  * wsadowy zapis pozycji i telemetrii do PostgreSQL 17 (Schema v2).
  */
 import http from "node:http";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import postgres from "postgres";
 import { WebSocket, WebSocketServer } from "ws";
@@ -148,8 +150,17 @@ export class GameServer {
 
   private handleHttpRequest(req: http.IncomingMessage, res: http.ServerResponse): void {
     const url = req.url || "/";
+    const pathname = url.split("?")[0];
 
-    if (url.split("?")[0] === "/ws/auth" || url.startsWith("/ws/auth/")) {
+    if (
+      (req.method === "GET" || req.method === "HEAD") &&
+      (pathname === "/downloads/ki-legends.apk" || pathname === "/ws/godot/apk")
+    ) {
+      void this.serveAndroidApk(req, res);
+      return;
+    }
+
+    if (pathname === "/ws/auth" || url.startsWith("/ws/auth/")) {
       void accountHttp(req, res, this.accounts);
       return;
     }
@@ -271,6 +282,68 @@ export class GameServer {
 
     res.writeHead(404, { "Content-Type": "text/plain" });
     res.end("Ki Legends Game Server - Use WebSocket to connect.");
+  }
+
+  private async serveAndroidApk(
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ): Promise<void> {
+    const fallbackUrl =
+      "https://github.com/circus574-cpu/pixel-playground-launch/releases/latest/download/ki-legends.apk";
+    const apkPath = join(
+      process.env["GODOT_CONTENT_DIR"] || "/data/godot-content",
+      "apk",
+      "ki-legends.apk",
+    );
+    let fileStat;
+    try {
+      fileStat = await stat(apkPath);
+    } catch {
+      res.writeHead(302, { Location: fallbackUrl, "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
+    const size = fileStat.size;
+    let start = 0;
+    let end = size - 1;
+    let status = 200;
+    const range = req.headers.range;
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!m || (m[1] === "" && m[2] === "")) {
+        res.writeHead(416, { "Content-Range": `bytes */${size}` });
+        res.end();
+        return;
+      }
+      if (m[1] === "") {
+        start = Math.max(0, size - Number(m[2]));
+      } else {
+        start = Number(m[1]);
+        if (m[2] !== "") end = Math.min(end, Number(m[2]));
+      }
+      if (start > end || start >= size) {
+        res.writeHead(416, { "Content-Range": `bytes */${size}` });
+        res.end();
+        return;
+      }
+      status = 206;
+    }
+    res.writeHead(status, {
+      "Content-Type": "application/vnd.android.package-archive",
+      "Content-Disposition": 'attachment; filename="ki-legends.apk"',
+      "Content-Length": String(end - start + 1),
+      "Accept-Ranges": "bytes",
+      "Cache-Control": "public, max-age=300",
+      "X-Content-Type-Options": "nosniff",
+      ...(status === 206 ? { "Content-Range": `bytes ${start}-${end}/${size}` } : {}),
+    });
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
+    const stream = createReadStream(apkPath, { start, end });
+    stream.on("error", () => res.destroy());
+    stream.pipe(res);
   }
 
   private setupWebSocketServer(): void {

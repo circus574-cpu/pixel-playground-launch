@@ -30,6 +30,8 @@ const RACE_ACCENT: Record<RaceId, string> = {
   legend: "#ff6b35",
 };
 
+const ANDROID_APK_URL = "/downloads/ki-legends.apk";
+
 type LiveStatus = { online: number; activeVersion: string };
 
 type LandingProps = {
@@ -101,6 +103,9 @@ export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: Landi
                 EN
               </button>
             </div>
+            <a className="ki-topbar-cta" href={ANDROID_APK_URL} download="ki-legends.apk">
+              {lang === "pl" ? "📥 Pobierz APK" : "📥 Download APK"}
+            </a>
             {signedIn ? (
               <>
                 <Link className="ki-topbar-cta" to="/konto">
@@ -148,12 +153,10 @@ export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: Landi
                 <span className="ki-platform-tag">{copy.androidBadge}</span>
                 <strong>{copy.androidTitle}</strong>
                 <p>{copy.androidDesc}</p>
-                <a className="ki-btn-primary" href="#konto">
-                  {signedIn
-                    ? lang === "pl"
-                      ? "Twoje konto Android gotowe →"
-                      : "Your Android account is ready →"
-                    : copy.androidBtn}
+                <a className="ki-btn-primary" href={ANDROID_APK_URL} download="ki-legends.apk">
+                  {lang === "pl"
+                    ? "📥 Pobierz APK na Androida (76 MB)"
+                    : "📥 Download Android APK (76 MB)"}
                 </a>
               </div>
               <div className="ki-platform-tile ki-platform-browser">
@@ -371,6 +374,16 @@ export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: Landi
                 <li key={item}>{item}</li>
               ))}
             </ul>
+            <a
+              className="ki-btn-primary"
+              style={{ marginTop: 18 }}
+              href={ANDROID_APK_URL}
+              download="ki-legends.apk"
+            >
+              {lang === "pl"
+                ? "📥 Pobierz Ki Legends APK (Android · 76 MB)"
+                : "📥 Download Ki Legends APK (Android · 76 MB)"}
+            </a>
           </article>
           <article className="ki-compare-card ki-compare-browser">
             <span className="ki-compare-badge">{copy.webCardTag}</span>
@@ -406,19 +419,24 @@ export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: Landi
                 </p>
                 <p className="ki-account-hint">
                   {lang === "pl"
-                    ? "Zaloguj się tym samym e-mailem i hasłem w aplikacji Ki Legends na Androida (Godot 4) — wszystkie postacie i postępy zapisują się w chmurze."
-                    : "Sign in with this same email and password in the Ki Legends Android app (Godot 4) — all characters and progress sync in the cloud."}
+                    ? "Pobierz aplikację Android i zaloguj się tym samym e-mailem oraz hasłem — wszystkie postacie i postępy zapisują się w chmurze."
+                    : "Download the Android app and sign in with this same email and password — all characters and progress sync in the cloud."}
                 </p>
                 <div className="ki-account-actions">
+                  <a
+                    href={ANDROID_APK_URL}
+                    download="ki-legends.apk"
+                    className="ki-account-primary"
+                  >
+                    {lang === "pl"
+                      ? "📥 Pobierz APK na Androida (76 MB)"
+                      : "📥 Download Android APK (76 MB)"}
+                  </a>
                   {onEnterBrowserBeta && (
-                    <button
-                      type="button"
-                      className="ki-account-primary"
-                      onClick={onEnterBrowserBeta}
-                    >
+                    <button type="button" onClick={onEnterBrowserBeta}>
                       {lang === "pl"
-                        ? "🌐 Uruchom Prototyp Beta w przeglądarce"
-                        : "🌐 Launch Browser Beta Prototype"}
+                        ? "🌐 Prototyp Beta w przeglądarce"
+                        : "🌐 Browser Beta Prototype"}
                     </button>
                   )}
                   <Link to="/konto">{lang === "pl" ? "👤 Panel konta" : "👤 Account Panel"}</Link>

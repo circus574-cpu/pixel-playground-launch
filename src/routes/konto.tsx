@@ -152,7 +152,16 @@ function AccountPage() {
             )}
 
             <div className="ki-account-actions">
-              <a href="/?graj=1" className="ki-account-primary">
+              <a
+                href="/downloads/ki-legends.apk"
+                download="ki-legends.apk"
+                className="ki-account-primary"
+              >
+                {lang === "pl"
+                  ? "📥 Pobierz aplikację Android (APK · 76 MB)"
+                  : "📥 Download Android App (APK · 76 MB)"}
+              </a>
+              <a href="/?graj=1">
                 {lang === "pl"
                   ? "🌐 Graj w przeglądarce (Prototyp beta)"
                   : "🌐 Play in Browser (Beta Prototype)"}
