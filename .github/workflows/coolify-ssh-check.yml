@@ -4,33 +4,65 @@ on:
 permissions:
   contents: read
 jobs:
-  ssh-check:
+  recovery:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: deploy/scripts
-      - name: Check SSH access and local Coolify response
+      - name: Verify and recover existing Coolify containers
+        shell: bash
         env:
           SSH_PRIVATE_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
-        shell: bash
         run: |
           set -euo pipefail
-          if [ -z "$SSH_PRIVATE_KEY" ]; then
-            echo '::error::Add repository Actions secret COOLIFY_SSH_KEY, then rerun this job.'
-            exit 1
-          fi
           umask 077
-          key_file="$RUNNER_TEMP/coolify_ssh_key"
-          trap 'rm -f "$key_file"' EXIT
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
-          ssh -i "$key_file" -o BatchMode=yes -o ConnectTimeout=15 \
-            -o StrictHostKeyChecking=accept-new \
-            -o UserKnownHostsFile="$RUNNER_TEMP/coolify_known_hosts" \
-            -p 22 codex@85.235.150.189 \
-            'id; uname -sr; curl --silent --show-error --max-time 10 --output /dev/null --write-out "Coolify local HTTP %{http_code}\n" http://127.0.0.1:8000/api/v1/version'
-          ssh -i "$key_file" -o BatchMode=yes -o ConnectTimeout=15 \
-            -o StrictHostKeyChecking=accept-new \
-            -o UserKnownHostsFile="$RUNNER_TEMP/coolify_known_hosts" \
-            -p 22 codex@85.235.150.189 'bash -s' < deploy/scripts/online-server-preflight.sh
+          key="$RUNNER_TEMP/key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          ssh -T -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 \
+            -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            codex@85.235.150.189 'bash -s' <<'REMOTE'
+          set -eu
+          echo 'RECOVERY START'
+          id -un
+          df -h /
+          docker ps -a --filter name=coolify --format '{{.Names}} {{.Status}}'
+          if ! docker inspect coolify-db >/dev/null 2>&1; then
+            echo 'DB container absent'
+            docker volume inspect --format 'Database volume {{.Name}} exists' coolify-db || true
+            for file in /data/coolify/source/docker-compose.yml /data/coolify/source/docker-compose.prod.yml; do
+              if [ -r "$file" ]; then echo "Readable $file"; else echo "Unreadable $file"; fi
+            done
+            exit 2
+          fi
+          pg_volume=$(docker inspect --format '{{range .Mounts}}{{if eq .Name "coolify-db"}}{{.Name}}{{end}}{{end}}' coolify-db)
+          if [ "$pg_volume" != coolify-db ]; then
+            echo 'Expected database volume not mounted'
+            exit 3
+          fi
+          state() { docker inspect --format '{{.State.Status}}' "$1"; }
+          if [ "$(state coolify-db)" = exited ] || [ "$(state coolify-db)" = created ]; then
+            docker start coolify-db
+            echo 'Started existing DB container'
+          fi
+          for n in {1..10}; do
+            if docker exec coolify-db pg_isready -q; then break; fi
+            sleep 2
+          done
+          if ! docker exec coolify-db pg_isready; then
+            docker inspect --format 'DB state={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' coolify-db
+            docker logs --tail 150 coolify-db 2>&1 | grep -Eo 'No space left on device|invalid checkpoint record|Permission denied|PANIC|FATAL|database files are incompatible with server|database system is starting up' | sort | uniq -c || true
+            exit 4
+          fi
+          if [ "$(state coolify)" = exited ] || [ "$(state coolify)" = created ]; then
+            docker start coolify
+            echo 'Started existing Coolify container'
+          fi
+          for n in {1..4}; do
+            status=$(curl -sS --max-time 6 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/login) || true
+            echo "Coolify /login HTTP $status"
+            if [ "$status" = 200 ]; then exit 0; fi
+            sleep 2
+          done
+          docker logs --since 1h --tail 500 coolify 2>&1 | grep -Eo 'SQLSTATE\[[A-Z0-9]+\]|could not translate host name|Connection refused|Connection timed out|Permission denied' | sort | uniq -c || true
+          exit 5
+          REMOTE
