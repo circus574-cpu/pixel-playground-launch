@@ -305,8 +305,7 @@ export const LANDING_COPY: Record<
     footerPrivacy: "Polityka prywatności",
     footerMap: "Mapa świata",
     footerAccount: "Konto",
-    footerNote:
-      "Ki Legends · Główna gra na Androida · Przeglądarka: Prototyp beta. Wszystkie grafiki i teksty chronione prawem autorskim.",
+    footerNote: "Gra MMORPG ANIME PvE. Wszelkie prawa zastrzeżone 2026 Maffer.",
   },
   en: {
     navWorld: "World",
@@ -413,7 +412,6 @@ export const LANDING_COPY: Record<
     footerPrivacy: "Privacy Policy",
     footerMap: "World Map",
     footerAccount: "Account",
-    footerNote:
-      "Ki Legends · Main Game on Android · Browser: Beta Prototype. All artwork and text protected by copyright.",
+    footerNote: "MMORPG ANIME PvE Game. All rights reserved 2026 Maffer.",
   },
 };
