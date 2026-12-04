@@ -24,29 +24,10 @@ jobs:
           set -eu
           echo 'DEPLOY CHANGE'
           docker exec -i coolify-db sh -ec 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At' <<'SQL'
-          BEGIN;
-          DO $target$
-          BEGIN
-           IF (SELECT count(*) FROM applications a JOIN application_settings s ON s.application_id=a.id WHERE a.uuid='bkpmhzn2i7lsbexam86radr6' AND a.git_repository='circus574-cpu/pixel-playground-launch' AND a.git_branch='main' AND a.deleted_at IS NULL)=1 THEN
-             RAISE NOTICE 'Verified exact KI Legends application';
-           ELSE
-             RAISE EXCEPTION 'Unexpected application match';
-           END IF;
-          END
-          $target$;
-          SELECT 'before',a.uuid,s.is_auto_deploy_enabled,s.is_preview_deployments_enabled
-          FROM applications a JOIN application_settings s ON s.application_id=a.id WHERE a.deleted_at IS NULL ORDER BY a.id;
-          UPDATE application_settings s
-          SET is_auto_deploy_enabled=false, updated_at=now()
-          FROM applications a
-          WHERE s.application_id=a.id AND a.uuid='bkpmhzn2i7lsbexam86radr6'
-            AND a.git_repository='circus574-cpu/pixel-playground-launch' AND a.git_branch='main'
-            AND a.deleted_at IS NULL AND s.is_auto_deploy_enabled IS DISTINCT FROM false
-          RETURNING 'changed',a.uuid,s.is_auto_deploy_enabled;
-          SELECT 'after',a.uuid,s.is_auto_deploy_enabled,s.is_preview_deployments_enabled
-          FROM applications a JOIN application_settings s ON s.application_id=a.id WHERE a.deleted_at IS NULL ORDER BY a.id;
-          COMMIT;
-          SELECT 'queue',id,status,created_at,left(commit,8) FROM application_deployment_queues WHERE application_id=5 ORDER BY id DESC LIMIT 10;
+          SELECT 'native_auto_deploy',a.uuid,s.is_auto_deploy_enabled
+          FROM applications a JOIN application_settings s ON s.application_id=a.id WHERE a.uuid='bkpmhzn2i7lsbexam86radr6';
+          SELECT 'active_native_jobs',count(*) FROM application_deployment_queues WHERE application_id='5' AND status IN ('queued','in_progress');
+          SELECT 'queue',id,status,created_at,left(commit,8) FROM application_deployment_queues WHERE application_id='5' ORDER BY id DESC LIMIT 8;
           SQL
           docker container inspect app-xh4qbckykxsq1iofxdoe5t3h web-xh4qbckykxsq1iofxdoe5t3h --format '{{.Name}} {{.State.Status}} {{.State.StartedAt}}'
           curl -sS --max-time 10 -o /dev/null -w 'Coolify login HTTP %{http_code}\n' http://127.0.0.1:8000/login
