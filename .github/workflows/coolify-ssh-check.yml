@@ -26,31 +26,15 @@ jobs:
           for container in coolify coolify-db coolify-redis coolify-sentinel coolify-proxy; do
             docker container inspect --format '{{.Name}} image={{.Config.Image}} created={{.Created}} started={{.State.StartedAt}} state={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$container" || true
           done
-          start='2026-12-04 13:39:30 UTC'
-          end='2026-12-04 13:42:00 UTC'
-          echo 'Kernel OOM records'
-          journalctl -k --utc --since="$start" --until="$end" -q --no-pager -o short-iso |
-           grep -Ei 'invoked oom-killer|oom-kill:|out of memory: killed process|Memory cgroup out of memory' | head -15 || true
-          echo 'Journal disk or memory error sources'
-          journalctl --utc --since="$start" --until="$end" -q --no-pager -o short-iso |
-           awk 'BEGIN{IGNORECASE=1}
-            /No space left on device/ {disk[$3]++}
-            /oom-kill|Out of memory/ {oom[$3]++}
-            /COMMAND=.*(docker|coolify)/ {sudo[$3]++}
-            END{for(x in disk) print "ENOSPC",x,disk[x]; for(x in oom) print "OOM",x,oom[x]; for(x in sudo) print "sudo Docker",x,sudo[x]}'
-          echo 'First ENOSPC message category'
-          journalctl --utc --since="$start" --until="$end" -q --no-pager -o cat |
-           awk 'BEGIN{IGNORECASE=1}
-            /No space left on device/ && seen++==0 {
-                if ($0 ~ /failed to write.*journal/) print "journal write failure";
-                else if ($0 ~ /open.*\/var\/lib\/docker|write.*\/var\/lib\/docker/) print "Docker storage write failure";
-                else if ($0 ~ /coolify|postgres/) print "database or panel message";
-                else if ($0 ~ /inotify|watch/) print "inotify or watch quota message";
-                else print "unclassified ENOSPC";
-            }'
-          df -h /
-          df -i /
-          free -h
+          echo 'Storage incident detail'
+          journalctl -u rsyslog --utc --since='2026-12-04 13:40:00 UTC' --until='2026-12-04 13:41:30 UTC' -q --no-pager -o cat |
+            grep -m 5 -F 'No space left on device' |
+            grep -Eo '/var/log/[A-Za-z0-9._/-]+|omfile|write error|No space left on device' | sort -u || true
+          echo 'Largest filesystem categories, bytes on disk'
+          timeout 20 du -x -B1 -d1 /var/lib/docker /data /home /var/log 2>/dev/null | sort -nr | head -22 || true
+          echo 'Log retention'
+          journalctl --disk-usage
+          docker info --format 'Docker logging driver={{.LoggingDriver}}'
           docker ps --filter name=coolify --format '{{.Names}} {{.Status}}'
           curl -sS --max-time 10 -o /dev/null -w 'Coolify HTTP %{http_code}\n' http://127.0.0.1:8000/login
           REMOTE
