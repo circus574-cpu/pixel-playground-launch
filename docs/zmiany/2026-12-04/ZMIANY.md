@@ -31,3 +31,9 @@
 ## 5. Nowa strona anime także po rejestracji i zalogowaniu gracza
 
 - Po założeniu konta lub zalogowaniu gracz pozostaje na nowej stronie głównej anime (`Landing.tsx`) z kartą powitalną, statusem konta Android i przyciskiem uruchomienia przeglądarkowego Prototypu Beta (`/?graj=1`), zamiast automatycznego przerzucania na stary ekran wyboru postaci.
+
+## 6. Ostre ilustracje anime HD wszystkich 8 bossów i naprawa ucinania kart
+
+- Wygenerowano i podmieniono wszystkie 8 ilustracji bossów w `public/game/bosses/premium/*.webp` (`768×1024`, pełne sylwetki anime w proporcji `3:4` wierne modelom 3D z gry, zero pikselozy): Pyrrhax, Kharzul, Ygdrasha, Thorgar, Aurelith, Arcykapłan Pustki, Arbiter Zero, Hydra-Rdzeń.
+- Rozszerzono `BOSS_SHOWCASE` (`landingCopy.ts`) do wszystkich 8 bossów z dokładnymi poziomami z `data/bosses.json` (15/20).
+- Naprawiono CSS `.ki-boss-art` (`landing.css`) i `.ki-superior-boss-media` (`android-superior.css`): zastąpiono sztywną wysokość `230px` (która ucinała dolne 25% bossów w CSS Grid) pełną proporcją `aspect-ratio: 3 / 4` oraz równą siatką 4×2 na PC / 2×4 na telefonie.
