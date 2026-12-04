@@ -16,6 +16,13 @@ const ORIGIN_ART: Record<RaceId, string> = {
   legend: "/game/assets/origins-v1/legend-960.webp",
 };
 
+const ORIGIN_ART_FOCUS: Record<RaceId, string> = {
+  planetary: "50% 18%",
+  sage: "68% 16%",
+  android: "68% 16%",
+  legend: "68% 16%",
+};
+
 const RACE_ACCENT: Record<RaceId, string> = {
   planetary: "#34d399",
   sage: "#2dd4bf",
@@ -228,6 +235,7 @@ export function Landing() {
                     loading="lazy"
                     width="480"
                     height="560"
+                    style={{ objectPosition: ORIGIN_ART_FOCUS[id] }}
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src = race.portrait;
                     }}

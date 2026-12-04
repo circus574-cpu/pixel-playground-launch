@@ -22,3 +22,8 @@
   - `regions/pyra/buildings.json` & `data/quests.json`: przesunięto 1 krzew surowcowy z lawy oraz 7 celów questów Pyry z oceanu na suchy ląd.
   - `regions/verdant/buildings.json`: przesunięto kotwicę etykiety sub-biomu `sakura` z jeziora na ląd.
   - `labyrinth_room.gd` & `world.gd`: poprawiono inicjalizację `exit_px` z `data["exit"]` oraz zsynchronizowano tytuły wysp 4–6 z `data/islands.json`.
+
+## 4. Nowe ilustracje 4 ras na stronie głównej i ekranie wyboru ras
+
+- Podmieniono wszystkie 4 ilustracje ras w `public/game/assets/origins-v1/` (`legend`, `planetary`, `android`, `sage` — warianty `480`, `960`, `full` WebP) oraz zaktualizowano metadane w `src/game/world/origin-art.json` na nowe obrazy dostarczone przez właściciela.
+- Dodano kadrowanie `ORIGIN_ART_FOCUS` w `src/components/landing/Landing.tsx`, dzięki czemu każda postać (w tym szerokokątne sceny 16:9 Pyry, Aetherii i Nexus-9) jest idealnie wyśrodkowana na kartach ras.
