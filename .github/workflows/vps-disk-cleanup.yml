@@ -1,6 +1,15 @@
 name: VPS disk cleanup (safe OTA & Docker prune)
 on:
   workflow_dispatch:
+    inputs:
+      inspect_container:
+        description: Optional container name to inspect (read-only)
+        type: string
+        default: ""
+      remove_container:
+        description: Optional container name to stop & remove (owner-approved only)
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -12,6 +21,8 @@ jobs:
       - name: Clean old OTA releases, staging folders, and unused Docker cache on VPS
         env:
           SSH_PRIVATE_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
+          INSPECT_CONTAINER: ${{ inputs.inspect_container }}
+          REMOVE_CONTAINER: ${{ inputs.remove_container }}
         shell: bash
         run: |
           set -euo pipefail
@@ -24,6 +35,30 @@ jobs:
           trap 'rm -f "$key_file"' EXIT
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
           ssh_opts=(-i "$key_file" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/coolify_known_hosts")
+          if [ -n "$INSPECT_CONTAINER" ]; then
+            ssh "${ssh_opts[@]}" codex@85.235.150.189 "
+              echo '=== INSPECT $INSPECT_CONTAINER ==='
+              docker inspect --format 'Image={{.Config.Image}} Created={{.Created}} Cmd={{.Config.Cmd}} Labels={{json .Config.Labels}}' '$INSPECT_CONTAINER' || true
+              echo '--- TOP DIRS INSIDE CONTAINER ---'
+              docker exec -u root '$INSPECT_CONTAINER' sh -c 'du -xh --max-depth=2 / 2>/dev/null | sort -h | tail -20' || true
+              echo '--- LAST 20 LOG LINES ---'
+              docker logs --tail 20 '$INSPECT_CONTAINER' 2>&1 || true
+            "
+            exit 0
+          fi
+          if [ -n "$REMOVE_CONTAINER" ]; then
+            ssh "${ssh_opts[@]}" codex@85.235.150.189 "
+              echo '=== REMOVING $REMOVE_CONTAINER ==='
+              docker rm -f '$REMOVE_CONTAINER' || true
+              docker image prune -af || true
+              docker builder prune -af || true
+              docker restart app-xh4qbckykxsq1iofxdoe5t3h web-xh4qbckykxsq1iofxdoe5t3h coolify-redis coolify coolify-sentinel 2>/dev/null || true
+              sleep 6
+              df -h /
+              curl -sSI https://kilegends.pl/healthz | head -5 || true
+            "
+            exit 0
+          fi
           ssh "${ssh_opts[@]}" codex@85.235.150.189 '
             echo "=== BEFORE CLEANUP ==="
             df -h /
