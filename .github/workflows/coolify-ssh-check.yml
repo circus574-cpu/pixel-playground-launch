@@ -22,21 +22,33 @@ jobs:
             -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
             root@85.235.150.189 'bash -s' <<'REMOTE'
           set -eu
-          echo 'DEPLOY DIAGNOSTICS'
-          docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}' | grep -Ei 'deploy|runner|coolify' || true
-          docker container inspect ki-project-auto-deploy --format 'Watch mounts={{range .Mounts}}{{.Source}} -> {{.Destination}}; {{end}} image={{.Config.Image}}' || true
-          docker exec -i coolify-db sh -ec 'exec psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At' <<'SQL'
-          select table_name,column_name from information_schema.columns where table_schema='public' and (table_name in ('applications','application_settings','services','service_applications') and (column_name like '%deploy%' or column_name in ('name','id','uuid','fqdn','git_branch','application_id','service_id')));
-          select id,uuid,name,fqdn,git_branch,regexp_replace(git_repository, '^.*[/:]([^/]+/[^/]+)$', '\1') from applications where deleted_at is null order by id;
-          select id,uuid,name from services order by id;
+          echo 'DEPLOY CHANGE'
+          docker exec -i coolify-db sh -ec 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At' <<'SQL'
+          BEGIN;
+          DO $target$
+          BEGIN
+           IF (SELECT count(*) FROM applications a JOIN application_settings s ON s.application_id=a.id WHERE a.uuid='bkpmhzn2i7lsbexam86radr6' AND a.git_repository='circus574-cpu/pixel-playground-launch' AND a.git_branch='main' AND a.deleted_at IS NULL)=1 THEN
+             RAISE NOTICE 'Verified exact KI Legends application';
+           ELSE
+             RAISE EXCEPTION 'Unexpected application match';
+           END IF;
+          END
+          $target$;
+          SELECT 'before',a.uuid,s.is_auto_deploy_enabled,s.is_preview_deployments_enabled
+          FROM applications a JOIN application_settings s ON s.application_id=a.id WHERE a.deleted_at IS NULL ORDER BY a.id;
+          UPDATE application_settings s
+          SET is_auto_deploy_enabled=false, updated_at=now()
+          FROM applications a
+          WHERE s.application_id=a.id AND a.uuid='bkpmhzn2i7lsbexam86radr6'
+            AND a.git_repository='circus574-cpu/pixel-playground-launch' AND a.git_branch='main'
+            AND a.deleted_at IS NULL AND s.is_auto_deploy_enabled IS DISTINCT FROM false
+          RETURNING 'changed',a.uuid,s.is_auto_deploy_enabled;
+          SELECT 'after',a.uuid,s.is_auto_deploy_enabled,s.is_preview_deployments_enabled
+          FROM applications a JOIN application_settings s ON s.application_id=a.id WHERE a.deleted_at IS NULL ORDER BY a.id;
+          COMMIT;
+          SELECT 'queue',id,status,created_at,left(commit,8) FROM application_deployment_queues WHERE application_id=5 ORDER BY id DESC LIMIT 10;
           SQL
-          echo 'Live watcher targets'
-          sed -n '/^[$]targets[[:space:]]*=/p' /home/codex/ki-legends-aruba-staging/automation/watch-projects.php
-          dir=/home/codex/ki-legends-aruba-staging/automation
-          find "$dir" -maxdepth 1 -type f -printf '%f\n'
-          for file in "$dir/watch-projects.php" "$dir/install-project-watcher.sh"; do
-           [ -r "$file" ] || continue
-           echo "Available: $(basename "$file")"
-           grep -inE 'ki-legends|kilegends|watch-projects|queue_application_deployment' "$file" | cut -d: -f1 | paste -sd, -
-          done
+          docker container inspect app-xh4qbckykxsq1iofxdoe5t3h web-xh4qbckykxsq1iofxdoe5t3h --format '{{.Name}} {{.State.Status}} {{.State.StartedAt}}'
+          curl -sS --max-time 10 -o /dev/null -w 'Coolify login HTTP %{http_code}\n' http://127.0.0.1:8000/login
+          curl -sS --max-time 10 -o /dev/null -w 'KI Legends HTTP %{http_code}\n' https://kilegends.pl/
           REMOTE
