@@ -42,3 +42,9 @@
 
 - `src/components/account/account.css`, `src/routes/konto.tsx`, `src/routes/admin.tsx`, `src/components/landing/LegalPage.tsx`: ujednolicono cały serwis z nowym motywem Ki Legends Anime (tło graficzne anime, przyklejony górny pasek `KI LEGENDS`, szklane panele w kolorze głębokiego granatu z obramowaniem złoto-cyjanowym, gradientowe przyciski ognistego złota, avatary/odznaki ról, czytelny układ na telefonie).
 - `src/components/game/character-selection.css`: zaktualizowano ekran wyboru postaci Prototypu Beta (`/?graj=1`) do tej samej palety anime z pełnokadrowym kadrowaniem ilustracji 4 ras i nowym przyciskiem CTA.
+
+## 8. Pobieranie aplikacji Android (APK) prosto ze strony głównej i panelu konta
+
+- Dodano endpoint `/downloads/ki-legends.apk` (oraz `/ws/godot/apk`) w `deploy/Caddyfile` i `src/server/gameServer.ts`, strumieniujący podpisane APK z wolumenu `/data/godot-content/apk/ki-legends.apk` z obsługą `Range` (206) i automatycznym fallbackiem do GitHub Release.
+- Dodano workflow `.github/workflows/publish-android-apk.yml` publikujący zweryfikowane podpisane APK jednocześnie na GitHub Release (`v1.14-android`) i na wolumen VPS.
+- Dodano przyciski bezpośredniego pobierania `📥 Pobierz APK na Androida (76 MB)` na stronie głównej (`Landing.tsx` — górny pasek, Hero, sekcja platform i karta konta) oraz na `/konto`.
