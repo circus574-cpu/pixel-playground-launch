@@ -1827,6 +1827,21 @@ func run() -> void:
 	call_deferred("_finish_after_cleanup", succeeded)
 
 func _finish_after_cleanup(succeeded: bool) -> void:
+	# Like the nodes above, these shared rendering caches are owned by this test
+	# process. Release them while the renderer can still dispose of their RIDs.
+	PyraActor.sheet_cache.clear()
+	PyraActor.dissolve_shader = null
+	PyraAmbient.soft_texture = null
+	PyraFx.glow_texture = null
+	PyraFx.add_material = null
+	GlobeView.glow_texture = null
+	MapStyle.vignette_texture = null
+	MapStyle.title_font = null
+	PyraSkin.cache.clear()
+	PyraSkin.theme_cache = null
+	var look: GDScript = load("res://scripts/look.gd")
+	look.textures.clear()
+	look.letters_font = null
 	for i in 5:
 		await process_frame
 	quit(0 if succeeded else 1)
