@@ -1827,29 +1827,17 @@ func run() -> void:
 	call_deferred("_finish_after_cleanup", succeeded)
 
 func _finish_after_cleanup(succeeded: bool) -> void:
-	if is_instance_valid(KiNet.instance):
-		KiNet.instance.free()
-		KiNet.instance = null
-	root.theme = null
-	# Like the nodes above, these shared rendering caches are owned by this test
-	# process. Release them while the renderer can still dispose of their RIDs.
-	PyraActor.sheet_cache.clear()
-	PyraActor.dissolve_shader = null
-	PyraAmbient.soft_texture = null
-	PyraFx.glow_texture = null
-	PyraFx.add_material = null
-	GlobeView.glow_texture = null
-	MapStyle.vignette_texture = null
-	MapStyle.title_font = null
-	PyraSkin.cache.clear()
-	PyraSkin.theme_cache = null
-	var look: GDScript = load("res://scripts/look.gd")
-	look.textures.clear()
-	look.letters_font = null
+	# A streamed chunk can leave queued texture requests behind when the test
+	# travels or frees the world. Read their results after removing the scene so
+	# ResourceLoader releases them while the renderer is still alive.
+	for land_id: String in PyraGame.ALL_LANDS:
+		var land: Variant = PyraContinent.load_json("res://data/lands/%s/land.json" % land_id)
+		if not land is Dictionary:
+			continue
+		for texture: Dictionary in land.get("textures", []):
+			var path := str(texture.path)
+			while ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				ResourceLoader.load_threaded_get(path)
 	for i in 5:
 		await process_frame
-	if DisplayServer.get_name() != "headless":
-		# Flush the final frame and pending OpenGL resource frees before exit.
-		await RenderingServer.frame_post_draw
-		RenderingServer.force_sync()
 	quit(0 if succeeded else 1)
