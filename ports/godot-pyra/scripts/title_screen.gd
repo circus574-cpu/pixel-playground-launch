@@ -27,7 +27,6 @@ var active_pointer := -1
 var mouse_armed := false
 var gate_active := false
 var overlay_active := false
-var gate_done := false
 
 var intro := TextureRect.new()
 var floor_shade := TextureRect.new()
@@ -459,27 +458,21 @@ func _layout() -> void:
 func start_city() -> void:
 	if loading or gate_active or overlay_active or intro_playing or intro_waiting_tap or is_instance_valid(city_instance):
 		return
-	if not gate_done and (not PyraContent.embedded() or Engine.has_meta("ki_service_required")):
+	if OS.has_feature("android") or not PyraContent.embedded() or Engine.has_meta("ki_service_required"):
 		Engine.remove_meta("ki_service_required")
 		run_gate()
 		return
 	choose_character()
 
-## A device with only the base installed: sign in, check the server, download the start land, then load the city.
+## Android always enters through the authenticated server character selection.
 func run_gate() -> void:
 	gate_active = true
 	start_button.disabled = true
 	var gate := PyraGate.new()
 	add_child(gate)
-	var ready_to_play := await gate.run_boot()
+	await gate.run_boot()
 	gate.queue_free()
-	gate_active = false
-	if not ready_to_play:
-		get_tree().quit()
-		return
-	gate_done = true
-	start_button.disabled = false
-	choose_character()
+	get_tree().quit()
 
 ## A device with several characters asks which one enters the game (also when a new character was begun and not finished: the old ones must stay reachable).
 func choose_character() -> void:

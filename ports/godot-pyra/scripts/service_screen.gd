@@ -464,24 +464,31 @@ func _layout_dl_dock() -> void:
 func read_status() -> Dictionary:
 	if not request.is_valid(): return {}
 	var result: Dictionary = await request.call(HTTPClient.METHOD_GET, "/ws/godot/status", null, true, 8.0)
-	if int(result.get("status", 0)) != 200 or not result.get("json") is Dictionary: return {}
+	var code := int(result.get("status", 0))
+	if code in [401, 403]:
+		return {"canEnter": false, "message": "Zaloguj się ponownie, aby wejść do gry."}
+	if code != 200 or not result.get("json") is Dictionary: return {}
 	return result.json
 
 static func permits_preview(status: Dictionary) -> bool:
 	return status.get("maintenance") == true and status.get("canPreview") == true and status.get("canEnter") == true
 
+static func permits_play(status: Dictionary, signed_in: bool) -> bool:
+	return signed_in and status.get("canEnter") == true and (status.get("maintenance") == false or permits_preview(status))
+
 func run() -> String:
+	if not KiNet.online().logged_in():
+		return "login"
 	caption.text = KiLang.tr_text("Łączenie z Planetą Superior…")
 	var status := await read_status()
-	if status.get("maintenance") == false and status.get("canEnter") == true:
+	if status.get("maintenance") == false and permits_play(status, KiNet.online().logged_in()):
 		if ResourceLoader.exists(SCENE):
 			user_backed_out = false
 			open_world(true)
 			timer.start()
 			return await picked
 		return "continue"
-	# Skip redundant intermediate "Zaloguj się" modal when server is online and player simply needs to sign in
-	if status.get("maintenance") == false and status.get("canEnter") == false and not KiNet.online().logged_in():
+	if not KiNet.online().logged_in():
 		return "login"
 	show_status(status)
 	timer.start()
@@ -500,7 +507,7 @@ func show_menu_card() -> void:
 	, "gold")
 	button("ZMIEŃ KONTO / WYLOGUJ", func():
 		if KiNet.online().has_method("logout"):
-			KiNet.online().logout()
+			await KiNet.online().logout()
 		picked.emit("login")
 	, "slate")
 	button("ZAMKNIJ GRĘ", func(): picked.emit("quit"), "crimson")
@@ -545,8 +552,12 @@ func refresh_access() -> void:
 	var status := await read_status()
 	checking = false
 	if not is_inside_tree(): return
-	if preview != null and not full_mode and not permits_preview(status): close_preview()
-	if status.get("maintenance") == false and status.get("canEnter") == true:
+	if preview != null:
+		if not full_mode and not permits_preview(status):
+			close_preview()
+		elif full_mode and (not KiNet.online().logged_in() or (status.has("canEnter") and not permits_play(status, true))):
+			close_preview()
+	if status.get("maintenance") == false and permits_play(status, KiNet.online().logged_in()):
 		if preview == null and char_view == null and not choosing_char and not user_backed_out and not _downloading_packs:
 			if ResourceLoader.exists(SCENE): open_world(true)
 			else: picked.emit("continue")
@@ -992,7 +1003,21 @@ func _download_world_pack_ranged(online: Variant, pack_base: String, job: Dictio
 	return ok
 
 func open_world(full: bool) -> void:
-	if preview != null or char_view != null or choosing_char or _downloading_packs: return
+	if preview != null or char_view != null or checking or choosing_char or _downloading_packs: return
+	var online := KiNet.online()
+	var expected_account := online.account_id
+	if full:
+		if not online.logged_in():
+			picked.emit("login")
+			return
+		checking = true
+		var access := await read_status()
+		checking = false
+		if not is_inside_tree():
+			return
+		if not permits_play(access, online.logged_in()):
+			show_status(access)
+			return
 	full_mode = full
 	var packs_ok := await _ensure_world_packs()
 	if not packs_ok or not is_inside_tree():
@@ -1012,6 +1037,9 @@ func open_world(full: bool) -> void:
 		choosing_char = false
 		if not is_inside_tree():
 			return
+	if full and (not online.logged_in() or online.account_id != expected_account):
+		picked.emit("login")
+		return
 	spawn_world(full)
 
 func choose_character() -> String:
@@ -1019,93 +1047,56 @@ func choose_character() -> String:
 	var online = KiNet.online()
 	server_chars.clear()
 	active_server_char = {}
-	var legacy_server: Dictionary = {}
-	var use_authoritative := false
-	if online.logged_in():
-		var auth_ans: Dictionary = await online.request(HTTPClient.METHOD_GET, "/ws/godot/characters")
-		if int(auth_ans.get("status", 0)) == 200 and auth_ans.get("json") is Dictionary:
-			use_authoritative = true
-			for rec in (auth_ans.json as Dictionary).get("characters", []):
-				if rec is Dictionary and str(rec.get("id", "")) != "":
-					server_chars[str(rec.get("id", ""))] = rec
+	if not online.logged_in():
+		picked.emit("login")
+		return ""
+	var answer: Dictionary = await online.request(HTTPClient.METHOD_GET, "/ws/godot/characters")
+	if int(answer.get("status", 0)) != 200 or not answer.get("json") is Dictionary:
+		if not online.logged_in() or int(answer.get("status", 0)) == 401:
+			picked.emit("login")
 		else:
-			var answer: Dictionary = await online.request(HTTPClient.METHOD_GET, "/ws/characters")
-			if int(answer.get("status", 0)) == 200 and answer.get("json") is Dictionary:
-				for record in (answer.json as Dictionary).get("characters", []):
-					if record is Dictionary:
-						legacy_server["srv-" + str(record.get("id", ""))] = record
-			else:
-				notice("Nie udało się pobrać postaci z serwera. Spróbuj ponownie.")
+			show_menu_card()
+			notice(PyraOnline.message_of(answer, "Nie udało się pobrać postaci z serwera. Spróbuj ponownie."))
+		return ""
+	for rec in (answer.json as Dictionary).get("characters", []):
+		if rec is Dictionary and str(rec.get("id", "")) != "":
+			server_chars[str(rec.get("id", ""))] = rec
 	while true:
 		var roster: Array[Dictionary] = []
-		if use_authoritative:
-			for cid in server_chars:
-				var rec: Dictionary = server_chars[cid]
-				var race := str(rec.get("race", "legend"))
-				if not HOME.has(race): continue
-				var st: Dictionary = rec.get("state", {})
-				var stats: Dictionary = rec.get("stats", {})
-				var nodes_arr: Array = st.get("unlockedNodes", [])
-				var quests_dict: Dictionary = st.get("completedQuests", {})
-				roster.append({
-					"id": cid,
-					"race": race,
-					"level": int(rec.get("level", 1)),
-					"land": str(rec.get("land", HOME[race])),
-					"time": int(Time.get_unix_time_from_system()),
-					"cloudSlot": 0,
-					"name": str(rec.get("name", "")),
-					"extra": auth_progress_text(rec),
-					"gold": int(rec.get("gold", 0)),
-					"bankGold": int(st.get("bankGold", 0)),
-					"hp": int(st.get("hp", int(stats.get("maxHp", 140)))),
-					"maxHp": int(stats.get("maxHp", 140)),
-					"ki": int(st.get("ki", int(stats.get("maxKi", 45)))),
-					"maxKi": int(stats.get("maxKi", 45)),
-					"attack": int(stats.get("attack", 14)),
-					"defense": int(stats.get("defense", 5)),
-					"critChance": float(stats.get("critChance", 5.0)),
-					"speedBonusPct": int(stats.get("speedBonusPct", 0)),
-					"xp": int(st.get("xp", 0)),
-					"xpNeeded": int(stats.get("xpNeeded", 1400)),
-					"talentsCount": nodes_arr.size(),
-					"questsCount": quests_dict.size(),
-				})
-		else:
-			for id in legacy_server:
-				var player: Dictionary = (legacy_server[id] as Dictionary).get("state", {}).get("player", {})
-				var race := str(player.get("race", "legend"))
-				if not HOME.has(race): continue
-				var lv := int(player.get("level", 1))
-				roster.append({
-					"id": id,
-					"race": race,
-					"level": lv,
-					"land": HOME[race],
-					"time": int(Time.get_unix_time_from_system()),
-					"cloudSlot": 0,
-					"name": str(player.get("name", "")),
-					"extra": progress_text(player),
-					"gold": int(player.get("gold", 0)),
-					"bankGold": 0,
-					"hp": 140 + (lv - 1) * 24,
-					"maxHp": 140 + (lv - 1) * 24,
-					"ki": 45 + (lv - 1) * 8,
-					"maxKi": 45 + (lv - 1) * 8,
-					"attack": 14 + (lv - 1) * 4,
-					"defense": 5 + (lv - 1) * 2,
-					"critChance": 5.0,
-					"speedBonusPct": mini(lv - 1, 19) * 5,
-					"xp": int(player.get("xp", 0)),
-					"xpNeeded": 1400,
-					"talentsCount": (player.get("skills", []) as Array).size() if player.get("skills") is Array else 1,
-					"questsCount": 0,
-				})
-			for entry in Chars.list():
-				if not legacy_server.has(str(entry.id)):
-					roster.append(entry)
+		for cid in server_chars:
+			var rec: Dictionary = server_chars[cid]
+			var race := str(rec.get("race", "legend"))
+			if not HOME.has(race): continue
+			var st: Dictionary = rec.get("state", {})
+			var stats: Dictionary = rec.get("stats", {})
+			var nodes_arr: Array = st.get("unlockedNodes", [])
+			var quests_dict: Dictionary = st.get("completedQuests", {})
+			roster.append({
+				"id": cid,
+				"race": race,
+				"level": int(rec.get("level", 1)),
+				"land": str(rec.get("land", HOME[race])),
+				"time": int(Time.get_unix_time_from_system()),
+				"cloudSlot": 0,
+				"name": str(rec.get("name", "")),
+				"extra": auth_progress_text(rec),
+				"gold": int(rec.get("gold", 0)),
+				"bankGold": int(st.get("bankGold", 0)),
+				"hp": int(st.get("hp", int(stats.get("maxHp", 140)))),
+				"maxHp": int(stats.get("maxHp", 140)),
+				"ki": int(st.get("ki", int(stats.get("maxKi", 45)))),
+				"maxKi": int(stats.get("maxKi", 45)),
+				"attack": int(stats.get("attack", 14)),
+				"defense": int(stats.get("defense", 5)),
+				"critChance": float(stats.get("critChance", 5.0)),
+				"speedBonusPct": int(stats.get("speedBonusPct", 0)),
+				"xp": int(st.get("xp", 0)),
+				"xpNeeded": int(stats.get("xpNeeded", 1400)),
+				"talentsCount": nodes_arr.size(),
+				"questsCount": quests_dict.size(),
+			})
 		if roster.is_empty():
-			var made := await create_character(Chars, legacy_server, use_authoritative)
+			var made := await create_character()
 			if made == "":
 				show_menu_card()
 				return ""
@@ -1127,7 +1118,7 @@ func choose_character() -> String:
 			return ""
 		if str(result[0]).begins_with("#del:"):
 			var del_id: String = str(result[0]).substr(5)
-			if use_authoritative and server_chars.has(del_id) and online.logged_in():
+			if server_chars.has(del_id) and online.logged_in():
 				var del_ans: Dictionary = await online.request(HTTPClient.METHOD_DELETE, "/ws/godot/characters/%s" % del_id)
 				if int(del_ans.get("status", 0)) == 200:
 					server_chars.erase(del_id)
@@ -1137,22 +1128,15 @@ func choose_character() -> String:
 					notice("Postać została trwale usunięta z serwera.")
 				else:
 					notice(PyraOnline.message_of(del_ans, "Nie udało się usunąć postaci na serwerze."))
-			else:
-				if del_id.begins_with("srv-") and online.logged_in():
-					await online.request(HTTPClient.METHOD_DELETE, "/ws/characters/%s" % del_id.substr(4))
-				Chars.delete(del_id)
-				legacy_server.erase(del_id)
-				notice("Postać została usunięta.")
 			continue
 		if result[0] == "#new":
-			var made := await create_character(Chars, legacy_server, use_authoritative)
+			var made := await create_character()
 			if made != "": return made
 			continue
 		var picked_id := str(result[0])
-		if use_authoritative and server_chars.has(picked_id):
+		if server_chars.has(picked_id):
 			active_server_char = server_chars[picked_id]
 			return picked_id
-		return adopt_server_character(Chars, legacy_server, picked_id)
 	return ""
 
 func auth_progress_text(rec: Dictionary) -> String:
@@ -1167,22 +1151,7 @@ func auth_progress_text(rec: Dictionary) -> String:
 	lines.append("Talenty: %d · Zlecenia: %d" % [nodes.size(), quests.size()])
 	return "\n".join(lines)
 
-func progress_text(player: Dictionary) -> String:
-	var lines: Array[String] = []
-	lines.append("PD: %d · złoto: %d" % [int(player.get("xp", 0)), int(player.get("gold", 0))])
-	var skills: Variant = player.get("skills", [])
-	if skills is Array: lines.append("umiejętności: %d" % (skills as Array).size())
-	return "\n".join(lines)
-
-func adopt_server_character(Chars, server: Dictionary, id: String) -> String:
-	if not server.has(id): return id
-	if Chars.read(Chars.slot_path(id)).is_empty():
-		var player: Dictionary = (server[id] as Dictionary).get("state", {}).get("player", {})
-		var race := str(player.get("race", "legend"))
-		Chars.write(Chars.slot_path(id), {"characterId": id, "race": race, "land": HOME.get(race, "pyra"), "name": str(player.get("name", "")), "kit": {"level": int(player.get("level", 1))}, "gold": int(player.get("gold", 20)), "cloudSlot": 0})
-	return id
-
-func create_character(Chars, server: Dictionary, use_authoritative: bool) -> String:
+func create_character() -> String:
 	page_card.hide()
 	var view = load("res://scripts/race_screen.gd").new()
 	view.setup(true)
@@ -1198,30 +1167,19 @@ func create_character(Chars, server: Dictionary, use_authoritative: bool) -> Str
 	var nick := await ask_name(str(race[0]))
 	if nick == "": return ""
 	var online = KiNet.online()
-	if online.logged_in():
-		if use_authoritative:
-			var created: Dictionary = await online.request(HTTPClient.METHOD_POST, "/ws/godot/characters", {"race": race[0], "name": nick})
-			if int(created.get("status", 0)) == 201 and created.get("json") is Dictionary:
-				var rec: Dictionary = (created.json as Dictionary).get("character", {})
-				var cid := str(rec.get("id", ""))
-				if cid != "":
-					server_chars[cid] = rec
-					active_server_char = rec
-					return cid
-			notice(PyraOnline.message_of(created, "Serwer nie utworzył postaci (nick zajęty lub niedozwolony)."))
-			return ""
-		var created2: Dictionary = await online.request(HTTPClient.METHOD_POST, "/ws/characters", {"race": race[0], "name": nick})
-		if int(created2.get("status", 0)) == 201 and created2.get("json") is Dictionary:
-			var record: Dictionary = created2.json
-			var rid := "srv-" + str(record.get("id", ""))
-			server[rid] = record
-			Chars.write(Chars.slot_path(rid), {"characterId": rid, "race": race[0], "land": HOME[race[0]], "name": nick, "kit": {"level": 1}, "gold": 20, "cloudSlot": 0})
-			return rid
-		notice(PyraOnline.message_of(created2, "Serwer nie utworzył postaci (nick zajęty lub niedozwolony)."))
+	if not online.logged_in():
+		picked.emit("login")
 		return ""
-	var id: String = Chars.new_id()
-	Chars.write(Chars.slot_path(id), {"characterId": id, "race": race[0], "land": HOME[race[0]], "name": nick, "kit": {"level": 1}, "gold": 20, "cloudSlot": 0})
-	return id
+	var created: Dictionary = await online.request(HTTPClient.METHOD_POST, "/ws/godot/characters", {"race": race[0], "name": nick})
+	if int(created.get("status", 0)) == 201 and created.get("json") is Dictionary:
+		var rec: Dictionary = (created.json as Dictionary).get("character", {})
+		var cid := str(rec.get("id", ""))
+		if cid != "":
+			server_chars[cid] = rec
+			active_server_char = rec
+			return cid
+	notice(PyraOnline.message_of(created, "Serwer nie utworzył postaci (nick zajęty lub niedozwolony)."))
+	return ""
 
 ## Forged Obsidian & Gold nick entry anchored near TOP of screen so Android soft keyboard NEVER covers it!
 func ask_name(race: String) -> String:
@@ -1385,7 +1343,7 @@ func _on_world_change_character() -> void:
 func _on_world_logout() -> void:
 	close_preview()
 	if KiNet.online().has_method("logout"):
-		KiNet.online().logout()
+		await KiNet.online().logout()
 	picked.emit("login")
 
 func _on_world_quit() -> void:
@@ -1417,6 +1375,9 @@ func _refresh_presence_session(expected_account: String, done: Callable) -> void
 		done.call()
 
 func spawn_world(full: bool) -> void:
+	var online := KiNet.online()
+	if full and (not online.logged_in() or char_id == "" or str(active_server_char.get("id", "")) != char_id):
+		return
 	full_mode = full
 	if not ResourceLoader.exists(SCENE):
 		caption.text = "Brak paczki prototypu. Wymagana jest wersja aplikacji z podglądem izometrii."
@@ -1449,7 +1410,6 @@ func spawn_world(full: bool) -> void:
 	_set_world_prop.call(&"logout_fn", Callable(self, "_on_world_logout"))
 	_set_world_prop.call(&"quit_game_fn", Callable(self, "_on_world_quit"))
 	_set_world_prop.call(&"server_ping_fn", Callable(self, "_run_server_ping"))
-	var online = KiNet.online()
 	if online.is_staff():
 		_set_world_prop.call(&"gm_access_fn", Callable(self, "_is_world_staff").bind(str(online.account_id)))
 		var staff_refresh := Timer.new()
@@ -1475,13 +1435,6 @@ func spawn_world(full: bool) -> void:
 		_set_world_prop.call(&"start_land", str(active_server_char.get("land", "pyra")))
 		_set_world_prop.call(&"start_level", int(active_server_char.get("level", 1)))
 		_set_world_prop.call(&"start_gold", int(active_server_char.get("gold", 120)))
-	elif full and char_id != "":
-		var data: Dictionary = load("res://scripts/characters.gd").read(load("res://scripts/characters.gd").slot_path(char_id))
-		_set_world_prop.call(&"start_name", str(data.get("name", "")))
-		_set_world_prop.call(&"start_race", str(data.get("race", "legend")))
-		_set_world_prop.call(&"start_land", str(data.get("land", "pyra")))
-		_set_world_prop.call(&"start_level", int(data.get("kit", {}).get("level", 1)))
-		_set_world_prop.call(&"start_gold", int(data.get("gold", 20)))
 	if full and char_id != "":
 		autosave.wait_time = 20.0
 		if autosave.get_parent() == null:
@@ -1512,17 +1465,6 @@ func save_progress() -> void:
 		return
 	if not active_server_char.is_empty():
 		world.save_server_position()
-		return
-	var Chars = load("res://scripts/characters.gd")
-	var data: Dictionary = Chars.read(Chars.slot_path(char_id))
-	if data.is_empty(): return
-	var hud: Object = world.rpg_hud
-	data["kit"] = data.get("kit", {})
-	data["kit"]["level"] = int(hud.hero_level)
-	data["gold"] = int(hud.hero_gold)
-	data["land"] = str(world.current_land)
-	data["characterId"] = char_id
-	Chars.write(Chars.slot_path(char_id), data)
 
 func close_preview() -> void:
 	autosave.stop()

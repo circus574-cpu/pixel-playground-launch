@@ -196,7 +196,27 @@ describe.runIf(url)("Android backend on PostgreSQL", () => {
   it("answers /status and has no content before the first release", async () => {
     const s = await call("GET", "/status");
     expect(s.status).toBe(200);
-    expect(s.json).toMatchObject({ ok: true, maintenance: false, activeVersion: null, online: 0 });
+    expect(s.json).toMatchObject({
+      ok: true,
+      maintenance: false,
+      activeVersion: null,
+      online: 0,
+      canEnter: false,
+      canPreview: false,
+    });
+    expect((await call("GET", "/status", { token: "invalid-token" })).status).toBe(401);
+    expect((await call("GET", "/status", { token: tokens["gracz1"]! })).json).toMatchObject({
+      canEnter: true,
+      canPreview: false,
+    });
+    expect((await call("GET", "/characters")).status).toBe(401);
+    expect(
+      (
+        await call("POST", "/characters", {
+          body: { race: "legend", name: "Bez konta" },
+        })
+      ).status,
+    ).toBe(401);
     expect((await call("GET", "/manifest?client=1")).status).toBe(503);
   });
 
@@ -693,6 +713,29 @@ describe.runIf(url)("Android backend on PostgreSQL", () => {
           }),
         ]),
       );
+      await vi.waitFor(() =>
+        expect(b.frames.filter((f) => f["t"] === "peers").at(-1)?.["peers"]).toEqual([
+          expect.objectContaining({ nick: "gracz1", race: "legend" }),
+        ]),
+      );
+      const overview = await call("GET", "/admin/overview", {
+        token: tokens["admin1"]!,
+      });
+      expect(overview.json?.["onlinePlayers"]).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: "Orion Zywy",
+            nick: "gracz1",
+            land: "pyra",
+          }),
+          expect.objectContaining({
+            name: "Ari Zywa",
+            nick: "gracz2",
+            land: "pyra",
+          }),
+        ]),
+      );
+      expect((await call("GET", "/admin/overview")).status).toBe(401);
       const liveId = latest()!["peers"][0].id;
       const power = latest()!["power"];
       expect(power).toBeGreaterThan(0);

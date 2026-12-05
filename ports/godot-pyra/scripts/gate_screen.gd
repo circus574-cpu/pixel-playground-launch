@@ -3,7 +3,7 @@ extends Control
 const Look := preload("res://scripts/look.gd")
 const KiLang := preload("res://scripts/ki_lang.gd")   # the look that can change with server updates (see look.gd)
 const Service := preload("res://scripts/service_screen.gd")
-## The way into the game on a device that carries only the base: sign in (or play offline), check the server (maintenance, minimum
+## The way into the public game: sign in, check the server (maintenance, minimum
 ## version), reconcile the cloud save with the local one, then download the content of the land the hero starts in. The same screen
 ## shows the progress when a land that is not on the device yet is entered later (`download_land`).
 
@@ -26,7 +26,6 @@ var password_field := LineEdit.new()
 var nick_field := LineEdit.new()
 var remember_box := CheckBox.new()
 var show_box := CheckBox.new()
-var offline_mode := false
 var dl_dock := PanelContainer.new()
 var dl_title_lbl := Label.new()
 var dl_speed_lbl := Label.new()
@@ -500,57 +499,24 @@ static func _fmt_streams(count: int) -> String:
 
 # ---- boot ---------------------------------------------------------------------------------------------
 
-## Returns true when the game may start (the start land's content is mounted), false when the player gave up.
-func run_boot() -> bool:
-
+## The public world runs in the service screen, with a server character and live session.
+func run_boot() -> void:
+	var online := KiNet.online()
+	var signed_in := false
+	if online.logged_in():
+		say("KI LEGENDS", "Logowanie…")
+		signed_in = await online.resume()
 	while true:
-		var signed_in := false
-		if KiNet.online().logged_in():
-			say("KI LEGENDS", "Logowanie…")
-			signed_in = await KiNet.online().resume()
-		if not signed_in and not offline_mode:
-			var service_action:=await service_entry()
-			if service_action=="quit":return false
-			var mode := await login_form(service_action!="login")
-			if mode == "quit":
-				return false
-			signed_in = mode == "login"
-			offline_mode = mode == "offline"
-		if signed_in:
-			var service_action:=await service_entry()
-			if service_action=="quit":return false
-			if service_action=="login":
-				await login_form(false)
-				continue
-		var reached := false
-		if not offline_mode or KiNet.online().logged_in():
-			say("KI LEGENDS", "Łączenie z serwerem…")
-			var m := await KiNet.content().fetch_manifest()
-			reached = bool(m.ok)
-			if not reached:
-				if bool(m.get("blocked", false)):
-					var again := await offer_message("Serwer", str(m.message), ["SPRÓBUJ PONOWNIE", "WYJDŹ"])
-					if again == 0:
-						continue
-					return false
-				elif not KiNet.content().has_manifest():
-					var retry := await offer_message("Brak połączenia", str(m.message) + "\nPierwsze uruchomienie wymaga internetu, aby pobrać grę.", ["SPRÓBUJ PONOWNIE", "WYJDŹ"])
-					if retry == 0:
-						continue
-					return false
-				else:
-					offline_mode = true
-		if signed_in and reached:
-			await reconcile_cloud()
-			KiNet.content().prune()
-		var land := start_land()
-		var ok := await download_land(land)
-		if ok:
-			return true
-		var next := await offer_message("Pobieranie", "Nie udało się przygotować gry.", ["SPRÓBUJ PONOWNIE", "WYJDŹ"])
-		if next != 0:
-			return false
-	return false
+		if not signed_in:
+			if await login_form() != "login":
+				return
+		var action := await service_entry()
+		if action == "quit":
+			return
+		if action == "continue":
+			await offer_message("Aktualizacja gry", "Brakuje paczki świata. Uruchom grę ponownie z dostępem do internetu.", ["ZAMKNIJ GRĘ"])
+			return
+		signed_in = false
 
 func service_entry() -> String:
 	var screen:=Service.new()
@@ -561,15 +527,6 @@ func service_entry() -> String:
 	screen.queue_free()
 	panel.show()
 	return action
-
-func offline_possible() -> bool:
-	return PyraContent.embedded() or all_cached(start_land())
-
-func all_cached(land: String) -> bool:
-	for id: String in KiNet.content().packs_for_land(land):
-		if not KiNet.content().present(id) and not KiNet.content().cached(id):
-			return false
-	return KiNet.content().has_manifest() and not KiNet.content().packs_for_land(land).is_empty()
 
 func offer_message(title: String, text: String, options: Array) -> int:
 	form.visible = false
@@ -603,7 +560,7 @@ static func write_login_prefs(email: String, remember_me: bool) -> void:
 		file.store_string(JSON.stringify({"email": email, "remember": true}))
 		file.close()
 
-func login_form(allow_offline: bool = true) -> String:
+func login_form() -> String:
 	var online := KiNet.online()
 	form.visible = true
 	var prefs := read_login_prefs()
@@ -619,16 +576,14 @@ func login_form(allow_offline: bool = true) -> String:
 			"Wprowadź dane swojego konta Ki Legends, aby wejść na Planetę Superior." if not registering else "Załóż konto — na podany adres e-mail otrzymasz link aktywacyjny.",
 			""
 		)
-		var labels := ["ZALOGUJ SIĘ" if not registering else "UTWÓRZ KONTO", "NOWE KONTO" if not registering else "MAM JUŻ KONTO"]
-		if allow_offline and offline_possible():
-			labels.append("TRYB OFFLINE")
+		var labels := ["ZALOGUJ SIĘ" if not registering else "UTWÓRZ KONTO", "NOWE KONTO" if not registering else "MAM JUŻ KONTO", "WYJDŹ"]
 		var pick := await offer(labels)
 		if pick == 1:
 			registering = not registering
 			continue
 		if pick == 2:
-			form.visible = false
-			return "offline"
+			form.hide()
+			return "quit"
 		var email := email_field.text.strip_edges()
 		var password := password_field.text
 		if email == "" or password == "":
