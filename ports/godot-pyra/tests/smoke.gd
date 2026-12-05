@@ -1827,17 +1827,6 @@ func run() -> void:
 	call_deferred("_finish_after_cleanup", succeeded)
 
 func _finish_after_cleanup(succeeded: bool) -> void:
-	# A streamed chunk can leave queued texture requests behind when the test
-	# travels or frees the world. Read their results after removing the scene so
-	# ResourceLoader releases them while the renderer is still alive.
-	for land_id: String in PyraGame.ALL_LANDS:
-		var land: Variant = PyraContinent.load_json("res://data/lands/%s/land.json" % land_id)
-		if not land is Dictionary:
-			continue
-		for texture: Dictionary in land.get("textures", []):
-			var path := str(texture.path)
-			while ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-				ResourceLoader.load_threaded_get(path)
 	for i in 5:
 		await process_frame
 	quit(0 if succeeded else 1)
