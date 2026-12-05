@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
 
-from build_preview_update import _bucket_input_digest, _pack_items
+from build_preview_update import HOST_SCRIPTS, _bucket_input_digest, _pack_items
 from prepare_service_preview import PREFIX, prepare
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,6 +64,8 @@ def main():
     p.add_argument("--base-ref", required=True)
     p.add_argument("--replace", action="append", metavar="PACK=SOURCE_PATH",
                    help="Replace a file relative to the isometric port; repeat for additional files")
+    p.add_argument("--replace-host", action="append", default=[], choices=HOST_SCRIPTS,
+                   help="Replace a host script in core-c101 without relocating its paths")
     p.add_argument("base_packs", type=Path, help="Verified release files named by pack ID plus .pck")
     args = p.parse_args()
     base_dir = f"deliveries/godot-content-{args.from_version}"
@@ -76,10 +78,10 @@ def main():
     if manifest["version"] != args.from_version:
         raise ValueError("Wrong base manifest")
     changes = DEFAULT_CHANGES
-    if args.replace:
+    if args.replace or args.replace_host:
         changes = {}
         used_paths = set()
-        for change in args.replace:
+        for change in args.replace or []:
             pack_id, separator, rel = change.partition("=")
             path = PurePosixPath(rel)
             if (not separator or pack_id not in manifest["packs"] or not rel
@@ -90,6 +92,10 @@ def main():
             used_paths.add(rel)
     elif len(changes["world-monsters"]) != 8:
         raise ValueError("Wrong boss archive")
+    if args.replace_host:
+        if len(set(args.replace_host)) != len(args.replace_host):
+            p.error("Duplicate host script")
+        changes.setdefault("core-c101", [])
     out = ROOT / f"deliveries/godot-content-{args.version}"
     out.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix="ki-ota-") as temp:
@@ -122,6 +128,12 @@ def main():
                 if rel.endswith(".gd"):
                     members[name + ".remap"] = f'[remap]\n\npath="{name}"\n'.encode()
             if pack_id == "core-c101":
+                for rel in args.replace_host:
+                    name = "res://" + rel
+                    if name not in members:
+                        raise ValueError(f"Host script is not in {pack_id}: {rel}")
+                    members[name] = (project / rel).read_bytes()
+            if pack_id == "core-c101" and paths:
                 inner = json.loads(members[PREFIX + "manifest.json"])
                 by_path = {entry["path"]: entry for entry in inner["files"]}
                 by_path.update({entry["path"]: entry for entry in preview["files"]})

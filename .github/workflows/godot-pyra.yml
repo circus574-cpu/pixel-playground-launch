@@ -43,6 +43,10 @@ jobs:
           if grep -E 'SCRIPT ERROR:|^ERROR:' godot-qa/import.txt; then exit 1; fi
       - name: Headless physics and input integration
         run: timeout 180s godot --headless --audio-driver Dummy --path ports/godot-pyra --script res://tests/smoke.gd -- --fresh --qa-output "$GITHUB_WORKSPACE/godot-qa/headless" > godot-qa/headless.txt 2>&1
+      - name: Public world requires an account and server character
+        run: |
+          timeout 45s godot --headless --audio-driver Dummy --path ports/godot-pyra --script res://tests/account_required.gd > godot-qa/account-required.txt 2>&1
+          if grep -E 'SCRIPT ERROR:|^ERROR:' godot-qa/account-required.txt; then exit 1; fi
       - name: Service preview, private world and unchanged saves
         run: |
           timeout 180s xvfb-run -a -s '-screen 0 1600x900x24' env LIBGL_ALWAYS_SOFTWARE=1 godot --audio-driver Dummy --rendering-method gl_compatibility --path ports/godot-pyra --script res://tests/service_preview.gd -- --qa-output="$GITHUB_WORKSPACE/godot-qa/service" > godot-qa/service.txt 2>&1

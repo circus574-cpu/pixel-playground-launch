@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { ZodError } from "zod";
-import type { AccountService } from "../accounts/service";
+import { AccountError, type AccountService } from "../accounts/service";
 import { RateLimiter } from "../accounts/http";
 import { ContentError, PACK_FILE_PATTERN, VERSION_PATTERN } from "./contentFiles";
 import { RevisionConflict, type GodotStore } from "./store";
@@ -106,13 +106,25 @@ export async function godotHttp(
       const s = await store.settings();
       const live = deps.online();
       const sub = accounts.subjectOf(bearer);
-      const admin = !!sub && (await accounts.roles(sub)).includes("admin");
+      if (bearer && !sub) return send(401, { error: "UNAUTHENTICATED" });
+      if (sub) {
+        try {
+          await accounts.assertActive(sub);
+        } catch (error) {
+          if (error instanceof AccountError)
+            return send(error.code === "ACCOUNT_DISABLED" ? 403 : 401, {
+              error: error.code,
+            });
+          throw error;
+        }
+      }
+      const admin = sub && s.maintenance ? (await accounts.roles(sub)).includes("admin") : false;
       return send(200, {
         ok: true,
         serverTime: new Date().toISOString(),
         maintenance: s.maintenance,
         message: s.maintenanceMessage || SERVICE_MESSAGE,
-        canEnter: !s.maintenance || admin,
+        canEnter: !!sub && (!s.maintenance || admin),
         canPreview: s.maintenance && admin,
         activeVersion: s.activeVersion,
         minClientCode: s.minClientCode,
