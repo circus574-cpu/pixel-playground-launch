@@ -1,4 +1,5 @@
 # 2026-12-05 — Android, wymagane konto i obecność graczy
+## 1. Logowanie wymagane do wejścia do gry na Androidzie
 
 - Produkcyjny klient 1.14.45 wpuszczał do lokalnego świata po pominięciu logowania lub błędzie pobierania postaci. Taki świat omijał autorytatywną postać i połączenie z kanałem obecności. Publiczne `/ws/godot/status` zwracało `canEnter=true` także bez sesji.
 - Android przechodzi przez logowanie również wtedy, gdy zasoby są już na telefonie. Świat publiczny wymaga postaci zalogowanego konta zwróconej przez `/ws/godot/characters`. Błąd pobrania postaci pozostawia gracza w menu. Istniejące pliki postaci lokalnych pozostają na dysku. Podgląd serwisowy zachowuje kontrolę uprawnień administratora.
