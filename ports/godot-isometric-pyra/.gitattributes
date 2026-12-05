@@ -1,3 +1,0 @@
-data/*.r32 filter=lfs diff=lfs merge=lfs -text
-materials/*.webp filter=lfs diff=lfs merge=lfs -text
-assets/**/*.webp filter=lfs diff=lfs merge=lfs -text
