@@ -1827,6 +1827,10 @@ func run() -> void:
 	call_deferred("_finish_after_cleanup", succeeded)
 
 func _finish_after_cleanup(succeeded: bool) -> void:
+	if is_instance_valid(KiNet.instance):
+		KiNet.instance.free()
+		KiNet.instance = null
+	root.theme = null
 	# Like the nodes above, these shared rendering caches are owned by this test
 	# process. Release them while the renderer can still dispose of their RIDs.
 	PyraActor.sheet_cache.clear()
@@ -1844,4 +1848,8 @@ func _finish_after_cleanup(succeeded: bool) -> void:
 	look.letters_font = null
 	for i in 5:
 		await process_frame
+	if DisplayServer.get_name() != "headless":
+		# Flush the final frame and pending OpenGL resource frees before exit.
+		await RenderingServer.frame_post_draw
+		RenderingServer.force_sync()
 	quit(0 if succeeded else 1)
