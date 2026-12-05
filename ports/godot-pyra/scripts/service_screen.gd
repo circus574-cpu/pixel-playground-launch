@@ -1330,8 +1330,13 @@ func _run_server_action(cid: String, payload: Dictionary, done_cb: Callable) -> 
 func _run_server_ping(done_cb: Callable) -> void:
 	var online = KiNet.online()
 	var t0 := Time.get_ticks_msec()
-	var ans: Dictionary = await online.request(HTTPClient.METHOD_GET, "/ws/godot/status", null, false, 6.0, false)
-	var ok := int(ans.get("status", 0)) == 200
+	var ans: Dictionary = await online.request(HTTPClient.METHOD_GET, "/ws/godot/ping", null, false, 6.0, false)
+	var status := int(ans.get("status", 0))
+	if status == 404:
+		t0 = Time.get_ticks_msec()
+		ans = await online.request(HTTPClient.METHOD_GET, "/ws/godot/status", null, false, 6.0, false)
+		status = int(ans.get("status", 0))
+	var ok := status == 200
 	var rtt := maxi(1, int(Time.get_ticks_msec() - t0)) if ok else -1
 	if done_cb.is_valid():
 		done_cb.call(ok, rtt)

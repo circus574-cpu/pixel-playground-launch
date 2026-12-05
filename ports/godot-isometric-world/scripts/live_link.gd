@@ -13,6 +13,7 @@ signal guild_received(frame: Dictionary)
 signal guild_invite_received(frame: Dictionary)
 signal system_received(frame: Dictionary)
 signal status_changed(connected: bool, message: String)
+signal ping_received(rtt_ms: int)
 
 var auth: Callable
 var refresh_auth: Callable
@@ -21,6 +22,8 @@ var character_id := ""
 var peer_id := ""
 var guild_tag := ""
 var connected := false
+var last_rtt_ms := -1
+var _last_ping_sent_ms := 0
 
 var _socket: WebSocketPeer
 var _hello_sent := false
@@ -152,9 +155,21 @@ func _receive(frame: Dictionary) -> void:
 		"system":
 			if connected:
 				system_received.emit(frame)
+		"pong":
+			if connected:
+				var sent_ts := int(frame.get("ts", _last_ping_sent_ms))
+				if sent_ts > 0:
+					last_rtt_ms = maxi(1, int(Time.get_ticks_msec() - sent_ts))
+					ping_received.emit(last_rtt_ms)
 		"notice":
 			if connected:
 				status_changed.emit(true, str(frame.get("message", "")))
+
+func send_ping() -> bool:
+	if not connected:
+		return false
+	_last_ping_sent_ms = Time.get_ticks_msec()
+	return _send({"t": "ping", "ts": _last_ping_sent_ms})
 
 func _send(frame: Dictionary) -> bool:
 	return _socket != null and _socket.get_ready_state() == WebSocketPeer.STATE_OPEN and _socket.send_text(JSON.stringify(frame)) == OK

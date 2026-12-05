@@ -8,6 +8,8 @@ var world: Node2D
 var bosses_db: Array[Dictionary] = []
 var active_telegraphs: Array[Dictionary] = []
 var active_hazards: Array[Dictionary] = []
+var active_projectiles: Array[Dictionary] = []
+var _next_proj_id: int = 1
 var safe_spots: Array[Dictionary] = []
 var hero_debuffs: Dictionary = {} # key -> {"t": float, "dps": float, "acc": float}
 var _active_boss_id := ""
@@ -52,6 +54,7 @@ func load_bosses() -> void:
 func clear_transient() -> void:
 	active_telegraphs.clear()
 	active_hazards.clear()
+	active_projectiles.clear()
 	safe_spots.clear()
 	hero_debuffs.clear()
 	_active_boss_id = ""
@@ -742,6 +745,137 @@ func step_global_timers(delta: float, modal_paused: bool) -> void:
 						apply_hero_debuff(db, 2.5, float(hz.get("dps", 8.0)) * 0.45 if db != "slow" else 0.0)
 		hi -= 1
 
+	# 5. Linear dodgeable enemy ranged projectiles
+	_step_active_projectiles(delta)
+
+func _spawn_enemy_projectile_attack(origin_w: Vector2, target_w: Vector2, max_range: float, speed_w: float, raw_dmg: int, p_kind: String, ag: Dictionary, ag_idx: int, fx_list: Array = [], hit_r: float = 16.5) -> void:
+	if world == null:
+		return
+	var diff := target_w - origin_w
+	var dir := diff.normalized() if diff.length_squared() > 0.01 else Vector2.RIGHT
+	var travel_dist := clampf(max_range, 78.0, 265.0)
+	var spd := maxf(speed_w, 60.0)
+	var dur := travel_dist / spd
+	var end_w := origin_w + dir * travel_dist
+	var pid := _next_proj_id
+	_next_proj_id += 1
+	if world.combat_vfx != null:
+		var node = ag.get("node", null)
+		var from_iso: Vector2 = node.position if is_instance_valid(node) else world.iso(origin_w.x, origin_w.y, world.height_at(origin_w.x, origin_w.y))
+		var to_iso: Vector2 = world.iso(end_w.x, end_w.y, world.height_at(end_w.x, end_w.y))
+		world.combat_vfx.spawn_enemy_projectile(from_iso, to_iso, p_kind, dur, pid)
+	active_projectiles.append({
+		"id": pid,
+		"pos": origin_w,
+		"dir": dir,
+		"speed": spd,
+		"traveled": 0.0,
+		"max_dist": travel_dist,
+		"hit_r": hit_r,
+		"dmg": maxi(4, raw_dmg),
+		"p_kind": p_kind,
+		"source": ag,
+		"src_idx": ag_idx,
+		"fx": fx_list,
+		"evaded": false,
+	})
+
+func _step_active_projectiles(delta: float) -> void:
+	if active_projectiles.is_empty() or world == null:
+		return
+	var hpos: Vector2 = world.hero_pos
+	var pi := active_projectiles.size() - 1
+	while pi >= 0:
+		var pr: Dictionary = active_projectiles[pi]
+		var prev_p: Vector2 = pr["pos"] as Vector2
+		var dir: Vector2 = pr["dir"] as Vector2
+		var step_d: float = float(pr["speed"]) * delta
+		var next_p: Vector2 = prev_p + dir * step_d
+		pr["pos"] = next_p
+		pr["traveled"] = float(pr["traveled"]) + step_d
+		var remove_now := float(pr["traveled"]) >= float(pr["max_dist"])
+		if not bool(pr.get("evaded", false)):
+			var seg := next_p - prev_p
+			var seg_len2 := seg.length_squared()
+			var t := 0.0 if seg_len2 <= 0.0001 else clampf((hpos - prev_p).dot(seg) / seg_len2, 0.0, 1.0)
+			var closest := prev_p + seg * t
+			if closest.distance_to(hpos) <= float(pr.get("hit_r", 16.5)):
+				if float(world.dodge_invuln_t) > 0.04:
+					pr["evaded"] = true
+					if world.audio != null:
+						world.audio.sfx("ui/miss", 0.86, 0.05)
+					if world.hero != null and world.hero.has_method("show_damage_number"):
+						world.hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
+				else:
+					var pid := int(pr.get("id", 0))
+					if world.combat_vfx != null:
+						if world.combat_vfx.has_method("cancel_enemy_projectile"):
+							world.combat_vfx.cancel_enemy_projectile(pid)
+						if world.hero != null:
+							var p_kind := str(pr.get("p_kind", "danger"))
+							var imp_race := "legend" if p_kind == "danger" else ("android" if p_kind == "electric" else ("sage" if p_kind in ["void", "frost"] else "planetary"))
+							world.combat_vfx.spawn_impact(world.hero.position, imp_race, false)
+					var src: Dictionary = pr.get("source", {})
+					var raw_d := int(pr.get("dmg", 14))
+					_deal_raw_damage_to_hero(raw_d, src, "")
+					var fx_arr: Array = pr.get("fx", []) if pr.get("fx") is Array else []
+					if not fx_arr.is_empty():
+						_apply_skill_fx_list(fx_arr, float(src.get("atk", 24.0)))
+					var refl := float(world.hero_buffs.get("reflect_pct", 0.0))
+					var s_idx := int(pr.get("src_idx", -1))
+					if refl > 0.01 and s_idx >= 0 and s_idx < world.live_agents.size() and bool(world.live_agents[s_idx].get("alive", false)) and world.rpg_hud != null and float(world.rpg_hud.hero_shield_hp) > 1.0:
+						world._apply_damage_to_agent(s_idx, maxi(4, int(round(float(raw_d) * refl))), false, world._hero_race_key(), 0.0)
+					remove_now = true
+		if remove_now:
+			active_projectiles.remove_at(pi)
+		pi -= 1
+
+func get_evasion_dir_for_hero() -> Vector2:
+	if world == null:
+		return Vector2.ZERO
+	var hpos: Vector2 = world.hero_pos
+	# 1) Prioritize perpendicular sidestep against the closest incoming projectile
+	var best_proj: Dictionary = {}
+	var best_d := 125.0
+	for pr: Dictionary in active_projectiles:
+		if bool(pr.get("evaded", false)):
+			continue
+		var p_pos: Vector2 = pr["pos"] as Vector2
+		var p_dir: Vector2 = pr["dir"] as Vector2
+		var to_h := hpos - p_pos
+		var forward := to_h.dot(p_dir)
+		if forward < -8.0 or forward > best_d:
+			continue
+		var perp := absf(to_h.x * p_dir.y - to_h.y * p_dir.x)
+		if perp <= float(pr.get("hit_r", 16.5)) + 26.0:
+			best_d = forward
+			best_proj = pr
+	if not best_proj.is_empty():
+		var p_dir: Vector2 = best_proj["dir"] as Vector2
+		var p_pos: Vector2 = best_proj["pos"] as Vector2
+		var left_n := Vector2(-p_dir.y, p_dir.x)
+		var right_n := Vector2(p_dir.y, -p_dir.x)
+		var side_dot := (hpos - p_pos).dot(left_n)
+		var primary := left_n if side_dot >= 0.0 else right_n
+		var secondary := right_n if side_dot >= 0.0 else left_n
+		var probe_p := hpos + primary * 28.0
+		if world.is_walkable(probe_p.x, probe_p.y):
+			return primary
+		var probe_s := hpos + secondary * 28.0
+		if world.is_walkable(probe_s.x, probe_s.y):
+			return secondary
+		return primary
+	# 2) Otherwise evade outward from any active AoE telegraph containing the hero
+	for tg: Dictionary in active_telegraphs:
+		var tpos: Vector2 = tg["pos"] as Vector2
+		var trad := float(tg.get("radius", 56.0))
+		var out_v := hpos - tpos
+		if out_v.length() <= trad + 10.0:
+			var out_dir := out_v.normalized() if out_v.length_squared() > 0.01 else Vector2(1.0, 0.0)
+			if world.is_walkable(hpos.x + out_dir.x * 28.0, hpos.y + out_dir.y * 28.0):
+				return out_dir
+	return Vector2.ZERO
+
 func _apply_skill_fx_list(fx_list: Array, src_atk: float) -> void:
 	for fx: Variant in fx_list:
 		if not (fx is Dictionary):
@@ -873,11 +1007,8 @@ func step_monster_ai(idx: int, ag: Dictionary, delta: float, hero_in_safe: bool,
 			node.show_aggro_alert(0.95)
 	if not bool(ag.get("roared", false)):
 		ag["roared"] = true
-		if world.audio != null:
-			if bool(ag.get("is_elite", false)) or is_boss:
-				world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar", str(ag.get("boss_id", "")))
-			elif idx % 2 == 0:
-				world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "atk", "")
+		if world.audio != null and (bool(ag.get("is_elite", false)) or is_boss):
+			world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "roar", str(ag.get("boss_id", "")))
 
 	# Apply physical knockback velocity first (damped cleanly with walkability + safe-city guards)
 	var next_p := prev_p
@@ -956,20 +1087,20 @@ func step_monster_ai(idx: int, ag: Dictionary, delta: float, hero_in_safe: bool,
 				node.play_action("attack", "attack")
 		if world.audio != null:
 			world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "atk", str(ag.get("boss_id", "")))
-		if basic_m == "ranged" and world.combat_vfx != null and is_instance_valid(node) and world.hero != null:
+		var m_atk := float(ag.get("atk", 24)) * float(ag.get("boss_atk_mult", 1.0))
+		var m_lvl := int(ag.get("level", 1))
+		var hero_lv: int = int(world.rpg_hud.hero_level) if world.rpg_hud != null else 1
+		var adv := 1.30 if (m_lvl - hero_lv >= 3) else 1.0
+		var raw_d := int(round(m_atk * adv))
+		if basic_m == "ranged":
 			var p_col_k := "electric" if world.current_land == "nexus" else ("frost" if world.current_land == "aether" else ("poison" if world.current_land == "verdant" else "danger"))
-			world.combat_vfx.spawn_enemy_projectile(node.position, world.hero.position, p_col_k, 0.36)
-		if float(world.dodge_invuln_t) > 0.05:
+			_spawn_enemy_projectile_attack(next_p, hpos, maxf(eff_range * 1.28, 125.0), 132.0, raw_d, p_col_k, ag, idx, [], 16.0)
+		elif float(world.dodge_invuln_t) > 0.05:
 			if world.audio != null:
 				world.audio.sfx("ui/miss", 0.86, 0.05)
 			if world.hero != null and world.hero.has_method("show_damage_number"):
 				world.hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
 		else:
-			var m_atk := float(ag.get("atk", 24)) * float(ag.get("boss_atk_mult", 1.0))
-			var m_lvl := int(ag.get("level", 1))
-			var hero_lv: int = int(world.rpg_hud.hero_level) if world.rpg_hud != null else 1
-			var adv := 1.30 if (m_lvl - hero_lv >= 3) else 1.0
-			var raw_d := int(round(m_atk * adv))
 			_deal_raw_damage_to_hero(raw_d, ag)
 			var refl := float(world.hero_buffs.get("reflect_pct", 0.0))
 			if refl > 0.01 and world.rpg_hud != null and float(world.rpg_hud.hero_shield_hp) > 1.0:
@@ -1083,9 +1214,13 @@ func _try_cast_agent_skill(ag: Dictionary, cur_pos: Vector2, dist_to_hero: float
 			_queue_telegraph(target_p, 52.0, tel_s, t_kind, dmg_v, ag, tag, false, zcfg, fx_list)
 			return true
 		elif mode == "ranged":
-			if world.combat_vfx != null and is_instance_valid(node) and world.hero != null:
-				world.combat_vfx.spawn_enemy_projectile(node.position, world.hero.position, t_kind, 0.42)
-			_queue_telegraph(hpos, 46.0, 0.45, t_kind, dmg_v, ag, "ranged", false, zcfg, fx_list)
+			if not zcfg.is_empty():
+				var r_tel := maxf(tel_s, 0.90)
+				if world.combat_vfx != null and is_instance_valid(node) and world.hero != null:
+					world.combat_vfx.spawn_enemy_projectile(node.position, world.iso(hpos.x, hpos.y, world.height_at(hpos.x, hpos.y)), t_kind, r_tel)
+				_queue_telegraph(hpos, 46.0, r_tel, t_kind, dmg_v, ag, "ranged", false, zcfg, fx_list)
+			else:
+				_spawn_enemy_projectile_attack(cur_pos, hpos, maxf(s_range * 1.28, 145.0), 146.0, maxi(8, int(round(dmg_v))), t_kind, ag, world.live_agents.find(ag), fx_list, 19.0)
 			return true
 		else:
 			# burst / melee AoE telegraph

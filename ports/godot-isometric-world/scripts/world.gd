@@ -117,6 +117,7 @@ var live_agents: Array[Dictionary] = []
 var prop_nodes: Array[Node2D] = []
 var prop_chunks: Dictionary = {}
 var _visible_prop_chunks: Dictionary = {}
+var building_occluders: Array[Dictionary] = []
 var wind_shader: Shader
 var wind_mats: Array[ShaderMaterial] = []
 var treasure_nodes: Dictionary = {}
@@ -133,6 +134,15 @@ var recall_channel := 0.0
 var recall_cooldown := 0.0
 var _cull_accum := 0.0
 var _ocean_cross_cd := 0.0
+var guide_tour_active := false
+var guide_tour_phase := ""
+var guide_tour_stops: Array[Dictionary] = []
+var guide_tour_idx := 0
+var guide_tour_timer := 0.0
+var guide_tour_wait_bark_t := 0.0
+var guide_tour_agent_idx := -1
+var guide_tour_beacon_t := 0.0
+var _guide_tour_boot_checked := false
 var camera := Camera2D.new()
 var hud := CanvasLayer.new()
 var atmosphere: Control
@@ -489,7 +499,13 @@ func _start_live_presence() -> void:
 		_refresh_hero_nameplate()
 		if not connected:
 			live_peers.clear()
+		elif live_link.has_method("send_ping"):
+			live_link.send_ping()
 	)
+	if live_link.has_signal("ping_received"):
+		live_link.ping_received.connect(func(rtt_ms: int) -> void:
+			last_ping_ms = maxi(1, rtt_ms)
+		)
 	add_child(live_link)
 
 func _refresh_hero_nameplate() -> void:
@@ -627,9 +643,7 @@ func apply_server_character(ch: Dictionary) -> void:
 func dispatch_server_action(payload: Dictionary, on_done: Callable = Callable()) -> bool:
 	if not is_server_authoritative():
 		return false
-	var t0 := Time.get_ticks_msec()
 	server_action_fn.call(server_char_id, payload, func(res: Dictionary) -> void:
-		last_ping_ms = maxi(1, int(Time.get_ticks_msec() - t0))
 		if bool(res.get("ok", false)):
 			var ch: Dictionary = res.get("character", {})
 			if not ch.is_empty() and str(payload["type"]) != "save_position" and int(ch.get("revision", 0)) >= int(server_character.get("revision", 0)):
@@ -683,6 +697,10 @@ func save_server_position() -> void:
 	)
 
 func trigger_server_ping() -> void:
+	# Prefer zero-DB, zero-TLS-handshake WebSocket RTT ping on the already-open live_link socket!
+	if live_link != null and bool(live_link.get("connected")) and live_link.has_method("send_ping"):
+		live_link.send_ping()
+		return
 	if _ping_in_flight or not server_ping_fn.is_valid():
 		return
 	_ping_in_flight = true
@@ -822,6 +840,10 @@ func switch_region(land: String) -> void:
 		map_3d.rebuild_for_region()
 	if atlas_overlay != null:
 		atlas_overlay.sync_live_hero()
+	guide_tour_active = false
+	guide_tour_phase = ""
+	guide_tour_agent_idx = -1
+	_guide_tour_boot_checked = false
 
 func _load_procedural_island(land: String) -> void:
 	var isl: Dictionary = islands_db[land]
@@ -1383,6 +1405,7 @@ func build_world_objects_and_actors() -> void:
 	prop_nodes.clear()
 	prop_chunks.clear()
 	_visible_prop_chunks.clear()
+	building_occluders.clear()
 	treasure_nodes.clear()
 	gatherable_nodes.clear()
 	waystone_nodes.clear()
@@ -1440,6 +1463,14 @@ func build_world_objects_and_actors() -> void:
 
 		ysort.add_child(node)
 		register_chunk.call(node, bpos)
+		if role != "bridge":
+			building_occluders.append({
+				"node": node,
+				"pos": bpos,
+				"w": bw * SPRITE_SCALE,
+				"h": bh_px * SPRITE_SCALE,
+				"alpha": 1.0,
+			})
 
 	# 2. Diverse Painted Flora, Trees, Flowers, Waterfalls, Rocks, Ruins, Shrines & Biome Landmarks (GPU wind sway + spatial chunk culling)
 	for pi in props.size():
@@ -2658,30 +2689,47 @@ func perform_dodge(is_planetary_a1: bool = false) -> void:
 	recall_channel = 0.0
 	ki_channel_t = 0.0
 	var race_k := _hero_race_key()
-	var s_dir := motion if move_pointer != -1 else Vector2.ZERO
+	var s_dir := motion if (move_pointer != -1 and motion.length_squared() > 0.01) else Vector2.ZERO
+	var explicit_world_dir := Vector2.ZERO
 	if s_dir.length_squared() < 0.01:
 		var kd := Vector2.ZERO
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): kd.x -= 1.0
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): kd.x += 1.0
 		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): kd.y -= 1.0
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): kd.y += 1.0
-		s_dir = kd.normalized() if kd.length_squared() > 0.01 else _hero_aim_screen_dir(-1)
-	dodge_dash_dir = Vector2(s_dir.x + s_dir.y, s_dir.y - s_dir.x).normalized()
-	dodge_dash_t = 0.24
-	dodge_invuln_t = 0.42 if is_planetary_a1 else 0.35
+		if kd.length_squared() > 0.01:
+			s_dir = kd.normalized()
+		elif boss_ai != null and boss_ai.has_method("get_evasion_dir_for_hero"):
+			var evade_w: Vector2 = boss_ai.get_evasion_dir_for_hero()
+			if evade_w.length_squared() > 0.01:
+				explicit_world_dir = evade_w.normalized()
+		if explicit_world_dir.length_squared() < 0.01 and s_dir.length_squared() < 0.01:
+			s_dir = _hero_aim_screen_dir(-1)
+	if explicit_world_dir.length_squared() > 0.01:
+		dodge_dash_dir = explicit_world_dir
+	else:
+		dodge_dash_dir = Vector2(s_dir.x + s_dir.y, s_dir.y - s_dir.x).normalized()
+	dodge_dash_t = 0.26
+	dodge_invuln_t = 0.52 if is_planetary_a1 else 0.46
 	if is_planetary_a1:
 		if _hero_has_talent("A3") or _hero_has_talent("A7"):
 			hero_buffs["dodge_empower_t"] = 4.5
 		if _hero_has_talent("A8"):
 			hero_buffs["dodge_def_t"] = 4.5
 	if hero != null:
+		# Cancel any attack recovery lock immediately so dodge feels snappy mid-combo!
+		if "one_shot_until" in hero:
+			hero.one_shot_until = 0.0
+		var face_dash := Vector2(dodge_dash_dir.x - dodge_dash_dir.y, (dodge_dash_dir.x + dodge_dash_dir.y) * 0.5)
+		if face_dash.length_squared() > 0.01 and hero.has_method("face"):
+			hero.face(face_dash)
 		if hero.has_method("play_action"):
-			hero.play_action("dodge", "dodge", 0.36)
+			hero.play_action("dodge", "dodge", 0.34)
 		if hero.has_method("show_damage_number"):
 			hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), false)
 		if combat_vfx != null:
 			if combat_vfx.has_method("spawn_dash_afterimage"):
-				var dash_to: Vector2 = (hero.position as Vector2) + Vector2(dodge_dash_dir.x - dodge_dash_dir.y, (dodge_dash_dir.x + dodge_dash_dir.y) * 0.5).normalized() * 68.0
+				var dash_to: Vector2 = (hero.position as Vector2) + Vector2(dodge_dash_dir.x - dodge_dash_dir.y, (dodge_dash_dir.x + dodge_dash_dir.y) * 0.5).normalized() * 88.0
 				combat_vfx.spawn_dash_afterimage(hero.position as Vector2, dash_to, race_k)
 			if combat_vfx.has_method("spawn_footstep_fx"):
 				combat_vfx.spawn_footstep_fx(hero.position as Vector2, get_theme_land(current_land), is_in_water(hero_pos.x, hero_pos.y), true)
@@ -4460,7 +4508,7 @@ func _step_stage3_combat_timers(delta: float, is_moving: bool) -> void:
 	if dodge_dash_t > 0.0:
 		dodge_dash_t = maxf(0.0, dodge_dash_t - delta)
 		if dodge_dash_dir.length_squared() > 0.01:
-			try_move(dodge_dash_dir * SPEED * 2.55 * delta)
+			try_move(dodge_dash_dir * SPEED * 3.25 * delta)
 	if android_overheat_t > 0.0:
 		android_overheat_t = maxf(0.0, android_overheat_t - delta)
 		if android_overheat_t <= 0.0 and rpg_hud != null and _hero_race_key() == "android":
@@ -4779,6 +4827,11 @@ func step_world(delta: float) -> void:
 	if hero != null:
 		hero.animate(screen_dir, is_running, lerpf(0.62, 1.0, move_mag))
 	sync_hero()
+	_step_building_occlusion(delta)
+	if not _guide_tour_boot_checked and not is_booting and not is_island_land(current_land) and world_time >= 1.2 and in_safe_now:
+		_guide_tour_boot_checked = true
+		if not _is_guide_tour_done():
+			start_capital_guide_tour(false)
 	if gm_form_active and (gm_flying or gm_boost_active) and is_moving and hero != null and combat_vfx != null:
 		_gm_trail_accum += delta
 		var trail_step := 0.045 if gm_boost_active else 0.075
@@ -4942,6 +4995,11 @@ func step_world(delta: float) -> void:
 				next_p = flee_cand
 				ag_running = true
 				stride = 1.05
+		elif guide_tour_active and idx == guide_tour_agent_idx and ag_kind == "npc":
+			var t_res: Dictionary = _step_guide_tour_agent(ag, node, delta)
+			next_p = t_res.get("next_p", prev_p) as Vector2
+			ag_running = bool(t_res.get("running", false))
+			stride = float(t_res.get("stride", 0.85))
 		else:
 			next_p = _step_agent_patrol(ag, delta, float(ag.get("speed", 10.5)), false)
 		var d_pos := next_p - prev_p
@@ -4958,8 +5016,8 @@ func step_world(delta: float) -> void:
 					node.face(f_npc)
 			node.animate(Vector2.ZERO, false, stride)
 
-		# Layer 1: Ambient floating World Speech Bubbles only when hero walks close to an NPC
-		if ag_kind == "npc" and world_time > 2.5:
+		# Layer 1: Ambient floating World Speech Bubbles only when hero walks close to an NPC (skip active tour guide)
+		if ag_kind == "npc" and world_time > 2.5 and not (guide_tour_active and idx == guide_tour_agent_idx):
 			var dist_h := hero_pos.distance_to(next_p)
 			var last_b: float = float(ag.get("last_bark_t", -99.0))
 			if dist_h < 34.0 and world_time - last_b > 18.0:
@@ -4967,6 +5025,234 @@ func step_world(delta: float) -> void:
 				if node.has_method("show_bubble"):
 					var bark: String = DialogueStripScript.pick_ambient_bark(current_land, str(ag.get("role", "")), idx + int(world_time))
 					node.show_bubble(bark, 4.0)
+
+func _step_building_occlusion(delta: float) -> void:
+	if hero == null or not is_instance_valid(hero) or building_occluders.is_empty():
+		return
+	var hpos_s: Vector2 = hero.position
+	var rate := clampf(delta * 9.0, 0.0, 1.0)
+	for oc: Dictionary in building_occluders:
+		var bnode: Node2D = oc.get("node", null)
+		if not is_instance_valid(bnode) or not bnode.visible:
+			continue
+		var bpos: Vector2 = oc["pos"]
+		var bw := float(oc["w"])
+		var bh := float(oc["h"])
+		var behind := hpos_s.y < bpos.y + 14.0 and hpos_s.y > bpos.y - bh * 0.88 and absf(hpos_s.x - bpos.x) < bw * 0.46
+		var target_a := 0.34 if behind else 1.0
+		var cur_a := float(oc.get("alpha", 1.0))
+		if absf(cur_a - target_a) > 0.005:
+			cur_a = lerpf(cur_a, target_a, rate)
+			oc["alpha"] = cur_a
+			bnode.modulate.a = cur_a
+
+func _guide_tour_key() -> String:
+	var cid := server_char_id if not server_char_id.is_empty() else (start_name if not start_name.is_empty() else "local")
+	return "%s::%s" % [cid, current_land]
+
+func _is_guide_tour_done() -> bool:
+	if not FileAccess.file_exists("user://guide_tour_done.json"):
+		return false
+	var raw := FileAccess.get_file_as_string("user://guide_tour_done.json")
+	var parsed = JSON.parse_string(raw)
+	if parsed is Dictionary:
+		return bool((parsed as Dictionary).get(_guide_tour_key(), false))
+	return false
+
+func _mark_guide_tour_done() -> void:
+	var store: Dictionary = {}
+	if FileAccess.file_exists("user://guide_tour_done.json"):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string("user://guide_tour_done.json"))
+		if parsed is Dictionary:
+			store = parsed as Dictionary
+	store[_guide_tour_key()] = true
+	var f := FileAccess.open("user://guide_tour_done.json", FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(store))
+		f.close()
+
+func _find_guide_agent_idx() -> int:
+	for i in live_agents.size():
+		var ag: Dictionary = live_agents[i]
+		if str(ag.get("kind", "")) != "npc":
+			continue
+		var nm := str(ag.get("name", "")).to_lower()
+		var rl := str(ag.get("role", "")).to_lower()
+		var aid := str(ag.get("id", "")).to_lower()
+		if nm in ["kaena", "aira", "sora", "lyra-7"] or ("przewodnicz" in rl) or ("guide" in aid):
+			return i
+	return -1
+
+func _build_capital_tour_stops() -> Array[Dictionary]:
+	var role_order := [
+		{"role": "shop", "desc": "kupisz tu mikstury, zwoje i sprzedasz łupy z wypraw."},
+		{"role": "smithy", "desc": "wykujesz tu mocniejszy sprzęt i ulepszysz broń z surowców."},
+		{"role": "depot", "desc": "bezpieczny magazyn i skarbiec na zapasowe przedmioty."},
+		{"role": "inn", "desc": "odpoczniesz tu do pełnego HP/KI i wyćwiczysz skupienie (0 PD)."},
+		{"role": "arena", "desc": "wyćwiczysz tu ATK, HP, DEF i SPD bez wbijania poziomu (0 PD)."},
+		{"role": "gate", "desc": "tędy ruszysz na kontynent po potwory, surowce i skarby!"},
+	]
+	var stops: Array[Dictionary] = []
+	for spec: Dictionary in role_order:
+		var want_role := str(spec["role"])
+		var best_b: Dictionary = {}
+		var best_d := 1e9
+		for b: Dictionary in buildings:
+			if str(b.get("role", "")) != want_role:
+				continue
+			var bp := Vector2(float(b.get("x", 0.0)), float(b.get("z", 0.0)))
+			var d := bp.distance_to(capital_center)
+			if d < safe_city_radius * 1.45 and d < best_d:
+				best_d = d
+				best_b = b
+		if not best_b.is_empty():
+			var ent = best_b.get("entrance", [])
+			var pt := Vector2(float(best_b.get("x", capital_center.x)), float(best_b.get("z", capital_center.y)) + 34.0)
+			if ent is Array and (ent as Array).size() >= 2:
+				pt = Vector2(float(ent[0]), float(ent[1]))
+			stops.append({
+				"role": want_role,
+				"title": str(best_b.get("title", want_role.capitalize())),
+				"pos": pt,
+				"desc": str(spec["desc"]),
+			})
+	return stops
+
+func start_capital_guide_tour(manual: bool = false) -> void:
+	if is_island_land(current_land):
+		return
+	var gidx := _find_guide_agent_idx()
+	if gidx < 0:
+		return
+	var stops := _build_capital_tour_stops()
+	if stops.is_empty():
+		return
+	guide_tour_agent_idx = gidx
+	guide_tour_stops = stops
+	guide_tour_idx = 0
+	guide_tour_active = true
+	guide_tour_phase = "walk" if manual else "approach"
+	guide_tour_timer = 0.0
+	guide_tour_wait_bark_t = -10.0
+	guide_tour_beacon_t = 0.0
+	var ag: Dictionary = live_agents[gidx]
+	var gnode = ag.get("node", null)
+	var gname := str(ag.get("name", "Przewodniczka"))
+	if is_instance_valid(gnode) and gnode.has_method("show_bubble"):
+		if manual:
+			gnode.show_bubble("Chodź za mną! Pokażę Ci %s." % str(stops[0]["title"]), 4.5)
+		else:
+			gnode.show_bubble("Witaj w stolicy! Już do Ciebie podchodzę — oprowadzę Cię!", 4.5)
+	show_combat_toast("🧭 %s rozpoczyna oprowadzanie po stolicy (możesz je przerwać rozmową)." % gname, Color(1.0, 0.88, 0.44))
+
+func stop_capital_guide_tour(mark_done: bool = true) -> void:
+	if not guide_tour_active:
+		return
+	guide_tour_active = false
+	guide_tour_phase = ""
+	if mark_done:
+		_mark_guide_tour_done()
+	if guide_tour_agent_idx >= 0 and guide_tour_agent_idx < live_agents.size():
+		var ag: Dictionary = live_agents[guide_tour_agent_idx]
+		var gnode = ag.get("node", null)
+		if is_instance_valid(gnode) and gnode.has_method("show_bubble"):
+			gnode.show_bubble("W razie pytań zawsze mnie tu znajdziesz!", 3.6)
+	guide_tour_agent_idx = -1
+	show_combat_toast("Oprowadzanie zakończone — możesz je wznowić w rozmowie z Przewodniczką.", Color(0.84, 0.90, 1.0))
+
+func _step_guide_tour_agent(ag: Dictionary, node, delta: float) -> Dictionary:
+	var cur_p: Vector2 = ag["pos"]
+	if not guide_tour_active or guide_tour_stops.is_empty():
+		return {"next_p": cur_p, "running": false, "stride": 0.7}
+	# Cancel automatically if player leaves capital area
+	if hero_pos.distance_to(capital_center) > safe_city_radius * 1.45:
+		stop_capital_guide_tour(true)
+		return {"next_p": cur_p, "running": false, "stride": 0.7}
+
+	var move_toward_pt := func(target: Vector2, spd: float) -> Vector2:
+		var dv := target - cur_p
+		if dv.length() <= 1.5:
+			return cur_p
+		var step := dv.normalized() * minf(spd * delta, dv.length())
+		var cand := cur_p + step
+		if is_walkable(cand.x, cand.y):
+			return cand
+		for ang in [0.48, -0.48, 0.96, -0.96]:
+			var alt := cur_p + step.rotated(ang)
+			if is_walkable(alt.x, alt.y):
+				return alt
+		return cand
+
+	if guide_tour_phase == "approach":
+		var dist_h := cur_p.distance_to(hero_pos)
+		if dist_h > 26.0:
+			var np: Vector2 = move_toward_pt.call(hero_pos, 32.0)
+			return {"next_p": np, "running": true, "stride": 1.0}
+		guide_tour_timer += delta
+		if guide_tour_timer <= delta + 0.02 and is_instance_valid(node) and node.has_method("show_bubble"):
+			node.show_bubble("Witaj! Jestem %s. Chodź za mną — pokażę Ci najważniejsze miejsca w stolicy!" % str(ag.get("name", "Przewodniczka")), 4.6)
+		if guide_tour_timer >= 2.6:
+			guide_tour_phase = "walk"
+			guide_tour_timer = 0.0
+			if is_instance_valid(node) and node.has_method("show_bubble"):
+				node.show_bubble("Najpierw zajrzyjmy tutaj: %s!" % str(guide_tour_stops[guide_tour_idx]["title"]), 4.0)
+		return {"next_p": cur_p, "running": false, "stride": 0.7}
+
+	if guide_tour_idx >= guide_tour_stops.size():
+		_mark_guide_tour_done()
+		guide_tour_active = false
+		guide_tour_phase = "done"
+		if is_instance_valid(node) and node.has_method("show_bubble"):
+			node.show_bubble("To już cała stolica! Powodzenia w przygodzie!", 5.0)
+		show_combat_toast("✦ Oprowadzanie po stolicy ukończone!", Color(0.46, 0.98, 0.72))
+		guide_tour_agent_idx = -1
+		return {"next_p": cur_p, "running": false, "stride": 0.7}
+
+	var stop: Dictionary = guide_tour_stops[guide_tour_idx]
+	var stop_pos: Vector2 = stop["pos"]
+	var stop_title := str(stop["title"])
+
+	# Pulse a clean waypoint reticle at the current stop every 1.4s so player always sees where to follow
+	guide_tour_beacon_t -= delta
+	if guide_tour_beacon_t <= 0.0 and combat_vfx != null and combat_vfx.has_method("spawn_target_reticle"):
+		guide_tour_beacon_t = 1.4
+		combat_vfx.spawn_target_reticle(iso(stop_pos.x, stop_pos.y, height_at(stop_pos.x, stop_pos.y)), _hero_race_key(), 1.3)
+
+	if guide_tour_phase == "walk":
+		var dist_stop := cur_p.distance_to(stop_pos)
+		var dist_hero := cur_p.distance_to(hero_pos)
+		if dist_stop <= 18.0:
+			if dist_hero > 56.0:
+				if world_time - guide_tour_wait_bark_t > 6.5 and is_instance_valid(node) and node.has_method("show_bubble"):
+					guide_tour_wait_bark_t = world_time
+					node.show_bubble("Tutaj! Podejdź do: %s." % stop_title, 4.0)
+				return {"next_p": cur_p, "running": false, "stride": 0.7}
+			guide_tour_phase = "explain"
+			guide_tour_timer = 0.0
+			if is_instance_valid(node) and node.has_method("show_bubble"):
+				node.show_bubble("%s — %s" % [stop_title, str(stop["desc"])], 5.4)
+			return {"next_p": cur_p, "running": false, "stride": 0.7}
+		# Wait if far ahead of player so Guide never leaves player behind
+		if dist_hero > 64.0 and hero_pos.distance_to(stop_pos) > dist_stop + 12.0:
+			if world_time - guide_tour_wait_bark_t > 6.5 and is_instance_valid(node) and node.has_method("show_bubble"):
+				guide_tour_wait_bark_t = world_time
+				node.show_bubble("Chodź za mną do: %s!" % stop_title, 3.8)
+			return {"next_p": cur_p, "running": false, "stride": 0.7}
+		var np: Vector2 = move_toward_pt.call(stop_pos, 26.0)
+		return {"next_p": np, "running": true, "stride": 0.94}
+
+	if guide_tour_phase == "explain":
+		guide_tour_timer += delta
+		if guide_tour_timer >= 4.8:
+			guide_tour_idx += 1
+			guide_tour_timer = 0.0
+			if guide_tour_idx < guide_tour_stops.size():
+				guide_tour_phase = "walk"
+				if is_instance_valid(node) and node.has_method("show_bubble"):
+					node.show_bubble("Chodź dalej — teraz %s!" % str(guide_tour_stops[guide_tour_idx]["title"]), 3.8)
+		return {"next_p": cur_p, "running": false, "stride": 0.7}
+
+	return {"next_p": cur_p, "running": false, "stride": 0.7}
 
 func _check_ocean_crossing() -> bool:
 	if _ocean_cross_cd > 0.0:

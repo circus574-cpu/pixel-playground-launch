@@ -36,6 +36,7 @@ var tex_cache: Dictionary = {}
 var actors_data: Dictionary = {}
 var root_box: VBoxContainer
 var _ui_sfx: AudioStreamPlayer
+var _ki_sfx: AudioStreamPlayer
 
 ## Embedded animated showcase stage for each race card:
 ## renders atmospheric elemental chamber, runic pedestal, real animated hero3d clips
@@ -299,25 +300,32 @@ class RaceStageView extends Control:
 			draw_arc(Vector2.ZERO, ped_r * 0.62, 0.0, TAU, 28, Color(rim_col.r, rim_col.g, rim_col.b, 0.24), 1.4, true)
 		draw_set_transform(Vector2.ZERO)
 
-		# 3. Back-layer REAL Smooth Feathered Anime KI AURA (vertical plasma column + feathered flame tongues!)
+		# 3. Back-layer clean radial Ki Aura & feathered vertical shimmer strictly BEHIND hero sprite
 		if ki_active:
-			var center_y := foot_y - body_h * 0.44
-			_draw_glow(Vector2(cx, center_y), ped_r * 1.15 * pulse, body_h * 0.68 * pulse, Color(core_col.r, core_col.g, core_col.b, 0.56))
-			_draw_glow(Vector2(cx, center_y + 10.0), ped_r * 0.72 * pulse, body_h * 0.54 * pulse, Color(rim_col.r, rim_col.g, rim_col.b, 0.62))
-			_draw_glow(Vector2(cx, center_y + 16.0), ped_r * 0.42, body_h * 0.36, Color(1.0, 0.98, 0.90, 0.44))
+			var center_y := foot_y - body_h * 0.48
+			var burst_p := clampf(transform_flash, 0.0, 1.0)
+			# Soft layered halo behind silhouette (never washes out the character)
+			_draw_glow(Vector2(cx, center_y), ped_r * (1.08 + burst_p * 0.28) * pulse, body_h * 0.64 * pulse, Color(core_col.r, core_col.g, core_col.b, 0.36 + burst_p * 0.16))
+			_draw_glow(Vector2(cx, center_y + 10.0), ped_r * 0.66 * pulse, body_h * 0.48 * pulse, Color(rim_col.r, rim_col.g, rim_col.b, 0.30 + burst_p * 0.14))
+			# Tapered vertical ascension beam behind the hero during transformation peak
+			if burst_p > 0.03:
+				var e := 1.0 - burst_p
+				var bw_col := ped_r * (0.48 + 0.34 * sin(minf(e * 2.4, 1.0) * PI * 0.5)) * (0.55 + 0.45 * burst_p)
+				_draw_glow(Vector2(cx, foot_y - body_h * 0.60), bw_col * 1.45, body_h * 1.05, Color(core_col.r, core_col.g, core_col.b, burst_p * 0.32))
+				_draw_glow(Vector2(cx, foot_y - body_h * 0.56), bw_col * 0.72, body_h * 0.92, Color(rim_col.r, rim_col.g, rim_col.b, burst_p * 0.34))
 			if _wisp_tex != null:
-				for i in 10:
-					var ph := fposmod(aura_t * (0.95 + 0.55 * _hash01(i, 1)) + _hash01(i, 2), 1.0)
-					var side_f := (_hash01(i, 3) - 0.5) * 2.0
-					var wx := cx + side_f * ped_r * (0.18 + 0.56 * (1.0 - ph * 0.35)) + sin(ph * 7.0 + float(i)) * 7.0
-					var wy := foot_y - 16.0 - ph * (body_h * 0.82)
-					var ww := (1.0 - ph * 0.45) * (28.0 + 18.0 * _hash01(i, 4))
-					var wh := (1.0 - ph * 0.30) * (76.0 + 44.0 * _hash01(i, 5))
-					var wcol := core_col.lerp(rim_col, ph * 0.65)
-					wcol.a = sin(ph * PI) * 0.72
+				for i in 8:
+					var ph := fposmod(aura_t * (0.78 + 0.42 * _hash01(i, 1)) + _hash01(i, 2), 1.0)
+					var side_sign := -1.0 if i % 2 == 0 else 1.0
+					var wx := cx + side_sign * ped_r * (0.34 + 0.36 * _hash01(i, 3)) + sin(ph * 5.5 + float(i)) * 5.0
+					var wy := foot_y - 14.0 - ph * (body_h * 0.78)
+					var ww := (1.0 - ph * 0.42) * (20.0 + 12.0 * _hash01(i, 4))
+					var wh := (1.0 - ph * 0.28) * (58.0 + 30.0 * _hash01(i, 5))
+					var wcol := core_col.lerp(rim_col, ph * 0.60)
+					wcol.a = sin(ph * PI) * 0.42
 					draw_texture_rect(_wisp_tex, Rect2(wx - ww * 0.5, wy - wh * 0.75, ww, wh), false, wcol)
 
-		# 4. Real Animated Hero3D Sprite Frame (ZERO-SPIN front-facing heroic stance!)
+		# 4. Real Animated Hero3D Sprite Frame (100% unobstructed, crisp front-facing heroic stance!)
 		var cinfo: Dictionary = clips.get(current_clip, clips.get("idle", {}))
 		if not cinfo.is_empty():
 			var frames_arr: Array = cinfo["frames"]
@@ -335,116 +343,45 @@ class RaceStageView extends Control:
 			var cell_tl := Vector2(cx - target_cell_px * 0.5, foot_y - target_cell_px * 0.90)
 			var draw_pos := cell_tl + marg.position * sc
 			var draw_sz := reg.size * sc
-			var tint := Color(1.10, 1.07, 1.03, 1.0) if ki_active else Color(0.92, 0.91, 0.95, 1.0)
-			if transform_flash > 0.25:
-				var boost := (transform_flash - 0.25) * 0.75
-				tint = Color(1.0 + boost, 1.0 + boost * 0.88, 1.0 + boost * 0.70, 1.0)
+			var tint := Color(1.06, 1.04, 1.02, 1.0) if ki_active else Color(0.92, 0.91, 0.95, 1.0)
+			if transform_flash > 0.35:
+				var boost := (transform_flash - 0.35) * 0.28
+				tint = Color(1.0 + boost, 1.0 + boost * 0.92, 1.0 + boost * 0.82, 1.0)
 			if bool(fdata.get("mirrored", false)):
 				draw_texture_rect_region(tex, Rect2(Vector2(draw_pos.x + draw_sz.x, draw_pos.y), Vector2(-draw_sz.x, draw_sz.y)), reg, tint)
 			else:
 				draw_texture_rect_region(tex, Rect2(draw_pos, draw_sz), reg, tint)
 
-		# 5. Front-layer Electric Ki Arcs, Transformation Sky Beam, Levitating Stones, Sparks & Double Shockwave
+		# 5. Clean non-obstructive foreground accents: foot shockwave rings & outer-perimeter motes ONLY
 		if ki_active:
-			var is_burst := (transform_flash > 0.02) or (current_clip == "transform")
 			var burst_p := clampf(transform_flash, 0.0, 1.0)
-
-			# Towering transformation sky beam + spiraling double-helix energy ribbons during climax!
-			if burst_p > 0.03:
-				var e := 1.0 - burst_p
-				var bw_col := ped_r * (0.55 + 0.65 * sin(minf(e * 2.4, 1.0) * PI * 0.5)) * (0.45 + 0.55 * burst_p)
-				_draw_glow(Vector2(cx, foot_y - body_h * 0.62), bw_col * 1.85, body_h * 1.25, Color(core_col.r, core_col.g, core_col.b, burst_p * 0.62))
-				_draw_glow(Vector2(cx, foot_y - body_h * 0.58), bw_col * 0.85, body_h * 1.18, Color(rim_col.r, rim_col.g, rim_col.b, burst_p * 0.72))
-				_draw_glow(Vector2(cx, foot_y - body_h * 0.52), bw_col * 0.34, body_h * 1.08, Color(1.0, 0.99, 0.92, burst_p * 0.88))
-				# Swirling double-helix plasma ribbons rising up the pillar
-				for strand in 2:
-					var hpts := PackedVector2Array()
-					for hi in 24:
-						var frac := float(hi) / 23.0
-						var ha := frac * 11.0 - aura_t * 14.0 + float(strand) * PI
-						var hrad := ped_r * (0.74 - frac * 0.36)
-						hpts.append(Vector2(cx + cos(ha) * hrad, foot_y - 8.0 - frac * (body_h * 1.24)))
-					draw_polyline(hpts, Color(core_col.r, core_col.g, core_col.b, burst_p * 0.52), 3.4, true)
-					draw_polyline(hpts, Color(1.0, 0.98, 0.88, burst_p * 0.86), 1.4, true)
-				# 8-ray razor-tapered anime starburst lens flare
-				var fl_r := ped_r * (0.78 + e * 1.15)
-				var fc := Vector2(cx, foot_y - body_h * 0.46)
-				for ri in 8:
-					var ra := float(ri) * (TAU / 8.0) + aura_t * 1.4
-					var ray_l := fl_r * (1.0 if ri % 2 == 0 else 0.56)
-					var dir := Vector2(cos(ra), sin(ra) * 0.82)
-					var perp := Vector2(-sin(ra), cos(ra) * 0.82).normalized()
-					var hw := (6.5 if ri % 2 == 0 else 4.0) * burst_p
-					if hw < 0.35 or ray_l < 2.0:
-						continue
-					draw_colored_polygon(PackedVector2Array([
-						fc - dir * (ray_l * 0.08),
-						fc + dir * (ray_l * 0.14) + perp * hw,
-						fc + dir * ray_l,
-						fc + dir * (ray_l * 0.14) - perp * hw,
-					]), Color(rim_col.r, rim_col.g, rim_col.b, burst_p * 0.52))
-					draw_colored_polygon(PackedVector2Array([
-						fc - dir * (ray_l * 0.05),
-						fc + dir * (ray_l * 0.12) + perp * (hw * 0.42),
-						fc + dir * (ray_l * 0.86),
-						fc + dir * (ray_l * 0.12) - perp * (hw * 0.42),
-					]), Color(1.0, 0.98, 0.90, burst_p * 0.88))
-
-			# Electric Ki lightning arcs (8 snapping arcs during transform climax, 4 during steady Form Ki)
-			var arc_cnt := 8 if is_burst else 4
-			for arc_i in arc_cnt:
-				var side_a := -1.0 if arc_i % 2 == 0 else 1.0
-				var base_y := foot_y - 14.0 - _hash01(arc_i, 31) * body_h * 0.58
-				var p0 := Vector2(cx + side_a * ped_r * (0.42 + 0.30 * _hash01(arc_i, 33)), base_y)
-				var p1 := Vector2(cx + side_a * ped_r * (0.14 + 0.25 * _hash01(arc_i, 34)), base_y - 48.0 - _hash01(arc_i, 32) * 64.0)
-				var acol := rim_col.lerp(core_col, 0.35)
-				acol.a = 0.95 if is_burst else 0.82
-				_draw_ki_lightning(p0, p1, acol, arc_i + 1)
-
-			# Levitating ground pebbles rising off the pedestal in the Ki updraft!
-			for rk in 10:
-				var rph := fposmod(aura_t * (0.75 + 0.45 * _hash01(rk, 41)) + _hash01(rk, 42), 1.0)
-				var rside := (_hash01(rk, 43) - 0.5) * 2.0
-				var rx := cx + rside * ped_r * (0.42 + 0.52 * _hash01(rk, 44))
-				var ry := foot_y + 4.0 - rph * (body_h * (0.95 if is_burst else 0.62))
-				var rsz := (3.2 + 3.0 * _hash01(rk, 45)) * (1.0 - rph * 0.35)
-				var r_al := sin(rph * PI) * (0.94 if is_burst else 0.70)
-				var rock_poly := PackedVector2Array([
-					Vector2(rx - rsz, ry),
-					Vector2(rx - rsz * 0.3, ry - rsz * 0.85),
-					Vector2(rx + rsz * 0.9, ry - rsz * 0.25),
-					Vector2(rx + rsz * 0.4, ry + rsz * 0.75),
-				])
-				draw_colored_polygon(rock_poly, Color(0.14, 0.12, 0.18, r_al))
-				draw_polyline(rock_poly, Color(rim_col.r, rim_col.g, rim_col.b, r_al * 0.92), 1.4, true)
-
-			# Soaring feathered luminous sparks
-			var sp_cnt := 20 if is_burst else 12
+			# Delicate luminous motes strictly along the outer frame (never crossing the hero's face/torso)
+			var sp_cnt := 12 if burst_p > 0.05 else 8
 			for j in sp_cnt:
-				var sp_ph := fposmod(aura_t * (1.35 + 0.75 * _hash01(j, 7)) + _hash01(j, 8), 1.0)
-				var sx := cx + (_hash01(j, 9) - 0.5) * ped_r * 1.65 + sin(sp_ph * 7.0 + float(j)) * 8.0
-				var sy := foot_y - 10.0 - sp_ph * (body_h * 1.12)
-				var sr := (1.0 - sp_ph) * 8.5 + 3.0
-				_draw_glow(Vector2(sx, sy), sr, sr, Color(rim_col.r, rim_col.g, rim_col.b, (1.0 - sp_ph) * 0.92))
-				draw_circle(Vector2(sx, sy), maxf(1.2, (1.0 - sp_ph) * 2.4), Color(1.0, 0.99, 0.92, (1.0 - sp_ph) * 0.96))
+				var sp_ph := fposmod(aura_t * (0.92 + 0.45 * _hash01(j, 7)) + _hash01(j, 8), 1.0)
+				var side_s := -1.0 if j % 2 == 0 else 1.0
+				var sx := cx + side_s * ped_r * (0.66 + 0.34 * _hash01(j, 9)) + sin(sp_ph * 5.0 + float(j)) * 4.0
+				var sy := foot_y - 12.0 - sp_ph * (body_h * 0.95)
+				var alpha := sin(sp_ph * PI) * 0.78
+				var sr := (1.0 - sp_ph) * 4.5 + 2.0
+				_draw_glow(Vector2(sx, sy), sr, sr, Color(rim_col.r, rim_col.g, rim_col.b, alpha * 0.65))
+				draw_circle(Vector2(sx, sy), maxf(1.0, (1.0 - sp_ph) * 1.9), Color(1.0, 0.98, 0.90, alpha))
 
-			# Double expanding perspective shockwave rings + impact glow on transformation flash
+			# Clean expanding perspective shockwave ring on the pedestal floor during transformation
 			if burst_p > 0.02:
 				var e := 1.0 - burst_p
-				var shock_r := ped_r * (0.52 + e * 1.55)
-				draw_set_transform(Vector2(cx, foot_y - 8.0), 0.0, Vector2(1.0, 0.40))
-				draw_arc(Vector2.ZERO, shock_r, 0.0, TAU, 44, Color(core_col.r, core_col.g, core_col.b, burst_p * 0.95), 7.2 * burst_p + 1.8, true)
-				draw_arc(Vector2.ZERO, shock_r * 0.74, 0.0, TAU, 36, Color(rim_col.r, rim_col.g, rim_col.b, burst_p * 0.95), 4.2 * burst_p + 1.2, true)
-				draw_arc(Vector2.ZERO, shock_r * 0.48, 0.0, TAU, 28, Color(1.0, 0.99, 0.90, burst_p * 0.92), 2.4 * burst_p + 0.8, true)
+				var shock_r := ped_r * (0.62 + e * 1.18)
+				draw_set_transform(Vector2(cx, foot_y - 6.0), 0.0, Vector2(1.0, 0.38))
+				draw_arc(Vector2.ZERO, shock_r, 0.0, TAU, 44, Color(core_col.r, core_col.g, core_col.b, burst_p * 0.85), 3.6 * burst_p + 1.2, true)
+				draw_arc(Vector2.ZERO, shock_r * 0.78, 0.0, TAU, 36, Color(rim_col.r, rim_col.g, rim_col.b, burst_p * 0.78), 2.0 * burst_p + 0.8, true)
 				draw_set_transform(Vector2.ZERO)
-				_draw_glow(Vector2(cx, foot_y - body_h * 0.42), ped_r * (1.05 + e * 0.85), body_h * 0.65, Color(1.0, 0.96, 0.82, burst_p * 0.56))
 
 			var f := ThemeDB.fallback_font
 			var badge_txt := KiLang.tr_text("✦ TRANSFORMACJA KI ✦" if current_clip == "transform" else "✦ FORMA KI ✦")
 			var bw := f.get_string_size(badge_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 20.0
 			var br := Rect2(cx - bw * 0.5, 10.0, bw, 24.0)
-			draw_rect(br, Color(0.05, 0.04, 0.07, 0.88), true)
-			draw_rect(br, Color(rim_col.r, rim_col.g, rim_col.b, 0.92), false, 1.5)
+			draw_rect(br, Color(0.05, 0.04, 0.07, 0.86), true)
+			draw_rect(br, Color(rim_col.r, rim_col.g, rim_col.b, 0.88), false, 1.5)
 			var tw := f.get_string_size(badge_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 			draw_string(f, Vector2(cx - tw * 0.5, br.position.y + 16.5), badge_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.95, 0.76))
 
@@ -473,28 +410,64 @@ func _load_tex(path: String) -> Texture2D:
 					return tex
 	return null
 
-func _play_sfx(rel_path: String) -> void:
-	if AudioServer.get_driver_name() == "Dummy":
-		return
+func _load_sfx_stream(rel_path: String) -> AudioStreamMP3:
 	var candidates := [
 		"res://service_preview/pyra/assets/hero_sfx/" + rel_path,
+		"res://assets/hero_sfx/" + rel_path,
 		"res://service_preview/pyra/assets/audio_hot/" + rel_path,
+		"res://assets/audio_hot/" + rel_path,
 		"res://service_preview/pyra/assets/audio/sfx/" + rel_path,
 		"res://assets/audio/sfx/" + rel_path,
 	]
 	for p in candidates:
 		if FileAccess.file_exists(p):
 			var raw := FileAccess.get_file_as_bytes(p)
-			if not raw.is_empty():
+			if raw.size() > 256:
 				var stream := AudioStreamMP3.new()
 				stream.data = raw
-				if _ui_sfx == null:
-					_ui_sfx = AudioStreamPlayer.new()
-					add_child(_ui_sfx)
-				_ui_sfx.stream = stream
-				_ui_sfx.volume_db = -3.0
-				_ui_sfx.play()
-				return
+				return stream
+	return null
+
+func _play_sfx(rel_path: String, vol_db: float = -3.0, pitch: float = 1.0, use_ki_channel: bool = false) -> bool:
+	if AudioServer.get_driver_name() == "Dummy":
+		return false
+	var stream := _load_sfx_stream(rel_path)
+	if stream == null:
+		return false
+	var player: AudioStreamPlayer = _ki_sfx if use_ki_channel else _ui_sfx
+	if player == null:
+		player = AudioStreamPlayer.new()
+		add_child(player)
+		if use_ki_channel:
+			_ki_sfx = player
+		else:
+			_ui_sfx = player
+	player.stream = stream
+	player.volume_db = vol_db
+	player.pitch_scale = pitch
+	player.play()
+	return true
+
+func _play_race_transform_sfx(race: String) -> void:
+	# Always play the Ki awakening energy bed on the dedicated channel (crystalline high-pitch for female Sage)
+	var ki_pitch := 1.12 if race == "sage" else (1.04 if race == "android" else 1.0)
+	if not _play_sfx("development/ki-charge.mp3", -5.0, ki_pitch, true):
+		_play_sfx("development/ki-source.mp3", -4.5, ki_pitch, true)
+	# Layer race vocal/awakening cue with resilient fallback chain (especially for Mędrcy / female Sage)
+	var voice_chain: Array[String] = ["%s/shout.mp3" % race, "%s/R.mp3" % race, "%s/finisher.mp3" % race]
+	if race == "sage":
+		voice_chain = [
+			"sage/shout.mp3",
+			"sage/C9.mp3",
+			"sage/R.mp3",
+			"sage/atk3.mp3",
+			"sage/atk1.mp3",
+			"development/ki-source.mp3",
+		]
+	for cue in voice_chain:
+		var p := 1.08 if (race == "sage" and cue == "development/ki-source.mp3") else 1.0
+		if _play_sfx(cue, -2.5, p, false):
+			return
 
 func _forged_panel(pad_x: float = 34.0, pad_y: float = 36.0, tint: Color = Color.WHITE) -> StyleBox:
 	var tex := _load_tex(FORGED_BASE + "panel_forged.webp")
@@ -830,4 +803,4 @@ func select(race: String) -> void:
 	confirm.disabled = false
 	confirm.text = "DALEJ: %s" % rname.to_upper()
 	KiLang.apply_tree(self)
-	_play_sfx("%s/shout.mp3" % race)
+	_play_race_transform_sfx(race)

@@ -3696,11 +3696,28 @@ export function applyAndroidAction(
           break;
         }
         case "set_level": {
+          const prevLevel = level;
           level = clampInt(action.value ?? level, 1, MAX_LEVEL, level);
+          const delta = level - prevLevel;
+          if (delta > 0) {
+            state.skillPoints = clampInt(state.skillPoints + delta, 0, 200, state.skillPoints);
+            state.freeStatPoints = clampInt(
+              state.freeStatPoints + delta * 3,
+              0,
+              2000,
+              state.freeStatPoints,
+            );
+          }
+          // Guarantee canonical available skill points match level minus already-unlocked non-root nodes
+          const spentNodes = Math.max(0, state.unlockedNodes.filter((id) => id !== "R").length);
+          const minCanonicalSkillPts = Math.max(0, level - spentNodes);
+          if (state.skillPoints < minCanonicalSkillPts) {
+            state.skillPoints = clampInt(minCanonicalSkillPts, 0, 200, state.skillPoints);
+          }
           const stats = computeAndroidStats(current.race, level, state, nowMs);
           state.hp = stats.maxHp;
           state.ki = stats.maxKi;
-          notice = `GM: Ustawiono poziom ${level}`;
+          notice = `GM: Ustawiono poziom ${level} (Talenty: ${state.skillPoints} pkt, Staty: ${state.freeStatPoints} pkt)`;
           break;
         }
         case "add_gold":
@@ -3768,10 +3785,13 @@ export function applyAndroidAction(
                 ];
           if (action.op === "reset_talents") {
             state.hotbarSlots = [...DEFAULT_HOTBAR_SLOTS] as [string, string, string, string];
+            state.skillPoints = clampInt(Math.max(state.skillPoints, level), 0, 200, level);
           }
           clampVitals();
           notice =
-            action.op === "reset_talents" ? "GM: Zresetowano talenty." : "GM: Odblokowano talenty.";
+            action.op === "reset_talents"
+              ? `GM: Zresetowano talenty (${state.skillPoints} pkt).`
+              : "GM: Odblokowano talenty.";
           break;
         }
         case "set_test_hp": {

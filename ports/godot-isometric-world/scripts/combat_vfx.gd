@@ -834,10 +834,11 @@ func spawn_hazard_zone(pos: Vector2, radius: float, dur: float = 4.0, h_kind: St
 	})
 	queue_redraw()
 
-func spawn_enemy_projectile(from_pos: Vector2, to_pos: Vector2, p_kind: String = "danger", dur: float = 0.42) -> void:
+func spawn_enemy_projectile(from_pos: Vector2, to_pos: Vector2, p_kind: String = "danger", dur: float = 0.42, proj_id: int = 0) -> void:
 	var pal := _telegraph_colors(p_kind)
 	effects.append({
 		"kind": "enemy_proj",
+		"proj_id": proj_id,
 		"p_kind": p_kind,
 		"from": from_pos + Vector2(0.0, -34.0),
 		"to": to_pos + Vector2(0.0, -30.0),
@@ -848,6 +849,17 @@ func spawn_enemy_projectile(from_pos: Vector2, to_pos: Vector2, p_kind: String =
 		"age": 0.0,
 		"dur": maxf(dur, 0.16),
 	})
+	queue_redraw()
+
+func cancel_enemy_projectile(proj_id: int) -> void:
+	if proj_id <= 0 or effects.is_empty():
+		return
+	var i := effects.size() - 1
+	while i >= 0:
+		var fx: Dictionary = effects[i]
+		if str(fx.get("kind", "")) == "enemy_proj" and int(fx.get("proj_id", 0)) == proj_id:
+			effects.remove_at(i)
+		i -= 1
 	queue_redraw()
 
 func spawn_charge_line(from_pos: Vector2, to_pos: Vector2, width: float = 44.0, dur: float = 0.90, c_kind: String = "danger") -> void:
@@ -1098,121 +1110,55 @@ func _draw() -> void:
 		elif kind == "pillar":
 			var pos: Vector2 = fx["pos"]
 			var edge_c: Color = fx["edge"]
-			# Stage 1 (p < 0.24): Inward Ki Convergence Implosion + Rotating Rune Seal
+			# Stage 1 (p < 0.24): Clean ground-plane Ki convergence rune & ring
 			if p < 0.24:
 				var imp := p / 0.24
-				var imp_r := lerpf(225.0, 24.0, imp * imp)
-				_draw_iso_rune(pos, imp_r * 0.85, -age * 4.5, Color(main_c.r, main_c.g, main_c.b, 0.84), 0.48)
-				_draw_iso_ring(pos, imp_r, Color(core_c.r, core_c.g, core_c.b, 0.88), 0.48)
-				for si in 16:
-					var sa := (float(si) / 16.0) * TAU + imp * 1.6
-					_draw_tapered_ray(pos + Vector2(cos(sa) * imp_r * 0.45, sin(sa) * imp_r * 0.22 - 30.0), sa, imp_r * 0.75, 4.0, Color(core_c.r, core_c.g, core_c.b, 0.68), 0.52)
+				var imp_r := lerpf(190.0, 26.0, imp * imp)
+				_draw_iso_rune(pos, imp_r * 0.82, -age * 3.8, Color(main_c.r, main_c.g, main_c.b, 0.72), 0.48)
+				_draw_iso_ring(pos, imp_r, Color(core_c.r, core_c.g, core_c.b, 0.76), 0.48)
 
-			# Stage 2 & 3: Towering Anime Plasma Pillar, 22 Flame Wisps, Double Helix, 14 Forked Lightning Bolts, Starburst & Rocks
+			# Stage 2 & 3: Crisp ground shockwave + subtle framing aura & outer-perimeter embers (never obscures the hero!)
 			var beam_p := clampf((p - 0.06) / 0.94, 0.0, 1.0)
-			var beam_fade := pow(1.0 - beam_p, 1.22)
+			var beam_fade := pow(1.0 - beam_p, 1.25)
 			var grow := sin(minf(beam_p * 3.4, 1.0) * PI * 0.5)
 
-			var cracks: Array = fx.get("cracks", [])
-			for cr_pts: PackedVector2Array in cracks:
-				var shifted := PackedVector2Array()
-				for pt: Vector2 in cr_pts:
-					shifted.append(pos + pt * clampf(beam_p * 3.2, 0.20, 1.0))
-				draw_polyline(shifted, Color(edge_c.r, edge_c.g, edge_c.b, 0.64 * beam_fade), 3.6 * beam_fade + 0.8, true)
-				draw_polyline(shifted, Color(core_c.r, core_c.g, core_c.b, 0.84 * beam_fade), 1.5 * beam_fade + 0.4, true)
+			var cr_r1 := lerpf(32.0, 255.0, 1.0 - pow(1.0 - beam_p, 2.4))
+			var cr_r2 := lerpf(20.0, 185.0, 1.0 - pow(1.0 - beam_p, 1.9))
+			_draw_iso_rune(pos, 108.0 * grow + 22.0, age * 2.0, Color(main_c.r, main_c.g, main_c.b, 0.72 * beam_fade), 0.48)
+			_draw_iso_ring(pos, cr_r1, Color(edge_c.r, edge_c.g, edge_c.b, 0.78 * beam_fade), 0.48)
+			_draw_iso_ring(pos, cr_r2, Color(core_c.r, core_c.g, core_c.b, 0.82 * beam_fade), 0.48)
 
-			var cr_r1 := lerpf(32.0, 285.0, 1.0 - pow(1.0 - beam_p, 2.5))
-			var cr_r2 := lerpf(20.0, 210.0, 1.0 - pow(1.0 - beam_p, 1.9))
-			_draw_iso_rune(pos, 118.0 * grow + 24.0, age * 2.2, Color(main_c.r, main_c.g, main_c.b, 0.82 * beam_fade), 0.48)
-			_draw_iso_ring(pos, cr_r1, Color(edge_c.r, edge_c.g, edge_c.b, 0.86 * beam_fade), 0.48)
-			_draw_iso_ring(pos, cr_r2, Color(core_c.r, core_c.g, core_c.b, 0.90 * beam_fade), 0.48)
+			# Translucent vertical light veil that frames rather than hides the character
+			var pw := lerpf(38.0, 96.0, grow) * (1.0 - beam_p * 0.42)
+			var ph := 360.0 * clampf(beam_p * 4.2, 0.35, 1.0)
+			_draw_glow(pos + Vector2(0.0, -ph * 0.46), pw * 1.85, ph * 0.56, Color(edge_c.r, edge_c.g, edge_c.b, 0.22 * beam_fade))
+			_draw_glow(pos + Vector2(0.0, -ph * 0.42), pw * 0.95, ph * 0.48, Color(main_c.r, main_c.g, main_c.b, 0.20 * beam_fade))
 
-			var pw := lerpf(34.0, 114.0, grow) * (1.0 - beam_p * 0.42) * (1.0 + sin(age * 28.0) * 0.08)
-			var ph := 470.0 * clampf(beam_p * 4.5, 0.35, 1.0)
-			_draw_glow(pos + Vector2(0.0, -ph * 0.46), pw * 2.1, ph * 0.62, Color(edge_c.r, edge_c.g, edge_c.b, 0.38 * beam_fade))
-			_draw_glow(pos + Vector2(0.0, -ph * 0.44), pw * 1.12, ph * 0.56, Color(main_c.r, main_c.g, main_c.b, 0.46 * beam_fade))
-			_draw_glow(pos + Vector2(0.0, -ph * 0.40), pw * 0.44, ph * 0.48, Color(core_c.r, core_c.g, core_c.b, 0.58 * beam_fade))
-
-			# 22 Roaring feathered plasma flame wisps shooting skyward
-			for wi in 22:
+			# Feathered plasma wisps placed strictly along the outer silhouette perimeter
+			for wi in 12:
 				var h0 := _hash01(wi * 83 + 17)
 				var h1 := _hash01(wi * 173 + 29)
-				var wph := fposmod(beam_p * (1.65 + 0.95 * h0) + h1 * 0.55, 1.0)
-				var side_f := (h0 - 0.5) * 2.0
-				var wx := pos.x + side_f * (pw * (0.32 + 0.86 * (1.0 - wph * 0.42))) + sin(wph * 9.5 + float(wi)) * 12.0
-				var wy := pos.y - 12.0 - wph * (ph * 0.80)
-				var ww := (1.0 - wph * 0.40) * (38.0 + 26.0 * h1)
-				var wh := (1.0 - wph * 0.25) * (98.0 + 62.0 * h0)
-				var wcol := edge_c.lerp(main_c, wph * 0.68)
-				wcol.a = sin(wph * PI) * 0.54 * beam_fade
+				var wph := fposmod(beam_p * (1.45 + 0.75 * h0) + h1 * 0.55, 1.0)
+				var side_f := -1.0 if wi % 2 == 0 else 1.0
+				var wx := pos.x + side_f * (52.0 + pw * (0.42 + 0.55 * h0)) + sin(wph * 7.5 + float(wi)) * 8.0
+				var wy := pos.y - 12.0 - wph * (ph * 0.72)
+				var ww := (1.0 - wph * 0.42) * (24.0 + 16.0 * h1)
+				var wh := (1.0 - wph * 0.28) * (72.0 + 40.0 * h0)
+				var wcol := edge_c.lerp(main_c, wph * 0.65)
+				wcol.a = sin(wph * PI) * 0.36 * beam_fade
 				draw_texture_rect(_wisp_tex, Rect2(wx - ww * 0.5, wy - wh * 0.75, ww, wh), false, wcol)
 
-			# Anamorphic starburst lens flare at detonation peak
-			if beam_p < 0.50:
-				var fl_a := sin((beam_p / 0.50) * PI)
-				var fc := pos + Vector2(0.0, -52.0)
-				_draw_flare(fc, 220.0 * (0.65 + beam_p * 0.7), Color(core_c.r, core_c.g, core_c.b, 0.82 * fl_a), age * 0.9)
-				_draw_flare(fc, 165.0 * (0.65 + beam_p * 0.7), Color(main_c.r, main_c.g, main_c.b, 0.65 * fl_a), -age * 1.2 + 0.78)
-
-			# Twin luminous plasma helix ribbons
-			for strand in 2:
-				var hpts := PackedVector2Array()
-				for hi in 36:
-					var frac := float(hi) / 35.0
-					var ha := frac * 14.0 - age * 16.0 + float(strand) * PI
-					var hrad := lerpf(pw * 1.08, pw * 0.34, frac)
-					hpts.append(pos + Vector2(cos(ha) * hrad, -10.0 - frac * ph))
-				draw_polyline(hpts, Color(edge_c.r, edge_c.g, edge_c.b, 0.42 * beam_fade), 6.2 * beam_fade + 1.2, true)
-				draw_polyline(hpts, Color(main_c.r, main_c.g, main_c.b, 0.68 * beam_fade), 3.4 * beam_fade + 0.8, true)
-				draw_polyline(hpts, Color(core_c.r, core_c.g, core_c.b, 0.90 * beam_fade), 1.5 * beam_fade + 0.4, true)
-
-			# 14 Forked live-crackling Ki lightning arcs (vertical + ground snaps with branches!)
-			var tick := int(age * 18.0)
-			for bd: Dictionary in fx["bolts"]:
-				var bseed := int(bd["seed"]) + tick * 7
-				if bool(bd.get("is_ground", false)):
-					var ga := float(bd["ground_ang"]) + sin(age * 3.0 + float(bseed)) * 0.14
-					var gr := float(bd["ground_r"]) * (0.45 + 0.68 * grow)
-					var g_end := pos + Vector2(cos(ga) * gr, sin(ga) * gr * 0.48)
-					var g_start := pos + Vector2(cos(ga) * 20.0, -56.0)
-					_draw_forked_lightning(g_start, g_end, main_c, core_c, edge_c, 2.4 * beam_fade + 0.7, beam_fade, bseed, 6, 22.0, 2)
-				else:
-					var bx := float(bd["bx"]) * (0.55 + 0.55 * grow)
-					var bh := float(bd["bh"])
-					_draw_forked_lightning(pos + Vector2(bx, -8.0), pos + Vector2(bx * 0.82, -bh), main_c, core_c, edge_c, 2.6 * beam_fade + 0.8, beam_fade, bseed, 8, 28.0, 2)
-
-			# Levitating glowing rock shards
-			for rk: Dictionary in fx.get("rocks", []):
-				var rp := clampf((p - float(rk["delay"])) / maxf(1.0 - float(rk["delay"]), 0.1), 0.0, 1.0)
-				if rp <= 0.0:
-					continue
-				var r_fade := sin(rp * PI)
-				var ra := float(rk["ang"]) + rp * 0.7
-				var rrad := float(rk["rad"]) * (0.82 + rp * 0.34)
-				var rpos := pos + Vector2(cos(ra) * rrad, sin(ra) * rrad * 0.50 - float(rk["rise"]) * pow(rp, 0.80))
-				var rsz := float(rk["sz"]) * (1.0 - rp * 0.25)
-				var rrot := float(rk["rot"]) + float(rk["spin"]) * age
-				var poly := PackedVector2Array()
-				for v in 5:
-					var va := rrot + float(v) * (TAU / 5.0)
-					var vr := rsz * (1.0 if v % 2 == 0 else 0.68)
-					poly.append(rpos + Vector2(cos(va) * vr, sin(va) * vr))
-				_draw_glow(rpos, rsz * 2.4, rsz * 2.4, Color(edge_c.r, edge_c.g, edge_c.b, 0.44 * r_fade))
-				draw_colored_polygon(poly, Color(edge_c.r * 0.65, edge_c.g * 0.55, edge_c.b * 0.45, 0.75 * r_fade))
-				poly.append(poly[0])
-				draw_polyline(poly, Color(core_c.r, core_c.g, core_c.b, 0.92 * r_fade), 1.6, true)
-
-			# 48 Spiraling velocity flame embers
+			# Refined outer-perimeter velocity embers
 			for em: Dictionary in fx.get("embers", []):
 				var ep := clampf((p - float(em["delay"])) / maxf(1.0 - float(em["delay"]), 0.1), 0.0, 1.0)
 				if ep <= 0.0:
 					continue
 				var efade := pow(1.0 - ep, 1.15)
 				var ea := float(em["ang"]) + float(em["swirl"]) * ep
-				var erad := float(em["rad"]) * (1.0 - ep * 0.35)
+				var erad := maxf(float(em["rad"]), 54.0) * (0.95 - ep * 0.20)
 				var epos := pos + Vector2(cos(ea) * erad, sin(ea) * erad * 0.48 - float(em["rise"]) * ep)
-				var esz := float(em["sz"]) * (1.0 - ep * 0.45)
-				_draw_velocity_spark(epos, Vector2(-sin(ea) * 0.35, -1.0).normalized(), esz * 4.2, esz * 0.85, main_c, core_c, 0.90 * efade)
+				var esz := float(em["sz"]) * (1.0 - ep * 0.45) * 0.85
+				_draw_velocity_spark(epos, Vector2(-sin(ea) * 0.30, -1.0).normalized(), esz * 3.4, esz * 0.75, main_c, core_c, 0.78 * efade)
 
 		elif kind == "impact":
 			var pos: Vector2 = fx["pos"]

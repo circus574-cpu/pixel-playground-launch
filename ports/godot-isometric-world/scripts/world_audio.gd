@@ -55,6 +55,9 @@ var fade_t := 1.0
 var step_clock := 0.0
 var _step_alt := false
 var _mon_atk_alt := false
+var _last_mon_atk_ms := -1000
+var _last_mon_hurt_ms := -1000
+var _last_mon_skill_ms := -1000
 var _ui_tree_attached := false
 var _ui_tree_root: Node = null
 var _last_explicit_ui_ms := -1000
@@ -348,9 +351,20 @@ func play_race_skill(race: String, node_id: String, gain: float = 0.98) -> void:
 
 func play_transform_sfx(race: String) -> void:
 	var rk := race if race in ["legend", "planetary", "sage", "android"] else "legend"
-	sfx("development/ki-charge", 0.96, 0.02)
-	play_hero_voice(rk, "shout", 1.05, 0.02)
-	sfx("development/ki-source", 0.72, 0.02)
+	var ki_pitch := 1.12 if rk == "sage" else (1.04 if rk == "android" else 1.0)
+	sfx("development/ki-charge", 0.90, 0.02, ki_pitch)
+	if rk == "sage":
+		# Female Sage: play shout if present, otherwise layer ethereal astral voice/chime
+		var sage_played := false
+		for key in ["hero/sage/shout", "sage/C9", "hero/sage/atk3", "sage/R", "hero/sage/atk1"]:
+			if load_stream("sfx/%s.mp3" % key) != null:
+				sfx(key, 0.96, 0.03, 1.02)
+				sage_played = true
+				break
+		sfx("development/ki-source", 0.88 if not sage_played else 0.76, 0.02, 1.12)
+	else:
+		play_hero_voice(rk, "shout", 1.02, 0.02)
+		sfx("development/ki-source", 0.72, 0.02, ki_pitch)
 
 func play_status_sfx(status_kind: String, gain: float = 0.84) -> void:
 	var sk := status_kind.to_lower()
@@ -404,15 +418,30 @@ func _resolve_monster_sfx_dir(actor_id: String, boss_id: String = "") -> String:
 	return actor_id
 
 func play_monster_sfx(actor_id: String, kind: String, boss_id: String = "") -> void:
+	var now_ms := Time.get_ticks_msec()
+	var is_boss := not boss_id.is_empty() or _monster_archetype(actor_id) == "boss_colossus"
+	# Throttle normal monster attacks so multi-mob packs never create jarring overlapping noise
+	if kind == "atk" and not is_boss:
+		if now_ms - _last_mon_atk_ms < 280:
+			return
+		_last_mon_atk_ms = now_ms
 	var target_dir := _resolve_monster_sfx_dir(actor_id, boss_id)
+	var arch := _monster_archetype(target_dir)
 	var orig_path := "monsters/%s/%s" % [target_dir, kind]
-	# PRIORITY 1: Authentic per-species & per-boss ElevenLabs studio recordings (40 monsters + 8 bosses)!
+	# For normal monster attacks, prefer clean mastered premium_mon archetype clips first if available
+	# (avoids overly loud/harsh raw species loops while keeping boss roars & species deaths authentic)
+	if kind == "atk" and not is_boss:
+		_mon_atk_alt = not _mon_atk_alt
+		var prem_atk := "premium_mon/%s_%s" % [arch, "atk1" if _mon_atk_alt else "atk2"]
+		if load_stream("sfx/%s.mp3" % prem_atk) != null:
+			sfx(prem_atk, 0.66, 0.08)
+			return
+	# Authentic per-species & per-boss recordings (40 monsters + 8 bosses)
 	if load_stream("sfx/%s.mp3" % orig_path) != null:
-		var g := 1.02 if kind == "roar" else (0.96 if kind == "die" else 0.94)
+		var g := 0.94 if kind == "roar" else (0.86 if kind == "die" else (0.78 if is_boss else 0.64))
 		sfx(orig_path, g, 0.06)
 		return
-	# PRIORITY 2: Mastered archetype fallback (e.g. non-boss elite roars that lack a dedicated roar.mp3)
-	var arch := _monster_archetype(target_dir)
+	# Mastered archetype fallback
 	var track_kind := kind
 	if kind == "atk":
 		_mon_atk_alt = not _mon_atk_alt
@@ -421,20 +450,24 @@ func play_monster_sfx(actor_id: String, kind: String, boss_id: String = "") -> v
 		track_kind = "atk1"
 	var prem_key := "premium_mon/%s_%s" % [arch, track_kind]
 	if load_stream("sfx/%s.mp3" % prem_key) != null:
-		sfx(prem_key, 0.88, 0.07)
+		sfx(prem_key, 0.72 if kind == "atk" else 0.82, 0.07)
 		return
 	if kind == "die":
-		sfx("common/monster-death", 0.94, 0.08)
+		sfx("common/monster-death", 0.86, 0.08)
 	elif kind == "atk":
-		sfx("common/hit", 0.82, 0.10)
+		sfx("common/hit", 0.54, 0.09)
 	elif kind == "roar":
-		sfx("common/boss-warning", 0.86, 0.05)
+		sfx("common/boss-warning", 0.80, 0.05)
 
 func play_monster_hurt(actor_id: String, is_boss: bool = false, shielded: bool = false, boss_id: String = "") -> void:
+	var now_ms := Time.get_ticks_msec()
+	if not is_boss and now_ms - _last_mon_hurt_ms < 150:
+		return
+	_last_mon_hurt_ms = now_ms
 	var target_dir := _resolve_monster_sfx_dir(actor_id, boss_id)
 	var arch := _monster_archetype(target_dir)
 	if shielded or arch in ["stone_golem", "mech_cyber"]:
-		sfx("common/hit-armor", 0.86 if shielded else 0.74, 0.08)
+		sfx("common/hit-armor", 0.76 if shielded else 0.64, 0.08)
 	var hurt_cat := "beast"
 	if arch in ["mech_cyber"]:
 		hurt_cat = "robot"
@@ -442,10 +475,14 @@ func play_monster_hurt(actor_id: String, is_boss: bool = false, shielded: bool =
 		hurt_cat = "stone"
 	elif arch in ["arcane_spirit"]:
 		hurt_cat = "magic"
-	var g := 0.88 if is_boss else 0.78
+	var g := 0.78 if is_boss else 0.66
 	sfx("monsters/generic/hurt-" + hurt_cat, g, 0.08)
 
 func play_monster_skill(skill_id: String, mode: String = "burst") -> void:
+	var now_ms := Time.get_ticks_msec()
+	if now_ms - _last_mon_skill_ms < 240:
+		return
+	_last_mon_skill_ms = now_ms
 	var s := skill_id.to_lower()
 	var cue := "stomp"
 	if mode == "charge" or mode == "leap" or "szarz" in s or "skok" in s:
@@ -462,7 +499,7 @@ func play_monster_skill(skill_id: String, mode: String = "burst") -> void:
 		cue = "swarm"
 	elif "wybuch" in s or "erupcj" in s or "przeciaz" in s or "bomba" in s or "explod" in s:
 		cue = "explosion"
-	sfx("monsters/generic/" + cue, 0.94, 0.06)
+	sfx("monsters/generic/" + cue, 0.78, 0.06)
 
 func play_dungeon_music(theme: String) -> void:
 	var tk := theme if theme in ["pyra", "verdant", "aether", "nexus"] else "pyra"

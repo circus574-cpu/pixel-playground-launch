@@ -62,7 +62,7 @@ var icon_rect := TextureRect.new()
 var name_lbl := Label.new()
 var role_lbl := Label.new()
 var body_lbl := Label.new()
-var choices_vbox := VBoxContainer.new()
+var choices_vbox := GridContainer.new()
 
 var is_open := false
 var active_npc: Dictionary = {} # {"id", "name", "role", "quest_mark", "land", "actor", "is_interior", "building_role", "service_cb"}
@@ -89,17 +89,19 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
-	panel.add_theme_stylebox_override("panel", ForgedUI.panel_box(42.0, 26.0))
+	var panel_sb := ForgedUI.compact_panel_box(24.0, 14.0, Color(0.88, 0.70, 0.34, 0.96))
+	panel_sb.bg_color = Color(0.045, 0.04, 0.068, 0.93)
+	panel.add_theme_stylebox_override("panel", panel_sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(panel)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 18)
+	hbox.add_theme_constant_override("separation", 16)
 	panel.add_child(hbox)
 
 	# Left: Role emblem + speaker identity
 	var left_v := VBoxContainer.new()
-	left_v.custom_minimum_size = Vector2(204.0, 0.0)
+	left_v.custom_minimum_size = Vector2(196.0, 0.0)
 	left_v.alignment = BoxContainer.ALIGNMENT_CENTER
 	left_v.add_theme_constant_override("separation", 4)
 	hbox.add_child(left_v)
@@ -108,7 +110,7 @@ func _ready() -> void:
 	id_row.add_theme_constant_override("separation", 10)
 	left_v.add_child(id_row)
 
-	icon_rect.custom_minimum_size = Vector2(48, 48)
+	icon_rect.custom_minimum_size = Vector2(44, 44)
 	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	id_row.add_child(icon_rect)
@@ -119,14 +121,14 @@ func _ready() -> void:
 	id_row.add_child(name_v)
 
 	name_lbl.add_theme_font_override("font", MapStyle.font())
-	name_lbl.add_theme_font_size_override("font_size", 17)
+	name_lbl.add_theme_font_size_override("font_size", 16)
 	name_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48))
 	name_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.01, 0.96))
 	name_lbl.add_theme_constant_override("outline_size", 4)
 	name_v.add_child(name_lbl)
 
 	role_lbl.add_theme_font_override("font", MapStyle.body_font())
-	role_lbl.add_theme_font_size_override("font_size", 13)
+	role_lbl.add_theme_font_size_override("font_size", 12)
 	role_lbl.add_theme_color_override("font_color", Color(0.54, 0.90, 0.98))
 	role_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_v.add_child(role_lbl)
@@ -144,20 +146,21 @@ func _ready() -> void:
 	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	body_lbl.add_theme_font_override("font", MapStyle.body_font())
-	body_lbl.add_theme_font_size_override("font_size", 16)
+	body_lbl.add_theme_font_size_override("font_size", 15)
 	body_lbl.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
 	body_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
 	body_lbl.gui_input.connect(func(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed:
+		if (ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed) or (ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed):
 			shown_chars = float(full_text.length())
 			body_lbl.text = full_text
 	)
 	hbox.add_child(body_lbl)
 
-	# Right: 2-3 crisp forged pill choices
-	choices_vbox.custom_minimum_size = Vector2(292.0, 0.0)
-	choices_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	choices_vbox.add_theme_constant_override("separation", 6)
+	# Right: Adaptive 1- or 2-column forged pill choices (never overflows bottom edge!)
+	choices_vbox.columns = 1
+	choices_vbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	choices_vbox.add_theme_constant_override("h_separation", 8)
+	choices_vbox.add_theme_constant_override("v_separation", 6)
 	hbox.add_child(choices_vbox)
 
 	resized.connect(_layout)
@@ -167,13 +170,17 @@ func _layout() -> void:
 	var vs := get_viewport_rect().size
 	if vs.x < 100.0:
 		vs = Vector2(1280.0, 720.0)
-	var pw := clampf(vs.x - 40.0, 680.0, 1220.0)
-	var ph := 196.0
+	var pw := clampf(vs.x - 36.0, 660.0, 1240.0)
+	panel.size = Vector2(pw, 0.0)
+	var needed_h := panel.get_combined_minimum_size().y
+	var max_h := maxf(164.0, vs.y * 0.42)
+	var ph := clampf(maxf(needed_h, 138.0), 138.0, max_h)
 	panel.size = Vector2(pw, ph)
-	panel.position = Vector2((vs.x - pw) * 0.5, vs.y - ph - 10.0)
+	panel.position = Vector2((vs.x - pw) * 0.5, maxf(12.0, vs.y - ph - 14.0))
 
 func _style_pill(btn: Button, bg: Color, border: Color) -> void:
-	btn.custom_minimum_size = Vector2(288.0, 42.0)
+	btn.custom_minimum_size = Vector2(228.0, 34.0)
+	btn.clip_text = true
 	var variant := "slate"
 	if bg.r > bg.b + 0.10 and bg.g < 0.14:
 		variant = "crimson"
@@ -181,7 +188,7 @@ func _style_pill(btn: Button, bg: Color, border: Color) -> void:
 		variant = "gold"
 	elif border.b > 0.92 and border.g > 0.85:
 		variant = "gold"
-	ForgedUI.style_button(btn, variant, 14, 26.0, 6.0)
+	ForgedUI.style_button(btn, variant, 13, 16.0, 4.0)
 
 func _icon_for(npc: Dictionary) -> Texture2D:
 	if world == null:
@@ -237,6 +244,7 @@ func open_dialogue(npc: Dictionary) -> void:
 			greeting = "Zaktualizowano postęp zadania (%d)! %s" % [adv.size(), greeting]
 	_set_text(greeting)
 	_rebuild_choices()
+	_layout.call_deferred()
 	if world != null and world.has_method("layout_minimap"):
 		world.layout_minimap()
 
@@ -351,31 +359,37 @@ func _rebuild_choices() -> void:
 		b_clue.pressed.connect(func() -> void: _set_text(str(rumors[0])))
 		choices_vbox.add_child(b_clue)
 
-	# 1b) Onboarding Guide Topics for City Guides / Mentors & Trainers
+	# 1b) Guided Capital Tour & Onboarding Topics for City Guides / Trainers
+	if not bool(active_npc.get("is_interior", false)) and _is_guide_npc(name_s, role_s) and world != null and world.has_method("start_capital_guide_tour"):
+		var tour_on := bool(world.get("guide_tour_active"))
+		var b_tour := Button.new()
+		b_tour.text = "✕ ZAKOŃCZ OPROWADZANIE" if tour_on else "🧭 OPROWADŹ MNIE PO STOLICY"
+		_style_pill(b_tour, Color(0.28, 0.10, 0.10, 0.95) if tour_on else Color(0.28, 0.20, 0.06, 0.96), Color(0.96, 0.52, 0.36, 0.95) if tour_on else Color(1.0, 0.86, 0.34, 0.98))
+		b_tour.pressed.connect(func() -> void:
+			close_dialogue(false)
+			if tour_on:
+				world.stop_capital_guide_tour(true)
+			else:
+				world.start_capital_guide_tour(true)
+		)
+		choices_vbox.add_child(b_tour)
+
 	if not bool(active_npc.get("is_interior", false)) and (_is_guide_npc(name_s, role_s) or _is_trainer_npc(name_s, role_s)):
 		var b_tr := Button.new()
-		b_tr.text = "⚔ O TRENINGU W MIEŚCIE (0 PD)"
+		b_tr.text = "⚔ O TRENINGU (0 PD)"
 		_style_pill(b_tr, Color(0.24, 0.14, 0.06, 0.96), Color(1.0, 0.78, 0.32, 0.98))
 		b_tr.pressed.connect(func() -> void:
-			_set_text("Na Arenie wyćwiczysz ATK, HP, DEF i SPD, a w Sali/Sanktuarium energię KI oraz KRYT. Trening daje 0 PD (nigdy nie wbija poziomu), ale trwale podnosi Twoje statystyki! Pierwsze 3 serie każdej dyscypliny są darmowe. Podczas próby rytmu trafiaj w Złotą Strefę po bonus Perfekcyjnej Serii i awansuj Rangę Mistrzostwa (Rekrut → Adept → Wojownik → Weteran → Mistrz Ki)!")
+			_set_text("Na Arenie wyćwiczysz ATK, HP, DEF i SPD, a w Sali/Sanktuarium energię KI oraz KRYT. Trening daje 0 PD (nigdy nie wbija poziomu), ale trwale podnosi Twoje statystyki! Pierwsze 3 serie każdej dyscypliny są darmowe.")
 		)
 		choices_vbox.add_child(b_tr)
 
 		var b_eq := Button.new()
-		b_eq.text = "⚒ EKWIPUNEK: SKLEP VS KUŹNIA"
+		b_eq.text = "⚒ SKLEP VS KUŹNIA"
 		_style_pill(b_eq, Color(0.10, 0.22, 0.28, 0.96), Color(0.46, 0.88, 1.0, 0.96))
 		b_eq.pressed.connect(func() -> void:
-			_set_text("W Sklepie kupisz tylko mikstury, zwoje i podstawowy sprzęt startowy (Tier 1) oraz sprzedasz łupy (SPRZEDAJ). Prawdziwy ekwipunek Tier 2–4 wykuwasz w Kuźni z surowców ze zbieractwa i trofeów potworów! Unikalny sprzęt epicki i legendarny zdobędziesz z Elit, ciężkich kontraktów i Labiryntów (od Poz. 5).")
+			_set_text("W Sklepie kupisz mikstury, zwoje i sprzęt startowy (Tier 1) oraz sprzedasz łupy. Sprzęt Tier 2–4 wykuwasz w Kuźni z surowców ze zbieractwa i trofeów potworów!")
 		)
 		choices_vbox.add_child(b_eq)
-
-		var b_trv := Button.new()
-		b_trv.text = "🧭 PODRÓŻ I FORMA KI (POZ. 20)"
-		_style_pill(b_trv, Color(0.12, 0.16, 0.26, 0.96), Color(0.74, 0.82, 1.0, 0.94))
-		b_trv.pressed.connect(func() -> void:
-			_set_text("Na traktach poza miastem poruszasz się o 10% szybciej, a swoją szybkość podniesiesz trwale przez poziomy (+5%/poz.), trening SPD na Arenie, buty z Kuźni i Błogosławieństwo Marszu! Do stolicy wrócisz za darmo przyciskiem POWRÓT [C] (2,5 s), a odkryte Kamienie Szlaku (✦) dają szybką podróż z Mapy [M]. Forma KI [T] odblokowuje się od 20. poziomu w drzewku [K]!")
-		)
-		choices_vbox.add_child(b_trv)
 
 	# 2) Region / Building Lore
 	var b_lore := Button.new()
@@ -395,6 +409,15 @@ func _rebuild_choices() -> void:
 		close_dialogue(true)
 	)
 	choices_vbox.add_child(b_bye)
+
+	# Switch cleanly to 2-column grid whenever there are >3 buttons so strip NEVER overflows bottom!
+	var cnt := choices_vbox.get_child_count()
+	choices_vbox.columns = 2 if cnt > 3 else 1
+	var btn_w := 214.0 if choices_vbox.columns == 2 else 274.0
+	for ch in choices_vbox.get_children():
+		if ch is Button:
+			(ch as Button).custom_minimum_size = Vector2(btn_w, 34.0)
+	_layout.call_deferred()
 
 func _process(delta: float) -> void:
 	if not is_open:

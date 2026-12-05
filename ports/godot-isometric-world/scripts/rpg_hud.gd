@@ -1845,13 +1845,13 @@ func _nav_ribbon_rect() -> Rect2:
 	return Rect2(nav_x, 94.0, nav_w, 42.0)
 
 func _constellation_graph_rect(mr: Rect2) -> Rect2:
-	return Rect2(mr.position.x + 64.0, mr.position.y + 118.0, mr.size.x * 0.625, mr.size.y - 210.0)
+	return Rect2(mr.position.x + 62.0, mr.position.y + 114.0, mr.size.x * 0.615, mr.size.y - 228.0)
 
 func _inspector_rect(mr: Rect2) -> Rect2:
 	var gr := _constellation_graph_rect(mr)
 	var ix := gr.position.x + gr.size.x + 18.0
-	var iw := (mr.position.x + mr.size.x - 62.0) - ix
-	return Rect2(ix, gr.position.y, maxf(iw, 240.0), gr.size.y + 26.0)
+	var iw := (mr.position.x + mr.size.x - 60.0) - ix
+	return Rect2(ix, gr.position.y, maxf(iw, 248.0), gr.size.y + 16.0)
 
 func _rebuild_talent_icon_widgets() -> void:
 	for k in talent_icon_nodes.keys():
@@ -2110,7 +2110,7 @@ func _draw() -> void:
 	var sc := get_hud_scale()
 
 	# 1) BIG Top-Left Forged Obsidian Vitality Plate
-	var wing_r := Rect2(Vector2(62.0, 12.0) + p_off, Vector2(452.0, 162.0))
+	var wing_r := Rect2(Vector2(62.0, 12.0) + p_off, Vector2(484.0, 164.0))
 	_draw_obsidian_plate(self, wing_r, Color(0.92, 0.72, 0.34, 0.94))
 	draw_circle(Vector2(74.0, 92.0) + p_off, 63.0, Color(0.04, 0.035, 0.05, 0.96))
 
@@ -2214,7 +2214,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	c.draw_arc(Vector2(158.0, 154.0) + p_off, 8.5, 0.0, TAU, 16, Color(z_col.r, z_col.g, z_col.b, 0.48), 1.6, true)
 	var zone_prefix := ("CAPITAL" if in_safe_city else "CONTINENT") if KiLang.is_en() else ("STOLICA" if in_safe_city else "KONTYNENT")
 	var loc_tr := KiLang.tr_text(nearest_loc)
-	var loc_short := loc_tr if loc_tr.length() <= 20 else (loc_tr.substr(0, 18) + "…")
+	var loc_short := loc_tr if loc_tr.length() <= 25 else (loc_tr.substr(0, 23) + "…")
 	var b_kind := get_active_blessing_kind()
 	var b_tag := ""
 	if b_kind == "march": b_tag = " • ✦MARCH" if KiLang.is_en() else " • ✦MARSZ"
@@ -2422,7 +2422,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 		c.draw_string(fb, pbc + Vector2(-pq_w * 0.5, 6.5), pq_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.98, 0.94))
 
 	# Kamień Powrotu (Free Return-to-Capital Stone — 2.5s channel, 45s CD)
-	var rec_c := pot_c + Vector2(-8.0 * sc, -104.0 * sc)
+	var rec_c := pot_c + Vector2(-4.0 * sc, -110.0 * sc)
 	var rec_r := 34.0 * sc
 	var rec_rect := Rect2(rec_c - Vector2(rec_r, rec_r), Vector2(rec_r * 2.0, rec_r * 2.0))
 	util_hitboxes.append({"rect": rec_rect.grow(10.0), "id": "recall"})
@@ -2453,8 +2453,8 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	c.draw_string_outline(f, rec_c + Vector2(-rlw * 0.5, rec_r + 19.0), rec_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0.02, 0.01, 0.02, 0.98))
 	c.draw_string(f, rec_c + Vector2(-rlw * 0.5, rec_r + 19.0), rec_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.74, 0.96, 1.0))
 
-	# UNIK [V] Tactical Dodge-Roll Orb (4.5s CD, 0.35s i-frames + speed dash!)
-	var dodge_c := pot_c + Vector2(-92.0 * sc, -48.0 * sc)
+	# UNIK [V] Tactical Dodge-Roll Orb (3.5s CD, 0.48s i-frames + directional dash!)
+	var dodge_c := pot_c + Vector2(-106.0 * sc, -36.0 * sc)
 	var dodge_r := 34.0 * sc
 	util_hitboxes.append({"rect": Rect2(dodge_c - Vector2(dodge_r, dodge_r), Vector2(dodge_r * 2.0, dodge_r * 2.0)).grow(10.0), "id": "dodge"})
 	c.draw_circle(dodge_c + Vector2(0.0, 3.0), dodge_r + 3.0, Color(0.0, 0.0, 0.0, 0.52))
@@ -2478,7 +2478,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 	c.draw_string(f, dodge_c + Vector2(-dlw * 0.5, dodge_r + 19.0), d_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.68, 0.98, 0.78))
 
 	# KI+ [X] Active Ki-Channeling Orb (2.0s focus restoring +28% KI!)
-	var chan_c := dodge_c + Vector2(0.0, -96.0 * sc)
+	var chan_c := dodge_c + Vector2(0.0, -108.0 * sc)
 	var chan_r := 32.0 * sc
 	util_hitboxes.append({"rect": Rect2(chan_c - Vector2(chan_r, chan_r), Vector2(chan_r * 2.0, chan_r * 2.0)).grow(10.0), "id": "channel"})
 	c.draw_circle(chan_c + Vector2(0.0, 3.0), chan_r + 3.0, Color(0.0, 0.0, 0.0, 0.52))
@@ -2552,7 +2552,7 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 			c.draw_string(f, fly_c + Vector2(-flw * 0.5, fly_r + 19.0), f_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.48, 0.98, 1.0) if gm_fly_on else Color(1.0, 0.92, 0.62))
 
 		# Orb B: SZYBKOŚĆ [U] — cleanly spaced above POWRÓT and clear of T Poz.20
-		var bst_c := rec_c + Vector2(-14.0 * sc, -120.0 * sc)
+		var bst_c := rec_c + Vector2(-6.0 * sc, -114.0 * sc)
 		var bst_r := 32.0 * sc
 		util_hitboxes.append({"rect": Rect2(bst_c - Vector2(bst_r, bst_r), Vector2(bst_r * 2.0, bst_r * 2.0)).grow(10.0), "id": "gm_boost"})
 		c.draw_circle(bst_c + Vector2(0.0, 3.0), bst_r + 3.0, Color(0.0, 0.0, 0.0, 0.55))
@@ -2842,7 +2842,14 @@ func _draw_modal_canvas(c: CanvasItem) -> void:
 
 func _draw_modal_header_plaque(c: CanvasItem, f: Font, mr: Rect2, title_txt: String, sub_txt: String) -> void:
 	var fb: Font = MapStyle.body_font()
-	var pw := 610.0
+	var title_sz := 20
+	var tw := f.get_string_size(title_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, title_sz).x
+	var max_plaque_w := maxf(540.0, mr.size.x - 440.0)
+	if tw + 76.0 > max_plaque_w:
+		title_sz = 17
+		tw = f.get_string_size(title_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, title_sz).x
+	var sw := fb.get_string_size(sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x if not sub_txt.is_empty() else 0.0
+	var pw := clampf(maxf(tw, sw) + 84.0, 540.0, max_plaque_w)
 	var ph := 60.0 if not sub_txt.is_empty() else 42.0
 	var px := mr.position.x + (mr.size.x - pw) * 0.5
 	var py := mr.position.y + 30.0
@@ -2861,14 +2868,12 @@ func _draw_modal_header_plaque(c: CanvasItem, f: Font, mr: Rect2, title_txt: Str
 		Color(0.88, 0.70, 0.36, 0.94),
 		Color(1.0, 0.90, 0.58, 0.38)
 	)
-	var tw := f.get_string_size(title_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	var ty := py + 28.0
-	c.draw_string_outline(f, Vector2(mr.position.x + (mr.size.x - tw) * 0.5, ty), title_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 5, Color(0.02, 0.01, 0.01, 0.98))
-	c.draw_string(f, Vector2(mr.position.x + (mr.size.x - tw) * 0.5, ty), title_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.91, 0.58))
+	var ty := py + 27.0
+	c.draw_string_outline(f, Vector2(mr.position.x + (mr.size.x - tw) * 0.5, ty), title_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, title_sz, 5, Color(0.02, 0.01, 0.01, 0.98))
+	c.draw_string(f, Vector2(mr.position.x + (mr.size.x - tw) * 0.5, ty), title_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, title_sz, Color(1.0, 0.91, 0.58))
 	if not sub_txt.is_empty():
-		var sw := fb.get_string_size(sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		c.draw_string_outline(fb, Vector2(mr.position.x + (mr.size.x - sw) * 0.5, py + 52.0), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 3, Color(0.02, 0.01, 0.02, 0.95))
-		c.draw_string(fb, Vector2(mr.position.x + (mr.size.x - sw) * 0.5, py + 52.0), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.92, 0.89, 0.82, 0.98))
+		c.draw_string_outline(fb, Vector2(mr.position.x + (mr.size.x - sw) * 0.5, py + 50.0), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 3, Color(0.02, 0.01, 0.02, 0.95))
+		c.draw_string(fb, Vector2(mr.position.x + (mr.size.x - sw) * 0.5, py + 50.0), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.92, 0.89, 0.82, 0.98))
 
 func _draw_constellation_tree(c: CanvasItem, f: Font, mr: Rect2) -> void:
 	var fb: Font = MapStyle.body_font()
@@ -2880,8 +2885,8 @@ func _draw_constellation_tree(c: CanvasItem, f: Font, mr: Rect2) -> void:
 	var nodes_arr: Array = rd.get("nodes", [])
 	var branches: Dictionary = rd.get("skillBranches", {})
 
-	# Clean translucent obsidian veil strictly BELOW ← WSTECZ and ABOVE bottom gold filigree
-	var veil_r := Rect2(gr.position.x - 4.0, gr.position.y, gr.size.x + 8.0, gr.size.y + 30.0)
+	# Clean translucent obsidian veil strictly BELOW ← WSTECZ and comfortably ABOVE bottom gold filigree
+	var veil_r := Rect2(gr.position.x - 4.0, gr.position.y, gr.size.x + 8.0, gr.size.y + 16.0)
 	c.draw_rect(veil_r, Color(0.03, 0.03, 0.05, 0.52), true)
 	c.draw_rect(veil_r, Color(0.78, 0.62, 0.32, 0.42), false, 1.4)
 
@@ -3648,6 +3653,20 @@ func _handle_primary_tap(p: Vector2) -> bool:
 	return false
 
 var _last_tap_msec := 0
+var _last_touch_tap_msec := 0
+var _last_combat_tap_msec := 0
+
+func _is_combat_tap_point(p: Vector2) -> bool:
+	if show_talents or show_character:
+		return false
+	for i in hotbar_hitboxes.size():
+		if is_hotbar_skill_unlocked(i) and hotbar_hitboxes[i].has_point(p):
+			return true
+	for uh: Dictionary in util_hitboxes:
+		var uid := str(uh.get("id", ""))
+		if uid in ["dodge", "potion", "channel"] and (uh["rect"] as Rect2).has_point(p):
+			return true
+	return false
 
 func _gui_input(event: InputEvent) -> void:
 	# Live On-Screen Drag-and-Drop HUD Editor Input (works identically on Android touch & desktop mouse)
@@ -3728,8 +3747,28 @@ func _gui_input(event: InputEvent) -> void:
 			_refresh_visuals()
 		return
 
-	# NOTE: pointing/emulate_mouse_from_touch=true on Android converts every finger tap into InputEventMouseButton.
-	# Handling ONLY InputEventMouseButton (with 180ms debounce) prevents double-toggling PANEL GM / menus open+closed!
+	# Direct multi-touch support on Android: right thumb (index >= 1) can attack, cast skills, dodge,
+	# and use potions WHILE the left thumb (index 0) holds the movement joystick!
+	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		var st_ev := event as InputEventScreenTouch
+		var now_ms := Time.get_ticks_msec()
+		var is_combat_pt := _is_combat_tap_point(st_ev.position)
+		var min_gap := 45 if is_combat_pt else (75 if show_character else 160)
+		var last_t := _last_combat_tap_msec if is_combat_pt else _last_tap_msec
+		if now_ms - last_t < min_gap:
+			accept_event()
+			return
+		if _handle_primary_tap(st_ev.position):
+			_last_touch_tap_msec = now_ms
+			if is_combat_pt:
+				_last_combat_tap_msec = now_ms
+			else:
+				_last_tap_msec = now_ms
+			accept_event()
+			return
+		return
+
+	# Desktop mouse clicks (and skip Android touch-emulated mouse duplicates already handled above)
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT and (show_talents or show_character):
@@ -3739,11 +3778,20 @@ func _gui_input(event: InputEvent) -> void:
 		if mb.button_index != MOUSE_BUTTON_LEFT:
 			return
 		var now_ms := Time.get_ticks_msec()
-		var min_gap := 75 if show_character else 180
-		if now_ms - _last_tap_msec < min_gap:
+		if mb.device == InputEventFromWindow.DEVICE_ID_EMULATION or (now_ms - _last_touch_tap_msec < 120):
+			if _is_combat_tap_point(mb.position) or (now_ms - _last_touch_tap_msec < 120):
+				accept_event()
+				return
+		var is_combat_pt := _is_combat_tap_point(mb.position)
+		var min_gap := 45 if is_combat_pt else (75 if show_character else 160)
+		var last_t := _last_combat_tap_msec if is_combat_pt else _last_tap_msec
+		if now_ms - last_t < min_gap:
 			accept_event()
 			return
 		if _handle_primary_tap(mb.position):
-			_last_tap_msec = now_ms
+			if is_combat_pt:
+				_last_combat_tap_msec = now_ms
+			else:
+				_last_tap_msec = now_ms
 			accept_event()
 			return

@@ -102,6 +102,10 @@ export async function godotHttp(
 
   try {
     /* ------------------------------- public ------------------------------- */
+    if (method === "GET" && path === "/ping") {
+      return send(200, { ok: true, serverTime: Date.now() });
+    }
+
     if (method === "GET" && path === "/status") {
       const s = await store.settings();
       const live = deps.online();

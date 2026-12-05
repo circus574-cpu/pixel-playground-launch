@@ -341,17 +341,24 @@ func _layout() -> void:
 	panel.size = Vector2(width, panel_height)
 	panel.position = Vector2(safe.get_center().x - width * 0.5, maxf(safe.position.y + 8.0, allowed_bottom - panel_height - 8.0))
 
-	# Non-overlapping CZAT trigger placement (never collides with XP bar!)
-	if safe.size.x >= 900.0:
-		var xp_w := minf(470.0, safe.size.x * 0.35)
-		var xp_left := safe.get_center().x - xp_w * 0.5
-		var tw := clampf(xp_left - safe.position.x - 26.0, 178.0, 238.0)
+	# Non-overlapping CZAT trigger placement anchored directly to actual XP bar rect!
+	var xp_r := Rect2()
+	if world != null and world.get("rpg_hud") != null and world.rpg_hud.has_method("_xp_pill_rect"):
+		xp_r = world.rpg_hud._xp_pill_rect()
+	if xp_r.has_area() and xp_r.position.x - safe.position.x >= 186.0:
+		var tw := clampf(xp_r.position.x - safe.position.x - 24.0, 168.0, 224.0)
 		trigger.size = Vector2(tw, 46.0)
-		trigger.position = Vector2(maxf(safe.position.x + 14.0, xp_left - tw - 12.0), safe.end.y - 56.0)
+		trigger.position = Vector2(xp_r.position.x - tw - 14.0, xp_r.position.y)
+	elif safe.size.x >= 900.0:
+		var xp_w := minf(470.0, viewport.size.x * 0.35)
+		var xp_left := (viewport.size.x - xp_w) * 0.5
+		var tw := clampf(xp_left - safe.position.x - 26.0, 168.0, 224.0)
+		trigger.size = Vector2(tw, 46.0)
+		trigger.position = Vector2(maxf(safe.position.x + 14.0, xp_left - tw - 14.0), viewport.size.y - 56.0)
 	else:
-		var tw_n := clampf(safe.size.x - 24.0, 154.0, 224.0)
+		var tw_n := clampf(safe.size.x - 24.0, 154.0, 214.0)
 		trigger.size = Vector2(tw_n, 44.0)
-		trigger.position = Vector2(safe.get_center().x - tw_n * 0.5, maxf(safe.position.y + 8.0, safe.end.y - 106.0))
+		trigger.position = Vector2(safe.position.x + 12.0, maxf(safe.position.y + 8.0, safe.end.y - 108.0))
 
 	mini_feed.size = Vector2(minf(safe.size.x - 28.0, 360.0), 46.0)
 	mini_feed.position = Vector2(trigger.position.x, maxf(safe.position.y + 10.0, trigger.position.y - 52.0))

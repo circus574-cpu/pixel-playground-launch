@@ -1,21 +1,15 @@
-# KI Legends
-
-Dokumentacja projektu: [indeks 10 tematów](docs/INDEX.md).
-Historia prac: [dziennik 05.11.2026](docs/zmiany/2026-11-05/ZMIANY.md), pozostałe dni w [indeksie](docs/INDEX.md#historia--jeden-dziennik-na-dzień).
-Projekt fabuły: [Księga przygody PDF](KI-LEGENDS-KSIEGA-PRZYGODY-v1.0.pdf).
-
-## Development
-
-Praca lokalna wymaga Node.js (wersja 20+) oraz npm.
+# KI Legends – AI Studio
+Lekki snapshot gałęzi `studio` do pracy nad webową wersją gry. Nie jest gałęzią wdrożeniową.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm ci
 npm run dev
 ```
 
-### Skrypty weryfikacyjne
+Użyj Node.js 24 LTS. Vite słucha na porcie 3000 lub na porcie ze zmiennej `PORT`.
+Do testowania funkcji wymagających backendu uzupełnij własny plik `.env.local` na podstawie `.env.example`.
+Nie wysyłaj kluczy produkcyjnych do AI Studio.
 
-- `npm run typecheck` — pełna weryfikacja typów TypeScript (główna aplikacja, testy E2E, narzędzia)
-- `npm run test` — testy jednostkowe i integracyjne (Vitest)
+Cały `src/` i podstawowe assety są lokalne. Brakujące statyczne pliki z `/game/` w podglądzie są pobierane z publicznego `kilegends.pl`; lokalny plik ma pierwszeństwo. Podgląd potrzebuje dostępu do tej domeny. Nowe lub zmienione assety, które nie są jeszcze publiczne, dodawaj lokalnie, pilnując limitu mniej niż 1000 śledzonych plików (`git ls-files | wc -l`).
+
+Do pełnego builda produkcyjnego, pełnych testów, generowania assetów i Androida użyj `main`. Nie scalaj tego odchudzonego snapshotu do `main`.

@@ -977,34 +977,47 @@ func _ensure_bubble() -> void:
 	bubble_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bubble_panel.z_index = 25
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.05, 0.045, 0.075, 0.92)
-	st.border_color = Color(0.92, 0.74, 0.36, 0.94)
-	st.set_border_width_all(2)
+	st.bg_color = Color(0.035, 0.035, 0.058, 0.34)
+	st.border_color = Color(0.92, 0.78, 0.44, 0.46)
+	st.set_border_width_all(1)
 	st.set_corner_radius_all(10)
-	st.content_margin_left = 14
-	st.content_margin_right = 14
-	st.content_margin_top = 8
-	st.content_margin_bottom = 8
+	st.content_margin_left = 11
+	st.content_margin_right = 11
+	st.content_margin_top = 6
+	st.content_margin_bottom = 6
 	bubble_panel.add_theme_stylebox_override("panel", st)
 	bubble_lbl = Label.new()
 	bubble_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bubble_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bubble_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bubble_lbl.custom_minimum_size = Vector2(260.0, 0.0)
-	bubble_lbl.add_theme_font_size_override("font_size", 24)
-	bubble_lbl.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	bubble_lbl.custom_minimum_size = Vector2(215.0, 0.0)
+	bubble_lbl.add_theme_font_size_override("font_size", 18)
+	bubble_lbl.add_theme_color_override("font_color", Color(1.0, 0.98, 0.90, 0.98))
+	bubble_lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.96))
+	bubble_lbl.add_theme_constant_override("outline_size", 5)
 	bubble_panel.add_child(bubble_lbl)
 	bubble_panel.visible = false
 	add_child(bubble_panel)
 
+func _position_bubble() -> void:
+	if bubble_panel == null or not bubble_panel.visible:
+		return
+	var bsz := bubble_panel.get_combined_minimum_size()
+	var bw := maxf(bsz.x, 224.0)
+	var bh := maxf(bsz.y, 38.0)
+	bubble_panel.size = Vector2(bw, bh)
+	var anchor_y := minf(_base_label_y, -display.y - 36.0) - get_gm_lift_px()
+	var extra_gap := 48.0 if not quest_mark.is_empty() else 14.0
+	bubble_panel.position = Vector2(-bw * 0.5, anchor_y - bh - extra_gap)
+
 func show_bubble(msg: String, duration: float = 4.2) -> void:
 	_ensure_bubble()
 	bubble_lbl.text = msg
-	bubble_panel.size = Vector2(290.0, 56.0)
-	var top_y := -display.y - get_gm_lift_px() - (136.0 if not quest_mark.is_empty() else 108.0)
-	bubble_panel.position = Vector2(-145.0, top_y)
+	bubble_panel.size = Vector2.ZERO
 	bubble_panel.modulate = Color(1, 1, 1, 1)
 	bubble_panel.visible = true
+	_position_bubble()
+	_position_bubble.call_deferred()
 	bubble_ttl = duration
 	bubble_max_ttl = duration
 
