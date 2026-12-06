@@ -84,5 +84,17 @@
   - Godot 4.6.3: wszystkie 7 zestawów testów (`audit_hell_realm.gd`, `audit_hell_warriors.gd`, `audit_racial_trials.gd`, `audit_active_combat_and_world.gd`, `audit_stage3.gd`, `audit_stage4.gd`, `wilderness_adventures.gd`) zaliczone bez błędów.
   - Vitest (`hell-realm`, `hell-warriors-balance`, `godot-android-economy`, `racial-trials-godot`, `world-playtest-audit`), pełny `npm run typecheck`, ESLint, `npm run assets:check`, `npm run build` oraz `check_documentation.py` — wszystkie zaliczone.
 
+## 8. Panel Administracyjny: pełna edycja Drzewek Umiejętności (4 rasy, 116 węzłów), Punktów Statystyk i Systemu Treningu Miejskiego na żywo
 
-
+- **Rozszerzony kanoniczny model balansu (`src/game/progressionBalance.ts`):**
+  - Dodano w pełni edytowalne i walidowane (Zod) sekcje: `statPointGains` (wartość 1 wolnego punktu statystyk `[I]`: `+HP/+KI/+ATK/+DEF/+SPD/+KRYT%`), `skillRankScaling` (globalna reguła skalowania punktów umiejętności: `firstPointPowerPct` 50%, `perExtraPointPct` +10%/pkt, `defaultMaxRank` 10), `skillTrees` (wszystkie 4 drzewka rasowe × 29 węzłów = **116 w pełni edytowalnych węzłów** obejmujących nazwę, typ, min. poziom, maks. rangę, wymagania/wykluczenia, koszt KI, cooldown, mnożnik obrażeń, skalowanie +DMG%/pkt, czas trwania, promień, leczenie%, osłonę%, wszystkie pasywy procentowe/płaskie, redukcje kosztu/CD, skalowanie pasywów +%/pkt i opis) oraz `training` (kompletny system Treningu Miejskiego: włącznik `enabled`, `cooldownSec` — co ile sekund trening, `grantsXp`, darmowe sesje, koszt bazowy i krok w złocie, limity na poziom, bonus za perfekcyjną serię, przyrosty 6 dyscyplin, 4 rangi mistrzostwa i 3 błogosławieństwa Sanktuarium).
+  - Dodano wstecznie kompatybilny normalizator `normalizeProgressionBalanceConfig()` (hydratacja starszych plików `progression-balance.json`) oraz symulatory `computeSkillNodePointBreakdown()` (Pkt 1 → Maks.) i `computeTrainingSessionPreview()` (Sesja 1 → 20).
+- **Wdrożenie na żywo na serwerze autorytatywnym (`src/server/godot/economy.ts`, `store.ts`, `http.ts`):**
+  - `computeAndroidStats`, `computeTalentPassiveBonuses`, `unlock_talent` (w tym wielopunktowe rozwijanie talentów przez `skillRanks`), `maxTrainingPerStat`, `trainingSessionCost`, `computeTrainingBonuses`, `city_train`/`arena_train` i `city_blessing` czytają bezpośrednio z `activeProgressionBalance` — każda zmiana zapisana w panelu `/admin` działa natychmiast bez restartu serwera.
+  - Podniesiono limit payloadu `PUT /admin/progression` do `512 KB` i udostępniono publiczny endpoint `GET /ws/godot/progression` (rewizja, czas aktualizacji i aktywna konfiguracja).
+- **Nowy 3-zakładkowy interfejs w `/admin` → Balans i Progres (`AdminProgressionBalance.tsx`, `AdminSkillTreeEditor.tsx`, `AdminTrainingEditor.tsx`):**
+  - Zakładka **Progresja 1–50 i Statystyki**: wzbogacona o edytor wartości 1 wolnego punktu statystyk `[I]`.
+  - Zakładka **Drzewka Umiejętności (4 Rasy · 116)**: wybór rasy, edytor globalnej reguły skalowania, przełącznik **Drzewko / Tabela**, pełny edytor każdego węzła oraz tabela na żywo **„Co się dzieje po dodaniu każdego punktu (Pkt 1 → Maks.)”**.
+  - Zakładka **System Treningowy (Arena i Sala)**: edytor wszystkich czasów, kosztów, limitów, 6 dyscyplin, 4 rang mistrzostwa, błogosławieństw oraz **Symulator Sesji 1 → 20** (koszt, suma złota, minimalny poziom, łączny czas cooldownu, suma statystyk i ranga).
+- **Weryfikacja:**
+  - Rozszerzono `src/test/progression-balance.test.ts` (normalizacja legacy, 116 węzłów, symulatory, wielopunktowe ulepszanie talentów, live trening i błogosławieństwa, `PUT /admin/progression` i `GET /progression`), a także zaliczono pełny `npm run typecheck`, ESLint, Prettier, `npm run assets:check`, `check_documentation.py` oraz `npm run build`.

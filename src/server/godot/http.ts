@@ -107,6 +107,15 @@ export async function godotHttp(
       return send(200, { ok: true, serverTime: Date.now() });
     }
 
+    if (method === "GET" && path === "/progression") {
+      const current = await store.getProgressionBalance();
+      return send(200, {
+        revision: current.revision,
+        updatedAt: current.updatedAt,
+        config: current.config,
+      });
+    }
+
     if (method === "GET" && path === "/status") {
       const s = await store.settings();
       const live = deps.online();
@@ -495,13 +504,15 @@ export async function godotHttp(
       }
       if (method === "PUT" && path === "/admin/progression") {
         const actor = await staff(true);
-        const body = await jsonBody(64_000);
+        const body = await jsonBody(512_000);
         const rawConfig = body["config"] ?? body;
         const saved = await store.saveProgressionBalance(actor, rawConfig);
         await accounts.audit(actor, "GODOT_PROGRESSION_BALANCE", null, {
           revision: saved.revision,
           xpLv1to5: saved.config.xpByLevel.slice(0, 5),
           earlyQuests: saved.config.earlyQuests,
+          trainingCooldownSec: saved.config.training.cooldownSec,
+          trainingEnabled: saved.config.training.enabled,
         });
         return send(200, {
           ...saved,
