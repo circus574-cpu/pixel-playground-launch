@@ -1,5 +1,7 @@
 name: Ki Legends PR quality gate
 on:
+  push:
+    branches: [fix/restore-main-google-android-20261206]
   pull_request:
     branches: [main]
   workflow_dispatch:
