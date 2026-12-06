@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Sql } from "postgres";
 import { z } from "zod";
 import {
-  ProgressionBalanceConfigSchema,
+  normalizeProgressionBalanceConfig,
   type StoredProgressionBalance,
 } from "../../game/progressionBalance";
 import { checkSave, type GodotSave } from "./saveRules";
@@ -161,7 +161,7 @@ export class GodotStore {
     actor: string,
     rawConfig: unknown,
   ): Promise<StoredProgressionBalance> {
-    const validated = ProgressionBalanceConfigSchema.parse(rawConfig);
+    const validated = normalizeProgressionBalanceConfig(rawConfig);
     const active = setActiveProgressionBalance(validated);
     const record: StoredProgressionBalance = {
       config: active,

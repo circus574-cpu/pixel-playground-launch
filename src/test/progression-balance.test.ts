@@ -9,8 +9,13 @@ import {
   cloneProgressionBalance,
   computeEarlyBalanceDashboard,
   computeRaceProgressionTable,
+  computeSkillNodePointBreakdown,
+  computeTrainingSessionPreview,
   countProgressionChanges,
+  countSkillTreeChanges,
+  countTrainingChanges,
   createDefaultProgressionBalance,
+  normalizeProgressionBalanceConfig,
   PROGRESSION_LEVEL_MAX,
   PROGRESSION_RACES,
   scaleXpCurveFromLevel,
@@ -18,10 +23,14 @@ import {
 import {
   applyAndroidAction,
   computeAndroidStats,
+  computeTalentPassiveBonuses,
+  computeTrainingBonuses,
   createInitialAndroidState,
   getActiveProgressionBalance,
+  maxTrainingPerStat,
   resetActiveProgressionBalance,
   setActiveProgressionBalance,
+  trainingSessionCost,
   xpNeededForLevel,
 } from "../server/godot/economy";
 import { ContentFiles } from "../server/godot/contentFiles";
@@ -89,6 +98,50 @@ describe("Progression Balance Model (Levels 1–50 & Lv.1–5 Dashboard)", () =>
     expect(legendSummary.prologueGold).toBe(336); // 280 * 1.2
     expect(legendSummary.xpToReachLv5).toBe(180 + 300 + 1350 + 1850);
   });
+
+  it("hydrates legacy v1 configs without skillTrees/training/statPointGains cleanly", () => {
+    const full = createDefaultProgressionBalance();
+    const legacy = {
+      version: 1,
+      xpByLevel: full.xpByLevel,
+      startingFreeStatPoints: full.startingFreeStatPoints,
+      startingSkillPoints: full.startingSkillPoints,
+      races: full.races,
+      earlyQuests: full.earlyQuests,
+    };
+    const hydrated = normalizeProgressionBalanceConfig(legacy);
+    expect(hydrated.statPointGains.hp).toBe(25);
+    expect(hydrated.training.cooldownSec).toBe(8);
+    expect(hydrated.training.baseGoldCost).toBe(25);
+    expect(hydrated.skillRankScaling.firstPointPowerPct).toBe(50);
+    for (const race of PROGRESSION_RACES) {
+      expect(hydrated.skillTrees[race]).toHaveLength(29);
+    }
+  });
+
+  it("computes per-point skill breakdown (Pt 1..maxRank) and training session preview (1..20)", () => {
+    const cfg = createDefaultProgressionBalance();
+    const totalNodes = PROGRESSION_RACES.reduce((s, r) => s + cfg.skillTrees[r].length, 0);
+    expect(totalNodes).toBe(116);
+
+    const legendA5 = cfg.skillTrees.legend.find((n) => n.id === "A5")!;
+    const rows = computeSkillNodePointBreakdown(legendA5, cfg.skillRankScaling);
+    expect(rows).toHaveLength(legendA5.maxRank);
+    expect(rows[0]!.powerPct).toBe(50);
+    expect(rows[1]!.powerPct).toBe(55);
+    expect(rows[0]!.atkPct).toBe(8);
+    expect(rows[1]!.atkPct).toBeCloseTo(8.8, 2);
+
+    const trRows = computeTrainingSessionPreview(cfg.training, 20);
+    expect(trRows).toHaveLength(20);
+    expect(trRows[0]!.goldCost).toBe(0);
+    expect(trRows[2]!.goldCost).toBe(0);
+    expect(trRows[3]!.goldCost).toBe(25);
+    expect(trRows[4]!.goldCost).toBe(35);
+    expect(trRows[2]!.masteryTitle).toBe("Adept Miasta");
+    expect(trRows[14]!.masteryTitle).toBe("Mistrz Ki");
+    expect(trRows[14]!.cumulativeWaitSec).toBe(14 * 8);
+  });
 });
 
 describe("Live Server Economy Deployment of Progression Balance", () => {
@@ -129,10 +182,130 @@ describe("Live Server Economy Deployment of Progression Balance", () => {
     expect(xpNeededForLevel(1)).toBe(180);
     expect(getActiveProgressionBalance().races.legend.perLevel.speedBonusPct).toBe(5);
   });
+
+  it("applies live Skill Tree node edits, multi-point upgrades, Stat Point Gains, and City Training parameters", () => {
+    const base = createDefaultProgressionBalance();
+    const custom = cloneProgressionBalance(base);
+
+    // 1) Customize Stat Point Gains
+    custom.statPointGains.hp = 50;
+    custom.statPointGains.atk = 12;
+
+    // 2) Customize Legend A1 & A5 skill node (lower minLevel, boost passive +20% ATK with +25%/pt, maxRank=3)
+    const legA1 = custom.skillTrees.legend.find((n) => n.id === "A1")!;
+    legA1.minLevel = 1;
+    const legA5 = custom.skillTrees.legend.find((n) => n.id === "A5")!;
+    legA5.minLevel = 1;
+    legA5.requires = ["A1"];
+    legA5.atkPct = 20;
+    legA5.perPointBonusPct = 25;
+    legA5.maxRank = 3;
+
+    // 3) Customize City Training (cooldown 15s, 1 free session, 40g first paid, +20g step, +30 HP/session, +50 XP/session)
+    custom.training.cooldownSec = 15;
+    custom.training.freeSessionsPerStat = 1;
+    custom.training.baseGoldCost = 40;
+    custom.training.goldCostStep = 20;
+    custom.training.capBase = 4;
+    custom.training.capPerLevel = 3;
+    custom.training.grantsXp = 50;
+    custom.training.perSession.hp = 30;
+    custom.training.masteryTiers[0]!.minAllStats = 2;
+    custom.training.masteryTiers[0]!.title = "Mistrz Próby";
+    custom.training.masteryTiers[0]!.hpBonus = 40;
+    custom.training.blessings.durationMin = 30;
+    custom.training.blessings.mightAtkDefPct = 25;
+
+    expect(countSkillTreeChanges(custom, base)).toBeGreaterThan(0);
+    expect(countTrainingChanges(custom, base)).toBeGreaterThan(0);
+
+    setActiveProgressionBalance(custom);
+
+    // Verify training helper formulas update live
+    expect(maxTrainingPerStat(1)).toBe(4);
+    expect(maxTrainingPerStat(2)).toBe(7);
+    expect(trainingSessionCost(0)).toBe(0);
+    expect(trainingSessionCost(1)).toBe(40);
+    expect(trainingSessionCost(2)).toBe(60);
+    expect(
+      computeTrainingBonuses({ hp: 2, ki: 2, atk: 2, def: 2, spd: 2, crit: 2 }).masteryTitle,
+    ).toBe("Mistrz Próby");
+
+    // Verify Stat Point Gains live on allocate_stat
+    const init = createInitialAndroidState("legend", { level: 5, gold: 500 });
+    const stats0 = computeAndroidStats("legend", init.level, init.state, 10_000);
+    const afterStat = applyAndroidAction(
+      { race: "legend", land: "pyra", level: init.level, gold: init.gold, state: init.state },
+      { type: "allocate_stat", stat: "hp" },
+      { isStaff: false, nowMs: 10_000 },
+    );
+    expect(computeAndroidStats("legend", afterStat.level, afterStat.state, 10_000).maxHp).toBe(
+      stats0.maxHp + 50,
+    );
+
+    // Verify multi-point skill unlock + rank scaling live
+    let cur = { race: "legend" as const, ...afterStat };
+    cur = {
+      race: "legend",
+      ...applyAndroidAction(cur, { type: "unlock_talent", nodeId: "A1" }, { isStaff: false }),
+    };
+    cur = {
+      race: "legend",
+      ...applyAndroidAction(cur, { type: "unlock_talent", nodeId: "A5" }, { isStaff: false }),
+    };
+    expect(
+      computeTalentPassiveBonuses("legend", cur.state.unlockedNodes, cur.state.skillRanks).atkPct,
+    ).toBe(20);
+    // Invest 2nd point into A5 (+25% bonus scale => 25% ATK)
+    cur = {
+      race: "legend",
+      ...applyAndroidAction(cur, { type: "unlock_talent", nodeId: "A5" }, { isStaff: false }),
+    };
+    expect(cur.state.skillRanks?.["A5"]).toBe(2);
+    expect(
+      computeTalentPassiveBonuses("legend", cur.state.unlockedNodes, cur.state.skillRanks).atkPct,
+    ).toBe(25);
+
+    // Verify City Training cooldown (15s), gold cost (1st free, 2nd = 40g), +30 HP & +50 XP live
+    const t1 = applyAndroidAction(
+      cur,
+      { type: "city_train", stat: "hp" },
+      { isStaff: false, nowMs: 20_000 },
+    );
+    expect(t1.gold).toBe(500); // free session #1
+    expect(t1.state.xp).toBe(50);
+    // Blocked within 15s cooldown (e.g. at +10s)
+    expect(() =>
+      applyAndroidAction(
+        { race: "legend", ...t1 },
+        { type: "city_train", stat: "hp" },
+        { isStaff: false, nowMs: 30_000 },
+      ),
+    ).toThrowError(/Odpocznij/i);
+    // Allowed after 15s (costs 40g)
+    const t2 = applyAndroidAction(
+      { race: "legend", ...t1 },
+      { type: "city_train", stat: "hp" },
+      { isStaff: false, nowMs: 36_000 },
+    );
+    expect(t2.gold).toBe(460);
+
+    // Disabling training blocks further sessions immediately
+    const disabled = cloneProgressionBalance(custom);
+    disabled.training.enabled = false;
+    setActiveProgressionBalance(disabled);
+    expect(() =>
+      applyAndroidAction(
+        { race: "legend", ...t2 },
+        { type: "city_train", stat: "hp" },
+        { isStaff: false, nowMs: 60_000 },
+      ),
+    ).toThrowError(/wyłączony/i);
+  });
 });
 
 describe("Admin HTTP Progression Endpoints & Persistence", () => {
-  it("enforces admin/GM auth, validates payload, deploys live, and persists atomically", async () => {
+  it("enforces admin/GM auth, validates payload, deploys live (including full skill trees & training), persists atomically, and exposes public GET /progression", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "ki-prog-"));
     const fakeSql = {} as never;
     const store = new GodotStore(fakeSql, new ContentFiles(dir));
@@ -164,9 +337,18 @@ describe("Admin HTTP Progression Endpoints & Persistence", () => {
     const baseUrl = `http://127.0.0.1:${port}/ws/godot`;
 
     try {
-      // Unauthenticated blocked (401)
+      // Unauthenticated blocked on /admin/progression (401), allowed on public GET /progression (200)
       const unauth = await fetch(`${baseUrl}/admin/progression`);
       expect(unauth.status).toBe(401);
+
+      const pubRead = await fetch(`${baseUrl}/progression`);
+      expect(pubRead.status).toBe(200);
+      const pubJson = (await pubRead.json()) as {
+        revision: number;
+        config: { skillTrees: Record<string, unknown[]>; training: { cooldownSec: number } };
+      };
+      expect(pubJson.config.skillTrees["legend"]).toHaveLength(29);
+      expect(pubJson.config.training.cooldownSec).toBe(8);
 
       // GM can read (200), cannot deploy (403)
       const gmRead = await fetch(`${baseUrl}/admin/progression`, {
@@ -188,10 +370,12 @@ describe("Admin HTTP Progression Endpoints & Persistence", () => {
       });
       expect(badWrite.status).toBe(400);
 
-      // Admin valid deploy succeeds (200), activates live, persists on disk
+      // Admin valid deploy succeeds (200) with full 116-node skill trees + custom training, activates live, persists on disk
       const nextCfg = cloneProgressionBalance(createDefaultProgressionBalance());
       nextCfg.xpByLevel[2] = 1500;
       nextCfg.earlyQuests.sage.goldScalePct = 135;
+      nextCfg.training.cooldownSec = 12;
+      nextCfg.skillTrees.legend.find((n) => n.id === "A5")!.atkPct = 14;
       const okWrite = await fetch(`${baseUrl}/admin/progression`, {
         method: "PUT",
         headers: { Authorization: "Bearer admin-tok", "Content-Type": "application/json" },
@@ -200,12 +384,25 @@ describe("Admin HTTP Progression Endpoints & Persistence", () => {
       expect(okWrite.status).toBe(200);
       const savedJson = (await okWrite.json()) as {
         revision: number;
-        config: { xpByLevel: number[]; earlyQuests: { sage: { goldScalePct: number } } };
+        config: {
+          xpByLevel: number[];
+          earlyQuests: { sage: { goldScalePct: number } };
+          training: { cooldownSec: number };
+        };
       };
       expect(savedJson.revision).toBe(1);
       expect(savedJson.config.xpByLevel[2]).toBe(1500);
+      expect(savedJson.config.training.cooldownSec).toBe(12);
       expect(xpNeededForLevel(3)).toBe(1500);
       expect(audits.some((a) => a.action === "GODOT_PROGRESSION_BALANCE")).toBe(true);
+
+      // Public GET /progression immediately reflects live deployed revision & values
+      const pubAfter = (await (await fetch(`${baseUrl}/progression`)).json()) as {
+        revision: number;
+        config: { training: { cooldownSec: number } };
+      };
+      expect(pubAfter.revision).toBe(1);
+      expect(pubAfter.config.training.cooldownSec).toBe(12);
 
       // Reset via admin endpoint restores canonical defaults
       const resetRes = await fetch(`${baseUrl}/admin/progression/reset`, {
@@ -215,6 +412,7 @@ describe("Admin HTTP Progression Endpoints & Persistence", () => {
       });
       expect(resetRes.status).toBe(200);
       expect(xpNeededForLevel(3)).toBe(1080);
+      expect(getActiveProgressionBalance().training.cooldownSec).toBe(8);
       expect(audits.some((a) => a.action === "GODOT_PROGRESSION_RESET")).toBe(true);
     } finally {
       await new Promise<void>((r) => srv.close(() => r()));

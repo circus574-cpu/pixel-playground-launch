@@ -1,7 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { computePassiveEquipmentBonuses } from "../../game/items";
-import { KIT_NODES } from "../../game/kit/nodes.generated";
 import { DEVELOPMENT_TITLES } from "../../game/development/completion";
 import { MODULES, VARIANTS } from "../../game/development/modifiers";
 import {
@@ -28,7 +27,7 @@ import {
 import {
   cloneProgressionBalance,
   createDefaultProgressionBalance,
-  ProgressionBalanceConfigSchema,
+  normalizeProgressionBalanceConfig,
   xpNeededFromConfig,
   type ProgressionBalanceConfig,
 } from "../../game/progressionBalance";
@@ -1407,6 +1406,8 @@ export type AndroidHeroState = {
   lastTrainingAt: number;
   activeBlessing: ActiveBlessing | null;
   unlockedNodes: string[];
+  /** Multi-point rank per unlocked talent node (defaults to 1 for each unlocked node). */
+  skillRanks?: Record<string, number>;
   hotbarSlots?: [string, string, string, string];
   equipment: Record<string, string | null>;
   /** Smithy +1..+9 tempering tier per equipment slot ("0".."7"). */
@@ -1548,7 +1549,7 @@ export function getActiveProgressionBalance(): ProgressionBalanceConfig {
 
 /** Validates and immediately deploys a new progression & balance configuration on the live server. */
 export function setActiveProgressionBalance(raw: unknown): ProgressionBalanceConfig {
-  const parsed = ProgressionBalanceConfigSchema.parse(raw);
+  const parsed = normalizeProgressionBalanceConfig(raw);
   activeProgressionBalance = cloneProgressionBalance(parsed);
   return getActiveProgressionBalance();
 }
@@ -1567,13 +1568,16 @@ export function xpNeededForLevel(level: number): number {
 /** Max permanent City Training sessions per stat at given hero level. */
 export function maxTrainingPerStat(level: number): number {
   const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(level)));
-  return 3 + (lv - 1) * 2;
+  const tr = activeProgressionBalance.training;
+  return Math.max(1, tr.capBase + (lv - 1) * tr.capPerLevel);
 }
 
-/** Gold cost for the next City Training session (first 3 sessions per stat are FREE!). */
+/** Gold cost for the next City Training session (driven live by activeProgressionBalance.training). */
 export function trainingSessionCost(currentSessions: number): number {
   const n = Math.max(0, Math.floor(currentSessions));
-  return n < 3 ? 0 : 15 + (n - 2) * 10;
+  const tr = activeProgressionBalance.training;
+  if (n < tr.freeSessionsPerStat) return 0;
+  return Math.max(0, tr.baseGoldCost + (n - tr.freeSessionsPerStat) * tr.goldCostStep);
 }
 
 export function computeDojoTitle(dojoTrials: readonly string[]): string {
@@ -1594,6 +1598,7 @@ export function computeTrainingBonuses(training: Record<StatKey, number>): {
   crit: number;
   masteryTitle: string;
 } {
+  const cfg = activeProgressionBalance.training;
   const minAll = Math.min(
     training.hp,
     training.ki,
@@ -1602,45 +1607,30 @@ export function computeTrainingBonuses(training: Record<StatKey, number>): {
     training.spd,
     training.crit,
   );
-  let masteryTitle = "Rekrut";
-  let mHp = 0;
-  let mAtk = 0;
-  let mDef = 0;
-  if (minAll >= 15) {
-    masteryTitle = "Mistrz Ki";
-    mHp = 50;
-    mAtk = 8;
-    mDef = 6;
-  } else if (minAll >= 10) {
-    masteryTitle = "Weteran Stolicy";
-    mHp = 25;
-    mAtk = 4;
-    mDef = 4;
-  } else if (minAll >= 6) {
-    masteryTitle = "Wojownik Miasta";
-    mHp = 10;
-    mAtk = 2;
-    mDef = 2;
-  } else if (minAll >= 3) {
-    masteryTitle = "Adept Miasta";
-  }
+  const sortedTiers = [...cfg.masteryTiers].sort((a, b) => b.minAllStats - a.minAllStats);
+  const matched = sortedTiers.find((t) => minAll >= t.minAllStats);
+  const masteryTitle = matched?.title ?? "Rekrut";
+  const mHp = matched?.hpBonus ?? 0;
+  const mAtk = matched?.atkBonus ?? 0;
+  const mDef = matched?.defBonus ?? 0;
 
   return {
-    hp: training.hp * 12 + mHp,
-    ki: training.ki * 8,
-    kiRegen: Number((training.ki * 0.08).toFixed(2)),
-    atk: training.atk * 2 + mAtk,
-    def: Math.ceil(training.def * 1.5) + mDef,
-    spd: training.spd * 6,
-    crit: Number((training.crit * 0.6).toFixed(2)),
+    hp: Math.round(training.hp * cfg.perSession.hp + mHp),
+    ki: Math.round(training.ki * cfg.perSession.ki),
+    kiRegen: Number((training.ki * cfg.perSession.kiRegen).toFixed(2)),
+    atk: Math.round(training.atk * cfg.perSession.atk + mAtk),
+    def: Math.ceil(training.def * cfg.perSession.def) + Math.round(mDef),
+    spd: Math.round(training.spd * cfg.perSession.spd),
+    crit: Number((training.crit * cfg.perSession.crit).toFixed(2)),
     masteryTitle,
   };
 }
 
-/** Canonical passive talent bonuses from KIT_NODES (annex 22.10.2026). */
+/** Live passive talent bonuses from activeProgressionBalance.skillTrees with per-point rank scaling. */
 export function computeTalentPassiveBonuses(
   race: AndroidRace,
   unlockedNodes: readonly string[],
+  skillRanks?: Record<string, number>,
 ): {
   hpPct: number;
   kiPct: number;
@@ -1650,7 +1640,8 @@ export function computeTalentPassiveBonuses(
   critAdd: number;
   kiRegenPct: number;
 } {
-  const has = (id: string) => unlockedNodes.includes(id);
+  const tree = activeProgressionBalance.skillTrees[race] ?? [];
+  const unlockedSet = new Set(unlockedNodes);
   let hpPct = 0;
   let kiPct = 0;
   let atkPct = 0;
@@ -1659,29 +1650,30 @@ export function computeTalentPassiveBonuses(
   let critAdd = 0;
   let kiRegenPct = 0;
 
-  if (race === "planetary") {
-    if (has("A2")) spdPct += 6;
-    if (has("A6")) critAdd += 5;
-    if (has("B2")) kiRegenPct += 15;
-    if (has("B3")) defPct += 8;
-    if (has("C2")) hpPct += 10;
-  } else if (race === "sage") {
-    if (has("A6")) critAdd += 8;
-    if (has("B2")) defPct += 10;
-    if (has("C2")) kiPct += 15;
-    if (has("C3")) kiRegenPct += 12;
-  } else if (race === "android") {
-    if (has("A2")) critAdd += 6;
-    if (has("B2")) defPct += 8;
-    if (has("C5")) kiPct += 12;
-  } else if (race === "legend") {
-    if (has("A5")) atkPct += 8;
-    if (has("A6")) critAdd += 6;
-    if (has("B2")) defPct += 8;
-    if (has("B3")) hpPct += 10;
-    if (has("C6")) kiRegenPct += 25;
+  for (const node of tree) {
+    if (!unlockedSet.has(node.id)) continue;
+    const rawRank = skillRanks?.[node.id] ?? 1;
+    const rank = Math.max(1, Math.min(node.maxRank, Math.floor(rawRank)));
+    const scale = 1 + (node.perPointBonusPct / 100) * Math.max(0, rank - 1);
+    hpPct += node.hpPct * scale;
+    kiPct += node.kiPct * scale;
+    atkPct += node.atkPct * scale;
+    defPct += node.defPct * scale;
+    spdPct += node.spdPct * scale;
+    critAdd += node.critFlat * scale;
+    kiRegenPct += node.kiRegenPct * scale;
   }
-  return { hpPct, kiPct, atkPct, defPct, spdPct, critAdd, kiRegenPct };
+
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  return {
+    hpPct: r2(hpPct),
+    kiPct: r2(kiPct),
+    atkPct: r2(atkPct),
+    defPct: r2(defPct),
+    spdPct: r2(spdPct),
+    critAdd: r2(critAdd),
+    kiRegenPct: r2(kiRegenPct),
+  };
 }
 
 export function computeAndroidStats(
@@ -1691,6 +1683,8 @@ export function computeAndroidStats(
   nowMs?: number,
 ): AndroidComputedStats {
   const spec = activeProgressionBalance.races[race];
+  const spGains = activeProgressionBalance.statPointGains;
+  const blessCfg = activeProgressionBalance.training.blessings;
   const lvOff = Math.max(0, level - 1);
   const spdLvOff = Math.min(lvOff, Math.max(0, spec.perLevel.speedCapLevel - 1));
 
@@ -1725,31 +1719,39 @@ export function computeAndroidStats(
   const tr = computeTrainingBonuses(
     state.training ?? { hp: 0, ki: 0, atk: 0, def: 0, spd: 0, crit: 0 },
   );
-  const tal = computeTalentPassiveBonuses(race, state.unlockedNodes ?? ["R"]);
+  const tal = computeTalentPassiveBonuses(race, state.unlockedNodes ?? ["R"], state.skillRanks);
   const blessActive =
     state.activeBlessing && (nowMs === undefined || nowMs < state.activeBlessing.expiresAt)
       ? state.activeBlessing.kind
       : null;
 
   const rawHp =
-    spec.base.hp + spec.perLevel.hp * lvOff + (state.bonusStats.hp || 0) * 25 + tr.hp + eqHp;
+    spec.base.hp +
+    spec.perLevel.hp * lvOff +
+    (state.bonusStats.hp || 0) * spGains.hp +
+    tr.hp +
+    eqHp;
   const rawKi =
-    spec.base.ki + spec.perLevel.ki * lvOff + (state.bonusStats.ki || 0) * 15 + tr.ki + eqKi;
+    spec.base.ki +
+    spec.perLevel.ki * lvOff +
+    (state.bonusStats.ki || 0) * spGains.ki +
+    tr.ki +
+    eqKi;
   const rawAtk =
     spec.base.attack +
     spec.perLevel.attack * lvOff +
-    (state.bonusStats.atk || 0) * 5 +
+    (state.bonusStats.atk || 0) * spGains.atk +
     tr.atk +
     eqAtk;
   const rawDef =
     spec.base.defense +
     spec.perLevel.defense * lvOff +
-    (state.bonusStats.def || 0) * 4 +
+    (state.bonusStats.def || 0) * spGains.def +
     tr.def +
     eqDef;
   const rawSpd =
     spec.base.speed * (1 + (spec.perLevel.speedBonusPct / 100) * spdLvOff) +
-    (state.bonusStats.spd || 0) * 15 +
+    (state.bonusStats.spd || 0) * spGains.spd +
     tr.spd +
     eqSpd;
   const rawKiRegen = spec.base.kiRegen + spec.perLevel.kiRegen * lvOff + tr.kiRegen;
@@ -1757,21 +1759,31 @@ export function computeAndroidStats(
   const maxHp = Math.round(rawHp * (1 + (tal.hpPct + setPct.maxHpPercent) / 100));
   const maxKi = Math.round(rawKi * (1 + (tal.kiPct + setPct.maxKiPercent) / 100));
   const attack = Math.round(
-    rawAtk * (1 + (tal.atkPct + setPct.atkPercent + (blessActive === "might" ? 10 : 0)) / 100),
+    rawAtk *
+      (1 +
+        (tal.atkPct + setPct.atkPercent + (blessActive === "might" ? blessCfg.mightAtkDefPct : 0)) /
+          100),
   );
   const defense = Math.round(
-    rawDef * (1 + (tal.defPct + setPct.defPercent + (blessActive === "might" ? 10 : 0)) / 100),
+    rawDef *
+      (1 +
+        (tal.defPct + setPct.defPercent + (blessActive === "might" ? blessCfg.mightAtkDefPct : 0)) /
+          100),
   );
   const speed = Math.round(
     rawSpd *
-      (1 + (tal.spdPct + setPct.moveSpeedPercent + (blessActive === "march" ? 15 : 0)) / 100),
+      (1 +
+        (tal.spdPct +
+          setPct.moveSpeedPercent +
+          (blessActive === "march" ? blessCfg.marchSpeedPct : 0)) /
+          100),
   );
   const critChance = Number(
     Math.min(
       100,
       spec.base.critPct +
         spec.perLevel.critPct * lvOff +
-        (state.bonusStats.crit || 0) * 2 +
+        (state.bonusStats.crit || 0) * spGains.crit +
         tr.crit +
         tal.critAdd +
         eqCrit,
@@ -1780,7 +1792,11 @@ export function computeAndroidStats(
   const kiRegen = Number(
     (
       rawKiRegen *
-      (1 + (tal.kiRegenPct + setPct.kiRegenPercent + (blessActive === "focus" ? 25 : 0)) / 100)
+      (1 +
+        (tal.kiRegenPct +
+          setPct.kiRegenPercent +
+          (blessActive === "focus" ? blessCfg.focusKiRegenPct : 0)) /
+          100)
     ).toFixed(2),
   );
 
@@ -1824,6 +1840,8 @@ export function createInitialAndroidState(
   for (let i = 0; i < EQUIP_SLOTS; i++) equipment[String(i)] = null;
 
   const nodes = Array.from(new Set(["R", ...(overrides?.unlockedNodes ?? [])])).slice(0, 30);
+  const skillRanks: Record<string, number> = {};
+  for (const nid of nodes) skillRanks[nid] = 1;
 
   const state: AndroidHeroState = {
     version: 2,
@@ -1850,6 +1868,7 @@ export function createInitialAndroidState(
     lastTrainingAt: 0,
     activeBlessing: null,
     unlockedNodes: nodes,
+    skillRanks,
     hotbarSlots: [...DEFAULT_HOTBAR_SLOTS] as [string, string, string, string],
     equipment,
     equipUpgrades: {},
@@ -2002,6 +2021,14 @@ export function normalizeAndroidState(
       ...nodesRaw.filter((n): n is string => typeof n === "string" && /^[A-Z0-9_-]{1,8}$/.test(n)),
     ]),
   ).slice(0, 40);
+
+  const skillRanks: Record<string, number> = {};
+  const srRaw = (
+    r["skillRanks"] && typeof r["skillRanks"] === "object" ? r["skillRanks"] : {}
+  ) as Record<string, unknown>;
+  for (const nid of unlockedNodes) {
+    skillRanks[nid] = clampInt(srRaw[nid], 1, 20, 1);
+  }
 
   const questsRaw = (
     r["completedQuests"] && typeof r["completedQuests"] === "object" ? r["completedQuests"] : {}
@@ -2171,6 +2198,7 @@ export function normalizeAndroidState(
     lastTrainingAt: clampInt(r["lastTrainingAt"], 0, Number.MAX_SAFE_INTEGER, 0),
     activeBlessing,
     unlockedNodes,
+    skillRanks,
     hotbarSlots,
     equipment,
     equipUpgrades,
@@ -3105,14 +3133,28 @@ export function applyAndroidAction(
     }
 
     case "unlock_talent": {
-      if (state.unlockedNodes.includes(action.nodeId))
-        throw new AndroidEconomyError("NODE_ALREADY_UNLOCKED", "Ten talent jest już odblokowany.");
       if (state.skillPoints <= 0)
         throw new AndroidEconomyError("NO_SKILL_POINTS", "Brak punktów umiejętności.");
-      const raceNodes = KIT_NODES[current.race as keyof typeof KIT_NODES] ?? [];
+      const raceNodes = activeProgressionBalance.skillTrees[current.race] ?? [];
       const node = raceNodes.find((n) => n.id === action.nodeId);
       if (!node)
         throw new AndroidEconomyError("UNKNOWN_ITEM", "Nieznany węzeł talentu dla tej rasy.");
+      const alreadyUnlocked = state.unlockedNodes.includes(action.nodeId);
+      const ranks = (state.skillRanks = state.skillRanks ?? {});
+      if (alreadyUnlocked) {
+        const curRank = Math.max(1, ranks[action.nodeId] ?? 1);
+        if (curRank >= node.maxRank) {
+          throw new AndroidEconomyError(
+            "NODE_ALREADY_UNLOCKED",
+            `Talent ${node.name} [${node.id}] osiągnął już maksymalny poziom (${curRank}/${node.maxRank}).`,
+          );
+        }
+        state.skillPoints -= 1;
+        ranks[action.nodeId] = curRank + 1;
+        clampVitals();
+        notice = `Ulepszono talent: ${node.name} [${node.id}] (${curRank + 1}/${node.maxRank})`;
+        break;
+      }
       if (level < node.minLevel)
         throw new AndroidEconomyError(
           "GOAL_NOT_MET",
@@ -3133,6 +3175,7 @@ export function applyAndroidAction(
         );
       state.skillPoints -= 1;
       state.unlockedNodes.push(action.nodeId);
+      ranks[action.nodeId] = 1;
       const hb =
         state.hotbarSlots ?? ([...DEFAULT_HOTBAR_SLOTS] as [string, string, string, string]);
       if (
@@ -3144,7 +3187,7 @@ export function applyAndroidAction(
       }
       state.hotbarSlots = hb;
       clampVitals();
-      notice = `Odblokowano talent: ${node.name} [${node.id}]`;
+      notice = `Odblokowano talent: ${node.name} [${node.id}] (1/${node.maxRank})`;
       break;
     }
 
@@ -3206,10 +3249,18 @@ export function applyAndroidAction(
 
     case "arena_train":
     case "city_train": {
+      const trCfg = activeProgressionBalance.training;
+      if (!trCfg.enabled) {
+        throw new AndroidEconomyError(
+          "INVALID_ACTION",
+          "Trening w mieście jest tymczasowo wyłączony przez administratora.",
+        );
+      }
       const stat: StatKey = action.stat ?? "atk";
+      const cooldownMs = Math.max(0, trCfg.cooldownSec * 1000);
       const lastT = Math.max(state.lastTrainingAt, state.lastArenaAt);
-      if (lastT > 0 && nowMs - lastT < TRAINING_COOLDOWN_MS) {
-        const waitS = Math.ceil((TRAINING_COOLDOWN_MS - (nowMs - lastT)) / 1000);
+      if (cooldownMs > 0 && lastT > 0 && nowMs - lastT < cooldownMs) {
+        const waitS = Math.ceil((cooldownMs - (nowMs - lastT)) / 1000);
         throw new AndroidEconomyError(
           "ARENA_COOLDOWN",
           `Odpocznij chwilę przed kolejną sesją treningową (${waitS} s).`,
@@ -3235,33 +3286,39 @@ export function applyAndroidAction(
       state.lastArenaAt = nowMs;
       state.progress.arenaCount += 1;
       state.progress.trainingCount += 1;
+      if (trCfg.grantsXp > 0) {
+        const res = grantXp(current.race, level, state, trCfg.grantsXp, nowMs);
+        level = res.level;
+      }
       const after = computeAndroidStats(current.race, level, state, nowMs);
-      // Training raises stats WITHOUT granting XP or leveling up!
       state.hp = Math.min(after.maxHp, state.hp + Math.max(0, after.maxHp - before.maxHp));
       state.ki = Math.min(after.maxKi, state.ki + Math.max(0, after.maxKi - before.maxKi));
+      const ps = trCfg.perSession;
       const statLabels: Record<StatKey, string> = {
-        hp: "+12 HP",
-        ki: "+8 KI / +0.08 KI/s",
-        atk: "+2 ATK",
-        def: "+1-2 DEF",
-        spd: "+6 SPD",
-        crit: "+0.6% KRYT",
+        hp: `+${ps.hp} HP`,
+        ki: `+${ps.ki} KI / +${ps.kiRegen} KI/s`,
+        atk: `+${ps.atk} ATK`,
+        def: `+${ps.def} DEF`,
+        spd: `+${ps.spd} SPD`,
+        crit: `+${ps.crit}% KRYT`,
       };
       const costTxt = cost > 0 ? ` (-${cost} zł)` : " (darmowy)";
-      notice = `Trening w mieście [${stat.toUpperCase()} ${curRank + 1}/${cap}]: ${statLabels[stat]}${costTxt} — bez wbijania poziomu!`;
+      const xpTxt = trCfg.grantsXp > 0 ? ` (+${trCfg.grantsXp} PD)` : " — bez wbijania poziomu!";
+      notice = `Trening w mieście [${stat.toUpperCase()} ${curRank + 1}/${cap}]: ${statLabels[stat]}${costTxt}${xpTxt}`;
       break;
     }
 
     case "city_blessing": {
-      const expiresAt = nowMs + BLESSING_DURATION_MS;
+      const bl = activeProgressionBalance.training.blessings;
+      const expiresAt = nowMs + bl.durationMin * 60_000;
       state.activeBlessing = { kind: action.kind, expiresAt };
       const stats = computeAndroidStats(current.race, level, state, nowMs);
       state.hp = stats.maxHp;
       state.ki = stats.maxKi;
       const bNames: Record<BlessingKind, string> = {
-        march: "Błogosławieństwo Marszu (+15% Szybkości ruchu na 15 min)",
-        might: "Błogosławieństwo Hartu (+10% Ataku i Obrony na 15 min)",
-        focus: "Błogosławieństwo Skupienia (+25% Regeneracji KI na 15 min)",
+        march: `Błogosławieństwo Marszu (+${bl.marchSpeedPct}% Szybkości ruchu na ${bl.durationMin} min)`,
+        might: `Błogosławieństwo Hartu (+${bl.mightAtkDefPct}% Ataku i Obrony na ${bl.durationMin} min)`,
+        focus: `Błogosławieństwo Skupienia (+${bl.focusKiRegenPct}% Regeneracji KI na ${bl.durationMin} min)`,
       };
       notice = `Przyjęto ${bNames[action.kind]} oraz pełne HP/KI!`;
       break;
@@ -4175,11 +4232,14 @@ export function applyAndroidAction(
               : [
                   ...new Set([
                     "R",
-                    ...(KIT_NODES[current.race as keyof typeof KIT_NODES] ?? []).map(
+                    ...(activeProgressionBalance.skillTrees[current.race] ?? []).map(
                       (node) => node.id,
                     ),
                   ]),
                 ];
+          const nextRanks: Record<string, number> = {};
+          for (const nid of state.unlockedNodes) nextRanks[nid] = 1;
+          state.skillRanks = nextRanks;
           if (action.op === "reset_talents") {
             state.hotbarSlots = [...DEFAULT_HOTBAR_SLOTS] as [string, string, string, string];
             state.skillPoints = clampInt(Math.max(state.skillPoints, level), 0, 200, level);
