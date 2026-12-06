@@ -53,5 +53,22 @@
   - Aktywne warianty mistrzowskie działają realnie w walce otwartego świata (`world.gd`), a postęp i Tytuł Mistrzowski wyświetlają się na Karcie Postaci (`[I]`).
   - Weryfikacja Godot 4.6.3 (`audit_racial_trials.gd`): **215/215 testów zaliczonych**, w tym dymne uruchomienie wszystkich **144/144 kombinacji próba×stopień** oraz realne przejście i odrzucenie błędów we wszystkich 5 trybach gry.
 
+## 6. Piekielny Wymiar w Czasoprzestrzeni (`hell-realm`, `OTA 1.14.51`)
+
+- **Integracja pakietu ze Studio (14 plików):**
+  - Kanoniczna definicja wymiaru `src/game/world/hellRealm.ts` + `ports/godot-isometric-world/data/hell_realm.json`: pozaplanetarny wymiar **`12288×12288 m` (3× Pyra)** z dostępem przez przycisk **`🌀 PORTAL`** u Przewodniczki Stolicy na hasło **`hell`** (walidowane serwerowo w `src/server/godot/economy.ts` oraz na kliencie), 12 sub-biomów, 6 jezior lawy, 2 rzeki magmy, 42 gorące gejzery, 18 przygotowanych aren wojowników (`102` zweryfikowane przechodnie kotwice) i Portal Powrotny na planetę Superior.
+  - Efekty i klimat pustkowia: `hell_realm_fx.gd`, `ambient_fx.gd` (`hell_geyser`, `hell_portal`, `hell_arena_brazier`), `world_atmosphere.gd` (wieczny mrok, popiół, iskry) i `world_audio.gd` (obniżony mroczny podkład i kroki po popiele).
+- **Wykryte i naprawione błędy podczas audytu wizualnego Godot 4.6.3 (zrzuty 1280×720):**
+  - **Lawa zamiast niebieskiej wody w 3D (`world.gd`, `terrain.gdshader`):** źródłowa łatka zapisywała maskę lawy w kanale `surf.g` (kanał wody), przez co jeziora magmy renderowały się jak niebieski ocean. Rozdzielono kanały: płynna lawa trafia do `surf.r` (aktywując shader magmy z bazaltową skorupą i żarzącymi żyłami), a zewnętrzna krawędź wymiaru (`out_rim`) do `surf.g` w nowym trybie `is_hell = 1.0`, który maluje głęboką gwiaździstą pustkę czasoprzestrzeni i ukrywa niebieski `ocean_skirt`.
+  - **Kontrast wulkanicznego terenu (`world.gd`):** skorygowano oświetlenie wierzchołków i `map_tint_strength`, dzięki czemu popielne równiny i bazaltowe grzbiety mają czytelny relief zamiast niemal jednolitej czerni.
+  - **Okno hasła portalu (`dialogue_strip.gd`):** przebudowano `portal_panel` na `Panel` z `MarginContainer`, eliminując rozciąganie okienka do dolnej krawędzi ekranu.
+- **Minimapa, Mapa 3D (`[M]`) i Atlas (`[G]`) jako odrębny wymiar w czasoprzestrzeni:**
+  - `premium_minimap.gd` + `minimap_circle.gdshader`: kosmiczna pustka z gwiazdami i fioletowo-karmazynową aurą szczeliny, etykieta **`🌀 CZASOPRZESTRZEŃ`**, kliknięcie minimapy otwiera bezpośrednio trójwymiarową mapę wymiaru (`[M]`).
+  - `map_3d.gd` + `map_3d.gdshader`: zakładka **`🌀 WYMIAR`**, kosmiczne gwiaździste tło i otchłań zamiast oceanu, żarzące jeziora i rzeki lawy, 18 znaczników Aren Wojowników, pulsujący **`🌀 PORTAL POWROTNY`** oraz dedykowana legenda wymiaru.
+  - `atlas_overlay.gd`: na mapie planety Superior wymiar nie jest dodawany jako kontynent — wyświetla się jako **oderwana kosmiczna karta szczeliny (`🌀 PIEKIELNY WYMIAR`)** z wirującym portalem, medalionem bohatera i podpisem **`TY • CZASOPRZESTRZEŃ`**.
+- **Weryfikacja (`OTA 1.14.51`):**
+  - Godot 4.6.3: `audit_hell_realm.gd` (**15/15**), `audit_racial_trials.gd` (**215/215**), `audit_active_combat_and_world.gd` (**48/48**), `audit_stage3.gd` (**60/60**), `audit_stage4.gd` (**96/96**), `wilderness_adventures.gd` (**237/237**) — łącznie **671/671 testów bez błędów**.
+  - Vitest (**35/35**), pełny `npm run typecheck`, ESLint, `npm run assets:check`, `npm run build` oraz `check_documentation.py` — wszystkie zaliczone.
+
 
 

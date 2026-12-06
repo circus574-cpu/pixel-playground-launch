@@ -83,6 +83,25 @@ func load_region_texture(land: String) -> void:
 	map_mat.set_shader_parameter("has_surface", 1.0 if surf != null else 0.0)
 	map_mat.set_shader_parameter("is_aether", 1.0 if land == "aether" else 0.0)
 	map_mat.set_shader_parameter("is_pyra", 1.0 if land == "pyra" else 0.0)
+	map_mat.set_shader_parameter("is_hell", 0.0)
+	last_hero_pos = world.hero_pos
+	hero_heading = Vector2(-0.7071, -0.7071)
+	map_rotation = ISO_ALIGN_ROT
+	target_rotation = ISO_ALIGN_ROT
+	refresh()
+
+func set_custom_region_texture(tex: Texture2D, surf: Texture2D = null, is_pyra_mode: bool = true) -> void:
+	if world == null:
+		return
+	current_zoom = _zoom_for_idx(zoom_idx)
+	if tex != null:
+		map_tex_rect.texture = tex
+	map_mat.set_shader_parameter("surface_tex", surf)
+	map_mat.set_shader_parameter("has_surface", 1.0 if surf != null else 0.0)
+	map_mat.set_shader_parameter("is_aether", 0.0)
+	map_mat.set_shader_parameter("is_pyra", 1.0 if is_pyra_mode else 0.0)
+	var is_hell_now: bool = world.has_method("is_hell_realm") and bool(world.is_hell_realm(str(world.current_land)))
+	map_mat.set_shader_parameter("is_hell", 1.0 if is_hell_now else 0.0)
 	last_hero_pos = world.hero_pos
 	hero_heading = Vector2(-0.7071, -0.7071)
 	map_rotation = ISO_ALIGN_ROT
@@ -326,6 +345,23 @@ func _draw_overlay() -> void:
 				dia.append(dia[0])
 				overlay_canvas.draw_polyline(dia, Color(1.0, 0.88, 0.42, 0.98), 1.6, true)
 
+	# 4c. Piekielny Wymiar: Prepared Warrior Spawn Arenas (crimson-gold rings) & Return Portal beacon
+	if world.has_method("is_hell_realm") and bool(world.is_hell_realm(str(world.current_land))):
+		if "hell_warrior_spawns" in world:
+			for wz: Dictionary in world.hell_warrior_spawns:
+				var zp := _world_to_radar(float(wz.get("x", 0.0)), float(wz.get("z", 0.0)), center_uv)
+				if zp.distance_to(MAP_CENTER) <= clip_r - 3.0:
+					var rr := clampf(float(wz.get("radius", 240.0)) * px_per_m * 0.55, 4.0, 16.0)
+					overlay_canvas.draw_circle(zp, rr, Color(0.95, 0.16, 0.08, 0.24))
+					overlay_canvas.draw_arc(zp, rr, 0.0, TAU, 18, Color(1.0, 0.42, 0.16, 0.92), 1.6, true)
+					overlay_canvas.draw_circle(zp, 2.2, Color(1.0, 0.82, 0.34, 0.95))
+		var rpos: Vector2 = world.hell_return_portal_pos if "hell_return_portal_pos" in world else (world.capital_center + Vector2(-28.0, 18.0))
+		var rpt := _world_to_radar(rpos.x, rpos.y, center_uv)
+		if rpt.distance_to(MAP_CENTER) <= clip_r - 4.0:
+			overlay_canvas.draw_circle(rpt, 6.2, Color(0.68, 0.18, 0.98, 0.42))
+			overlay_canvas.draw_arc(rpt, 5.2 + pulse * 2.2, 0.0, TAU, 18, Color(1.0, 0.42, 0.68, 0.96), 2.0, true)
+			overlay_canvas.draw_circle(rpt, 2.6, Color(1.0, 0.88, 0.96, 1.0))
+
 	# 5. Painted Heraldic Medallions: Capital Starburst, Town Shields & Enterable Service Medallions!
 	for b: Dictionary in world.buildings:
 		var mk := str(b.get("map_kind", ""))
@@ -423,3 +459,14 @@ func _draw_overlay() -> void:
 		var txt := str(c["txt"])
 		var col: Color = c["col"]
 		overlay_canvas.draw_string(f, cp + Vector2(-4.5, 4.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
+
+	# 10. Interdimensional Spacetime Rift Rim & Plaque when outside Planet Superior (Hell Realm)
+	if world != null and world.has_method("is_hell_realm") and bool(world.is_hell_realm(str(world.current_land))):
+		overlay_canvas.draw_arc(MAP_CENTER, MAP_RADIUS + 2.5, 0.0, TAU, 72, Color(0.74, 0.16, 0.96, 0.72 + 0.20 * pulse), 2.8, true)
+		overlay_canvas.draw_arc(MAP_CENTER, MAP_RADIUS + 6.5, 0.0, TAU, 72, Color(1.0, 0.24, 0.34, 0.56 + 0.22 * pulse), 1.8, true)
+		var dim_txt := "🌀 CZASOPRZESTRZEŃ"
+		var dtw := f.get_string_size(dim_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var dbox := Rect2(MAP_CENTER.x - dtw * 0.5 - 10.0, WIDGET_SIZE.y - 21.0, dtw + 20.0, 19.0)
+		overlay_canvas.draw_rect(dbox, Color(0.08, 0.015, 0.12, 0.94), true)
+		overlay_canvas.draw_rect(dbox, Color(0.92, 0.28, 0.64, 0.92), false, 1.4)
+		overlay_canvas.draw_string(f, Vector2(dbox.position.x + 10.0, dbox.position.y + 13.5), dim_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.76, 0.94))

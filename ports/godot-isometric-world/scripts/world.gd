@@ -5,6 +5,7 @@ extends Node2D
 
 const ActorScript := preload("res://scripts/actor_view.gd")
 const AmbientScript := preload("res://scripts/ambient_fx.gd")
+const HellRealmFxScript := preload("res://scripts/hell_realm_fx.gd")
 const Map3DScript := preload("res://scripts/map_3d.gd")
 const AtlasOverlayScript := preload("res://scripts/atlas_overlay.gd")
 const PremiumMinimapScript := preload("res://scripts/premium_minimap.gd")
@@ -63,6 +64,7 @@ const REGION_TITLES := {
 	"island-4": "Wyspa Czterech Cum — Archipelag Poz. 14–18",
 	"island-5": "Wyspa Milczącego Nieba — Archipelag Poz. 18–24",
 	"island-6": "Wyspa Ostatniego Tonu — Endgame Poz. 22–40",
+	"hell-realm": "Piekielny Wymiar — Mroczne Pustkowie Popiołu i Lawy",
 }
 const HERO_ACTORS := {
 	"pyra": ["pyra.hero", "Ignis (Wojownik Pyry)"],
@@ -98,6 +100,15 @@ var actors_db: Dictionary = {}
 var monsters_db: Dictionary = {}
 var animals_db: Dictionary = {}
 var islands_db: Dictionary = {}
+var hell_realm_db: Dictionary = {}
+var hell_return_land := "pyra"
+var hell_return_portal_pos := Vector2(6116.0, 6162.0)
+var near_hell_return_portal := false
+var hell_warrior_spawns: Array = []
+var hell_geysers: Array = []
+var _hell_minimap_tex: Texture2D
+var _hell_fx_node: Node2D
+var _pending_portal_password := ""
 var boss_ai: RefCounted
 var world_events: RefCounted
 var quest_engine: RefCounted
@@ -304,7 +315,10 @@ func trigger_camera_zoom_pulse(kick: float = 0.065, dur: float = 0.48) -> void:
 	_cam_zoom_kick_t = _cam_zoom_kick_dur
 
 func _biome_tint(land_k: String = "") -> Color:
-	var lk := get_theme_land(land_k if not land_k.is_empty() else current_land)
+	var raw_k := land_k if not land_k.is_empty() else current_land
+	if raw_k == "hell-realm":
+		return Color(0.96, 0.18, 0.22)
+	var lk := get_theme_land(raw_k)
 	match lk:
 		"verdant": return Color(0.32, 0.96, 0.56)
 		"aether": return Color(0.56, 0.88, 1.0)
@@ -601,6 +615,11 @@ func load_databases() -> void:
 					var id_k := str((isl as Dictionary).get("id", ""))
 					if not id_k.is_empty():
 						islands_db[id_k] = isl as Dictionary
+	hell_realm_db.clear()
+	if FileAccess.file_exists("res://data/hell_realm.json"):
+		var parsed_h: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/hell_realm.json"))
+		if parsed_h is Dictionary:
+			hell_realm_db = parsed_h as Dictionary
 	if boss_ai == null:
 		boss_ai = BossAiScript.new()
 		boss_ai.setup(self)
@@ -616,7 +635,12 @@ func load_databases() -> void:
 func is_island_land(land: String) -> bool:
 	return land.begins_with("island-") and islands_db.has(land)
 
+func is_hell_realm(land: String) -> bool:
+	return land == "hell-realm"
+
 func get_theme_land(land: String) -> String:
+	if is_hell_realm(land):
+		return "pyra"
 	if is_island_land(land):
 		return str((islands_db[land] as Dictionary).get("theme", "verdant"))
 	return land
@@ -767,6 +791,8 @@ func rebuild_hero(land: String) -> void:
 	_refresh_hero_nameplate()
 
 func surface_color_for(land: String) -> Vector3:
+	if is_hell_realm(land):
+		return Vector3(1.18, 0.20, 0.04)
 	var theme := get_theme_land(land)
 	match theme:
 		"pyra":
@@ -827,6 +853,39 @@ func sea_voyage_to(land: String) -> bool:
 		trigger_scene_transition(str(REGION_TITLES.get(land, land)).split("—")[0].strip_edges().to_upper(), _biome_tint(land), 0.54)
 	return true
 
+func enter_hell_realm(password: String) -> bool:
+	var clean_pw := password.strip_edges().to_lower()
+	if clean_pw != "hell":
+		show_combat_toast("Nieprawidłowe hasło portalu.", Color(1.0, 0.36, 0.34))
+		if audio != null:
+			audio.sfx("common/no-energy", 0.85, 0.04)
+		return false
+	if REGION_ORDER.has(current_land):
+		hell_return_land = current_land
+	elif REGION_ORDER.has(hero_race_land):
+		hell_return_land = hero_race_land
+	else:
+		hell_return_land = "pyra"
+	_pending_portal_password = clean_pw
+	switch_region("hell-realm")
+	trigger_scene_transition("PIEKIELNY WYMIAR", Color(0.95, 0.16, 0.22), 0.72)
+	if combat_vfx != null and hero != null and combat_vfx.has_method("spawn_teleport_flash"):
+		combat_vfx.spawn_teleport_flash(hero.position, _hero_race_key())
+	if audio != null:
+		audio.sfx("ui/portal", 0.96, 0.04)
+	show_combat_toast("🌀 Przekroczyłeś Portal do Piekielnego Wymiaru (3× Pyra) — uważaj na gorące gejzery i lawę!", Color(1.0, 0.44, 0.32))
+	return true
+
+func leave_hell_realm() -> void:
+	var dest := hell_return_land if REGION_ORDER.has(hell_return_land) else (hero_race_land if REGION_ORDER.has(hero_race_land) else "pyra")
+	switch_region(dest)
+	trigger_scene_transition(str(REGION_TITLES.get(dest, dest)).split("—")[0].strip_edges().to_upper(), _biome_tint(dest), 0.58)
+	if combat_vfx != null and hero != null and combat_vfx.has_method("spawn_teleport_flash"):
+		combat_vfx.spawn_teleport_flash(hero.position, _hero_race_key())
+	if audio != null:
+		audio.sfx("ui/portal", 0.92, 0.04)
+	show_combat_toast("🌀 Powróciłeś przez Portal na planetę Superior.", Color(0.46, 0.96, 1.0))
+
 func switch_region(land: String) -> void:
 	if not REGION_TITLES.has(land):
 		return
@@ -839,23 +898,33 @@ func switch_region(land: String) -> void:
 		discovered_islands[land] = true
 	region_title = REGION_TITLES[land]
 	var theme_land := get_theme_land(land)
+	var is_hell := is_hell_realm(land)
 	current_exp_idx = 0
 	load_terrain(land)
 	rebuild_hero(theme_land)
 	build_isometric_mesh()
 	build_world_objects_and_actors()
-	var spawn := capital_center + (Vector2(0.0, 4.0) if is_island_land(land) else Vector2(0.0, 22.0))
+	var spawn := capital_center if is_hell else (capital_center + (Vector2(0.0, 4.0) if is_island_land(land) else Vector2(0.0, 22.0)))
 	hero_pos = spawn if is_walkable(spawn.x, spawn.y) else capital_center
 	if audio != null:
-		audio.play_music(theme_land)
-		audio.play_ambience(theme_land, true)
+		audio.play_music("hell-realm" if is_hell else theme_land)
+		audio.play_ambience("hell-realm" if is_hell else theme_land, not is_hell)
 	if not is_booting and is_server_authoritative():
-		dispatch_server_action({"type": "travel", "land": land})
+		var travel_payload := {"type": "travel", "land": land}
+		if is_hell and not _pending_portal_password.is_empty():
+			travel_payload["portalPassword"] = _pending_portal_password
+		_pending_portal_password = ""
+		dispatch_server_action(travel_payload)
+	else:
+		_pending_portal_password = ""
 	target_pos = Vector2(-1.0, -1.0)
 	if premium_minimap != null:
-		premium_minimap.load_region_texture(theme_land)
+		if is_hell and _hell_minimap_tex != null and premium_minimap.has_method("set_custom_region_texture"):
+			premium_minimap.set_custom_region_texture(_hell_minimap_tex, _island_surface_tex, true)
+		else:
+			premium_minimap.load_region_texture(theme_land)
 	if atmosphere != null:
-		atmosphere.set_region(theme_land)
+		atmosphere.set_region("hell-realm" if is_hell else theme_land)
 	if rpg_hud != null:
 		rpg_hud.set_region(land)
 	sync_hero(true)
@@ -967,9 +1036,247 @@ func _load_procedural_island(land: String) -> void:
 					"h": 260.0,
 				})
 
+func _load_hell_realm() -> void:
+	grid_size = int(hell_realm_db.get("gridSize", hell_realm_db.get("grid_size", 512)))
+	world_size = float(hell_realm_db.get("worldSize", hell_realm_db.get("world_size", 12288.0)))
+	var arr_d: Dictionary = hell_realm_db.get("arrival", {}) if hell_realm_db.get("arrival") is Dictionary else {}
+	capital_center = Vector2(float(arr_d.get("x", 6144.0)), float(arr_d.get("z", 6144.0)))
+	safe_city_radius = float(arr_d.get("safeRadius", arr_d.get("safe_radius", 260.0)))
+	var rp_raw: Variant = arr_d.get("returnPortal", arr_d.get("return_portal", {}))
+	var rp_d: Dictionary = rp_raw as Dictionary if rp_raw is Dictionary else {}
+	hell_return_portal_pos = Vector2(float(rp_d.get("x", 6116.0)), float(rp_d.get("z", 6162.0)))
+
+	var cx := world_size * 0.5
+	var cz := world_size * 0.5
+	var lp_raw: Variant = hell_realm_db.get("lavaPools", hell_realm_db.get("lava_pools", []))
+	var lava_pools: Array = lp_raw as Array if lp_raw is Array else []
+	if lava_pools.is_empty():
+		lava_pools = [
+			{"x": 8420.0, "z": 3820.0, "rx": 410.0, "rz": 270.0, "rot": 0.35},
+			{"x": 10120.0, "z": 6820.0, "rx": 380.0, "rz": 310.0, "rot": -0.22},
+			{"x": 8560.0, "z": 8520.0, "rx": 430.0, "rz": 260.0, "rot": 0.52},
+			{"x": 4120.0, "z": 8420.0, "rx": 350.0, "rz": 240.0, "rot": -0.44},
+			{"x": 3920.0, "z": 4220.0, "rx": 320.0, "rz": 220.0, "rot": 0.28},
+			{"x": 5450.0, "z": 2250.0, "rx": 310.0, "rz": 190.0, "rot": 0.12},
+		]
+
+	heights = PackedFloat32Array()
+	heights.resize(grid_size * grid_size)
+	walkable = PackedByteArray()
+	walkable.resize(grid_size * grid_size)
+	surface_img = Image.create(grid_size, grid_size, false, Image.FORMAT_RGBA8)
+	var w_img := Image.create(grid_size, grid_size, false, Image.FORMAT_RGBA8)
+	var mini_sz := 256
+	var mini_img := Image.create(mini_sz, mini_sz, false, Image.FORMAT_RGBA8)
+
+	var pool_cos := PackedFloat32Array()
+	var pool_sin := PackedFloat32Array()
+	var pool_rot := PackedFloat32Array()
+	for lp_v in lava_pools:
+		var rot := float((lp_v as Dictionary).get("rot", 0.0))
+		pool_rot.append(rot)
+		pool_cos.append(cos(rot))
+		pool_sin.append(sin(rot))
+
+	# Exact 1:1 parity with sampleHellRealmTerrain() in src/game/world/hellRealm.ts
+	for gz in grid_size:
+		var wz := float(gz) * world_size / float(grid_size - 1)
+		var dz := wz - cz
+		for gx in grid_size:
+			var wx := float(gx) * world_size / float(grid_size - 1)
+			var dx := wx - cx
+			var dist := sqrt(dx * dx + dz * dz)
+			var ang := atan2(dz, dx)
+			var rim_r := 5720.0 + sin(ang * 5.0 + 0.7) * 145.0 + cos(ang * 9.0 - 1.2) * 85.0 + sin(ang * 13.0 + 2.1) * 42.0
+			var idx := gz * grid_size + gx
+
+			var out_rim := wx < 48.0 or wz < 48.0 or wx > world_size - 48.0 or wz > world_size - 48.0 or dist >= rim_r
+			var in_lava := out_rim
+			var on_road := false
+			var h := -6.0
+			if not out_rim:
+				var in_sanctuary := dist <= 360.0
+				var on_axis_ns := absf(dx - sin(dz * 0.0009) * 180.0) < 58.0 and absf(dz) < 5350.0
+				var on_axis_ew := absf(dz - cos(dx * 0.0009) * 180.0) < 58.0 and absf(dx) < 5350.0
+				on_road = (not in_sanctuary) and (on_axis_ns or on_axis_ew)
+				if not in_sanctuary and not on_road:
+					for pi in lava_pools.size():
+						var p: Dictionary = lava_pools[pi]
+						var lx := wx - float(p.get("x", 0.0))
+						var lz := wz - float(p.get("z", 0.0))
+						var prx := maxf(float(p.get("rx", 300.0)), 1.0)
+						var prz := maxf(float(p.get("rz", 200.0)), 1.0)
+						var rx_r := (lx * pool_cos[pi] - lz * pool_sin[pi]) / prx
+						var rz_r := (lx * pool_sin[pi] + lz * pool_cos[pi]) / prz
+						var wobble := 1.0 + sin(atan2(rz_r, rx_r) * 4.0 + pool_rot[pi] * 3.0) * 0.12
+						if rx_r * rx_r + rz_r * rz_r < wobble * wobble:
+							in_lava = true
+							break
+					if not in_lava and dist > 1450.0 and dist < 5250.0:
+						var r1 := absf(dz - (1650.0 + sin(dx * 0.0011) * 520.0)) < 62.0 and dx > 720.0 and dx < 4600.0
+						var r2 := absf(dx - (-1980.0 + cos(dz * 0.0012) * 480.0)) < 58.0 and dz > -3400.0 and dz < 3200.0
+						if r1 or r2:
+							in_lava = true
+				if in_lava:
+					h = -2.8
+				else:
+					var edge_fade := clampf((rim_r - dist) / 260.0, 0.0, 1.0)
+					var sanc_flat := clampf((dist - 240.0) / 260.0, 0.0, 1.0)
+					var undul := (sin(wx * 0.0019 + 0.5) * cos(wz * 0.0017 - 0.3) + 1.0) * 3.8 + sin(wx * 0.0052 - wz * 0.0044) * 1.4
+					h = (2.6 + undul * sanc_flat) * edge_fade - 1.2 * (1.0 - edge_fade)
+					if on_road:
+						h = h * 0.45 + 2.8 * 0.55
+			walkable[idx] = 0 if in_lava else 1
+			heights[idx] = h
+			var lava_r := 1.0 if (in_lava and not out_rim) else 0.0
+			var void_g := 1.0 if out_rim else 0.0
+			var road_b := 0.82 if ((on_road or dist <= 360.0) and not in_lava) else 0.0
+			surface_img.set_pixel(gx, gz, Color(lava_r, void_g, road_b, 1.0))
+			var ash_w := clampf(0.55 + 0.35 * sin(wx * 0.0023 + wz * 0.0019), 0.20, 1.0)
+			var w0 := ash_w if (not in_lava and not on_road) else 0.14
+			var w1 := 0.84 if (on_road or dist <= 360.0) else (0.48 if dist > rim_r - 360.0 else 0.14)
+			var w2 := clampf(maxf(h, 0.0) / 14.0, 0.0, 0.78)
+			w_img.set_pixel(gx, gz, Color(w0, w1, w2, 1.0))
+			if (gx & 1) == 0 and (gz & 1) == 0:
+				var mx := mini(gx >> 1, mini_sz - 1)
+				var mz := mini(gz >> 1, mini_sz - 1)
+				if out_rim:
+					# Deep cosmic spacetime void outside the floating dimensional shard!
+					mini_img.set_pixel(mx, mz, Color(0.024, 0.008, 0.052, 1.0))
+				elif dist > rim_r - 140.0:
+					# Fractured glowing crimson-violet edge where the realm tears into spacetime
+					mini_img.set_pixel(mx, mz, Color(0.62, 0.14, 0.34, 1.0))
+				elif in_lava:
+					mini_img.set_pixel(mx, mz, Color(0.92, 0.24, 0.05, 1.0))
+				elif on_road or dist <= 360.0:
+					mini_img.set_pixel(mx, mz, Color(0.28, 0.16, 0.19, 1.0))
+				else:
+					var ash_v := clampf(0.10 + maxf(h, 0.0) * 0.012, 0.07, 0.22)
+					mini_img.set_pixel(mx, mz, Color(ash_v * 1.12, ash_v * 0.80, ash_v * 0.90, 1.0))
+
+	_island_surface_tex = ImageTexture.create_from_image(surface_img)
+	_island_weights_tex = ImageTexture.create_from_image(w_img)
+	_hell_minimap_tex = ImageTexture.create_from_image(mini_img)
+
+	sub_biomes = []
+	var sb_raw: Variant = hell_realm_db.get("subBiomes", hell_realm_db.get("sub_biomes", []))
+	if sb_raw is Array:
+		for sb in (sb_raw as Array):
+			if sb is Dictionary:
+				sub_biomes.append((sb as Dictionary).duplicate(true))
+	if sub_biomes.is_empty():
+		sub_biomes = [{"name": "Piekielny Wymiar — Mroczne Pustkowie", "x": cx, "z": cz}]
+
+	# Sampled curved cardinal obsidian trails matching onAxisNS & onAxisEW
+	var ns_pts: Array = []
+	var ew_pts: Array = []
+	for si in range(-26, 27):
+		var off := float(si) * 200.0
+		ns_pts.append([cx + sin(off * 0.0009) * 180.0, cz + off])
+		ew_pts.append([cx + off, cz + cos(off * 0.0009) * 180.0])
+	roads = [
+		{"tier": "highway", "pts": ns_pts},
+		{"tier": "highway", "pts": ew_pts},
+	]
+	buildings = []
+	npcs_data = []
+	exp_zones = []
+	hell_warrior_spawns = []
+	var ws_raw: Variant = hell_realm_db.get("warriorSpawns", hell_realm_db.get("warrior_spawn_zones", []))
+	if ws_raw is Array:
+		for wz_item in (ws_raw as Array):
+			if wz_item is Dictionary:
+				var wd := (wz_item as Dictionary).duplicate(true)
+				hell_warrior_spawns.append(wd)
+				var min_lv := int(wd.get("minLevel", wd.get("min_level", 12)))
+				var max_lv := int(wd.get("maxLevel", wd.get("max_level", 20)))
+				exp_zones.append({
+					"id": str(wd.get("id", "")),
+					"name": "%s (Poz. %d–%d)" % [str(wd.get("name", "Arena Wojowników")), min_lv, max_lv],
+					"x": float(wd.get("x", cx)),
+					"z": float(wd.get("z", cz)),
+					"radius": float(wd.get("radius", 240.0)),
+					"level": min_lv,
+					"band": "red",
+				})
+	hell_geysers = []
+	var gy_raw: Variant = hell_realm_db.get("geysers", [])
+	if gy_raw is Array:
+		for g_item in (gy_raw as Array):
+			if g_item is Dictionary:
+				hell_geysers.append((g_item as Dictionary).duplicate(true))
+
+	monsters_data = []
+	fauna_data = []
+	labyrinths_data = []
+	treasures_data = []
+	gatherables_data = []
+	waystones_data = []
+	gatherable_cd.clear()
+	props = []
+	landmarks = [{"id": "hell_return_portal", "title": "Portal Powrotny — Planeta Superior", "x": hell_return_portal_pos.x, "z": hell_return_portal_pos.y}]
+
+	# Rich dark wasteland scenery distributed across the 12288x12288 expanse while preserving huge open spaces!
+	var wasteland_sprites := [
+		["res://assets/objects/61486b9a-pyra-continent-obsidian-spire.webp", 260.0, 340.0],
+		["res://assets/biomes/pyra_obsidian_monolith.webp", 220.0, 310.0],
+		["res://assets/objects/c3f1e31a-pyra-continent-fissure.webp", 290.0, 170.0],
+		["res://assets/biomes/pyra_sulfur_boulders.webp", 220.0, 180.0],
+		["res://assets/biomes/pyra_charred_ironwood.webp", 230.0, 270.0],
+		["res://assets/biomes/pyra_dragon_ribcage.webp", 320.0, 240.0],
+		["res://assets/objects/5aa5d3c0-pyra-continent-rock-arch.webp", 310.0, 270.0],
+		["res://assets/library/fortifications/pyra-fort-ruined_wall.webp", 290.0, 240.0],
+		["res://assets/objects/3d90558c-pyra-continent-rocks.webp", 210.0, 170.0],
+		["res://assets/objects/49b51ecf-pyra-continent-crystals.webp", 190.0, 220.0],
+		["res://assets/biomes/pyra_obsidian_bridge_arch.webp", 300.0, 260.0],
+		["res://assets/objects/b6d73268-pyra-continent-cliff.webp", 320.0, 280.0],
+	]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6662026
+	var placed := 0
+	var attempts := 0
+	while placed < 280 and attempts < 1400:
+		attempts += 1
+		var ang := rng.randf_range(0.0, TAU)
+		var dist := sqrt(rng.randf()) * 5350.0
+		var px := cx + cos(ang) * dist
+		var pz := cz + sin(ang) * dist
+		var pvec := Vector2(px, pz)
+		# Keep arrival sanctuary, cardinal ash roads, and all 18 warrior arena centers wide open!
+		if pvec.distance_to(capital_center) < 340.0:
+			continue
+		if absf(px - cx) < 110.0 or absf(pz - cz) < 110.0:
+			continue
+		if not is_walkable(px, pz):
+			continue
+		var in_arena := false
+		for wz_c: Dictionary in hell_warrior_spawns:
+			if pvec.distance_to(Vector2(float(wz_c.get("x", 0.0)), float(wz_c.get("z", 0.0)))) < float(wz_c.get("radius", 240.0)) * 0.85:
+				in_arena = true
+				break
+		if in_arena:
+			continue
+		var spec: Array = wasteland_sprites[placed % wasteland_sprites.size()]
+		var sc := rng.randf_range(0.84, 1.32)
+		props.append({
+			"x": px,
+			"z": pz,
+			"sprite": str(spec[0]),
+			"kind": "rock",
+			"w": float(spec[1]) * sc,
+			"h": float(spec[2]) * sc,
+		})
+		placed += 1
+
 func load_terrain(land: String) -> void:
 	_island_surface_tex = null
 	_island_weights_tex = null
+	_hell_minimap_tex = null
+	hell_warrior_spawns = []
+	hell_geysers = []
+	if is_hell_realm(land):
+		_load_hell_realm()
+		return
 	if is_island_land(land):
 		_load_procedural_island(land)
 		return
@@ -1267,6 +1574,8 @@ func vertex_color(gx: int, gz: int) -> Color:
 	var normal := Vector3(-hx, 3.6, -hz).normalized()
 	var sun := Vector3(-0.55, 0.74, -0.38).normalized()
 	var shade := clampf(0.54 + 0.56 * normal.dot(sun), 0.34, 1.15)
+	if is_hell_realm(current_land):
+		return Color(shade * 0.80, shade * 0.64, shade * 0.66, 1.0)
 	return Color(shade, shade * 0.98, shade * 0.95, 1.0)
 
 func _emit_ocean_quad(ost: SurfaceTool, x0: float, z0: float, x1: float, z1: float, edge_h: float) -> void:
@@ -1293,10 +1602,10 @@ func build_isometric_mesh() -> void:
 		mat.set_shader_parameter("mat_%d_tex" % i, t_png if t_png != null else t_webp)
 	var wtex := load_tex("%s/water.png" % rdir)
 	mat.set_shader_parameter("water_tex", wtex)
-	if is_island_land(current_land) and _island_surface_tex != null and _island_weights_tex != null:
+	if (is_island_land(current_land) or is_hell_realm(current_land)) and _island_surface_tex != null and _island_weights_tex != null:
 		mat.set_shader_parameter("weights_tex", _island_weights_tex)
 		mat.set_shader_parameter("surface_tex", _island_surface_tex)
-		mat.set_shader_parameter("map_art_tex", load_tex("%s/map_art.png" % rdir))
+		mat.set_shader_parameter("map_art_tex", _hell_minimap_tex if (is_hell_realm(current_land) and _hell_minimap_tex != null) else load_tex("%s/map_art.png" % rdir))
 	else:
 		var weights_path := "%s/weights.png" % rdir
 		if FileAccess.file_exists(weights_path):
@@ -1308,9 +1617,11 @@ func build_isometric_mesh() -> void:
 	var uv_sc := 88.0 * ws_s
 	mat.set_shader_parameter("uv_scale", uv_sc)
 	mat.set_shader_parameter("world_scale", ws_s)
+	mat.set_shader_parameter("is_hell", 1.0 if is_hell_realm(current_land) else 0.0)
+	mat.set_shader_parameter("map_tint_strength", 0.28 if is_hell_realm(current_land) else 0.56)
 
-	# 8x8 spatial indexed terrain chunks: frustum-culled in _cull_props() so mobile GPU draws ~3,000 tris instead of 131,072!
-	var chunk_grid := 8
+	# Spatial indexed terrain chunks: 16x16 for huge dimensions (12288m), 8x8 for continents!
+	var chunk_grid := 16 if world_size > 6000.0 else 8
 	var max_g := grid_size - 1
 	var chunk_step := maxi(STEP, int(ceil(float(max_g) / float(chunk_grid) / float(STEP))) * STEP)
 	for cz in range(0, max_g, chunk_step):
@@ -1366,6 +1677,8 @@ func build_isometric_mesh() -> void:
 	omat.set_shader_parameter("uv_scale", uv_sc)
 	omat.set_shader_parameter("world_scale", ws_s)
 	ocean_skirt.material = omat
+	ocean_skirt.visible = not is_hell_realm(current_land)
+	ocean_skirt.modulate = Color.WHITE
 
 func grid_vertex(gx: int, gz: int) -> Dictionary:
 	var wx := float(gx) * world_size / float(grid_size - 1)
@@ -1761,10 +2074,104 @@ func build_world_objects_and_actors() -> void:
 		live_agents.append(m_ag)
 
 	# 5b. Stage 4: Canonical Multi-Phase Continent Bosses (2 per continent) & 14 Dynamic World Events
-	if boss_ai != null and not is_island_land(current_land):
+	if boss_ai != null and not is_island_land(current_land) and not is_hell_realm(current_land):
 		boss_ai.spawn_region_bosses(current_land)
 	if world_events != null:
 		world_events.build_for_region(current_land)
+	if is_hell_realm(current_land):
+		# Ground runes, magma fissures, ash bands & Return Portal floor sigil
+		_hell_fx_node = HellRealmFxScript.new()
+		_hell_fx_node.world = self
+		_hell_fx_node.z_index = -1
+		ysort.add_child(_hell_fx_node)
+
+		# Grand Return Portal back to Planet Superior
+		var p_nd := Node2D.new()
+		var rp_w := hell_return_portal_pos
+		p_nd.position = iso(rp_w.x, rp_w.y, height_at(rp_w.x, rp_w.y))
+		add_contact_shadow(p_nd, 340.0, 0.44, 4.0)
+		var p_sp := make_fitted_sprite("res://assets/biomes/pyra_fire_arch.webp", 360.0, 380.0, 0.90)
+		p_sp.modulate = Color(1.0, 0.52, 0.64, 1.0)
+		p_nd.add_child(p_sp)
+		var p_fx: Node2D = AmbientScript.create("hell_portal", Vector2(0.0, -24.0), "hell_portal")
+		p_nd.add_child(p_fx)
+		var p_lbl := Label.new()
+		p_lbl.text = "🌀 PORTAL POWROTNY (Planeta Superior)"
+		p_lbl.position = Vector2(-240, -248)
+		p_lbl.size = Vector2(480, 30)
+		p_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		p_lbl.add_theme_font_override("font", body_f)
+		p_lbl.add_theme_font_size_override("font_size", 16)
+		p_lbl.add_theme_color_override("font_color", Color(1.0, 0.62, 0.78))
+		p_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.01, 0.03, 0.98))
+		p_lbl.add_theme_constant_override("outline_size", 6)
+		p_nd.add_child(p_lbl)
+		ysort.add_child(p_nd)
+
+		# 42 Active Erupting Hot Geysers scattered across the 3x Pyra wasteland
+		for gy: Dictionary in hell_geysers:
+			var gx := float(gy.get("x", 0.0))
+			var gz := float(gy.get("z", 0.0))
+			var g_nd := Node2D.new()
+			var gpos := iso(gx, gz, height_at(gx, gz))
+			g_nd.position = gpos
+			add_contact_shadow(g_nd, 210.0, 0.36, 3.0)
+			var g_sp := make_fitted_sprite("res://assets/biomes/pyra_magma_geyser.webp", 210.0, 220.0, 0.86)
+			g_sp.modulate = Color(0.88, 0.62, 0.56, 1.0)
+			g_nd.add_child(g_sp)
+			var g_fx: Node2D = AmbientScript.create("hell_geyser", Vector2(0.0, -18.0), "hell_geyser")
+			g_fx.set("geyser_period", float(gy.get("period", 6.5)))
+			g_fx.set("geyser_phase", float(gy.get("phase", 0.0)))
+			g_fx.set("geyser_intensity", float(gy.get("intensity", 1.0)))
+			g_nd.add_child(g_fx)
+			ysort.add_child(g_nd)
+			register_chunk.call(g_nd, gpos)
+
+		# 18 Prepared Warrior Spawn Arenas: outer-ring war totems, hellfire braziers & banners (open battleground interior!)
+		for wz_a: Dictionary in hell_warrior_spawns:
+			var ax := float(wz_a.get("x", 0.0))
+			var az := float(wz_a.get("z", 0.0))
+			var ar := float(wz_a.get("radius", 240.0))
+			var ring_r := ar * 0.62
+			# Floating tactical zone marker above arena center
+			var lbl_nd := Node2D.new()
+			var lpos := iso(ax, az, height_at(ax, az))
+			lbl_nd.position = lpos
+			var z_lbl := Label.new()
+			var z_min := int(wz_a.get("minLevel", wz_a.get("min_level", 12)))
+			var z_max := int(wz_a.get("maxLevel", wz_a.get("max_level", 20)))
+			z_lbl.text = "⚔ %s (Poz. %d–%d)" % [str(wz_a.get("name", "Arena Wojowników")), z_min, z_max]
+			z_lbl.position = Vector2(-240, -110)
+			z_lbl.size = Vector2(480, 28)
+			z_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			z_lbl.add_theme_font_override("font", body_f)
+			z_lbl.add_theme_font_size_override("font_size", 15)
+			z_lbl.add_theme_color_override("font_color", Color(1.0, 0.56, 0.28))
+			z_lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.01, 0.01, 0.98))
+			z_lbl.add_theme_constant_override("outline_size", 5)
+			lbl_nd.add_child(z_lbl)
+			ysort.add_child(lbl_nd)
+			register_chunk.call(lbl_nd, lpos)
+			# 4 outer obsidian war totems & 2 crimson hellfire braziers framing the arena
+			for ti in 4:
+				var tang := float(ti) * (PI * 0.5) + PI * 0.25
+				var tx := ax + cos(tang) * ring_r
+				var tz := az + sin(tang) * ring_r
+				if not is_walkable(tx, tz):
+					continue
+				var t_nd := Node2D.new()
+				var tpos := iso(tx, tz, height_at(tx, tz))
+				t_nd.position = tpos
+				add_contact_shadow(t_nd, 165.0, 0.34, 3.0)
+				var is_brazier := (ti % 2 == 0)
+				var sp_p := "res://assets/library/props/prop_bonfire_pit.webp" if is_brazier else "res://assets/biomes/pyra_war_totem.webp"
+				var t_sp := make_fitted_sprite(sp_p, 150.0 if is_brazier else 185.0, 150.0 if is_brazier else 255.0, 0.88)
+				t_sp.modulate = Color(0.84, 0.56, 0.54, 1.0)
+				t_nd.add_child(t_sp)
+				if is_brazier:
+					t_nd.add_child(AmbientScript.create("hell_arena_brazier", Vector2(0.0, -14.0), sp_p))
+				ysort.add_child(t_nd)
+				register_chunk.call(t_nd, tpos)
 	if is_island_land(current_land):
 		var h_nd := Node2D.new()
 		var hp_w := capital_center + Vector2(-18.0, 14.0)
@@ -2079,7 +2486,7 @@ func start_recall_to_capital() -> void:
 	if recall_channel > 0.0:
 		return
 	if hero_pos.distance_to(capital_center) <= safe_city_radius:
-		show_combat_toast("Jesteś już w bezpiecznej stolicy!", Color(0.76, 0.92, 1.0))
+		show_combat_toast("Jesteś już przy Portalu Piekielnego Wymiaru!" if is_hell_realm(current_land) else "Jesteś już w bezpiecznej stolicy!", Color(0.76, 0.92, 1.0))
 		return
 	if recall_cooldown > 0.05:
 		show_combat_toast("Kamień Powrotu ładuje się jeszcze przez %d s." % int(ceil(recall_cooldown)), Color(1.0, 0.72, 0.42))
@@ -4038,13 +4445,15 @@ func layout_minimap() -> void:
 		atmosphere.visible = show_world_ui
 	if map_expanded:
 		var rect := Rect2(Vector2(64.0, 28.0), Vector2(vp.x - 128.0, vp.y - 56.0))
-		map_3d.position = rect.position
-		map_3d.size = rect.size
-		map_3d.visible = true
+		if map_3d != null:
+			map_3d.position = rect.position
+			map_3d.size = rect.size
+			map_3d.visible = true
 		if premium_minimap != null:
 			premium_minimap.visible = false
 	else:
-		map_3d.visible = false
+		if map_3d != null:
+			map_3d.visible = false
 		if premium_minimap != null:
 			premium_minimap.visible = show_world_ui and not rpg_modal_open
 			if "map_tex_rect" in premium_minimap and premium_minimap.map_tex_rect != null:
@@ -4091,7 +4500,7 @@ func _layout_world_prompts(vp: Vector2, allow: bool) -> void:
 		btn_gather.size = Vector2(bw, 62.0)
 		btn_gather.position = Vector2((vp.x - bw) * 0.5, stack_y)
 		stack_y -= 70.0
-	btn_event_interact.visible = allow and (not nearest_world_event.is_empty() or near_island_harbor)
+	btn_event_interact.visible = allow and (not nearest_world_event.is_empty() or near_island_harbor or near_hell_return_portal)
 	if btn_event_interact.visible:
 		btn_event_interact.size = Vector2(bw, 62.0)
 		btn_event_interact.position = Vector2((vp.x - bw) * 0.5, stack_y)
@@ -4106,6 +4515,8 @@ func trigger_event_or_harbor_interact() -> void:
 	if not nearest_world_event.is_empty() and world_events != null:
 		world_events.interact_with_event(nearest_world_event)
 		sync_hero(true)
+	elif near_hell_return_portal and is_hell_realm(current_land):
+		leave_hell_realm()
 	elif near_island_harbor and is_island_land(current_land):
 		var home_land := hero_race_land if REGION_ORDER.has(hero_race_land) else get_theme_land(current_land)
 		sea_voyage_to(home_land)
@@ -4173,7 +4584,7 @@ func toggle_game_menu(force_open: Variant = null) -> void:
 		rpg_hud._refresh_visuals()
 
 func open_world_map_on_hero() -> void:
-	if in_interior or in_labyrinth:
+	if in_interior or in_labyrinth or in_racial_trial:
 		return
 	if game_menu != null and bool(game_menu.visible):
 		game_menu.close_menu()
@@ -4181,6 +4592,10 @@ func open_world_map_on_hero() -> void:
 		quest_journal.visible = false
 	if rpg_hud != null and rpg_hud.has_method("close_modals"):
 		rpg_hud.close_modals()
+	if is_hell_realm(current_land):
+		if not map_expanded:
+			toggle_map()
+		return
 	if atlas_overlay != null and atlas_overlay.has_method("focus_on_hero"):
 		atlas_overlay.focus_on_hero(3.8)
 	if audio != null:
@@ -5161,20 +5576,20 @@ func step_world(delta: float) -> void:
 
 	var in_safe_now := hero_pos.distance_to(capital_center) <= safe_city_radius
 	var in_water_now := is_in_water(hero_pos.x, hero_pos.y) and not gm_flying
-	var audio_theme := get_theme_land(current_land)
+	var audio_theme := "hell-realm" if is_hell_realm(current_land) else get_theme_land(current_land)
 	if audio != null:
 		if in_water_now and not _was_in_water:
 			audio.sfx("movement/water-enter", 0.84, 0.06)
 		_was_in_water = in_water_now
 		audio.step(delta, is_moving and not gm_flying, audio_theme, false, is_running, in_water_now, in_safe_now)
-		audio.play_ambience(audio_theme, in_safe_now)
+		audio.play_ambience(audio_theme, in_safe_now and not is_hell_realm(current_land))
 		if audio.has_method("set_gm_flight_audio"):
 			audio.set_gm_flight_audio(gm_form_active and gm_flying and not in_interior and not in_labyrinth, gm_boost_active, is_moving)
 	if hero != null:
 		hero.animate(screen_dir, is_running, lerpf(0.62, 1.0, move_mag))
 	sync_hero()
 	_step_building_occlusion(delta)
-	if not _guide_tour_boot_checked and not is_booting and not is_island_land(current_land) and world_time >= 1.2 and in_safe_now:
+	if not _guide_tour_boot_checked and not is_booting and not is_island_land(current_land) and not is_hell_realm(current_land) and world_time >= 1.2 and in_safe_now:
 		_guide_tour_boot_checked = true
 		if not _is_guide_tour_done():
 			start_capital_guide_tour(false)
@@ -5455,7 +5870,7 @@ func _build_capital_tour_stops() -> Array[Dictionary]:
 	return stops
 
 func start_capital_guide_tour(manual: bool = false) -> void:
-	if is_island_land(current_land):
+	if is_island_land(current_land) or is_hell_realm(current_land):
 		return
 	var gidx := _find_guide_agent_idx()
 	if gidx < 0:
@@ -5798,6 +6213,7 @@ func sync_hero(force_scan: bool = false) -> void:
 
 	nearest_world_event = world_events.get_nearest_interactable() if world_events != null else {}
 	near_island_harbor = is_island_land(current_land) and hero_pos.distance_to(capital_center + Vector2(-18.0, 14.0)) <= 52.0
+	near_hell_return_portal = is_hell_realm(current_land) and hero_pos.distance_to(hell_return_portal_pos) <= 68.0
 
 	var show_world_ui := not (map_expanded or atlas_expanded or in_interior or in_labyrinth or in_racial_trial)
 	var menu_open: bool = game_menu != null and bool(game_menu.visible)
@@ -5815,6 +6231,8 @@ func sync_hero(force_scan: bool = false) -> void:
 	if not nearest_world_event.is_empty():
 		var ev_act := str((nearest_world_event.get("mech", {}) as Dictionary).get("action", "Zbadaj zdarzenie"))
 		btn_event_interact.text = "⚡ %s" % ev_act
+	elif near_hell_return_portal:
+		btn_event_interact.text = "🌀 WRÓĆ NA PLANETĘ SUPERIOR"
 	elif near_island_harbor:
 		btn_event_interact.text = "⛵ WRÓĆ NA KONTYNENT (Za darmo)"
 	if not nearest_npc_agent.is_empty():

@@ -1,0 +1,1478 @@
+{
+  "id": "hell-realm",
+  "name": "Piekielny Wymiar",
+  "title": "Piekielny Wymiar — Mroczne Pustkowie Popiołu i Lawy",
+  "offPlanet": true,
+  "dimension": "infernal",
+  "portalPassword": "hell",
+  "pyraWorldSize": 4096,
+  "scaleVsPyra": 3,
+  "worldSize": 12288,
+  "gridSize": 512,
+  "arrival": {
+    "x": 6144,
+    "z": 6144,
+    "safeRadius": 260,
+    "returnPortal": {
+      "x": 6116,
+      "z": 6162
+    }
+  },
+  "subBiomes": [
+    {
+      "id": "brama_szczeliny",
+      "name": "Brama Szczeliny (Sanktuarium Portalu)",
+      "x": 6144,
+      "z": 6144,
+      "radius": 420,
+      "mood": "sanctuary"
+    },
+    {
+      "id": "popielna_rownina",
+      "name": "Popielna Równina Ciszy",
+      "x": 3450,
+      "z": 3650,
+      "radius": 1750,
+      "mood": "ash_plains"
+    },
+    {
+      "id": "pole_gejzerow",
+      "name": "Pole Wrzących Gejzerów",
+      "x": 6250,
+      "z": 2750,
+      "radius": 1650,
+      "mood": "geyser_basin"
+    },
+    {
+      "id": "rozpadlina_magmy",
+      "name": "Rozpadlina Magmy",
+      "x": 9150,
+      "z": 3450,
+      "radius": 1700,
+      "mood": "lava_chasm"
+    },
+    {
+      "id": "obsydianowe_pustkowie",
+      "name": "Obsydianowe Pustkowie",
+      "x": 2450,
+      "z": 6350,
+      "radius": 1850,
+      "mood": "obsidian_waste"
+    },
+    {
+      "id": "krwawy_krater",
+      "name": "Krwawy Krater",
+      "x": 9650,
+      "z": 6350,
+      "radius": 1750,
+      "mood": "crater"
+    },
+    {
+      "id": "dolina_czarnego_pylu",
+      "name": "Dolina Czarnego Pyłu",
+      "x": 3350,
+      "z": 9150,
+      "radius": 1800,
+      "mood": "ash_plains"
+    },
+    {
+      "id": "cmentarzysko_tytanow",
+      "name": "Cmentarzysko Tytanów",
+      "x": 6250,
+      "z": 9350,
+      "radius": 1750,
+      "mood": "obsidian_waste"
+    },
+    {
+      "id": "ognisty_row_otchlani",
+      "name": "Ognisty Rów Otchłani",
+      "x": 9250,
+      "z": 9050,
+      "radius": 1750,
+      "mood": "lava_chasm"
+    },
+    {
+      "id": "polnocny_kres_mroku",
+      "name": "Północny Kres Mroku",
+      "x": 6144,
+      "z": 1180,
+      "radius": 1300,
+      "mood": "obsidian_waste"
+    },
+    {
+      "id": "wschodnie_wrota_zaru",
+      "name": "Wschodnie Wrota Żaru",
+      "x": 10980,
+      "z": 5950,
+      "radius": 1200,
+      "mood": "lava_chasm"
+    },
+    {
+      "id": "kres_popiolow",
+      "name": "Kres Popiołów",
+      "x": 6144,
+      "z": 11040,
+      "radius": 1250,
+      "mood": "ash_plains"
+    }
+  ],
+  "lavaPools": [
+    {
+      "id": "lava_caldera_ne",
+      "name": "Jezioro Wrzącej Magmy",
+      "x": 8420,
+      "z": 3820,
+      "rx": 410,
+      "rz": 270,
+      "rot": 0.35
+    },
+    {
+      "id": "lava_caldera_e",
+      "name": "Oko Krwawego Krateru",
+      "x": 10120,
+      "z": 6820,
+      "rx": 380,
+      "rz": 310,
+      "rot": -0.22
+    },
+    {
+      "id": "lava_caldera_se",
+      "name": "Otchłań Żaru",
+      "x": 8560,
+      "z": 8520,
+      "rx": 430,
+      "rz": 260,
+      "rot": 0.52
+    },
+    {
+      "id": "lava_caldera_sw",
+      "name": "Rozlewisko Bazaltu",
+      "x": 4120,
+      "z": 8420,
+      "rx": 350,
+      "rz": 240,
+      "rot": -0.44
+    },
+    {
+      "id": "lava_caldera_nw",
+      "name": "Kocioł Siarki",
+      "x": 3920,
+      "z": 4220,
+      "rx": 320,
+      "rz": 220,
+      "rot": 0.28
+    },
+    {
+      "id": "lava_caldera_n",
+      "name": "Północna Szczelina Lawy",
+      "x": 5450,
+      "z": 2250,
+      "rx": 310,
+      "rz": 190,
+      "rot": 0.12
+    }
+  ],
+  "geysers": [
+    {
+      "id": "hell_geyser_01",
+      "x": 5750,
+      "z": 3150,
+      "period": 4.8,
+      "phase": 0,
+      "intensity": 1.25,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_02",
+      "x": 6080,
+      "z": 2940,
+      "period": 6.17,
+      "phase": 1.91,
+      "intensity": 1.35,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_03",
+      "x": 6480,
+      "z": 2650,
+      "period": 7.54,
+      "phase": 3.82,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_04",
+      "x": 6780,
+      "z": 3260,
+      "period": 8.91,
+      "phase": 5.73,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_05",
+      "x": 5420,
+      "z": 3620,
+      "period": 5.68,
+      "phase": 1.36,
+      "intensity": 1.15,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_06",
+      "x": 6220,
+      "z": 3680,
+      "period": 7.05,
+      "phase": 3.27,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_07",
+      "x": 6960,
+      "z": 2420,
+      "period": 8.42,
+      "phase": 5.18,
+      "intensity": 1.35,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_08",
+      "x": 5880,
+      "z": 2480,
+      "period": 5.19,
+      "phase": 0.81,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_09",
+      "x": 7280,
+      "z": 3050,
+      "period": 6.56,
+      "phase": 2.72,
+      "intensity": 1.18,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_10",
+      "x": 5260,
+      "z": 2860,
+      "period": 7.93,
+      "phase": 4.63,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_11",
+      "x": 5740,
+      "z": 5860,
+      "period": 9.3,
+      "phase": 0.26,
+      "intensity": 1.05,
+      "radius": 67
+    },
+    {
+      "id": "hell_geyser_12",
+      "x": 6540,
+      "z": 5820,
+      "period": 6.07,
+      "phase": 2.17,
+      "intensity": 1.1,
+      "radius": 68
+    },
+    {
+      "id": "hell_geyser_13",
+      "x": 5840,
+      "z": 6560,
+      "period": 7.44,
+      "phase": 4.08,
+      "intensity": 1.08,
+      "radius": 68
+    },
+    {
+      "id": "hell_geyser_14",
+      "x": 6520,
+      "z": 6480,
+      "period": 8.81,
+      "phase": 5.99,
+      "intensity": 1.12,
+      "radius": 69
+    },
+    {
+      "id": "hell_geyser_15",
+      "x": 4380,
+      "z": 4620,
+      "period": 5.58,
+      "phase": 1.62,
+      "intensity": 1.15,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_16",
+      "x": 3520,
+      "z": 3980,
+      "period": 6.95,
+      "phase": 3.53,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_17",
+      "x": 2680,
+      "z": 4420,
+      "period": 8.32,
+      "phase": 5.44,
+      "intensity": 1.1,
+      "radius": 68
+    },
+    {
+      "id": "hell_geyser_18",
+      "x": 3360,
+      "z": 2620,
+      "period": 5.09,
+      "phase": 1.07,
+      "intensity": 1.25,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_19",
+      "x": 7920,
+      "z": 4380,
+      "period": 6.46,
+      "phase": 2.98,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_20",
+      "x": 8860,
+      "z": 4420,
+      "period": 7.83,
+      "phase": 4.89,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_21",
+      "x": 8980,
+      "z": 2720,
+      "period": 9.2,
+      "phase": 0.52,
+      "intensity": 1.32,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_22",
+      "x": 10020,
+      "z": 4120,
+      "period": 5.97,
+      "phase": 2.43,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_23",
+      "x": 3480,
+      "z": 6080,
+      "period": 7.34,
+      "phase": 4.34,
+      "intensity": 1.14,
+      "radius": 69
+    },
+    {
+      "id": "hell_geyser_24",
+      "x": 1980,
+      "z": 5320,
+      "period": 8.71,
+      "phase": 6.25,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_25",
+      "x": 2180,
+      "z": 7260,
+      "period": 5.48,
+      "phase": 1.88,
+      "intensity": 1.18,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_26",
+      "x": 3920,
+      "z": 6820,
+      "period": 6.85,
+      "phase": 3.79,
+      "intensity": 1.1,
+      "radius": 68
+    },
+    {
+      "id": "hell_geyser_27",
+      "x": 8420,
+      "z": 5880,
+      "period": 8.22,
+      "phase": 5.7,
+      "intensity": 1.26,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_28",
+      "x": 9640,
+      "z": 5420,
+      "period": 4.99,
+      "phase": 1.33,
+      "intensity": 1.34,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_29",
+      "x": 10480,
+      "z": 6220,
+      "period": 6.36,
+      "phase": 3.24,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_30",
+      "x": 9480,
+      "z": 7420,
+      "period": 7.73,
+      "phase": 5.15,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_31",
+      "x": 4520,
+      "z": 7960,
+      "period": 9.1,
+      "phase": 0.78,
+      "intensity": 1.16,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_32",
+      "x": 3580,
+      "z": 9680,
+      "period": 5.87,
+      "phase": 2.69,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_33",
+      "x": 2540,
+      "z": 8420,
+      "period": 7.24,
+      "phase": 4.6,
+      "intensity": 1.18,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_34",
+      "x": 4680,
+      "z": 9560,
+      "period": 8.61,
+      "phase": 0.23,
+      "intensity": 1.15,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_35",
+      "x": 5680,
+      "z": 8640,
+      "period": 5.38,
+      "phase": 2.14,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_36",
+      "x": 6820,
+      "z": 8680,
+      "period": 6.75,
+      "phase": 4.05,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_37",
+      "x": 5840,
+      "z": 10240,
+      "period": 8.12,
+      "phase": 5.96,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_38",
+      "x": 6740,
+      "z": 10320,
+      "period": 4.89,
+      "phase": 1.59,
+      "intensity": 1.26,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_39",
+      "x": 8060,
+      "z": 7820,
+      "period": 6.26,
+      "phase": 3.5,
+      "intensity": 1.25,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_40",
+      "x": 9120,
+      "z": 9780,
+      "period": 7.63,
+      "phase": 5.41,
+      "intensity": 1.32,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_41",
+      "x": 5680,
+      "z": 1620,
+      "period": 9,
+      "phase": 1.04,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_42",
+      "x": 6620,
+      "z": 1580,
+      "period": 5.77,
+      "phase": 2.95,
+      "intensity": 1.22,
+      "radius": 71
+    }
+  ],
+  "warriorSpawns": [
+    {
+      "id": "hell_spawn_01",
+      "name": "Krąg Popielnej Straży",
+      "sectorId": "popielna_rownina",
+      "x": 4920,
+      "z": 5020,
+      "radius": 210,
+      "minLevel": 12,
+      "maxLevel": 16,
+      "maxWarriors": 5,
+      "archetypes": [
+        "ash_vanguard",
+        "cinder_scout"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_01_w01",
+          "x": 5012,
+          "z": 5020,
+          "facingDeg": 180
+        },
+        {
+          "slotId": "hell_spawn_01_w02",
+          "x": 4957,
+          "z": 5134,
+          "facingDeg": 252
+        },
+        {
+          "slotId": "hell_spawn_01_w03",
+          "x": 4846,
+          "z": 5074,
+          "facingDeg": 324
+        },
+        {
+          "slotId": "hell_spawn_01_w04",
+          "x": 4823,
+          "z": 4949,
+          "facingDeg": 36
+        },
+        {
+          "slotId": "hell_spawn_01_w05",
+          "x": 4948,
+          "z": 4932,
+          "facingDeg": 108
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_02",
+      "name": "Polana Gorących Wyziewów",
+      "sectorId": "pole_gejzerow",
+      "x": 6320,
+      "z": 4520,
+      "radius": 220,
+      "minLevel": 13,
+      "maxLevel": 17,
+      "maxWarriors": 5,
+      "archetypes": [
+        "ash_vanguard",
+        "steam_striker"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_02_w01",
+          "x": 6409,
+          "z": 4555,
+          "facingDeg": 201
+        },
+        {
+          "slotId": "hell_spawn_02_w02",
+          "x": 6313,
+          "z": 4645,
+          "facingDeg": 273
+        },
+        {
+          "slotId": "hell_spawn_02_w03",
+          "x": 6227,
+          "z": 4545,
+          "facingDeg": 345
+        },
+        {
+          "slotId": "hell_spawn_02_w04",
+          "x": 6252,
+          "z": 4415,
+          "facingDeg": 57
+        },
+        {
+          "slotId": "hell_spawn_02_w05",
+          "x": 6381,
+          "z": 4446,
+          "facingDeg": 129
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_03",
+      "name": "Próg Rozpadliny Magmy",
+      "sectorId": "rozpadlina_magmy",
+      "x": 7520,
+      "z": 5180,
+      "radius": 210,
+      "minLevel": 14,
+      "maxLevel": 18,
+      "maxWarriors": 5,
+      "archetypes": [
+        "magma_duelist",
+        "cinder_lancer"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_03_w01",
+          "x": 7588,
+          "z": 5242,
+          "facingDeg": 222
+        },
+        {
+          "slotId": "hell_spawn_03_w02",
+          "x": 7470,
+          "z": 5290,
+          "facingDeg": 294
+        },
+        {
+          "slotId": "hell_spawn_03_w03",
+          "x": 7429,
+          "z": 5170,
+          "facingDeg": 6
+        },
+        {
+          "slotId": "hell_spawn_03_w04",
+          "x": 7496,
+          "z": 5062,
+          "facingDeg": 78
+        },
+        {
+          "slotId": "hell_spawn_03_w05",
+          "x": 7600,
+          "z": 5135,
+          "facingDeg": 150
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_04",
+      "name": "Płaskowyż Czarnego Pyłu",
+      "sectorId": "dolina_czarnego_pylu",
+      "x": 4960,
+      "z": 7380,
+      "radius": 220,
+      "minLevel": 14,
+      "maxLevel": 18,
+      "maxWarriors": 5,
+      "archetypes": [
+        "ash_vanguard",
+        "dust_reaver"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_04_w01",
+          "x": 5003,
+          "z": 7466,
+          "facingDeg": 244
+        },
+        {
+          "slotId": "hell_spawn_04_w02",
+          "x": 4870,
+          "z": 7468,
+          "facingDeg": 316
+        },
+        {
+          "slotId": "hell_spawn_04_w03",
+          "x": 4875,
+          "z": 7336,
+          "facingDeg": 28
+        },
+        {
+          "slotId": "hell_spawn_04_w04",
+          "x": 4981,
+          "z": 7256,
+          "facingDeg": 100
+        },
+        {
+          "slotId": "hell_spawn_04_w05",
+          "x": 5055,
+          "z": 7366,
+          "facingDeg": 172
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_05",
+      "name": "Brama Kości Tytanów",
+      "sectorId": "cmentarzysko_tytanow",
+      "x": 6420,
+      "z": 7620,
+      "radius": 230,
+      "minLevel": 15,
+      "maxLevel": 20,
+      "maxWarriors": 6,
+      "archetypes": [
+        "obsidian_berserker",
+        "ash_vanguard"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_05_w01",
+          "x": 6429,
+          "z": 7720,
+          "facingDeg": 265
+        },
+        {
+          "slotId": "hell_spawn_05_w02",
+          "x": 6312,
+          "z": 7696,
+          "facingDeg": 325
+        },
+        {
+          "slotId": "hell_spawn_05_w03",
+          "x": 6329,
+          "z": 7578,
+          "facingDeg": 25
+        },
+        {
+          "slotId": "hell_spawn_05_w04",
+          "x": 6408,
+          "z": 7489,
+          "facingDeg": 85
+        },
+        {
+          "slotId": "hell_spawn_05_w05",
+          "x": 6502,
+          "z": 7562,
+          "facingDeg": 145
+        },
+        {
+          "slotId": "hell_spawn_05_w06",
+          "x": 6539,
+          "z": 7675,
+          "facingDeg": 205
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_06",
+      "name": "Bastion Żarzących Popiołów",
+      "sectorId": "ognisty_row_otchlani",
+      "x": 7480,
+      "z": 7120,
+      "radius": 220,
+      "minLevel": 16,
+      "maxLevel": 20,
+      "maxWarriors": 5,
+      "archetypes": [
+        "magma_duelist",
+        "obsidian_berserker"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_06_w01",
+          "x": 7454,
+          "z": 7212,
+          "facingDeg": 286
+        },
+        {
+          "slotId": "hell_spawn_06_w02",
+          "x": 7355,
+          "z": 7124,
+          "facingDeg": 358
+        },
+        {
+          "slotId": "hell_spawn_06_w03",
+          "x": 7447,
+          "z": 7030,
+          "facingDeg": 70
+        },
+        {
+          "slotId": "hell_spawn_06_w04",
+          "x": 7579,
+          "z": 7043,
+          "facingDeg": 142
+        },
+        {
+          "slotId": "hell_spawn_06_w05",
+          "x": 7560,
+          "z": 7174,
+          "facingDeg": 214
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_07",
+      "name": "Równina Popielnych Legionów",
+      "sectorId": "popielna_rownina",
+      "x": 2950,
+      "z": 3250,
+      "radius": 260,
+      "minLevel": 20,
+      "maxLevel": 26,
+      "maxWarriors": 6,
+      "archetypes": [
+        "obsidian_berserker",
+        "cinder_lancer",
+        "ash_vanguard"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_07_w01",
+          "x": 2881,
+          "z": 3341,
+          "facingDeg": 307
+        },
+        {
+          "slotId": "hell_spawn_07_w02",
+          "x": 2802,
+          "z": 3231,
+          "facingDeg": 7
+        },
+        {
+          "slotId": "hell_spawn_07_w03",
+          "x": 2906,
+          "z": 3145,
+          "facingDeg": 67
+        },
+        {
+          "slotId": "hell_spawn_07_w04",
+          "x": 3040,
+          "z": 3131,
+          "facingDeg": 127
+        },
+        {
+          "slotId": "hell_spawn_07_w05",
+          "x": 3063,
+          "z": 3264,
+          "facingDeg": 187
+        },
+        {
+          "slotId": "hell_spawn_07_w06",
+          "x": 3008,
+          "z": 3387,
+          "facingDeg": 247
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_08",
+      "name": "Kotlina Wielkich Gejzerów",
+      "sectorId": "pole_gejzerow",
+      "x": 6850,
+      "z": 2850,
+      "radius": 260,
+      "minLevel": 22,
+      "maxLevel": 28,
+      "maxWarriors": 6,
+      "archetypes": [
+        "steam_striker",
+        "magma_duelist"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_08_w01",
+          "x": 6753,
+          "z": 2910,
+          "facingDeg": 328
+        },
+        {
+          "slotId": "hell_spawn_08_w02",
+          "x": 6719,
+          "z": 2779,
+          "facingDeg": 28
+        },
+        {
+          "slotId": "hell_spawn_08_w03",
+          "x": 6847,
+          "z": 2736,
+          "facingDeg": 88
+        },
+        {
+          "slotId": "hell_spawn_08_w04",
+          "x": 6977,
+          "z": 2772,
+          "facingDeg": 148
+        },
+        {
+          "slotId": "hell_spawn_08_w05",
+          "x": 6950,
+          "z": 2904,
+          "facingDeg": 208
+        },
+        {
+          "slotId": "hell_spawn_08_w06",
+          "x": 6854,
+          "z": 2999,
+          "facingDeg": 268
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_09",
+      "name": "Żelazny Szaniec Lawy",
+      "sectorId": "rozpadlina_magmy",
+      "x": 9420,
+      "z": 3150,
+      "radius": 260,
+      "minLevel": 24,
+      "maxLevel": 30,
+      "maxWarriors": 6,
+      "archetypes": [
+        "magma_duelist",
+        "obsidian_berserker",
+        "cinder_lancer"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_09_w01",
+          "x": 9308,
+          "z": 3171,
+          "facingDeg": 350
+        },
+        {
+          "slotId": "hell_spawn_09_w02",
+          "x": 9323,
+          "z": 3037,
+          "facingDeg": 50
+        },
+        {
+          "slotId": "hell_spawn_09_w03",
+          "x": 9458,
+          "z": 3043,
+          "facingDeg": 110
+        },
+        {
+          "slotId": "hell_spawn_09_w04",
+          "x": 9566,
+          "z": 3123,
+          "facingDeg": 170
+        },
+        {
+          "slotId": "hell_spawn_09_w05",
+          "x": 9494,
+          "z": 3237,
+          "facingDeg": 230
+        },
+        {
+          "slotId": "hell_spawn_09_w06",
+          "x": 9370,
+          "z": 3290,
+          "facingDeg": 290
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_10",
+      "name": "Arena Obsydianowych Ostrzy",
+      "sectorId": "obsydianowe_pustkowie",
+      "x": 2420,
+      "z": 6280,
+      "radius": 280,
+      "minLevel": 24,
+      "maxLevel": 30,
+      "maxWarriors": 6,
+      "archetypes": [
+        "obsidian_berserker",
+        "dust_reaver"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_10_w01",
+          "x": 2300,
+          "z": 6257,
+          "facingDeg": 11
+        },
+        {
+          "slotId": "hell_spawn_10_w02",
+          "x": 2367,
+          "z": 6129,
+          "facingDeg": 71
+        },
+        {
+          "slotId": "hell_spawn_10_w03",
+          "x": 2500,
+          "z": 6187,
+          "facingDeg": 131
+        },
+        {
+          "slotId": "hell_spawn_10_w04",
+          "x": 2577,
+          "z": 6310,
+          "facingDeg": 191
+        },
+        {
+          "slotId": "hell_spawn_10_w05",
+          "x": 2460,
+          "z": 6396,
+          "facingDeg": 251
+        },
+        {
+          "slotId": "hell_spawn_10_w06",
+          "x": 2315,
+          "z": 6401,
+          "facingDeg": 311
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_11",
+      "name": "Korona Krwawego Krateru",
+      "sectorId": "krwawy_krater",
+      "x": 9220,
+      "z": 6180,
+      "radius": 270,
+      "minLevel": 26,
+      "maxLevel": 32,
+      "maxWarriors": 6,
+      "archetypes": [
+        "magma_duelist",
+        "abyss_champion"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_11_w01",
+          "x": 9120,
+          "z": 6118,
+          "facingDeg": 32
+        },
+        {
+          "slotId": "hell_spawn_11_w02",
+          "x": 9225,
+          "z": 6026,
+          "facingDeg": 92
+        },
+        {
+          "slotId": "hell_spawn_11_w03",
+          "x": 9324,
+          "z": 6125,
+          "facingDeg": 152
+        },
+        {
+          "slotId": "hell_spawn_11_w04",
+          "x": 9351,
+          "z": 6262,
+          "facingDeg": 212
+        },
+        {
+          "slotId": "hell_spawn_11_w05",
+          "x": 9216,
+          "z": 6298,
+          "facingDeg": 272
+        },
+        {
+          "slotId": "hell_spawn_11_w06",
+          "x": 9084,
+          "z": 6252,
+          "facingDeg": 332
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_12",
+      "name": "Wąwóz Burzy Pyłu",
+      "sectorId": "dolina_czarnego_pylu",
+      "x": 2880,
+      "z": 9380,
+      "radius": 260,
+      "minLevel": 25,
+      "maxLevel": 32,
+      "maxWarriors": 6,
+      "archetypes": [
+        "dust_reaver",
+        "cinder_lancer"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_12_w01",
+          "x": 2812,
+          "z": 9289,
+          "facingDeg": 53
+        },
+        {
+          "slotId": "hell_spawn_12_w02",
+          "x": 2939,
+          "z": 9243,
+          "facingDeg": 113
+        },
+        {
+          "slotId": "hell_spawn_12_w03",
+          "x": 2993,
+          "z": 9367,
+          "facingDeg": 173
+        },
+        {
+          "slotId": "hell_spawn_12_w04",
+          "x": 2969,
+          "z": 9499,
+          "facingDeg": 233
+        },
+        {
+          "slotId": "hell_spawn_12_w05",
+          "x": 2835,
+          "z": 9485,
+          "facingDeg": 293
+        },
+        {
+          "slotId": "hell_spawn_12_w06",
+          "x": 2732,
+          "z": 9398,
+          "facingDeg": 353
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_13",
+      "name": "Ołtarz Poległych Wojowników",
+      "sectorId": "cmentarzysko_tytanow",
+      "x": 6240,
+      "z": 9520,
+      "radius": 280,
+      "minLevel": 28,
+      "maxLevel": 35,
+      "maxWarriors": 6,
+      "archetypes": [
+        "obsidian_berserker",
+        "abyss_champion"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_13_w01",
+          "x": 6207,
+          "z": 9402,
+          "facingDeg": 74
+        },
+        {
+          "slotId": "hell_spawn_13_w02",
+          "x": 6352,
+          "z": 9406,
+          "facingDeg": 134
+        },
+        {
+          "slotId": "hell_spawn_13_w03",
+          "x": 6359,
+          "z": 9550,
+          "facingDeg": 194
+        },
+        {
+          "slotId": "hell_spawn_13_w04",
+          "x": 6283,
+          "z": 9674,
+          "facingDeg": 254
+        },
+        {
+          "slotId": "hell_spawn_13_w05",
+          "x": 6154,
+          "z": 9608,
+          "facingDeg": 314
+        },
+        {
+          "slotId": "hell_spawn_13_w06",
+          "x": 6085,
+          "z": 9480,
+          "facingDeg": 14
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_14",
+      "name": "Skraj Ognistego Rowu",
+      "sectorId": "ognisty_row_otchlani",
+      "x": 9520,
+      "z": 9320,
+      "radius": 260,
+      "minLevel": 28,
+      "maxLevel": 36,
+      "maxWarriors": 6,
+      "archetypes": [
+        "magma_duelist",
+        "abyss_champion"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_14_w01",
+          "x": 9531,
+          "z": 9207,
+          "facingDeg": 96
+        },
+        {
+          "slotId": "hell_spawn_14_w02",
+          "x": 9656,
+          "z": 9258,
+          "facingDeg": 156
+        },
+        {
+          "slotId": "hell_spawn_14_w03",
+          "x": 9613,
+          "z": 9386,
+          "facingDeg": 216
+        },
+        {
+          "slotId": "hell_spawn_14_w04",
+          "x": 9505,
+          "z": 9468,
+          "facingDeg": 276
+        },
+        {
+          "slotId": "hell_spawn_14_w05",
+          "x": 9416,
+          "z": 9367,
+          "facingDeg": 336
+        },
+        {
+          "slotId": "hell_spawn_14_w06",
+          "x": 9399,
+          "z": 9233,
+          "facingDeg": 36
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_15",
+      "name": "Północna Cytadela Mroku",
+      "sectorId": "polnocny_kres_mroku",
+      "x": 6180,
+      "z": 1320,
+      "radius": 300,
+      "minLevel": 35,
+      "maxLevel": 44,
+      "maxWarriors": 6,
+      "archetypes": [
+        "abyss_champion",
+        "obsidian_berserker"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_15_w01",
+          "x": 6239,
+          "z": 1203,
+          "facingDeg": 117
+        },
+        {
+          "slotId": "hell_spawn_15_w02",
+          "x": 6351,
+          "z": 1310,
+          "facingDeg": 177
+        },
+        {
+          "slotId": "hell_spawn_15_w03",
+          "x": 6252,
+          "z": 1430,
+          "facingDeg": 237
+        },
+        {
+          "slotId": "hell_spawn_15_w04",
+          "x": 6103,
+          "z": 1473,
+          "facingDeg": 297
+        },
+        {
+          "slotId": "hell_spawn_15_w05",
+          "x": 6049,
+          "z": 1327,
+          "facingDeg": 357
+        },
+        {
+          "slotId": "hell_spawn_15_w06",
+          "x": 6086,
+          "z": 1177,
+          "facingDeg": 57
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_16",
+      "name": "Wschodnie Wrota Żaru",
+      "sectorId": "wschodnie_wrota_zaru",
+      "x": 10820,
+      "z": 5620,
+      "radius": 300,
+      "minLevel": 38,
+      "maxLevel": 46,
+      "maxWarriors": 6,
+      "archetypes": [
+        "abyss_champion",
+        "magma_duelist"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_16_w01",
+          "x": 10917,
+          "z": 5532,
+          "facingDeg": 138
+        },
+        {
+          "slotId": "hell_spawn_16_w02",
+          "x": 10983,
+          "z": 5673,
+          "facingDeg": 198
+        },
+        {
+          "slotId": "hell_spawn_16_w03",
+          "x": 10847,
+          "z": 5748,
+          "facingDeg": 258
+        },
+        {
+          "slotId": "hell_spawn_16_w04",
+          "x": 10693,
+          "z": 5735,
+          "facingDeg": 318
+        },
+        {
+          "slotId": "hell_spawn_16_w05",
+          "x": 10695,
+          "z": 5580,
+          "facingDeg": 18
+        },
+        {
+          "slotId": "hell_spawn_16_w06",
+          "x": 10784,
+          "z": 5452,
+          "facingDeg": 78
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_17",
+      "name": "Zachodni Kres Obsydianu",
+      "sectorId": "obsydianowe_pustkowie",
+      "x": 1460,
+      "z": 5820,
+      "radius": 300,
+      "minLevel": 38,
+      "maxLevel": 46,
+      "maxWarriors": 5,
+      "archetypes": [
+        "abyss_champion",
+        "dust_reaver"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_17_w01",
+          "x": 1582,
+          "z": 5773,
+          "facingDeg": 159
+        },
+        {
+          "slotId": "hell_spawn_17_w02",
+          "x": 1567,
+          "z": 5954,
+          "facingDeg": 231
+        },
+        {
+          "slotId": "hell_spawn_17_w03",
+          "x": 1388,
+          "z": 5930,
+          "facingDeg": 303
+        },
+        {
+          "slotId": "hell_spawn_17_w04",
+          "x": 1295,
+          "z": 5775,
+          "facingDeg": 15
+        },
+        {
+          "slotId": "hell_spawn_17_w05",
+          "x": 1454,
+          "z": 5689,
+          "facingDeg": 87
+        }
+      ]
+    },
+    {
+      "id": "hell_spawn_18",
+      "name": "Tron Popiołów (Kres Wymiaru)",
+      "sectorId": "kres_popiolow",
+      "x": 6144,
+      "z": 10860,
+      "radius": 320,
+      "minLevel": 42,
+      "maxLevel": 50,
+      "maxWarriors": 6,
+      "archetypes": [
+        "abyss_champion",
+        "obsidian_berserker",
+        "magma_duelist"
+      ],
+      "anchors": [
+        {
+          "slotId": "hell_spawn_18_w01",
+          "x": 6284,
+          "z": 10861,
+          "facingDeg": 180
+        },
+        {
+          "slotId": "hell_spawn_18_w02",
+          "x": 6234,
+          "z": 11019,
+          "facingDeg": 240
+        },
+        {
+          "slotId": "hell_spawn_18_w03",
+          "x": 6073,
+          "z": 10980,
+          "facingDeg": 300
+        },
+        {
+          "slotId": "hell_spawn_18_w04",
+          "x": 5961,
+          "z": 10859,
+          "facingDeg": 0
+        },
+        {
+          "slotId": "hell_spawn_18_w05",
+          "x": 6075,
+          "z": 10739,
+          "facingDeg": 60
+        },
+        {
+          "slotId": "hell_spawn_18_w06",
+          "x": 6236,
+          "z": 10703,
+          "facingDeg": 120
+        }
+      ]
+    }
+  ]
+}

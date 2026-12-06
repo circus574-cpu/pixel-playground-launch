@@ -1025,8 +1025,9 @@ func _draw() -> void:
 						draw_string_outline(f, Vector2(draw_x, draw_y), rname, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 5, Color(0.02, 0.02, 0.03, 0.98))
 						draw_string(f, Vector2(draw_x, draw_y), rname, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, tcol)
 
-		# Live Hero Portrait Medallion — ALWAYS matches hero's own race (never morphs on foreign continents or islands!)
-		if mr.has_point(hp):
+		# Live Hero Portrait Medallion — hidden when hero is off-planet in Piekielny Wymiar!
+		var in_hell: bool = world != null and world.has_method("is_hell_realm") and bool(world.is_hell_realm(str(world.current_land)))
+		if not in_hell and mr.has_point(hp):
 			var race_land: String = str(world.hero_race_land) if (world != null and str(world.hero_race_land) != "") else (world.get_theme_land(str(world.current_land)) if (world != null and world.has_method("get_theme_land")) else "pyra")
 			draw_arc(hp, hd * 0.64, 0.0, TAU, 24, Color(0.32, 0.98, 1.0, 0.95), 2.8, true)
 			_draw_pin("hero_" + race_land, hp, hd)
@@ -1037,6 +1038,54 @@ func _draw() -> void:
 				draw_rect(tag_box, Color(0.03, 0.06, 0.10, 0.88), true)
 				draw_rect(tag_box, Color(0.38, 0.96, 1.0, 0.92), false, 1.2)
 				draw_string(f, Vector2(hp.x - tag_w * 0.5, tag_box.position.y + 13.5), you_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.56, 0.98, 1.0))
+		elif in_hell:
+			# Detached Interdimensional Spacetime Rift floating OUTSIDE Planet Superior in cosmic void!
+			var t_rift := Time.get_ticks_msec() * 0.001
+			var r_center := Vector2(mr.end.x - 196.0, mr.position.y + 112.0)
+			var card_r := Rect2(r_center - Vector2(118.0, 96.0), Vector2(236.0, 192.0))
+			draw_rect(card_r, Color(0.025, 0.008, 0.055, 0.95), true)
+			# Starfield inside the detached spacetime rift window
+			for si: int in range(26):
+				var sx := card_r.position.x + fposmod(float(si) * 67.3 + 11.0, card_r.size.x - 12.0) + 6.0
+				var sy := card_r.position.y + fposmod(float(si) * 41.9 + 9.0, card_r.size.y - 12.0) + 6.0
+				var twk := 0.30 + 0.55 * (0.5 + 0.5 * sin(t_rift * 2.5 + float(si) * 1.4))
+				draw_circle(Vector2(sx, sy), 1.4 if si % 3 != 0 else 2.2, Color(0.95, 0.78, 1.0, twk))
+			# Swirling crimson-violet spacetime portal & floating obsidian shard silhouette
+			var v_c := r_center + Vector2(0.0, 4.0)
+			draw_circle(v_c, 58.0, Color(0.36, 0.05, 0.48, 0.28))
+			draw_arc(v_c, 56.0 + sin(t_rift * 2.4) * 3.0, 0.0, TAU, 40, Color(0.76, 0.22, 1.0, 0.85), 2.4, true)
+			draw_arc(v_c, 44.0 + cos(t_rift * 3.1) * 2.5, 0.0, TAU, 36, Color(1.0, 0.28, 0.34, 0.90), 2.2, true)
+			var shard := PackedVector2Array([
+				v_c + Vector2(-30, -8), v_c + Vector2(-14, -26), v_c + Vector2(12, -28),
+				v_c + Vector2(32, -6), v_c + Vector2(24, 22), v_c + Vector2(-4, 28), v_c + Vector2(-26, 16),
+			])
+			draw_colored_polygon(shard, Color(0.14, 0.05, 0.08, 0.96))
+			shard.append(shard[0])
+			draw_polyline(shard, Color(1.0, 0.36, 0.14, 0.92), 2.0, true)
+			# Glowing miniature lava veins on the floating shard
+			draw_line(v_c + Vector2(-16, -6), v_c + Vector2(14, 10), Color(1.0, 0.44, 0.10, 0.92), 2.4, true)
+			draw_line(v_c + Vector2(12, -16), v_c + Vector2(-8, 16), Color(1.0, 0.28, 0.08, 0.85), 1.8, true)
+			# Hero Portrait Medallion floating INSIDE the detached dimension!
+			var h_race_land: String = str(world.hero_race_land) if (world != null and str(world.hero_race_land) != "") else "pyra"
+			draw_arc(v_c, 19.0, 0.0, TAU, 24, Color(0.38, 0.98, 1.0, 0.96), 2.4, true)
+			_draw_pin("hero_" + h_race_land, v_c, 28.0)
+			# Rift frame & dimensional coordinate labels
+			draw_rect(card_r, Color(0.84, 0.24, 0.72, 0.94), false, 2.2)
+			draw_rect(card_r.grow(3.0), Color(1.0, 0.30, 0.42, 0.42), false, 1.4)
+			var h_top := "🌀 PIEKIELNY WYMIAR"
+			var htw_t := f.get_string_size(h_top, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+			draw_string(f, Vector2(r_center.x - htw_t * 0.5, card_r.position.y + 18.0), h_top, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.62, 0.52))
+			var h_sub := "TY • CZASOPRZESTRZEŃ"
+			var htw_s := fb.get_string_size(h_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			draw_string(fb, Vector2(r_center.x - htw_s * 0.5, card_r.end.y - 10.0), h_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.76, 0.92, 1.0))
+
+			# Top warning banner clearly stating Hero is off-planet
+			var h_msg := "🌀 POZA PLANETĄ SUPERIOR — Piekielny Wymiar w Czasoprzestrzeni"
+			var htw := fb.get_string_size(h_msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			var hbox := Rect2(mr.position.x + 16.0, mr.position.y + 14.0, minf(htw + 30.0, mr.size.x - 340.0), 32.0)
+			draw_rect(hbox, Color(0.08, 0.015, 0.12, 0.94), true)
+			draw_rect(hbox, Color(0.92, 0.28, 0.64, 0.92), false, 1.8)
+			draw_string(fb, Vector2(hbox.position.x + 15.0, hbox.position.y + 21.0), h_msg, HORIZONTAL_ALIGNMENT_LEFT, int(hbox.size.x - 24.0), 13, Color(1.0, 0.82, 0.92))
 
 		# Compass rose (bottom-left inside map)
 		MapStyleScript.compass(self, Vector2(mr.position.x + 56.0, mr.end.y - 56.0), 30.0)
@@ -1058,7 +1107,10 @@ func _draw() -> void:
 	draw_rect(bar, Color(0.76, 0.58, 0.30, 0.88), false, 2.0)
 
 	var inspect_id: String = hovered_land if not hovered_land.is_empty() else (str(world.current_land) if world != null else "pyra")
-	if islands_meta.has(inspect_id):
+	if inspect_id == "hell-realm":
+		draw_string(f, bar.position + Vector2(18, 26), "🌀 Piekielny Wymiar  •  Inny Wymiar (Poza Planetą Superior)  •  Skala 3× Pyra", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.42, 0.36))
+		draw_string(fb, bar.position + Vector2(18, 48), "Bezkresne mroczne pustkowie lawy, wrzących gejzerów i popiołu (12288×12288 m) z 18 przygotowanymi arenami wojowników.", HORIZONTAL_ALIGNMENT_LEFT, int(bar.size.x - 36.0), 13, Color(0.96, 0.86, 0.84))
+	elif islands_meta.has(inspect_id):
 		var im: Dictionary = islands_meta[inspect_id]
 		var lb: Array = im.get("level_band", [5, 8])
 		var fee_v: int = int(world.sea_voyage_fee_for(inspect_id)) if (world != null and world.has_method("sea_voyage_fee_for")) else int(im.get("voyage_cost", 10))

@@ -64,6 +64,7 @@ func _seed_particles() -> void:
 
 func set_region(new_land: String) -> void:
 	land_id = new_land
+	apply_time_mode()
 	queue_redraw()
 
 func set_low_hp_ratio(hp_frac: float) -> void:
@@ -81,9 +82,17 @@ func cycle_time_mode() -> String:
 	return set_time_mode(time_idx + 1)
 
 func current_time_label() -> String:
+	if land_id == "hell-realm":
+		return "Wieczny Mrok"
 	return str(TIME_MODES[time_idx]["label"])
 
 func apply_time_mode() -> void:
+	if land_id == "hell-realm":
+		cloud_mat.set_shader_parameter("tint_color", Color(0.055, 0.016, 0.024, 0.44))
+		cloud_mat.set_shader_parameter("intensity", 0.24)
+		AmbientFXRef.night = 1.0
+		queue_redraw()
+		return
 	var tm: Dictionary = TIME_MODES[time_idx]
 	cloud_mat.set_shader_parameter("tint_color", tm["tint"])
 	cloud_mat.set_shader_parameter("intensity", float(tm["cloud"]))
@@ -99,10 +108,21 @@ func _process(delta: float) -> void:
 		return
 	var step := _redraw_acc
 	_redraw_acc = 0.0
+	var is_hell := land_id == "hell-realm"
 	var dir_y := -1.0 if land_id == "pyra" else 1.0
 	for p: Dictionary in particles:
-		p["x"] = fposmod(float(p["x"]) + float(p["vx"]) * step + 1.0, 1.0)
-		p["y"] = fposmod(float(p["y"]) + float(p["vy"]) * dir_y * step + 1.0, 1.0)
+		var k := int(p["kind"])
+		var vx := float(p["vx"])
+		var vy := float(p["vy"])
+		if is_hell:
+			# Embers (k==0) rise hot from magma fissures; ash (k==1) & volcanic dust (k==2) blow darkly across the wasteland
+			var h_dir_y := -1.25 if k == 0 else (0.72 if k == 1 else 0.18)
+			var wind_x := 0.048 if k == 2 else (0.022 if k == 1 else 0.010)
+			p["x"] = fposmod(float(p["x"]) + (vx + wind_x) * step + 1.0, 1.0)
+			p["y"] = fposmod(float(p["y"]) + vy * h_dir_y * step + 1.0, 1.0)
+		else:
+			p["x"] = fposmod(float(p["x"]) + vx * step + 1.0, 1.0)
+			p["y"] = fposmod(float(p["y"]) + vy * dir_y * step + 1.0, 1.0)
 		p["ph"] = float(p["ph"]) + step * 2.6
 	for fl: Dictionary in flyers:
 		fl["x"] = fposmod(float(fl["x"]) + float(fl["vx"]) * step + 1.0, 1.0)
@@ -114,6 +134,19 @@ func _draw() -> void:
 	var s := size
 	if s.x < 10.0 or s.y < 10.0:
 		return
+	if land_id == "hell-realm":
+		# Brooding abyssal darkness vignette & volcanic haze around viewport edges
+		var vband := clampf(minf(s.x, s.y) * 0.17, 56.0, 132.0)
+		for step_i in 5:
+			var frac := float(step_i) / 5.0
+			var th := vband * (1.0 - frac * 0.72)
+			var a := pow(1.0 - frac, 1.65) * 0.28
+			var dark_c := Color(0.03, 0.008, 0.014, a)
+			draw_rect(Rect2(0.0, 0.0, s.x, th), dark_c)
+			draw_rect(Rect2(0.0, s.y - th, s.x, th), Color(0.08, 0.016, 0.012, a * 1.15))
+			draw_rect(Rect2(0.0, th, th, maxf(0.0, s.y - th * 2.0)), dark_c)
+			draw_rect(Rect2(s.x - th, th, th, maxf(0.0, s.y - th * 2.0)), dark_c)
+
 	for p: Dictionary in particles:
 		var px := float(p["x"]) * s.x
 		var py := float(p["y"]) * s.y
@@ -124,6 +157,26 @@ func _draw() -> void:
 		var pos := Vector2(px + sin(ph * 0.75) * 12.0, py)
 
 		match land_id:
+			"hell-realm":
+				if k == 0:
+					# Intense crimson-gold hellfire ember rising through the dark wasteland
+					var tail := pos + Vector2(-float(p["vx"]) * 150.0 - 8.0, sz * 3.8)
+					draw_line(tail, pos, Color(1.0, 0.24, 0.04, 0.52 * pulse), sz * 0.75, true)
+					draw_circle(pos, sz * 3.2, Color(1.0, 0.20, 0.03, 0.22 * pulse))
+					draw_circle(pos, sz * 1.45, Color(1.0, 0.48, 0.10, 0.62 * pulse))
+					draw_circle(pos, sz * 0.62, Color(1.0, 0.92, 0.54, 0.96 * pulse))
+				elif k == 1:
+					# Heavy falling dark volcanic ash flake
+					var ang := ph * 0.80
+					var rot_v := Vector2(cos(ang), sin(ang)) * (sz * 1.55)
+					var perp_v := Vector2(-rot_v.y, rot_v.x) * 0.52
+					draw_colored_polygon(PackedVector2Array([pos - rot_v, pos + perp_v, pos + rot_v, pos - perp_v]), Color(0.18, 0.14, 0.15, 0.62 * pulse))
+					draw_circle(pos, sz * 0.55, Color(0.46, 0.34, 0.30, 0.30 * pulse))
+				else:
+					# Sweeping volcanic dust & cinder gust streak
+					var gust := Vector2(sz * 14.0, sz * 2.2)
+					draw_line(pos - gust, pos + gust, Color(0.38, 0.24, 0.20, 0.22 * pulse), sz * 1.6, true)
+					draw_line(pos - gust * 0.5, pos + gust * 0.5, Color(0.68, 0.32, 0.18, 0.26 * pulse), sz * 0.55, true)
 			"pyra":
 				if k == 0:
 					# Glowing rising magma ember with luminous tail
@@ -173,7 +226,7 @@ func _draw() -> void:
 					var dp := sz * 0.75
 					draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -dp), pos + Vector2(dp, 0), pos + Vector2(0, dp), pos + Vector2(-dp, 0)]), Color(0.56, 0.98, 1.0, 0.82 * pulse))
 
-	# Ambient sky wildlife (gliding birds / glowing butterflies / micro-drones)
+	# Ambient sky wildlife (gliding birds / glowing butterflies / micro-drones / hell ash-wraiths)
 	for fl: Dictionary in flyers:
 		var fx := float(fl["x"]) * s.x
 		var fy := float(fl["y"]) * s.y
@@ -181,6 +234,10 @@ func _draw() -> void:
 		var flap := sin(float(fl["wing"])) * w * 0.56
 		var fpos := Vector2(fx, fy)
 		match land_id:
+			"hell-realm":
+				var col := Color(0.12, 0.04, 0.06, 0.78)
+				draw_polyline(PackedVector2Array([fpos + Vector2(-w * 1.35, -flap), fpos + Vector2(-w * 0.5, -flap * 0.35), fpos, fpos + Vector2(w * 0.5, -flap * 0.35), fpos + Vector2(w * 1.35, -flap)]), col, 2.8, true)
+				draw_circle(fpos, 2.6, Color(1.0, 0.24, 0.08, 0.62))
 			"pyra":
 				var col := Color(0.18, 0.10, 0.08, 0.60)
 				draw_polyline(PackedVector2Array([fpos + Vector2(-w * 1.15, -flap), fpos + Vector2(-w * 0.45, -flap * 0.35), fpos, fpos + Vector2(w * 0.45, -flap * 0.35), fpos + Vector2(w * 1.15, -flap)]), col, 2.2, true)

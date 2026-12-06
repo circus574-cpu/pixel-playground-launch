@@ -21,6 +21,11 @@ import {
 } from "../../game/development/trials/catalog";
 import { requiredTrialUnlocks } from "../../game/development/trials/unlocks";
 import {
+  HELL_REALM_NAME,
+  isHellRealmLand,
+  validateHellPortalPassword,
+} from "../../game/world/hellRealm";
+import {
   cloneProgressionBalance,
   createDefaultProgressionBalance,
   ProgressionBalanceConfigSchema,
@@ -87,6 +92,7 @@ export const ANDROID_LANDS = [
   "island-4",
   "island-5",
   "island-6",
+  "hell-realm",
 ] as const;
 export type AndroidLand = (typeof ANDROID_LANDS)[number];
 
@@ -2391,6 +2397,7 @@ const REGIONAL_TROPHIES: Record<AndroidLand, { low: string; mid: string; high: s
   "island-4": { low: "mat_wolf_thorn", mid: "mat_spider_silk", high: "mat_magma_plate" },
   "island-5": { low: "mat_crystal_wing", mid: "mat_temple_stone", high: "mat_energy_core" },
   "island-6": { low: "mat_salamander_scale", mid: "mat_magma_plate", high: "mat_elite_core" },
+  "hell-realm": { low: "mat_salamander_scale", mid: "mat_magma_plate", high: "mat_elite_core" },
 };
 
 export const androidActionSchema = z.discriminatedUnion("type", [
@@ -2627,7 +2634,13 @@ export const androidActionSchema = z.discriminatedUnion("type", [
     })
     .strict(),
   z.object({ type: z.literal("hero_defeat") }).strict(),
-  z.object({ type: z.literal("travel"), land: z.enum(ANDROID_LANDS) }).strict(),
+  z
+    .object({
+      type: z.literal("travel"),
+      land: z.enum(ANDROID_LANDS),
+      portalPassword: z.string().max(40).optional(),
+    })
+    .strict(),
   z
     .object({
       type: z.literal("gm_action"),
@@ -4005,6 +4018,17 @@ export function applyAndroidAction(
     }
 
     case "travel": {
+      const enteringHell = isHellRealmLand(action.land) && land !== action.land;
+      if (
+        enteringHell &&
+        !opts.isStaff &&
+        !validateHellPortalPassword(action.portalPassword ?? "")
+      ) {
+        throw new AndroidEconomyError(
+          "FORBIDDEN",
+          "Portal do Piekielnego Wymiaru wymaga poprawnego hasła.",
+        );
+      }
       const isl = androidIsland(action.land);
       let fareNote = "";
       if (isl && land !== action.land) {
@@ -4034,7 +4058,11 @@ export function applyAndroidAction(
       if (!state.progress.visitedLands.includes(land)) {
         state.progress.visitedLands.push(land);
       }
-      notice = isl ? `⛵ Rejs morski → ${isl.name}${fareNote}` : `Podróż do kontynentu: ${land}`;
+      notice = isHellRealmLand(land)
+        ? `🌀 Portal międzywymiarowy → ${HELL_REALM_NAME} (poza planetą)`
+        : isl
+          ? `⛵ Rejs morski → ${isl.name}${fareNote}`
+          : `Podróż do kontynentu: ${land}`;
       break;
     }
 

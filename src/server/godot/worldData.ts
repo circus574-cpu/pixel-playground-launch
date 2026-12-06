@@ -1,4 +1,10 @@
 import { inflateSync } from "node:zlib";
+import {
+  HELL_REALM_SPEC,
+  HELL_WARRIOR_SPAWN_ZONES,
+  isHellRealmLand,
+  sampleHellRealmTerrain,
+} from "../../game/world/hellRealm";
 import type { AndroidLand } from "./economy";
 import generated from "./worldData.generated.json";
 import stage4Generated from "./stage4Data.generated.json";
@@ -83,7 +89,7 @@ type Stage4Data = {
   islands: Record<string, AndroidIslandMeta>;
 };
 
-const regions = generated as Record<AndroidLand, AndroidRegion>;
+const regions = generated as Partial<Record<AndroidLand, AndroidRegion>>;
 const stage4 = stage4Generated as Stage4Data;
 const masks = new Map<AndroidLand, Buffer>();
 
@@ -144,6 +150,14 @@ export function androidIsland(land: string): AndroidIslandMeta | undefined {
   return Object.hasOwn(stage4.islands, land) ? stage4.islands[land] : undefined;
 }
 
+export function androidHellRealmSpec() {
+  return HELL_REALM_SPEC;
+}
+
+export function androidHellWarriorSpawns() {
+  return HELL_WARRIOR_SPAWN_ZONES;
+}
+
 export function walkableAndroidPoint(
   land: AndroidLand,
   { x, z }: WorldPoint,
@@ -161,6 +175,10 @@ export function walkableAndroidPoint(
       }
     }
     return true;
+  }
+
+  if (isHellRealmLand(land)) {
+    return sampleHellRealmTerrain(x, z).walkable;
   }
 
   const reg = regions[land];
