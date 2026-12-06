@@ -1379,6 +1379,36 @@ func _refresh_presence_session(expected_account: String, done: Callable) -> void
 	if done.is_valid():
 		done.call()
 
+const GUIDE_TOUR_PATH := "user://guide_tour_done.json"
+
+func _read_guide_tour_flags() -> Dictionary:
+	if not FileAccess.file_exists(GUIDE_TOUR_PATH):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(GUIDE_TOUR_PATH))
+	return parsed as Dictionary if parsed is Dictionary else {}
+
+func _guide_tour_seen(land: String, expected_character: String) -> bool:
+	if not full_mode or char_id != expected_character or expected_character.is_empty():
+		return false
+	return bool(_read_guide_tour_flags().get("%s::%s" % [expected_character, land], false))
+
+func _mark_guide_tour_seen(land: String, expected_character: String) -> void:
+	if not full_mode or char_id != expected_character or expected_character.is_empty():
+		return
+	if land not in ["pyra", "verdant", "aether", "nexus"]:
+		return
+	var flags := _read_guide_tour_flags()
+	flags["%s::%s" % [expected_character, land]] = true
+	var tmp := GUIDE_TOUR_PATH + ".tmp"
+	var file := FileAccess.open(tmp, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify(flags))
+	var succeeded := file.get_error() == OK
+	file.close()
+	if succeeded:
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(GUIDE_TOUR_PATH))
+
 func spawn_world(full: bool) -> void:
 	var online := KiNet.online()
 	if full and (not online.logged_in() or char_id == "" or str(active_server_char.get("id", "")) != char_id):
@@ -1429,6 +1459,8 @@ func spawn_world(full: bool) -> void:
 		world.add_child(staff_refresh)
 	if full and not active_server_char.is_empty():
 		_set_world_prop.call(&"server_char_id", str(active_server_char.get("id", "")))
+		_set_world_prop.call(&"guide_tour_seen_fn", Callable(self, "_guide_tour_seen").bind(char_id))
+		_set_world_prop.call(&"guide_tour_mark_fn", Callable(self, "_mark_guide_tour_seen").bind(char_id))
 		_set_world_prop.call(&"server_character", active_server_char.duplicate(true))
 		_set_world_prop.call(&"server_action_fn", Callable(self, "_run_server_action"))
 		_set_world_prop.call(&"live_auth_fn", Callable(self, "_presence_session").bind(str(online.account_id)))
