@@ -62,7 +62,7 @@ class RaceStageView extends Control:
 	var showcase_cycle_t: float = 0.0
 	var tex_loader: Callable
 
-	static func _ensure_vfx_textures() -> void:
+	func _ensure_vfx_textures() -> void:
 		if _glow_tex == null:
 			var sz := 96
 			var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
