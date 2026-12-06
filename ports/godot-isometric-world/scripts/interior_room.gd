@@ -106,6 +106,7 @@ var drill_dojo_trial_id := ""
 # Stage 4: 3-Tab Smithy state (Crafting 265 recipes | Enhance +1..+9 | Heritage Weapons I..VI)
 var smithy_tab := "craft"
 var smithy_filter := "all"
+var arena_tab := "trials" # "trials" (48/144 Racial Trials) | "training" (City Training + Dojo) | "chronicle" (Variants, Modules & Chronicle)
 
 # Persistent Bank Vault across visits (24 slots + bank gold, matching server BANK_SIZE = 24)
 const BANK_SLOTS := 24
@@ -1885,7 +1886,280 @@ func _build_dojo_trials_section(hud_ref) -> void:
 		b.pressed.connect(func() -> void: _start_dojo_trial(hud_ref, tid, ttitle, "Próba Mistrza Dojo", anim_s))
 		row.add_child(b)
 
+func _build_arena_tabs() -> void:
+	var eng = world.racial_trials_engine if (world != null and world.get("racial_trials_engine") != null) else null
+	var race_k: String = world._hero_race_key() if (world != null and world.has_method("_hero_race_key")) else "legend"
+	var done_tiers: int = eng.get_total_tiers_completed(race_k) if eng != null else 0
+	var tab_row := HBoxContainer.new()
+	tab_row.add_theme_constant_override("separation", 10)
+	service_vbox.add_child(tab_row)
+	var tabs := [
+		["trials", "🏛 PRÓBY RASOWE (%d/36)" % done_tiers],
+		["training", "⚔ TRENING & DOJO"],
+		["chronicle", "📜 WARIANTY & KRONIKA"],
+	]
+	for tspec: Array in tabs:
+		var tkey := str(tspec[0])
+		var active := (arena_tab == tkey)
+		var bt := Button.new()
+		bt.text = str(tspec[1])
+		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bt.custom_minimum_size = Vector2(0.0, 54.0)
+		ForgedUI.style_button(bt, "gold" if active else "slate", 18, 14.0, 8.0)
+		bt.pressed.connect(func() -> void:
+			arena_tab = tkey
+			_refresh_service_ui()
+		)
+		tab_row.add_child(bt)
+
+func _build_racial_trials_hub() -> void:
+	if world == null or world.get("racial_trials_engine") == null:
+		return
+	var eng = world.racial_trials_engine
+	var race_k: String = world._hero_race_key() if world.has_method("_hero_race_key") else "legend"
+	var done_tiers: int = eng.get_total_tiers_completed(race_k)
+	var done_trials: int = eng.get_completed_trial_count(race_k)
+	var target_title: String = eng.get_master_title_for_race(race_k)
+	var roman := ["0", "I", "II", "III"]
+
+	# Summary Header Plate
+	var hdr_card := PanelContainer.new()
+	hdr_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr_card.add_theme_stylebox_override("panel", ForgedUI.inset_card(Color(0.96, 0.78, 0.34, 0.90), Color(0.07, 0.055, 0.10, 0.96), 16, 12))
+	service_vbox.add_child(hdr_card)
+	var hv := VBoxContainer.new()
+	hv.add_theme_constant_override("separation", 6)
+	hdr_card.add_child(hv)
+
+	var hl1 := Label.new()
+	hl1.text = "🏛 PRÓBY RASOWE • Ukończone: %d/12 prób (%d/36 stopni) • Praktyka: %d / 5 400" % [done_trials, done_tiers, int(eng.practice)]
+	hl1.add_theme_font_override("font", MapStyle.font())
+	hl1.add_theme_font_size_override("font_size", 20)
+	hl1.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56))
+	hv.add_child(hl1)
+
+	var hl2 := Label.new()
+	hl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hl2.add_theme_font_override("font", MapStyle.body_font())
+	hl2.add_theme_font_size_override("font_size", 16)
+	if not str(eng.master_title).is_empty():
+		hl2.text = "👑 ZDOBYTY TYTUŁ MISTRZOWSKI: %s • Odblokowane Warianty: %d/3" % [str(eng.master_title), eng.unlocked_variants.size()]
+		hl2.add_theme_color_override("font_color", Color(0.48, 0.98, 0.72))
+	else:
+		hl2.text = "Cel Mistrzowski: „%s” (ukończ wszystkie 12 prób na Stopniu III). Ranga Dziedziny II odblokowuje wariant umiejętności (A1/B1/C1)." % target_title
+		hl2.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96))
+	hv.add_child(hl2)
+
+	# 4 Canonical Domains × 3 Trials each = 12 Racial Trials (36 Tiers)
+	var doms: Array = eng.get_race_domains(race_k)
+	for d_var: Variant in doms:
+		if not (d_var is Dictionary):
+			continue
+		var dom: Dictionary = d_var
+		var dom_id := str(dom.get("id", ""))
+		var dom_name := str(dom.get("name", ""))
+		var rank: int = eng.get_domain_rank(race_k, dom_id)
+		var vid_var: Variant = dom.get("variantId", null)
+		var variant_tag := "Kronika Świadectwa (wymagane do Tytułu)"
+		if vid_var != null and not str(vid_var).is_empty():
+			var vid := str(vid_var)
+			var vdef: Dictionary = eng.variants.get(vid, {})
+			if eng.unlocked_variants.has(vid):
+				var is_act: bool = (str(eng.active_variant_id) == vid)
+				variant_tag = ("✓ AKTYWNY WARIANT: %s (%s)" if is_act else "✦ ODBLOKOWANY: %s (%s)") % [str(vdef.get("name", vid)), str(vdef.get("ability", ""))]
+			else:
+				variant_tag = "🔒 Wariant przy Randze II: %s (%s)" % [str(vdef.get("name", vid)), str(vdef.get("ability", ""))]
+
+		service_vbox.add_child(_section_hdr("◆ DZIEDZINA: %s — RANGA %s / III  •  %s" % [dom_name.to_upper(), roman[rank], variant_tag], Color(0.98, 0.84, 0.44) if rank >= 2 else Color(0.54, 0.92, 1.0)))
+
+		var tids: Array = dom.get("trialIds", [])
+		for tid_var: Variant in tids:
+			var tid := str(tid_var)
+			var tdef: Dictionary = eng.get_trial(tid)
+			if tdef.is_empty():
+				continue
+			var cur_t: int = eng.get_tier(tid)
+			var mode_str := str(tdef.get("mode", "arena"))
+			var mode_badge := "⚔ ARENA"
+			if mode_str == "mirrors":
+				mode_badge = "🪞 OPTYKA"
+			elif mode_str == "water":
+				mode_badge = "💧 WODA"
+			elif mode_str == "supplies":
+				mode_badge = "🎒 ZAPAS"
+			elif mode_str == "modules":
+				mode_badge = "⚙ MODUŁY"
+			elif mode_str == "puzzle":
+				mode_badge = "📜 TAKTYKA"
+
+			var row := _make_row_card(Color(0.46, 0.96, 0.64, 0.80) if cur_t >= 3 else (Color(0.92, 0.76, 0.36, 0.76) if cur_t >= 1 else Color(0.44, 0.68, 0.84, 0.66)))
+			var iv := VBoxContainer.new()
+			iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			iv.add_theme_constant_override("separation", 3)
+			row.add_child(iv)
+
+			var l1 := Label.new()
+			l1.text = "%s • %s  [%s]  (%s/III)" % [tid, str(tdef.get("name", "")), mode_badge, roman[cur_t]]
+			l1.add_theme_font_override("font", MapStyle.body_font())
+			l1.add_theme_font_size_override("font_size", 19)
+			l1.add_theme_color_override("font_color", Color(0.56, 0.98, 0.70) if cur_t >= 3 else Color(1.0, 0.94, 0.68))
+			iv.add_child(l1)
+
+			var l2 := Label.new()
+			l2.text = str(tdef.get("rule", ""))
+			l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l2.add_theme_font_override("font", MapStyle.body_font())
+			l2.add_theme_font_size_override("font_size", 15)
+			l2.add_theme_color_override("font_color", Color(0.82, 0.88, 0.94))
+			iv.add_child(l2)
+
+			var btn_box := HBoxContainer.new()
+			btn_box.add_theme_constant_override("separation", 6)
+			row.add_child(btn_box)
+			for tier_num: int in [1, 2, 3]:
+				var avail: bool = eng.is_tier_available(tid, tier_num)
+				var cleared: bool = cur_t >= tier_num
+				var bt := Button.new()
+				bt.custom_minimum_size = Vector2(84.0, 52.0)
+				bt.disabled = not avail
+				if cleared:
+					bt.text = "✓ %s" % roman[tier_num]
+					ForgedUI.style_button(bt, "slate", 17, 10.0, 8.0)
+				elif avail:
+					bt.text = "▶ %s" % roman[tier_num]
+					ForgedUI.style_button(bt, "gold", 17, 10.0, 8.0)
+				else:
+					bt.text = "🔒 %s" % roman[tier_num]
+					ForgedUI.style_button(bt, "slate", 16, 10.0, 8.0)
+				var tid_copy := tid
+				var tier_copy := tier_num
+				bt.pressed.connect(func() -> void:
+					if world != null and world.has_method("open_racial_trial"):
+						world.open_racial_trial(tid_copy, tier_copy)
+				)
+				btn_box.add_child(bt)
+
+func _build_racial_chronicle_tab() -> void:
+	if world == null or world.get("racial_trials_engine") == null:
+		return
+	var eng = world.racial_trials_engine
+	var race_k: String = world._hero_race_key() if world.has_method("_hero_race_key") else "legend"
+	var roman := ["0", "I", "II", "III"]
+
+	service_vbox.add_child(_section_hdr("⚡ WARIANTY MISTRZOWSKIE UMIEJĘTNOŚCI (ODBLOKOWYWANE PRZY RANDZE DZIEDZINY II):", Color(1.0, 0.86, 0.42)))
+	var doms: Array = eng.get_race_domains(race_k)
+	for d_var: Variant in doms:
+		if not (d_var is Dictionary):
+			continue
+		var dom: Dictionary = d_var
+		var vid_var: Variant = dom.get("variantId", null)
+		if vid_var == null or str(vid_var).is_empty():
+			continue
+		var vid := str(vid_var)
+		var vdef: Dictionary = eng.variants.get(vid, {})
+		var unlocked: bool = eng.unlocked_variants.has(vid)
+		var active: bool = (str(eng.active_variant_id) == vid)
+		var row := _make_row_card(Color(0.46, 0.96, 0.64, 0.85) if active else Color(0.86, 0.70, 0.36, 0.72))
+		var iv := VBoxContainer.new()
+		iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		iv.add_theme_constant_override("separation", 3)
+		row.add_child(iv)
+		var l1 := Label.new()
+		l1.text = "%s (%s) • Dziedzina: %s" % [str(vdef.get("name", vid)), str(vdef.get("ability", "")), str(dom.get("name", ""))]
+		l1.add_theme_font_override("font", MapStyle.body_font())
+		l1.add_theme_font_size_override("font_size", 19)
+		l1.add_theme_color_override("font_color", Color(0.54, 0.98, 0.72) if active else Color(1.0, 0.92, 0.62))
+		iv.add_child(l1)
+		var l2 := Label.new()
+		l2.text = str(vdef.get("description", ""))
+		l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l2.add_theme_font_override("font", MapStyle.body_font())
+		l2.add_theme_font_size_override("font_size", 16)
+		l2.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96))
+		iv.add_child(l2)
+
+		var bv := Button.new()
+		bv.custom_minimum_size = Vector2(200.0, 52.0)
+		bv.disabled = not unlocked
+		bv.text = "✓ WYŁĄCZ" if active else ("⚡ AKTYWUJ" if unlocked else "🔒 RANGA II")
+		ForgedUI.style_button(bv, "gold" if unlocked and not active else "slate", 17, 14.0, 8.0)
+		var vid_copy := vid
+		var was_active := active
+		bv.pressed.connect(func() -> void:
+			if world != null and world.has_method("select_racial_variant"):
+				world.select_racial_variant("" if was_active else vid_copy)
+				service_status.text = "Zaktualizowano wariant umiejętności!"
+				_refresh_service_ui()
+		)
+		row.add_child(bv)
+
+	if race_k == "android":
+		service_vbox.add_child(_section_hdr("⚙ MODUŁY KONSTRUKCYJNE ANDROIDÓW (ENERGIA: %d / 10, MAKS. 3):" % int(eng.get_equipped_module_energy()), Color(0.28, 0.94, 0.98)))
+		for mid_var: Variant in eng.modules.keys():
+			var mid := str(mid_var)
+			var mdef: Dictionary = eng.modules[mid]
+			var munlocked: bool = eng.unlocked_modules.has(mid)
+			var mequipped: bool = eng.equipped_module_ids.has(mid)
+			var mrow := _make_row_card(Color(0.28, 0.94, 0.98, 0.84) if mequipped else Color(0.42, 0.56, 0.72, 0.65))
+			var miv := VBoxContainer.new()
+			miv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			mrow.add_child(miv)
+			var ml1 := Label.new()
+			ml1.text = "%s • %d energii" % [str(mdef.get("name", mid)), int(mdef.get("energy", 0))]
+			ml1.add_theme_font_override("font", MapStyle.body_font())
+			ml1.add_theme_font_size_override("font_size", 18)
+			ml1.add_theme_color_override("font_color", Color(0.46, 0.96, 1.0) if mequipped else Color(0.92, 0.94, 0.98))
+			miv.add_child(ml1)
+			var ml2 := Label.new()
+			ml2.text = str(mdef.get("description", ""))
+			ml2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ml2.add_theme_font_override("font", MapStyle.body_font())
+			ml2.add_theme_font_size_override("font_size", 15)
+			ml2.add_theme_color_override("font_color", Color(0.80, 0.86, 0.92))
+			miv.add_child(ml2)
+			var bm := Button.new()
+			bm.custom_minimum_size = Vector2(180.0, 48.0)
+			bm.disabled = not munlocked
+			bm.text = "✓ ODŁĄCZ" if mequipped else ("⚙ ZAMONTUJ" if munlocked else "🔒 ZABLOKOWANY")
+			ForgedUI.style_button(bm, "gold" if munlocked and not mequipped else "slate", 16, 12.0, 8.0)
+			var mid_copy := mid
+			bm.pressed.connect(func() -> void:
+				if world != null and world.has_method("toggle_racial_module"):
+					var r: Dictionary = world.toggle_racial_module(mid_copy)
+					service_status.text = str(r.get("error", "Zaktualizowano moduły konstrukcyjne!"))
+					_refresh_service_ui()
+			)
+			mrow.add_child(bm)
+
+	service_vbox.add_child(_section_hdr("📜 KRONIKA UKOŃCZONYCH PRÓB (%d wpisów):" % eng.chronicle.size(), Color(0.56, 0.96, 0.74)))
+	if eng.chronicle.is_empty():
+		var emp := Label.new()
+		emp.text = "Kronika jest jeszcze pusta — rozpocznij pierwszą Próbę Rasową w zakładce „PRÓBY RASOWE”!"
+		emp.add_theme_font_override("font", MapStyle.body_font())
+		emp.add_theme_font_size_override("font_size", 17)
+		emp.add_theme_color_override("font_color", Color(0.76, 0.82, 0.88))
+		service_vbox.add_child(emp)
+	else:
+		for c_idx: int in range(mini(20, eng.chronicle.size())):
+			var ce: Dictionary = eng.chronicle[c_idx]
+			var ctid := str(ce.get("trialId", ""))
+			var cdef: Dictionary = eng.get_trial(ctid)
+			var ct := clampi(int(ce.get("tier", 1)), 1, 3)
+			var cl := Label.new()
+			cl.text = "• %s — %s (Stopień %s) • Wynik: %d pkt" % [ctid, str(cdef.get("name", ctid)), roman[ct], int(ce.get("score", 100))]
+			cl.add_theme_font_override("font", MapStyle.body_font())
+			cl.add_theme_font_size_override("font_size", 16)
+			cl.add_theme_color_override("font_color", Color(0.86, 0.94, 0.90))
+			service_vbox.add_child(cl)
+
 func _build_arena_ui(hud_ref) -> void:
+	_build_arena_tabs()
+	if arena_tab == "trials":
+		_build_racial_trials_hub()
+		return
+	if arena_tab == "chronicle":
+		_build_racial_chronicle_tab()
+		return
 	_build_mastery_header_card(hud_ref, "Trwały rozwój siły, wytrzymałości, gardy i zwinności bez wbijania poziomu.")
 	_build_active_drill_card(hud_ref)
 	service_vbox.add_child(_section_hdr("TRENING BOJOWY NA ARENIE (KLIKNIJ ĆWICZ → PRÓBA RYTMU KI):"))
@@ -1896,6 +2170,13 @@ func _build_arena_ui(hud_ref) -> void:
 	_build_dojo_trials_section(hud_ref)
 
 func _build_hall_ui(hud_ref) -> void:
+	_build_arena_tabs()
+	if arena_tab == "trials":
+		_build_racial_trials_hub()
+		return
+	if arena_tab == "chronicle":
+		_build_racial_chronicle_tab()
+		return
 	_build_mastery_header_card(hud_ref, "Medytacja Ki i Oko Mistrza w %s (0 PD) oraz 15-minutowe Błogosławieństwa Wyprawy." % room_title)
 	_build_active_drill_card(hud_ref)
 	service_vbox.add_child(_section_hdr("TRENING SANKTUARIUM (KI I KRYT — 0 PD):"))

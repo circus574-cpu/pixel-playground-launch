@@ -2,6 +2,24 @@ import { randomInt, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { computePassiveEquipmentBonuses } from "../../game/items";
 import { KIT_NODES } from "../../game/kit/nodes.generated";
+import { DEVELOPMENT_TITLES } from "../../game/development/completion";
+import { MODULES, VARIANTS } from "../../game/development/modifiers";
+import {
+  MODULE_ENERGY,
+  MODULE_IDS,
+  VARIANT_IDS,
+  type ModuleId,
+  type VariantId,
+} from "../../game/development/state";
+import {
+  TRIAL_IDS,
+  TRIALS,
+  trialDefinition,
+  trialReward,
+  type TrialId,
+  type TrialTier,
+} from "../../game/development/trials/catalog";
+import { requiredTrialUnlocks } from "../../game/development/trials/unlocks";
 import {
   cloneProgressionBalance,
   createDefaultProgressionBalance,
@@ -1324,6 +1342,48 @@ export type AndroidProgressState = {
   speciesKills: Record<string, number>;
 };
 
+export type RacialTrialChronicleEntry = {
+  trialId: TrialId;
+  tier: TrialTier;
+  completedAt: number;
+  score: number;
+};
+
+export type AndroidRacialTrialsState = {
+  tiers: Partial<Record<TrialId, TrialTier>>;
+  practice: number;
+  unlockedVariants: VariantId[];
+  activeVariantId: VariantId | null;
+  unlockedModules: ModuleId[];
+  equippedModuleIds: ModuleId[];
+  title: string | null;
+  chronicle: RacialTrialChronicleEntry[];
+};
+
+export function emptyRacialTrialsState(): AndroidRacialTrialsState {
+  return {
+    tiers: {},
+    practice: 0,
+    unlockedVariants: [],
+    activeVariantId: null,
+    unlockedModules: [],
+    equippedModuleIds: [],
+    title: null,
+    chronicle: [],
+  };
+}
+
+export function computeRacialMasterTitle(
+  race: AndroidRace,
+  tiers: Partial<Record<TrialId, TrialTier>>,
+): string | null {
+  const raceTrials = TRIALS.filter((t) => t.race === race);
+  if (raceTrials.length === 12 && raceTrials.every((t) => (tiers[t.id] ?? 0) >= 3)) {
+    return DEVELOPMENT_TITLES[race];
+  }
+  return null;
+}
+
 export type AndroidHeroState = {
   version: number;
   position: SavedPosition | null;
@@ -1355,6 +1415,7 @@ export type AndroidHeroState = {
   lastArenaAt: number;
   lastRestAt: number;
   progress: AndroidProgressState;
+  racialTrials?: AndroidRacialTrialsState;
 };
 
 export const ASSIGNABLE_SKILL_NODES = [
@@ -1388,6 +1449,7 @@ export type AndroidComputedStats = {
   trainingMasteryTitle: string;
   trainingCapPerStat: number;
   dojoTitle?: string;
+  racialMasterTitle?: string | null;
   activeSetBonuses?: Record<string, number>;
 };
 
@@ -1728,6 +1790,8 @@ export function computeAndroidStats(
     trainingMasteryTitle: tr.masteryTitle,
     trainingCapPerStat: maxTrainingPerStat(level),
     dojoTitle: computeDojoTitle(state.progress?.dojoTrials ?? []),
+    racialMasterTitle:
+      state.racialTrials?.title ?? computeRacialMasterTitle(race, state.racialTrials?.tiers ?? {}),
     activeSetBonuses: v2Passive.setCounts,
   };
 }
@@ -1816,6 +1880,7 @@ export function createInitialAndroidState(
       discoveredIslands: [],
       speciesKills: {},
     },
+    racialTrials: emptyRacialTrialsState(),
   };
   const stats = computeAndroidStats(race, level, state);
   state.hp = stats.maxHp;
@@ -2139,12 +2204,108 @@ export function normalizeAndroidState(
       discoveredIslands: normStrList(progRaw["discoveredIslands"], 12),
       speciesKills: normNumMap(progRaw["speciesKills"], 128, 1_000_000),
     },
+    racialTrials: normalizeRacialTrialsState(r["racialTrials"], race),
   };
 
   const stats = computeAndroidStats(race, level, state);
   state.hp = Math.max(1, Math.min(stats.maxHp, state.hp));
   state.ki = Math.max(0, Math.min(stats.maxKi, state.ki));
   return state;
+}
+
+function normalizeRacialTrialsState(raw: unknown, race: AndroidRace): AndroidRacialTrialsState {
+  if (!raw || typeof raw !== "object") return emptyRacialTrialsState();
+  const obj = raw as Record<string, unknown>;
+  const tiers: Partial<Record<TrialId, TrialTier>> = {};
+  const rawTiers =
+    obj["tiers"] && typeof obj["tiers"] === "object"
+      ? (obj["tiers"] as Record<string, unknown>)
+      : {};
+  let expectedPractice = 0;
+  for (const id of TRIAL_IDS) {
+    const def = trialDefinition(id);
+    if (!def || def.race !== race) continue;
+    const t = clampInt(rawTiers[id], 0, 3, 0);
+    if (t >= 1 && t <= 3) {
+      tiers[id] = t as TrialTier;
+      for (let k = 1; k <= t; k++) {
+        expectedPractice += trialReward(k as TrialTier);
+      }
+    }
+  }
+  const unlocks = requiredTrialUnlocks(tiers);
+  const rawUnlockedVariants = Array.isArray(obj["unlockedVariants"]) ? obj["unlockedVariants"] : [];
+  const unlockedVariantsSet = new Set<VariantId>(unlocks.variants);
+  for (const v of rawUnlockedVariants) {
+    if (
+      typeof v === "string" &&
+      (VARIANT_IDS as readonly string[]).includes(v) &&
+      VARIANTS[v as VariantId].race === race
+    ) {
+      unlockedVariantsSet.add(v as VariantId);
+    }
+  }
+  const unlockedVariants = Array.from(unlockedVariantsSet);
+  const rawActiveVariant = obj["activeVariantId"];
+  const activeVariantId: VariantId | null =
+    typeof rawActiveVariant === "string" && unlockedVariants.includes(rawActiveVariant as VariantId)
+      ? (rawActiveVariant as VariantId)
+      : null;
+
+  const unlockedModulesSet = new Set<ModuleId>(race === "android" ? unlocks.modules : []);
+  if (race === "android" && Array.isArray(obj["unlockedModules"])) {
+    for (const m of obj["unlockedModules"]) {
+      if (typeof m === "string" && (MODULE_IDS as readonly string[]).includes(m)) {
+        unlockedModulesSet.add(m as ModuleId);
+      }
+    }
+  }
+  const unlockedModules = Array.from(unlockedModulesSet);
+  const equippedModuleIds: ModuleId[] = [];
+  if (race === "android" && Array.isArray(obj["equippedModuleIds"])) {
+    let energy = 0;
+    for (const m of obj["equippedModuleIds"]) {
+      if (
+        typeof m === "string" &&
+        unlockedModules.includes(m as ModuleId) &&
+        !equippedModuleIds.includes(m as ModuleId) &&
+        equippedModuleIds.length < 3 &&
+        energy + MODULE_ENERGY[m as ModuleId] <= 10
+      ) {
+        equippedModuleIds.push(m as ModuleId);
+        energy += MODULE_ENERGY[m as ModuleId];
+      }
+    }
+  }
+
+  const chronicle: RacialTrialChronicleEntry[] = [];
+  if (Array.isArray(obj["chronicle"])) {
+    for (const entry of obj["chronicle"].slice(0, 60)) {
+      if (!entry || typeof entry !== "object") continue;
+      const e = entry as Record<string, unknown>;
+      const tid = typeof e["trialId"] === "string" ? e["trialId"] : "";
+      const def = trialDefinition(tid);
+      if (!def || def.race !== race) continue;
+      const tier = clampInt(e["tier"], 1, 3, 1) as TrialTier;
+      chronicle.push({
+        trialId: def.id,
+        tier,
+        completedAt: clampInt(e["completedAt"], 0, Number.MAX_SAFE_INTEGER, 0),
+        score: clampInt(e["score"], 0, 100_000, 0),
+      });
+    }
+  }
+
+  return {
+    tiers,
+    practice: Math.max(expectedPractice, clampInt(obj["practice"], 0, 50_000, expectedPractice)),
+    unlockedVariants,
+    activeVariantId,
+    unlockedModules,
+    equippedModuleIds,
+    title: computeRacialMasterTitle(race, tiers),
+    chronicle,
+  };
 }
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -2350,6 +2511,27 @@ export const androidActionSchema = z.discriminatedUnion("type", [
         "dojo_heritage_5",
         "dojo_heritage_6",
       ]),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("complete_racial_trial"),
+      trialId: z.enum(TRIAL_IDS),
+      tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+      score: z.number().int().min(0).max(100_000).optional(),
+      errors: z.number().int().min(0).max(99).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("select_racial_variant"),
+      variantId: z.enum(VARIANT_IDS).nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("toggle_racial_module"),
+      moduleId: z.enum(MODULE_IDS),
     })
     .strict(),
   z
@@ -3095,6 +3277,136 @@ export function applyAndroidAction(
         notice = `🥋 Ukończono ${trialLabels[tid] ?? tid}! Ranga Dojo: ${dojoTitle} (+35 zł)`;
       } else {
         notice = `🥋 Powtórzono ${trialLabels[tid] ?? tid} (Ranga Dojo: ${dojoTitle}).`;
+      }
+      break;
+    }
+
+    case "complete_racial_trial": {
+      const def = trialDefinition(action.trialId);
+      if (!def) {
+        throw new AndroidEconomyError("INVALID_ACTION", "Nieznana próba rasowa.");
+      }
+      if (def.race !== current.race) {
+        throw new AndroidEconomyError("FORBIDDEN", "Ta próba należy do innej rasy.");
+      }
+      const rt = (state.racialTrials = normalizeRacialTrialsState(
+        state.racialTrials,
+        current.race,
+      ));
+      const prevTier = rt.tiers[def.id] ?? 0;
+      if (action.tier > prevTier + 1) {
+        throw new AndroidEconomyError(
+          "INVALID_ACTION",
+          `Najpierw ukończ stopień ${prevTier + 1} próby ${def.name}.`,
+        );
+      }
+      if (action.errors !== undefined && action.errors > def.maxErrors) {
+        throw new AndroidEconomyError(
+          "INVALID_ACTION",
+          `Przekroczono limit błędów (${action.errors}/${def.maxErrors}).`,
+        );
+      }
+      const isNewTier = action.tier > prevTier;
+      const roman = ["I", "II", "III"][action.tier - 1] ?? "I";
+      const extras: string[] = [];
+      if (isNewTier) {
+        rt.tiers[def.id] = action.tier;
+        const practiceGain = trialReward(action.tier);
+        rt.practice += practiceGain;
+        const coinBonus = [25, 40, 60][action.tier - 1] ?? 25;
+        gold = Math.min(MAX_GOLD, gold + coinBonus);
+        extras.push(`+${practiceGain} Praktyki`, `+${coinBonus} zł`);
+      }
+      const unlocks = requiredTrialUnlocks(rt.tiers);
+      for (const v of unlocks.variants) {
+        if (!rt.unlockedVariants.includes(v)) {
+          rt.unlockedVariants.push(v);
+          extras.push(`Odblokowano wariant: ${VARIANTS[v].name}`);
+        }
+      }
+      if (current.race === "android") {
+        for (const m of unlocks.modules) {
+          if (!rt.unlockedModules.includes(m)) {
+            rt.unlockedModules.push(m);
+            extras.push(`Odblokowano moduł: ${MODULES[m].name}`);
+          }
+        }
+      }
+      const prevTitle = rt.title;
+      rt.title = computeRacialMasterTitle(current.race, rt.tiers);
+      if (rt.title && rt.title !== prevTitle) {
+        extras.push(`TYTUŁ MISTRZOWSKI: ${rt.title}`);
+      }
+      rt.chronicle.unshift({
+        trialId: def.id,
+        tier: action.tier,
+        completedAt: nowMs,
+        score: action.score ?? 100,
+      });
+      if (rt.chronicle.length > 60) {
+        rt.chronicle.length = 60;
+      }
+      notice = isNewTier
+        ? `🏛 Ukończono próbę ${def.name} (${roman})! ${extras.join(" • ")}`
+        : `🏛 Powtórzono próbę ${def.name} (${roman}) — wpis dodany do Kroniki.`;
+      break;
+    }
+
+    case "select_racial_variant": {
+      const rt = (state.racialTrials = normalizeRacialTrialsState(
+        state.racialTrials,
+        current.race,
+      ));
+      if (action.variantId === null) {
+        rt.activeVariantId = null;
+        notice = "Wyłączono wariant mistrzowski umiejętności.";
+      } else {
+        const vDef = VARIANTS[action.variantId];
+        if (
+          !vDef ||
+          vDef.race !== current.race ||
+          !rt.unlockedVariants.includes(action.variantId)
+        ) {
+          throw new AndroidEconomyError(
+            "FORBIDDEN",
+            "Ten wariant umiejętności nie jest jeszcze odblokowany.",
+          );
+        }
+        rt.activeVariantId = action.variantId;
+        notice = `Aktywowano wariant ${vDef.ability}: ${vDef.name} (${vDef.description})`;
+      }
+      break;
+    }
+
+    case "toggle_racial_module": {
+      if (current.race !== "android") {
+        throw new AndroidEconomyError(
+          "FORBIDDEN",
+          "Moduły konstrukcyjne są dostępne wyłącznie dla Androidów.",
+        );
+      }
+      const rt = (state.racialTrials = normalizeRacialTrialsState(
+        state.racialTrials,
+        current.race,
+      ));
+      if (!rt.unlockedModules.includes(action.moduleId)) {
+        throw new AndroidEconomyError("FORBIDDEN", "Ten moduł nie został jeszcze odblokowany.");
+      }
+      const idx = rt.equippedModuleIds.indexOf(action.moduleId);
+      if (idx >= 0) {
+        rt.equippedModuleIds.splice(idx, 1);
+        notice = `Odłączono moduł: ${MODULES[action.moduleId].name}.`;
+      } else {
+        const curEnergy = rt.equippedModuleIds.reduce((n, id) => n + MODULE_ENERGY[id], 0);
+        const nextEnergy = curEnergy + MODULE_ENERGY[action.moduleId];
+        if (rt.equippedModuleIds.length >= 3 || nextEnergy > 10) {
+          throw new AndroidEconomyError(
+            "INVALID_ACTION",
+            `Limit modułów (maks. 3 i 10 energii; zajęte: ${curEnergy}/10).`,
+          );
+        }
+        rt.equippedModuleIds.push(action.moduleId);
+        notice = `Zamontowano moduł: ${MODULES[action.moduleId].name} (${nextEnergy}/10 energii).`;
       }
       break;
     }

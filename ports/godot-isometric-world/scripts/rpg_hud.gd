@@ -3291,21 +3291,34 @@ func _draw_character_sheet(c: CanvasItem, f: Font, mr: Rect2) -> void:
 		c.draw_string_outline(fb, Vector2(sx + (eq_sz - gnw) * 0.5, sy + eq_sz + 18.0), gname, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, Color(0.02, 0.02, 0.03, 0.98))
 		c.draw_string(fb, Vector2(sx + (eq_sz - gnw) * 0.5, sy + eq_sz + 18.0), gname, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, rcol if has_it else Color(0.86, 0.82, 0.74))
 
-	# Active Equipment Sets & Dojo Trials compact ribbon inside bottom of paper_rect
+	# Active Equipment Sets, Dojo Trials & 48 Canonical Racial Trials ribbon inside bottom of paper_rect
 	var act_sets := get_active_equipment_sets()
 	var trials_done := 0
 	for tk: String in dojo_trials.keys():
 		if bool(dojo_trials[tk]):
 			trials_done += 1
-	if not act_sets.is_empty() or trials_done > 0 or heritage_stage > 0:
+	var rt_tiers_done := 0
+	var rt_practice := 0
+	var rt_title := ""
+	if world != null and world.get("racial_trials_engine") != null:
+		var r_eng = world.racial_trials_engine
+		var r_key: String = world._hero_race_key() if world.has_method("_hero_race_key") else "legend"
+		rt_tiers_done = int(r_eng.get_total_tiers_completed(r_key))
+		rt_practice = int(r_eng.practice)
+		rt_title = str(r_eng.master_title)
+	if not act_sets.is_empty() or trials_done > 0 or heritage_stage > 0 or rt_tiers_done > 0 or rt_practice > 0:
 		var badge_parts: PackedStringArray = []
+		if rt_tiers_done > 0 or rt_practice > 0:
+			badge_parts.append(("🏛 Trials %d/36 (%d Pr.)" if KiLang.is_en() else "🏛 Próby %d/36 (%d Pr.)") % [rt_tiers_done, rt_practice])
+		if not rt_title.is_empty():
+			badge_parts.append("👑 %s" % rt_title)
 		if heritage_stage > 0:
 			badge_parts.append(("★ Heritage %d/6" if KiLang.is_en() else "★ Dziedzictwo %d/6") % heritage_stage)
 		if trials_done > 0:
-			badge_parts.append(("🥋 Dojo Trials %d/3" if KiLang.is_en() else "🥋 Próby Dojo %d/3") % trials_done)
+			badge_parts.append(("🥋 Dojo %d/3" if KiLang.is_en() else "🥋 Dojo %d/3") % trials_done)
 		for as_d: Dictionary in act_sets:
-			badge_parts.append(("✦ Set %s (%d pcs)" if KiLang.is_en() else "✦ Zestaw %s (%d cz.)") % [str(as_d["setId"]), int(as_d["count"])])
-		c.draw_string(fb, Vector2(lx + 16.0, paper_rect.position.y + paper_rect.size.y - 6.0), " • ".join(badge_parts), HORIZONTAL_ALIGNMENT_LEFT, int(lw - 32.0), 16, Color(0.46, 0.98, 0.78))
+			badge_parts.append(("✦ Set %s (%d)" if KiLang.is_en() else "✦ Zestaw %s (%d)") % [str(as_d["setId"]), int(as_d["count"])])
+		c.draw_string(fb, Vector2(lx + 16.0, paper_rect.position.y + paper_rect.size.y - 6.0), " • ".join(badge_parts), HORIZONTAL_ALIGNMENT_LEFT, int(lw - 32.0), 15, Color(0.46, 0.98, 0.78))
 
 	# Lower-Left Panel: BIG 2-Column Mobile-Readable Stats Ledger + [+] Buttons
 	var stats_y := mr.position.y + 432.0
