@@ -1,0 +1,150 @@
+name: KI Legends Google gameplay OTA 1.14.47
+on:
+  push:
+    branches: [fix/restore-main-google-android-20261206]
+  workflow_run:
+    workflows: [Ki Legends automatic Aruba deployment]
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: ki-google-ota-1-14-47
+  cancel-in-progress: false
+jobs:
+  package:
+    if: >-
+      ${{ github.event_name == 'push' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: |
+            scripts/godot
+            ports/godot-pyra
+            ports/godot-isometric-world/scripts
+            deliveries/godot-content-1.14.46
+          fetch-depth: 1
+      - name: Verify release scope and download the pinned Godot engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f .github/workflows/ota-google-gameplay.yml || git cat-file -e HEAD:.github/workflows/ota-google-gameplay.yml
+          curl -fsSL --retry 3 --max-time 180 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          printf '%s  %s\n' d0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3 "$RUNNER_TEMP/godot.zip" | sha256sum -c
+          unzip -qo "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/bin"
+          mv "$RUNNER_TEMP/bin/Godot_v4.6.3-stable_linux.x86_64" "$RUNNER_TEMP/bin/godot"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Rebuild only core-c101 using the verified live base
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/base"
+          curl -fsSL --retry 3 --max-time 150 'https://kilegends.pl/ws/godot/pack/1.14.46/core-c101-cd7ce2f2acaf.pck' -o "$RUNNER_TEMP/base/core-c101.pck"
+          python3 scripts/godot/build_ota_update.py --from-version 1.14.46 --version 1.14.47 --base-ref HEAD \
+            --replace core-c101=scripts/actor_view.gd \
+            --replace core-c101=scripts/boss_ai_iso.gd \
+            --replace core-c101=scripts/combat_vfx.gd \
+            --replace core-c101=scripts/dialogue_strip.gd \
+            --replace core-c101=scripts/live_link.gd \
+            --replace core-c101=scripts/live_panel.gd \
+            --replace core-c101=scripts/rpg_hud.gd \
+            --replace core-c101=scripts/world.gd \
+            --replace core-c101=scripts/world_audio.gd \
+            --replace-host scripts/race_screen.gd \
+            --replace-host scripts/service_screen.gd "$RUNNER_TEMP/base"
+          python3 - <<'PY'
+          import json, pathlib, os, shutil
+          ref = json.loads(pathlib.Path("deliveries/godot-content-1.14.46/manifest.json").read_text())
+          out = pathlib.Path("deliveries/godot-content-1.14.47")
+          new = json.loads((out / "manifest.json").read_text())
+          assert new["version"] == "1.14.47" and new["engine"] == "4.6.3"
+          assert len(new["packs"]) == 38 and new["packs"].keys() == ref["packs"].keys()
+          assert [k for k in ref["packs"] if ref["packs"][k] != new["packs"][k]] == ["core-c101"]
+          bundle = pathlib.Path(os.environ["RUNNER_TEMP"], "google-ota")
+          bundle.mkdir()
+          shutil.copyfile(out / "manifest.json", bundle / "manifest.json")
+          pck = out / new["packs"]["core-c101"]["file"]
+          shutil.copyfile(pck, bundle / pck.name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ki-ota-1.14.47-core
+          path: ${{ runner.temp }}/google-ota/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish only after production deploy and keep the previous release
+        if: github.event_name == 'workflow_run'
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 3 --max-time 15 'https://kilegends.pl/ws/godot/ping' | jq -e '.ok == true and (.serverTime | type) == "number"' >/dev/null
+          umask 077
+          key="$RUNNER_TEMP/ki-ota-key"
+          trap 'rm -f -- "$key"' EXIT
+          test -n "$SSH_PRIVATE_KEY"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          ssh_opts=(-i "$key" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/ki-ota-hosts")
+          host=codex@85.235.150.189
+          tar -cf - -C "$RUNNER_TEMP/google-ota" . | ssh "${ssh_opts[@]}" "$host" 'set -eu; umask 077; d="$HOME/ki-legends-aruba-staging/incoming-google-1.14.47"; mkdir -p "$d"; tar -xf - -C "$d"'
+          ssh "${ssh_opts[@]}" "$host" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          app=app-xh4qbckykxsq1iofxdoe5t3h
+          src="$HOME/ki-legends-aruba-staging/incoming-google-1.14.47"
+          cd "$HOME/ki-multiplayer-db"
+          actual="$(docker compose -p ki-multiplayer-db -f compose.yml exec -T db psql -XAt -U ki_owner -d ki_multiplayer -c 'SELECT active_version FROM godot_android.settings WHERE id = 1')"
+          if [ "$actual" = 1.14.47 ]; then echo 'Already active'; exit 0; fi
+          test "$actual" = 1.14.46
+          new="$(jq -er '.packs["core-c101"].file | select(test("^core-c101-[0-9a-f]{12}\\.pck$"))' "$src/manifest.json")"
+          test -s "$src/$new"
+          stage="$(docker exec -u root "$app" mktemp -d /data/godot-content/.incoming-google-1.14.47.XXXXXX)"
+          docker exec -u root "$app" cp -al /data/godot-content/releases/1.14.46/. "$stage/"
+          docker exec -u root "$app" rm -- "$stage/manifest.json"
+          docker cp "$src/manifest.json" "$app:$stage/manifest.json"
+          docker cp "$src/$new" "$app:$stage/$new"
+          docker exec -u root "$app" chmod 755 "$stage"
+          docker exec -u root "$app" chmod 644 "$stage/$new" "$stage/manifest.json"
+          docker exec -i "$app" node - "$stage" <<'NODE'
+          const fs = require('node:fs'), crypto = require('node:crypto'), path = require('node:path');
+          const stage = process.argv[2], m = JSON.parse(fs.readFileSync(path.join(stage, 'manifest.json')));
+          if (m.version !== '1.14.47' || Object.keys(m.packs).length !== 38) process.exit(1);
+          const base = JSON.parse(fs.readFileSync('/data/godot-content/releases/1.14.46/manifest.json'));
+          for (const [k,p] of Object.entries(m.packs)) {
+            if (k !== 'core-c101' && JSON.stringify(base.packs[k]) !== JSON.stringify(p)) process.exit(1);
+            if (!/^[\w.-]+\.pck$/.test(p.file)) process.exit(1);
+            const bytes = fs.readFileSync(path.join(stage,p.file));
+            if (bytes.length !== p.bytes || crypto.createHash('sha256').update(bytes).digest('hex') !== p.sha256) process.exit(1);
+          }
+          console.log('38 server-side packs verified');
+          NODE
+          docker exec -u root "$app" sh -eu -c '
+            dst=/data/godot-content/releases/1.14.47
+            if [ -e "$dst" ]; then
+              echo "Release directory already exists; refusing to overwrite" >&2
+              exit 1
+            fi
+            mv -- "$1" "$dst"
+          ' sh "$stage"
+          docker compose -p ki-multiplayer-db -f compose.yml exec -T db psql -X -U ki_owner -d ki_multiplayer \
+            -v ON_ERROR_STOP=1 -v manifest="$(cat "$src/manifest.json")" <<'SQL'
+          BEGIN;
+          DO $guard$
+          BEGIN
+            PERFORM 1 FROM godot_android.settings WHERE id=1 AND active_version='1.14.46' FOR UPDATE;
+            IF NOT FOUND THEN RAISE EXCEPTION 'Active release is no longer 1.14.46'; END IF;
+          END $guard$;
+          INSERT INTO godot_android.releases (version, manifest, note)
+            VALUES ('1.14.47', :'manifest'::jsonb, 'Google gameplay update');
+          UPDATE godot_android.settings SET active_version='1.14.47', updated_at=now() WHERE id=1;
+          COMMIT;
+          SQL
+          REMOTE
+          curl -fsS --retry 3 --max-time 15 'https://kilegends.pl/ws/godot/manifest?client=101' | jq -e '.manifest.version == "1.14.47" and (.manifest.packs | length) == 38' >/dev/null
+          echo 'Live manifest verified: 1.14.47'
