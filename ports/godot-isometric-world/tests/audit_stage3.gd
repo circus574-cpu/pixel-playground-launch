@@ -165,7 +165,8 @@ func run(world: TestWorld) -> void:
 	m1["aggro_windup"] = 0.0
 	m1["was_aggro"] = true
 	m1["stun_t"] = 0.0
-	world.step_world(0.05)
+	for _wi in 9:
+		world.step_world(0.05)
 	expect(float(hud.hero_hp) >= float(hud.hero_max_hp) * 0.25, "Legend B9 prevents lethal death and restores 30% HP")
 	expect(float(world.hero_buffs.get("last_flame_t", 0.0)) <= 0.05, "Legend B9 lethal-save consumed after triggering")
 
@@ -183,6 +184,8 @@ func run(world: TestWorld) -> void:
 
 	world.dodge_invuln_t = 0.0
 	world.dodge_dash_t = 0.0
+	m1["windup_t"] = 0.0
+	m1["atk_cd"] = 5.0
 	hud.channel_cd = 0.0
 	hud.hero_ki = 10.0
 	hud.trigger_channel()

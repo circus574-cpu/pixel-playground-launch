@@ -1428,8 +1428,38 @@ func _draw() -> void:
 				if bool(pf.get("spark", false)):
 					draw_circle(ppos, 2.2 * (1.0 - p * 0.5), Color(e_col.r, e_col.g, e_col.b, 0.78 * fade))
 
+const MAX_ACTIVE_VFX := 56
+
+func enforce_mobile_budget() -> void:
+	while effects.size() > MAX_ACTIVE_VFX:
+		var evicted := false
+		for i in effects.size():
+			var k := str(effects[i].get("kind", ""))
+			if k in ["footstep_dust", "footstep_water", "impact"]:
+				effects.remove_at(i)
+				evicted = true
+				break
+		if not evicted:
+			effects.remove_at(0)
+
+func spawn_perfect_dodge_ring(pos: Vector2, race_k: String) -> void:
+	enforce_mobile_budget()
+	var pal := _pal(race_k)
+	spawn_ki_burst(pos, race_k, 138.0)
+	effects.append({
+		"kind": "footstep_water",
+		"pos": pos + Vector2(0.0, 2.0),
+		"age": 0.0,
+		"dur": 0.44,
+		"dodge": true,
+		"drops": [],
+		"main": Color(0.32, 0.98, 1.0),
+		"core": pal["core"],
+	})
+	queue_redraw()
+
 func spawn_footstep_fx(world_iso_pos: Vector2, land: String, in_water: bool, is_dodge: bool = false) -> void:
-	if effects.size() > 72:
+	if effects.size() >= MAX_ACTIVE_VFX - 6:
 		return
 	if in_water:
 		var drops: Array[Dictionary] = []

@@ -348,6 +348,31 @@ func _draw_overlay() -> void:
 			var edge_p := MAP_CENTER + dir * (clip_r - 2.0)
 			overlay_canvas.draw_circle(edge_p, 2.6, Color(0.76, 0.90, 1.0, 0.85))
 
+	# 5b. Active Tracked Quest Objective Waypoint Beacon (pulsing gold star + rim arrow if outside radar!)
+	if world.get("quest_engine") != null and world.quest_engine.has_method("get_active_waypoint"):
+		var wp: Dictionary = world.quest_engine.get_active_waypoint(world.current_land)
+		if bool(wp.get("valid", false)):
+			var wpos: Vector2 = wp["pos"] as Vector2
+			var wrp := _world_to_radar(wpos.x, wpos.y, center_uv)
+			var wdist := wrp.distance_to(MAP_CENTER)
+			var wcol := Color(0.36, 0.98, 0.68, 0.98) if str(wp.get("kind", "")) == "turn_in" else Color(1.0, 0.86, 0.22, 0.98)
+			if wdist <= clip_r - 5.0:
+				overlay_canvas.draw_arc(wrp, 6.5 + pulse * 3.5, 0.0, TAU, 20, Color(wcol.r, wcol.g, wcol.b, 0.68 - pulse * 0.25), 1.8, true)
+				var star := PackedVector2Array([
+					wrp + Vector2(0, -6.2), wrp + Vector2(2.2, -2.0), wrp + Vector2(6.2, 0), wrp + Vector2(2.2, 2.0),
+					wrp + Vector2(0, 6.2), wrp + Vector2(-2.2, 2.0), wrp + Vector2(-6.2, 0), wrp + Vector2(-2.2, -2.0),
+				])
+				overlay_canvas.draw_colored_polygon(star, wcol)
+			else:
+				var wdir := (wrp - MAP_CENTER).normalized()
+				var wright := Vector2(-wdir.y, wdir.x)
+				var tip := MAP_CENTER + wdir * (clip_r - 1.5)
+				var base := tip - wdir * 10.0
+				var tri := PackedVector2Array([tip, base + wright * 5.2, base - wright * 5.2])
+				overlay_canvas.draw_colored_polygon(tri, wcol)
+				tri.append(tri[0])
+				overlay_canvas.draw_polyline(tri, Color(0.06, 0.04, 0.02, 0.95), 1.5, true)
+
 	# 6. Hero Permanently Centered at MAP_CENTER! (Points straight UP in OBR mode, or exact screen-space heading in ISO mode)
 	var hp := MAP_CENTER
 	overlay_canvas.draw_arc(hp, 9.5 + pulse * 3.0, 0.0, TAU, 24, Color(0.32, 0.96, 1.0, 0.52 - pulse * 0.22), 1.6, true)

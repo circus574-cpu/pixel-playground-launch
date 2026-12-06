@@ -202,12 +202,21 @@ func accept_quest(qid: String) -> bool:
 		_refresh_npc_markers()
 	return true
 
+func _objective_npc_target(q: Dictionary, ob: Dictionary) -> String:
+	var otype := str(ob.get("type", ""))
+	var tid := str(ob.get("targetId", ""))
+	if otype == "deliver":
+		if tid.is_empty() or (not tid.begins_with("npc-") and not tid.begins_with("frontier-")):
+			return str(q.get("giverNpcId", ""))
+	return tid
+
 func _advance_talk_step(qid: String, npc_id: String, npc_name: String) -> bool:
 	if not active_quests.has(qid):
 		return false
 	var st := _current_stage(qid)
 	if st.is_empty():
 		return false
+	var q: Dictionary = quests_by_id.get(qid, {})
 	var counts: Dictionary = (active_quests[qid] as Dictionary).get("counts", {})
 	var changed := false
 	for ob: Dictionary in st.get("objectives", []):
@@ -218,8 +227,8 @@ func _advance_talk_step(qid: String, npc_id: String, npc_name: String) -> bool:
 		var need := maxi(1, int(ob.get("targetCount", 1)))
 		if int(counts.get(oid, 0)) >= need:
 			continue
-		var tid := str(ob.get("targetId", ""))
-		if tid.is_empty() or npc_matches_canonical(tid, npc_id, npc_name):
+		var target_npc := _objective_npc_target(q, ob)
+		if target_npc.is_empty() or npc_matches_canonical(target_npc, npc_id, npc_name):
 			counts[oid] = need
 			changed = true
 	if changed:
@@ -294,7 +303,7 @@ func on_hero_position(pos: Vector2, land: String) -> void:
 				if not world.is_treasure_opened(target_id):
 					continue
 			else:
-				var radius := float(ob.get("activationRadius", 135.0))
+				var radius := float(ob.get("activationRadius", 115.0))
 				if pos.distance_to(_resolve_objective_world_pos(ob, land)) > radius:
 					continue
 				discovered_places[target_id] = true
@@ -308,13 +317,106 @@ func on_hero_position(pos: Vector2, land: String) -> void:
 	if any_changed:
 		_refresh_npc_markers()
 
+func _snap_nearby_walkable(pos: Vector2, max_r: float = 48.0) -> Dictionary:
+	if world == null:
+		return {"ok": true, "pos": pos}
+	if world.is_walkable(pos.x, pos.y):
+		return {"ok": true, "pos": pos}
+	for r_step: float in [12.0, 22.0, 34.0, 48.0]:
+		if r_step > max_r:
+			break
+		for i in 16:
+			var ang := float(i) * (TAU / 16.0)
+			var cand: Vector2 = pos + Vector2(cos(ang), sin(ang)) * r_step
+			if world.is_walkable(cand.x, cand.y):
+				return {"ok": true, "pos": cand}
+	return {"ok": false, "pos": pos}
+
+func _stable_hash(text: String) -> int:
+	var h := 2166136261
+	for i in text.length():
+		h = int((h ^ text.unicode_at(i)) * 16777619) & 0x7fffffff
+	return h
+
+func _collect_walkable_anchors() -> Dictionary:
+	var cap_spots: Array[Vector2] = []
+	var wild_spots: Array[Vector2] = []
+	if world == null:
+		return {"cap": cap_spots, "wild": wild_spots}
+	for b: Dictionary in world.buildings:
+		var role := str(b.get("role", ""))
+		if role in ["landmark", "hall", "smithy", "arena", "inn", "depot", "shop"]:
+			var pt := Vector2(float(b.get("x", 0.0)), float(b.get("z", 0.0)))
+			if b.has("entrance") and b["entrance"] is Array and (b["entrance"] as Array).size() >= 2:
+				pt = Vector2(float(b["entrance"][0]), float(b["entrance"][1]))
+			var sn := _snap_nearby_walkable(pt, 48.0)
+			if bool(sn["ok"]):
+				cap_spots.append(sn["pos"] as Vector2)
+	for ws_it: Dictionary in world.waystones_data:
+		var sn := _snap_nearby_walkable(Vector2(float(ws_it.get("x", 0.0)), float(ws_it.get("z", 0.0))), 36.0)
+		if bool(sn["ok"]):
+			wild_spots.append(sn["pos"] as Vector2)
+	for ez: Dictionary in world.exp_zones:
+		var ep := Vector2(float(ez.get("x", 0.0)), float(ez.get("z", 0.0)))
+		if ep.distance_to(world.capital_center) > world.safe_city_radius + 80.0:
+			var sn := _snap_nearby_walkable(ep, 36.0)
+			if bool(sn["ok"]):
+				wild_spots.append(sn["pos"] as Vector2)
+	return {"cap": cap_spots, "wild": wild_spots}
+
 func _resolve_objective_world_pos(ob: Dictionary, _land: String) -> Vector2:
-	# Map legacy pyra coordinates (0..4000) cleanly onto isometric 4096×4096 continent landmarks/roads
-	var coords: Variant = ob.get("coordinates", {})
-	if coords is Dictionary:
-		var cx := float((coords as Dictionary).get("x", 2048.0))
-		var cy := float((coords as Dictionary).get("y", 2048.0))
-		return Vector2(clampf(cx, 200.0, world.world_size - 200.0), clampf(cy, 200.0, world.world_size - 200.0))
+	if world == null:
+		return Vector2.ZERO
+	var tid := str(ob.get("targetId", ""))
+	# 1) Exact match against real isometric buildings/landmarks (e.g., frontier-*)
+	if not tid.is_empty():
+		for b: Dictionary in world.buildings:
+			if str(b.get("id", "")) == tid:
+				var bp := Vector2(float(b.get("x", 0.0)), float(b.get("z", 0.0)))
+				if b.has("entrance") and b["entrance"] is Array and (b["entrance"] as Array).size() >= 2:
+					bp = Vector2(float(b["entrance"][0]), float(b["entrance"][1]))
+				var sn_b := _snap_nearby_walkable(bp, 48.0)
+				if bool(sn_b["ok"]):
+					return sn_b["pos"] as Vector2
+		for tr: Dictionary in world.treasures_data:
+			if str(tr.get("id", "")) == tid:
+				var sn_t := _snap_nearby_walkable(Vector2(float(tr.get("x", 0.0)), float(tr.get("z", 0.0))), 36.0)
+				if bool(sn_t["ok"]):
+					return sn_t["pos"] as Vector2
+		for ws_it: Dictionary in world.waystones_data:
+			if str(ws_it.get("id", "")) == tid:
+				var sn_w := _snap_nearby_walkable(Vector2(float(ws_it.get("x", 0.0)), float(ws_it.get("z", 0.0))), 36.0)
+				if bool(sn_w["ok"]):
+					return sn_w["pos"] as Vector2
+
+	# 2) Valid walkable raw coordinates (e.g., frontier clues & verified isometric coords)
+	var coords: Variant = ob.get("coordinates", null)
+	if coords is Dictionary and (coords as Dictionary).has("x") and (coords as Dictionary).has("y"):
+		var raw_p := Vector2(
+			clampf(float((coords as Dictionary).get("x", 2048.0)), 140.0, world.world_size - 140.0),
+			clampf(float((coords as Dictionary).get("y", 2048.0)), 140.0, world.world_size - 140.0)
+		)
+		var sn_raw := _snap_nearby_walkable(raw_p, 42.0)
+		if bool(sn_raw["ok"]):
+			return sn_raw["pos"] as Vector2
+
+	# 3) Deterministic real-isometric mapping for canonical famous-*, hidden-*, and named places
+	var anchors := _collect_walkable_anchors()
+	var cap_spots: Array = anchors["cap"]
+	var wild_spots: Array = anchors["wild"]
+	var key := tid if not tid.is_empty() else str(ob.get("id", "loc"))
+	if key.ends_with("-1") and not cap_spots.is_empty():
+		return cap_spots[0] as Vector2
+	if key.ends_with("-2") and cap_spots.size() >= 2:
+		return cap_spots[mini(1, cap_spots.size() - 1)] as Vector2
+	if key.ends_with("-3") and not wild_spots.is_empty():
+		return wild_spots[0] as Vector2
+	if key.ends_with("-4") and not wild_spots.is_empty():
+		return wild_spots[wild_spots.size() - 1] as Vector2
+	if not wild_spots.is_empty():
+		return wild_spots[_stable_hash(key) % wild_spots.size()] as Vector2
+	if not cap_spots.is_empty():
+		return cap_spots[_stable_hash(key) % cap_spots.size()] as Vector2
 	return world.capital_center
 
 func _check_stage_progression(qid: String) -> void:
@@ -347,14 +449,13 @@ func complete_quest(qid: String) -> bool:
 		return false
 	var aq: Dictionary = active_quests[qid]
 	var cont := str(q.get("continent", "pyra"))
-	var rew: Dictionary = q.get("rewards", {}) if q.get("rewards") is Dictionary else {}
+	var rew_raw: Variant = q.get("reward", q.get("rewards", {}))
+	var rew: Dictionary = rew_raw as Dictionary if rew_raw is Dictionary else {}
 	var rxp := int(rew.get("xp", 120))
-	var rgold := int(rew.get("gold", 55))
-	var rep := int(rew.get("reputation", 25))
+	var rgold := int(rew.get("coins", rew.get("gold", 55)))
+	var fac_rep: Variant = rew.get("factionReputation", {})
+	var rep := int((fac_rep as Dictionary).get("amount", 25)) if fac_rep is Dictionary else int(rew.get("reputation", 25))
 	if q.get("frontier", false):
-		var reward: Dictionary = q.get("reward", {})
-		rxp = int(reward["xp"])
-		rgold = int(reward["coins"])
 		rep = 0
 	completed_quests[qid] = true
 	active_quests.erase(qid)
@@ -400,9 +501,11 @@ func quests_for_npc(iso_actor_id: String, iso_name: String, land: String) -> Dic
 			var st := _current_stage(qid)
 			for ob: Dictionary in st.get("objectives", []):
 				var ot := str(ob.get("type", ""))
-				if (ot == "talk" or ot == "deliver") and npc_matches_canonical(str(ob.get("targetId", "")), iso_actor_id, iso_name):
-					talk_step.append(q)
-					break
+				if ot == "talk" or ot == "deliver":
+					var target_npc := _objective_npc_target(q, ob)
+					if npc_matches_canonical(target_npc, iso_actor_id, iso_name):
+						talk_step.append(q)
+						break
 	for q: Dictionary in playable_quests:
 		if str(q.get("continent", "")) != land:
 			continue
@@ -413,6 +516,71 @@ func quests_for_npc(iso_actor_id: String, iso_name: String, land: String) -> Dic
 			if available.size() >= 5:
 				break
 	return {"turn_in": turn_in, "talk_step": talk_step, "available": available}
+
+func get_active_waypoint(land: String) -> Dictionary:
+	if world == null or active_quests.is_empty():
+		return {}
+	var order: Array[String] = []
+	for tid: String in tracked_ids:
+		if active_quests.has(tid):
+			order.append(tid)
+	for aid: String in active_quests.keys():
+		if not (aid in order):
+			order.append(aid)
+	for qid: String in order:
+		if not quests_by_id.has(qid):
+			continue
+		var q: Dictionary = quests_by_id[qid]
+		var q_title := str(q.get("title", qid))
+		if is_quest_ready_to_turn_in(qid):
+			if str(q.get("continent", "")) != land:
+				continue
+			var giver_id := str(q.get("giverNpcId", ""))
+			for ag: Dictionary in world.live_agents:
+				if str(ag.get("kind", "")) == "npc" and npc_matches_canonical(giver_id, str(ag.get("id", "")), str(ag.get("name", ""))):
+					return {"valid": true, "kind": "turn_in", "pos": ag["pos"] as Vector2, "label": "Oddaj: " + str(ag.get("name", "Zleceniodawca")), "quest_title": q_title}
+			continue
+		var st := _current_stage(qid)
+		var counts: Dictionary = (active_quests[qid] as Dictionary).get("counts", {})
+		for ob: Dictionary in st.get("objectives", []):
+			var oid := str(ob.get("id", ""))
+			var need := maxi(1, int(ob.get("targetCount", 1)))
+			if int(counts.get(oid, 0)) >= need:
+				continue
+			var ob_cont := str(ob.get("continent", q.get("continent", "")))
+			if not ob_cont.is_empty() and ob_cont != land:
+				continue
+			var otype := str(ob.get("type", ""))
+			if otype == "talk" or otype == "deliver":
+				var tnpc := _objective_npc_target(q, ob)
+				for ag: Dictionary in world.live_agents:
+					if str(ag.get("kind", "")) == "npc" and npc_matches_canonical(tnpc, str(ag.get("id", "")), str(ag.get("name", ""))):
+						return {"valid": true, "kind": "talk", "pos": ag["pos"] as Vector2, "label": str(ag.get("name", "NPC")), "quest_title": q_title}
+			elif otype == "combat":
+				var target_sp := str(ob.get("targetId", ""))
+				var best_d := 1e9
+				var best_p := Vector2.ZERO
+				var found := false
+				for ag: Dictionary in world.live_agents:
+					if str(ag.get("kind", "")) != "monster" or not bool(ag.get("alive", true)):
+						continue
+					if target_sp.is_empty() or str(ag.get("actor_id", "")) == target_sp:
+						var d := (world.hero_pos as Vector2).distance_to(ag["pos"] as Vector2)
+						if d < best_d:
+							best_d = d
+							best_p = ag["pos"] as Vector2
+							found = true
+				if found:
+					return {"valid": true, "kind": "combat", "pos": best_p, "label": str(ob.get("description", "Cel walki")), "quest_title": q_title}
+			elif otype == "retrieve":
+				var tr_id := str(ob.get("targetId", ""))
+				for tr: Dictionary in world.treasures_data:
+					if str(tr.get("id", "")) == tr_id:
+						return {"valid": true, "kind": "retrieve", "pos": Vector2(float(tr.get("x", 0.0)), float(tr.get("z", 0.0))), "label": str(tr.get("title", "Skarb")), "quest_title": q_title}
+			elif otype in ["discover", "visit"]:
+				var wp := _resolve_objective_world_pos(ob, land)
+				return {"valid": true, "kind": "discover", "pos": wp, "label": str(ob.get("description", "Odkryj lokację")), "quest_title": q_title}
+	return {}
 
 func marker_for_npc(iso_actor_id: String, iso_name: String, land: String) -> String:
 	var bundle := quests_for_npc(iso_actor_id, iso_name, land)

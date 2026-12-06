@@ -3491,7 +3491,8 @@ export function applyAndroidAction(
             ? action.level
             : 1;
       const eliteMult = isElite ? 3 : 1;
-      const baseXp = (18 + lvl * 7) * eliteMult;
+      const midHighTierBonus = Math.max(0, lvl - 5) * 6;
+      const baseXp = (18 + lvl * 7 + midHighTierBonus) * eliteMult;
       const lvDiff = level - lvl;
       const xpMult = lvDiff >= 5 ? 0.25 : lvDiff >= 3 ? 0.5 : 1.0;
       const rewardXp = animal ? 14 : Math.max(4, Math.round(baseXp * xpMult));
