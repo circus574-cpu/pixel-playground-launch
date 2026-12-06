@@ -1,0 +1,226 @@
+{
+  "schemaVersion": "1.0.0",
+  "realm": "hell-realm",
+  "partyScaling": {
+    "minPartySize": 1,
+    "maxPartySize": 5,
+    "hpPerExtraPlayer": 0.72,
+    "atkPerExtraPlayer": 0.1,
+    "defPerExtraPlayer": 0.05,
+    "staggerPerExtraPlayer": 0.45,
+    "xpBonusPerExtraPlayer": 0.12,
+    "goldBonusPerExtraPlayer": 0.1
+  },
+  "count": 10,
+  "dropInInstructions": "Umieść gotowe arkusze sprite'ów ({clip}_dir0..3.webp) lub model (.glb) w katalogu wskazanym w `assetDir` i ustaw `modelReady: true` (lub wywołaj ponownie generator).",
+  "warriors": [
+    {
+      "tier": 1,
+      "id": "hell-warrior-01-malphas",
+      "slug": "01_malphas",
+      "name": "Malphas",
+      "title": "Akolita Popiołów",
+      "minTrainedLevel": 10,
+      "recommendedParty": [
+        1,
+        2
+      ],
+      "arenaIds": [
+        "hell_spawn_01",
+        "hell_spawn_02"
+      ],
+      "file": "res://data/hell_warriors/01_malphas.json",
+      "assetDir": "res://assets/hell_warriors/01_malphas/",
+      "referencePortrait": "art/production/hell-warriors/01-malphas.jpg",
+      "modelReady": true,
+      "actorKey": "hell.01_malphas"
+    },
+    {
+      "tier": 2,
+      "id": "hell-warrior-02-amon",
+      "slug": "02_amon",
+      "name": "Amon",
+      "title": "Pogromca Gehenny",
+      "minTrainedLevel": 13,
+      "recommendedParty": [
+        1,
+        2
+      ],
+      "arenaIds": [
+        "hell_spawn_03",
+        "hell_spawn_04"
+      ],
+      "file": "res://data/hell_warriors/02_amon.json",
+      "assetDir": "res://assets/hell_warriors/02_amon/",
+      "referencePortrait": "art/production/hell-warriors/02-amon.jpg",
+      "modelReady": true,
+      "actorKey": "hell.02_amon"
+    },
+    {
+      "tier": 3,
+      "id": "hell-warrior-03-nergal",
+      "slug": "03_nergal",
+      "name": "Nergal",
+      "title": "Łowca Szeolu",
+      "minTrainedLevel": 17,
+      "recommendedParty": [
+        2,
+        2
+      ],
+      "arenaIds": [
+        "hell_spawn_05",
+        "hell_spawn_06"
+      ],
+      "file": "res://data/hell_warriors/03_nergal.json",
+      "assetDir": "res://assets/hell_warriors/03_nergal/",
+      "referencePortrait": "art/production/hell-warriors/03-nergal.jpg",
+      "modelReady": true,
+      "actorKey": "hell.03_nergal"
+    },
+    {
+      "tier": 4,
+      "id": "hell-warrior-04-belial",
+      "slug": "04_belial",
+      "name": "Belial",
+      "title": "Szermierz Rozłamu",
+      "minTrainedLevel": 20,
+      "recommendedParty": [
+        2,
+        3
+      ],
+      "arenaIds": [
+        "hell_spawn_07",
+        "hell_spawn_08"
+      ],
+      "file": "res://data/hell_warriors/04_belial.json",
+      "assetDir": "res://assets/hell_warriors/04_belial/",
+      "referencePortrait": "art/production/hell-warriors/04-belial.jpg",
+      "modelReady": true,
+      "actorKey": "hell.04_belial"
+    },
+    {
+      "tier": 5,
+      "id": "hell-warrior-05-asmodeus",
+      "slug": "05_asmodeus",
+      "name": "Asmodeusz",
+      "title": "Inkwizytor Płomienia",
+      "minTrainedLevel": 24,
+      "recommendedParty": [
+        2,
+        3
+      ],
+      "arenaIds": [
+        "hell_spawn_09",
+        "hell_spawn_10"
+      ],
+      "file": "res://data/hell_warriors/05_asmodeus.json",
+      "assetDir": "res://assets/hell_warriors/05_asmodeus/",
+      "referencePortrait": "art/production/hell-warriors/05-asmodeus.jpg",
+      "modelReady": true,
+      "actorKey": "hell.05_asmodeus"
+    },
+    {
+      "tier": 6,
+      "id": "hell-warrior-06-aeshma",
+      "slug": "06_aeshma",
+      "name": "Aeshma",
+      "title": "Berserker Furii",
+      "minTrainedLevel": 27,
+      "recommendedParty": [
+        3,
+        3
+      ],
+      "arenaIds": [
+        "hell_spawn_11",
+        "hell_spawn_12"
+      ],
+      "file": "res://data/hell_warriors/06_aeshma.json",
+      "assetDir": "res://assets/hell_warriors/06_aeshma/",
+      "referencePortrait": "art/production/hell-warriors/06-aeshma.jpg",
+      "modelReady": true,
+      "actorKey": "hell.06_aeshma"
+    },
+    {
+      "tier": 7,
+      "id": "hell-warrior-07-yama",
+      "slug": "07_yama",
+      "name": "Yama",
+      "title": "Sędzia Naraki",
+      "minTrainedLevel": 30,
+      "recommendedParty": [
+        3,
+        4
+      ],
+      "arenaIds": [
+        "hell_spawn_13"
+      ],
+      "file": "res://data/hell_warriors/07_yama.json",
+      "assetDir": "res://assets/hell_warriors/07_yama/",
+      "referencePortrait": "art/production/hell-warriors/07-yama.jpg",
+      "modelReady": true,
+      "actorKey": "hell.07_yama"
+    },
+    {
+      "tier": 8,
+      "id": "hell-warrior-08-azazel",
+      "slug": "08_azazel",
+      "name": "Azazel",
+      "title": "Upadły Serafin Cienia",
+      "minTrainedLevel": 34,
+      "recommendedParty": [
+        3,
+        4
+      ],
+      "arenaIds": [
+        "hell_spawn_14",
+        "hell_spawn_15"
+      ],
+      "file": "res://data/hell_warriors/08_azazel.json",
+      "assetDir": "res://assets/hell_warriors/08_azazel/",
+      "referencePortrait": "art/production/hell-warriors/08-azazel.jpg",
+      "modelReady": true,
+      "actorKey": "hell.08_azazel"
+    },
+    {
+      "tier": 9,
+      "id": "hell-warrior-09-abaddon",
+      "slug": "09_abaddon",
+      "name": "Abaddon",
+      "title": "Niszczyciel Otchłani",
+      "minTrainedLevel": 37,
+      "recommendedParty": [
+        4,
+        5
+      ],
+      "arenaIds": [
+        "hell_spawn_16",
+        "hell_spawn_17"
+      ],
+      "file": "res://data/hell_warriors/09_abaddon.json",
+      "assetDir": "res://assets/hell_warriors/09_abaddon/",
+      "referencePortrait": "art/production/hell-warriors/09-abaddon.jpg",
+      "modelReady": true,
+      "actorKey": "hell.09_abaddon"
+    },
+    {
+      "tier": 10,
+      "id": "hell-warrior-10-samael",
+      "slug": "10_samael",
+      "name": "Samael",
+      "title": "Miecz Boga Mroku",
+      "minTrainedLevel": 40,
+      "recommendedParty": [
+        4,
+        5
+      ],
+      "arenaIds": [
+        "hell_spawn_18"
+      ],
+      "file": "res://data/hell_warriors/10_samael.json",
+      "assetDir": "res://assets/hell_warriors/10_samael/",
+      "referencePortrait": "art/production/hell-warriors/10-samael.jpg",
+      "modelReady": true,
+      "actorKey": "hell.10_samael"
+    }
+  ]
+}

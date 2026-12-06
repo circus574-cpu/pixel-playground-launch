@@ -1,0 +1,430 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "01_malphas",
+  "tier": 1,
+  "id": "hell-warrior-01-malphas",
+  "name": "Malphas",
+  "title": "Akolita Popiołów",
+  "religiousOrigin": "Goetia / Ars Goetia (Kruk-Budowniczy Wież Mroku)",
+  "realm": "hell-realm",
+  "weapon": "Podwójne ząbkowane sztylety żaru",
+  "archetype": "skirmisher",
+  "fightingStyle": "Mobilny harcownik na poziomie wyszkolonego Planetarnego — 3-ciosowe kombo z doskokiem, aktywny unik z kontrą i podpalające rzuty.",
+  "minTrainedLevel": 10,
+  "recommendedLevelRange": [
+    10,
+    15
+  ],
+  "recommendedPartyMin": 1,
+  "recommendedPartyMax": 2,
+  "partyMechanic": "duel_counter",
+  "arenaIds": [
+    "hell_spawn_01",
+    "hell_spawn_02"
+  ],
+  "spawnScale": 1.05,
+  "hitboxRadius": 28,
+  "stats": {
+    "hp": 10500,
+    "atk": 158,
+    "def": 58,
+    "speed": 1.18,
+    "critChancePercent": 14,
+    "attackIntervalMs": 740,
+    "combatRange": 98,
+    "aggroRange": 440,
+    "staggerThreshold": 950,
+    "xp": 580,
+    "gold": 420
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 10500,
+      "atk": 158,
+      "def": 58,
+      "staggerThreshold": 950,
+      "xpPerPlayer": 580,
+      "goldPerPlayer": 420,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-01-malphas",
+        "tier": 1,
+        "minTrainedLevel": 10,
+        "partySize": 1,
+        "scaledHp": 10500,
+        "scaledAtk": 158,
+        "scaledDef": 58,
+        "avgHeroHp": 1437,
+        "avgHeroDef": 109,
+        "basicHitDamage": 106,
+        "basicHitPercentOfHeroHp": 7.4,
+        "heavySkillDamage": 240,
+        "heavySkillPercentOfHeroHp": 16.7,
+        "estimatedPartyTtkSec": 30.7
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 18060,
+      "atk": 174,
+      "def": 61,
+      "staggerThreshold": 1378,
+      "xpPerPlayer": 650,
+      "goldPerPlayer": 462,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-01-malphas",
+        "tier": 1,
+        "minTrainedLevel": 10,
+        "partySize": 2,
+        "scaledHp": 18060,
+        "scaledAtk": 174,
+        "scaledDef": 61,
+        "avgHeroHp": 1437,
+        "avgHeroDef": 109,
+        "basicHitDamage": 122,
+        "basicHitPercentOfHeroHp": 8.5,
+        "heavySkillDamage": 270,
+        "heavySkillPercentOfHeroHp": 18.8,
+        "estimatedPartyTtkSec": 26.5
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 25620,
+      "atk": 190,
+      "def": 64,
+      "staggerThreshold": 1805,
+      "xpPerPlayer": 719,
+      "goldPerPlayer": 504,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-01-malphas",
+        "tier": 1,
+        "minTrainedLevel": 10,
+        "partySize": 3,
+        "scaledHp": 25620,
+        "scaledAtk": 190,
+        "scaledDef": 64,
+        "avgHeroHp": 1437,
+        "avgHeroDef": 109,
+        "basicHitDamage": 138,
+        "basicHitPercentOfHeroHp": 9.6,
+        "heavySkillDamage": 299,
+        "heavySkillPercentOfHeroHp": 20.8,
+        "estimatedPartyTtkSec": 25.1
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 33180,
+      "atk": 205,
+      "def": 67,
+      "staggerThreshold": 2233,
+      "xpPerPlayer": 789,
+      "goldPerPlayer": 546,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-01-malphas",
+        "tier": 1,
+        "minTrainedLevel": 10,
+        "partySize": 4,
+        "scaledHp": 33180,
+        "scaledAtk": 205,
+        "scaledDef": 67,
+        "avgHeroHp": 1437,
+        "avgHeroDef": 109,
+        "basicHitDamage": 153,
+        "basicHitPercentOfHeroHp": 10.6,
+        "heavySkillDamage": 327,
+        "heavySkillPercentOfHeroHp": 22.8,
+        "estimatedPartyTtkSec": 24.5
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 40740,
+      "atk": 221,
+      "def": 70,
+      "staggerThreshold": 2660,
+      "xpPerPlayer": 858,
+      "goldPerPlayer": 588,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-01-malphas",
+        "tier": 1,
+        "minTrainedLevel": 10,
+        "partySize": 5,
+        "scaledHp": 40740,
+        "scaledAtk": 221,
+        "scaledDef": 70,
+        "avgHeroHp": 1437,
+        "avgHeroDef": 109,
+        "basicHitDamage": 169,
+        "basicHitPercentOfHeroHp": 11.8,
+        "heavySkillDamage": 357,
+        "heavySkillPercentOfHeroHp": 24.8,
+        "estimatedPartyTtkSec": 24.1
+      }
+    }
+  ],
+  "resource": {
+    "name": "Żar Popiołu",
+    "max": 100,
+    "startValue": 20,
+    "gainOnHit": 14,
+    "gainOnDamaged": 6,
+    "maxEffect": "Przy 100 pkt uruchamia Krok Popiołu: 2 kolejne ataki są krytyczne i nakładają Podpalenie."
+  },
+  "combo": {
+    "hits": 3,
+    "multipliers": [
+      0.95,
+      1.05,
+      1.32
+    ],
+    "arcDeg": 68,
+    "lungeUnits": 14,
+    "finisherDebuff": "burn"
+  },
+  "activeDefense": {
+    "name": "Odskok Popielny",
+    "trigger": "Po otrzymaniu 3 szybkich ciosów wręcz",
+    "durationSec": 0.45,
+    "cooldownSec": 7.5,
+    "effect": "Odskakuje 140 j. w bok (krótka nietykalność) i rzuca żarzący sztylet.",
+    "counterplay": "Nie spamuj ślepo 4. ciosu — zachowaj zryw/doskok lub rzuć atak dystansowy w miejscu lądowania."
+  },
+  "weaknesses": {
+    "water": 1.3,
+    "stun": 1.25
+  },
+  "resistances": {
+    "fire": 0.8
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Taniec Iskier",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "malphas-ember-dash",
+        "malphas-cinder-fan"
+      ],
+      "summary": "Testuje refleks uniku szybkimi seriami i wachlarzem sztyletów."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 45,
+      "name": "Popielna Zasadzka",
+      "atkMult": 1.15,
+      "speedMult": 1.12,
+      "damageTakenMult": 1.05,
+      "unlockedSkills": [
+        "malphas-ember-dash",
+        "malphas-cinder-fan",
+        "malphas-ash-cross"
+      ],
+      "summary": "Skraca odnowienie Odskoku o 25% i używa Krzyżowego Cięcia Popiołu (+5% otrzymywanych obrażeń po chybionym doskoku)."
+    }
+  ],
+  "skills": [
+    {
+      "id": "malphas-ember-dash",
+      "name": "Doskok Iskry",
+      "cooldownSec": 6.5,
+      "telegraphSec": 0.95,
+      "damageMult": 1.55,
+      "range": 240,
+      "coneDeg": 45,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "burn",
+        "durationSec": 4,
+        "dpsRatio": 0.18
+      },
+      "partyRoleHint": "Zmusza cel do uniku prostopadłego, a partnera do kontry w plecy.",
+      "counterplay": "Idealny Unik [V] w bok daje +15% KI i 1.2s otwarte plecy Malphasa.",
+      "description": "Błyskawiczny ślizg w linii prostej pozostawiający smugę żaru.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_dash_ember",
+      "sfxKey": "hell/01_malphas/skill_1"
+    },
+    {
+      "id": "malphas-cinder-fan",
+      "name": "Wachlarz Żarzących Sztyletów",
+      "cooldownSec": 8.5,
+      "telegraphSec": 1.05,
+      "damageMult": 1.3,
+      "range": 310,
+      "coneDeg": 72,
+      "resourceCost": 30,
+      "debuff": {
+        "kind": "slow",
+        "durationSec": 3
+      },
+      "partyRoleHint": "Nie stój w jednej linii z sojusznikiem — 3 sztylety rozchodzą się stożkiem.",
+      "counterplay": "Obejście na bliski dystans lub wyjście między trajektorie ostrzy.",
+      "description": "Wyrzuca 3 płonące sztylety spowalniające trafione cele.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_dagger_fan",
+      "sfxKey": "hell/01_malphas/skill_2"
+    },
+    {
+      "id": "malphas-ash-cross",
+      "name": "Krzyżowe Cięcie Popiołu",
+      "cooldownSec": 11,
+      "telegraphSec": 1.2,
+      "damageMult": 1.85,
+      "range": 135,
+      "aoeRadius": 115,
+      "resourceCost": 45,
+      "debuff": {
+        "kind": "bleed",
+        "durationSec": 4.5,
+        "dpsRatio": 0.2
+      },
+      "partyRoleHint": "W 2. fazie wykańcza osłabiony cel — drugi gracz może go ogłuszyć podczas zamachu.",
+      "counterplay": "Przerwanie ogłuszeniem albo unik poza pierścień 115 j.",
+      "description": "Podwójne wirowe cięcie obydwoma sztyletami z wybuchem popiołu.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_ash_cross",
+      "sfxKey": "hell/01_malphas/skill_3"
+    }
+  ],
+  "signatureLoot": [
+    "Sztylet Akolity Popiołów",
+    "Znak Kruka Malphasa",
+    "Esencja Żaru I"
+  ],
+  "trophyId": "trophy-hell-warrior-01-malphas",
+  "lore": "Pierwszy z dziesięciu sług Boga Mroku, dawny zwiadowca strącony do Piekielnego Wymiaru. Testuje każdego wędrowca, który ośmieli się opuścić sanktuarium Portalu.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/01_malphas/",
+    "referencePortrait": "art/production/hell-warriors/01-malphas.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "01_malphas.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (0.95× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.05× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.32× ATK, nakłada burn)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Odskok Popielny"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Doskok Iskry (tel. 0.95s, 1.55× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Wachlarz Żarzących Sztyletów (tel. 1.05s, 1.3× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Krzyżowe Cięcie Popiołu (tel. 1.2s, 1.85× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.01_malphas",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

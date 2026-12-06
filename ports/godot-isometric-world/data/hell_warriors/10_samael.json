@@ -1,0 +1,484 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "10_samael",
+  "tier": 10,
+  "id": "hell-warrior-10-samael",
+  "name": "Samael",
+  "title": "Miecz Boga Mroku",
+  "religiousOrigin": "Talmud / Mistycyzm Abrahamiczny (Samael — Najwyższy Anioł Sądu, Trucizny i Ciemności)",
+  "realm": "hell-realm",
+  "weapon": "Wielki dwuręczny Miecz Zaćmienia i sześć ostrzy skrzydeł mroku",
+  "archetype": "eclipse_archmaster",
+  "fightingStyle": "Najwyższy Czempion Boga Mroku — walczy jak arcymistrz-gracz Poz. 40+ w wiecznym Trybie KI: zmienia 3 postawy (Ostrze / Ogień KI / Zaćmienie), wykonuje Idealny Kontratak i wymaga pełnej zgranej drużyny 4–5 graczy!",
+  "minTrainedLevel": 40,
+  "recommendedLevelRange": [
+    40,
+    50
+  ],
+  "recommendedPartyMin": 4,
+  "recommendedPartyMax": 5,
+  "partyMechanic": "eclipse_beam_split_stances",
+  "arenaIds": [
+    "hell_spawn_18"
+  ],
+  "spawnScale": 1.455,
+  "hitboxRadius": 48,
+  "stats": {
+    "hp": 188000,
+    "atk": 618,
+    "def": 325,
+    "speed": 1.26,
+    "critChancePercent": 38,
+    "attackIntervalMs": 720,
+    "combatRange": 158,
+    "aggroRange": 620,
+    "staggerThreshold": 8800,
+    "xp": 8500,
+    "gold": 7200
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 188000,
+      "atk": 618,
+      "def": 325,
+      "staggerThreshold": 8800,
+      "xpPerPlayer": 8500,
+      "goldPerPlayer": 7200,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-10-samael",
+        "tier": 10,
+        "minTrainedLevel": 40,
+        "partySize": 1,
+        "scaledHp": 188000,
+        "scaledAtk": 618,
+        "scaledDef": 325,
+        "avgHeroHp": 5682,
+        "avgHeroDef": 441,
+        "basicHitDamage": 406,
+        "basicHitPercentOfHeroHp": 7.1,
+        "heavySkillDamage": 1890,
+        "heavySkillPercentOfHeroHp": 33.3,
+        "estimatedPartyTtkSec": 109.9
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 323360,
+      "atk": 680,
+      "def": 341,
+      "staggerThreshold": 12760,
+      "xpPerPlayer": 9520,
+      "goldPerPlayer": 7920,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-10-samael",
+        "tier": 10,
+        "minTrainedLevel": 40,
+        "partySize": 2,
+        "scaledHp": 323360,
+        "scaledAtk": 680,
+        "scaledDef": 341,
+        "avgHeroHp": 5682,
+        "avgHeroDef": 441,
+        "basicHitDamage": 468,
+        "basicHitPercentOfHeroHp": 8.2,
+        "heavySkillDamage": 2100,
+        "heavySkillPercentOfHeroHp": 37,
+        "estimatedPartyTtkSec": 94.8
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 458720,
+      "atk": 742,
+      "def": 358,
+      "staggerThreshold": 16720,
+      "xpPerPlayer": 10540,
+      "goldPerPlayer": 8640,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-10-samael",
+        "tier": 10,
+        "minTrainedLevel": 40,
+        "partySize": 3,
+        "scaledHp": 458720,
+        "scaledAtk": 742,
+        "scaledDef": 358,
+        "avgHeroHp": 5682,
+        "avgHeroDef": 441,
+        "basicHitDamage": 530,
+        "basicHitPercentOfHeroHp": 9.3,
+        "heavySkillDamage": 2311,
+        "heavySkillPercentOfHeroHp": 40.7,
+        "estimatedPartyTtkSec": 89.9
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 594080,
+      "atk": 803,
+      "def": 374,
+      "staggerThreshold": 20680,
+      "xpPerPlayer": 11560,
+      "goldPerPlayer": 9360,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-10-samael",
+        "tier": 10,
+        "minTrainedLevel": 40,
+        "partySize": 4,
+        "scaledHp": 594080,
+        "scaledAtk": 803,
+        "scaledDef": 374,
+        "avgHeroHp": 5682,
+        "avgHeroDef": 441,
+        "basicHitDamage": 591,
+        "basicHitPercentOfHeroHp": 10.4,
+        "heavySkillDamage": 2519,
+        "heavySkillPercentOfHeroHp": 44.3,
+        "estimatedPartyTtkSec": 87.6
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 729440,
+      "atk": 865,
+      "def": 390,
+      "staggerThreshold": 24640,
+      "xpPerPlayer": 12580,
+      "goldPerPlayer": 10080,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-10-samael",
+        "tier": 10,
+        "minTrainedLevel": 40,
+        "partySize": 5,
+        "scaledHp": 729440,
+        "scaledAtk": 865,
+        "scaledDef": 390,
+        "avgHeroHp": 5682,
+        "avgHeroDef": 441,
+        "basicHitDamage": 653,
+        "basicHitPercentOfHeroHp": 11.5,
+        "heavySkillDamage": 2729,
+        "heavySkillPercentOfHeroHp": 48,
+        "estimatedPartyTtkSec": 86.3
+      }
+    }
+  ],
+  "resource": {
+    "name": "Moc Zaćmienia (KI Mroku)",
+    "max": 100,
+    "startValue": 50,
+    "gainOnHit": 18,
+    "gainOnDamaged": 12,
+    "maxEffect": "Przy 100 pkt wyzwala Zaćmienie Boga Mroku — wchodzi w swój własny Tryb KI na 10 s (+25% ATK, +15% DEF, 6 ostrzy skrzydeł strzela salwami przy każdym zamachu!)."
+  },
+  "combo": {
+    "hits": 4,
+    "multipliers": [
+      1.05,
+      1.18,
+      1.35,
+      1.72
+    ],
+    "arcDeg": 104,
+    "lungeUnits": 22,
+    "finisherDebuff": "armorDown"
+  },
+  "activeDefense": {
+    "name": "Idealny Kontratak Zaćmienia (3 Postawy)",
+    "trigger": "Co 12 s zmienia postawę (Szkarłatne Ostrze → Fioletowa Pustka → Czarne Zaćmienie) z 1.2 s oknem parowania",
+    "durationSec": 1.2,
+    "cooldownSec": 12,
+    "effect": "Odbija pojedyncze niekontrolowane ciosy falą uderzeniową, ale jednoczesny atak 2 różnych żywiołów drużyny przełamuje jego postawę i przerywa ładowanie Mocy Zaćmienia!",
+    "counterplay": "SYNERGIA 4 RAS: Łączcie żywioły drużyny (Ogień Legendy + Woda/KI Mędrca + Elektryczność Androida + Kontrola Planetarnego), by łamać jego postawy."
+  },
+  "weaknesses": {
+    "ki": 1.3,
+    "stun": 1.25,
+    "water": 1.15,
+    "electric": 1.15
+  },
+  "resistances": {
+    "fire": 0.72,
+    "physical": 0.78
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Postawa Pierwszego Miecza",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "samael-eclipse-arc",
+        "samael-six-wing-barrage"
+      ],
+      "summary": "Szybkie 4-ciosowe kombo Wielkim Mieczem, sześcioskrzydłe salwy i rotacja postaw."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 65,
+      "name": "Sąd Boga Mroku",
+      "atkMult": 1.18,
+      "speedMult": 1.1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "samael-eclipse-arc",
+        "samael-six-wing-barrage",
+        "samael-eclipse-beam"
+      ],
+      "summary": "Uruchamia Promień Zaćmienia (Party Line-Soak) oraz strefy pękniętego popiołu na Tronie Popiołów."
+    },
+    {
+      "phase": 3,
+      "hpThresholdPercent": 30,
+      "name": "Absolutne Zaćmienie",
+      "atkMult": 1.32,
+      "speedMult": 1.18,
+      "damageTakenMult": 1.08,
+      "unlockedSkills": [
+        "samael-eclipse-arc",
+        "samael-six-wing-barrage",
+        "samael-eclipse-beam",
+        "samael-dark-god-cataclysm"
+      ],
+      "summary": "Czarna aureola eksploduje — Samael wchodzi w permanentny Tryb KI Mroku i co 20 s przywołuje Kataklizm z 2 bezpiecznymi runami dla drużyny."
+    }
+  ],
+  "skills": [
+    {
+      "id": "samael-eclipse-arc",
+      "name": "Półksiężyc Zaćmienia",
+      "cooldownSec": 6.5,
+      "telegraphSec": 1.05,
+      "damageMult": 2,
+      "range": 240,
+      "coneDeg": 105,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "bleed",
+        "durationSec": 6,
+        "dpsRatio": 0.32
+      },
+      "partyRoleHint": "Przecina 105° przed Samaelem i wysyła falę wtórną 0.6 s później — nie wracaj zbyt wcześnie!",
+      "counterplay": "Podwójny rytm uniku albo pozycjonowanie na flankach.",
+      "description": "Dwufazowe cięcie Wielkim Mieczem rozrywające przestrzeń przed bossem.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_eclipse_arc",
+      "sfxKey": "hell/10_samael/skill_1"
+    },
+    {
+      "id": "samael-six-wing-barrage",
+      "name": "Salwa Sześciu Skrzydeł Mroku",
+      "cooldownSec": 10,
+      "telegraphSec": 1.2,
+      "damageMult": 1.75,
+      "range": 460,
+      "aoeRadius": 95,
+      "resourceCost": 35,
+      "debuff": {
+        "kind": "healBlock",
+        "durationSec": 4.5
+      },
+      "partyRoleHint": "6 ostrzy celuje we wszystkich członków drużyny — każdy wykonuje indywidualny unik w bok.",
+      "counterplay": "Idealny Unik [V] generuje +15% KI dla całej grupy w oknie kontry.",
+      "description": "Sześć czarnych skrzydeł wystrzeliwuje jednocześnie pociski pustki w całą drużynę.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_six_wings",
+      "sfxKey": "hell/10_samael/skill_2"
+    },
+    {
+      "id": "samael-eclipse-beam",
+      "name": "Promień Zaćmienia (Party Line-Soak)",
+      "cooldownSec": 15.5,
+      "telegraphSec": 2.1,
+      "damageMult": 3.1,
+      "range": 520,
+      "aoeRadius": 110,
+      "resourceCost": 50,
+      "debuff": {
+        "kind": "armorDown",
+        "durationSec": 6
+      },
+      "partyRoleHint": "MECHANIKA RAJDOWA: Potężna wiązka 310% ATK dzieli się między wszystkich graczy ustawionych w jednej linii za celem (4 graczy = 78% ATK każdy!).",
+      "counterplay": "Drużyna staje w szeregu za wyznaczonym celem z aktywnymi tarczami.",
+      "description": "Samael wbija Miecz Zaćmienia przed siebie i wypuszcza niszczycielską wiązkę pustki.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_eclipse_beam",
+      "sfxKey": "hell/10_samael/skill_3"
+    },
+    {
+      "id": "samael-dark-god-cataclysm",
+      "name": "Kataklizm Boga Mroku",
+      "cooldownSec": 21,
+      "telegraphSec": 2.8,
+      "damageMult": 3.4,
+      "range": 600,
+      "aoeRadius": 560,
+      "resourceCost": 75,
+      "debuff": {
+        "kind": "burn",
+        "durationSec": 6,
+        "dpsRatio": 0.35
+      },
+      "partyRoleHint": "MECHANIKA RAJDOWA: Cały Tron Popiołów płonie — na obrzeżach pojawiają się 2 fioletowe Kręgi Ocalenia (każdy mieści maks. 3 graczy).",
+      "counterplay": "Podział drużyny 2+2 lub 3+2 na oba Kręgi Ocalenia i natychmiastowy burst po opadnięciu fali.",
+      "description": "Ostateczne wezwanie gniewu Boga Mroku pochłaniające niemal całą arenę.",
+      "animationClip": "skill_4",
+      "vfxPreset": "hell_dark_cataclysm",
+      "sfxKey": "hell/10_samael/skill_4"
+    }
+  ],
+  "signatureLoot": [
+    "Wielki Miecz Zaćmienia Samaela",
+    "Korona Czarnego Zaćmienia",
+    "Serce Boga Mroku (Trofeum Rajdowe)"
+  ],
+  "trophyId": "trophy-hell-warrior-10-samael",
+  "lore": "Najwyższy Generał i Miecz Boga Mroku zasiadający na Tronie Popiołów u kresu Piekielnego Wymiaru. Tylko najlepiej wyszkolona drużyna 40. poziomu potrafi przetrwać jego trzy postawy.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/10_samael/",
+    "referencePortrait": "art/production/hell-warriors/10-samael.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "10_samael.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (1.05× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.18× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #3 (1.35× ATK)"
+      },
+      {
+        "clip": "combo_4",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.72× ATK, nakłada armorDown)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Idealny Kontratak Zaćmienia (3 Postawy)"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Półksiężyc Zaćmienia (tel. 1.05s, 2× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Salwa Sześciu Skrzydeł Mroku (tel. 1.2s, 1.75× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Promień Zaćmienia (Party Line-Soak) (tel. 2.1s, 3.1× ATK)"
+      },
+      {
+        "clip": "skill_4",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #4: Kataklizm Boga Mroku (tel. 2.8s, 3.4× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.10_samael",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

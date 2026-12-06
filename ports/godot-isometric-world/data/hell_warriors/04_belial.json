@@ -1,0 +1,439 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "04_belial",
+  "tier": 4,
+  "id": "hell-warrior-04-belial",
+  "name": "Belial",
+  "title": "Szermierz Rozłamu",
+  "religiousOrigin": "Apokryfy / Zwoje znad Morza Martwego (Książę Rozłamu i Buntu)",
+  "realm": "hell-realm",
+  "weapon": "Długi runiczny miecz katowski (odachi)",
+  "archetype": "duelist",
+  "fightingStyle": "Mistrz szermierki z autentyczną postawą parowania/riposty — karze bezmyślne klikanie ataku i nagradza czytanie animacji.",
+  "minTrainedLevel": 20,
+  "recommendedLevelRange": [
+    20,
+    26
+  ],
+  "recommendedPartyMin": 2,
+  "recommendedPartyMax": 3,
+  "partyMechanic": "riposte_discipline",
+  "arenaIds": [
+    "hell_spawn_07",
+    "hell_spawn_08"
+  ],
+  "spawnScale": 1.185,
+  "hitboxRadius": 35,
+  "stats": {
+    "hp": 36800,
+    "atk": 292,
+    "def": 132,
+    "speed": 1.28,
+    "critChancePercent": 26,
+    "attackIntervalMs": 700,
+    "combatRange": 128,
+    "aggroRange": 460,
+    "staggerThreshold": 2300,
+    "xp": 1620,
+    "gold": 1250
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 36800,
+      "atk": 292,
+      "def": 132,
+      "staggerThreshold": 2300,
+      "xpPerPlayer": 1620,
+      "goldPerPlayer": 1250,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-04-belial",
+        "tier": 4,
+        "minTrainedLevel": 20,
+        "partySize": 1,
+        "scaledHp": 36800,
+        "scaledAtk": 292,
+        "scaledDef": 132,
+        "avgHeroHp": 2851,
+        "avgHeroDef": 219,
+        "basicHitDamage": 187,
+        "basicHitPercentOfHeroHp": 6.6,
+        "heavySkillDamage": 523,
+        "heavySkillPercentOfHeroHp": 18.3,
+        "estimatedPartyTtkSec": 48.6
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 63296,
+      "atk": 321,
+      "def": 139,
+      "staggerThreshold": 3335,
+      "xpPerPlayer": 1814,
+      "goldPerPlayer": 1375,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-04-belial",
+        "tier": 4,
+        "minTrainedLevel": 20,
+        "partySize": 2,
+        "scaledHp": 63296,
+        "scaledAtk": 321,
+        "scaledDef": 139,
+        "avgHeroHp": 2851,
+        "avgHeroDef": 219,
+        "basicHitDamage": 216,
+        "basicHitPercentOfHeroHp": 7.6,
+        "heavySkillDamage": 585,
+        "heavySkillPercentOfHeroHp": 20.5,
+        "estimatedPartyTtkSec": 42
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 89792,
+      "atk": 350,
+      "def": 145,
+      "staggerThreshold": 4370,
+      "xpPerPlayer": 2009,
+      "goldPerPlayer": 1500,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-04-belial",
+        "tier": 4,
+        "minTrainedLevel": 20,
+        "partySize": 3,
+        "scaledHp": 89792,
+        "scaledAtk": 350,
+        "scaledDef": 145,
+        "avgHeroHp": 2851,
+        "avgHeroDef": 219,
+        "basicHitDamage": 245,
+        "basicHitPercentOfHeroHp": 8.6,
+        "heavySkillDamage": 647,
+        "heavySkillPercentOfHeroHp": 22.7,
+        "estimatedPartyTtkSec": 39.8
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 116288,
+      "atk": 380,
+      "def": 152,
+      "staggerThreshold": 5405,
+      "xpPerPlayer": 2203,
+      "goldPerPlayer": 1625,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-04-belial",
+        "tier": 4,
+        "minTrainedLevel": 20,
+        "partySize": 4,
+        "scaledHp": 116288,
+        "scaledAtk": 380,
+        "scaledDef": 152,
+        "avgHeroHp": 2851,
+        "avgHeroDef": 219,
+        "basicHitDamage": 275,
+        "basicHitPercentOfHeroHp": 9.6,
+        "heavySkillDamage": 712,
+        "heavySkillPercentOfHeroHp": 25,
+        "estimatedPartyTtkSec": 38.7
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 142784,
+      "atk": 409,
+      "def": 158,
+      "staggerThreshold": 6440,
+      "xpPerPlayer": 2398,
+      "goldPerPlayer": 1750,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-04-belial",
+        "tier": 4,
+        "minTrainedLevel": 20,
+        "partySize": 5,
+        "scaledHp": 142784,
+        "scaledAtk": 409,
+        "scaledDef": 158,
+        "avgHeroHp": 2851,
+        "avgHeroDef": 219,
+        "basicHitDamage": 304,
+        "basicHitPercentOfHeroHp": 10.7,
+        "heavySkillDamage": 774,
+        "heavySkillPercentOfHeroHp": 27.1,
+        "estimatedPartyTtkSec": 38.2
+      }
+    }
+  ],
+  "resource": {
+    "name": "Rytm Ostrza",
+    "max": 100,
+    "startValue": 30,
+    "gainOnHit": 15,
+    "gainOnDamaged": 8,
+    "maxEffect": "Przy 100 pkt aktywuje Cięcie Rozłamu — błyskawiczną trójdzielną falę miecza ignorującą 40% pancerza."
+  },
+  "combo": {
+    "hits": 4,
+    "multipliers": [
+      0.95,
+      1.05,
+      1.2,
+      1.48
+    ],
+    "arcDeg": 78,
+    "lungeUnits": 18,
+    "finisherDebuff": "bleed"
+  },
+  "activeDefense": {
+    "name": "Postawa Karmazynowej Riposty",
+    "trigger": "Co 11 s, gdy Belial przyjmie serię ciosów",
+    "durationSec": 1.6,
+    "cooldownSec": 11,
+    "effect": "Podnosi odachi w poprzek piersi (czerwona poświata). Jeśli którykolwiek gracz uderzy go wręcz w tym oknie, Belial kontratakuje za 195% ATK!",
+    "counterplay": "WSTRZYMAJ ataki wręcz na 1.6 s lub przełam postawę umiejętnością typu Ogłuszenie/KI — po wygaśnięciu Belial jest odsłonięty (+30% obrażeń przez 2 s)."
+  },
+  "weaknesses": {
+    "stun": 1.35,
+    "ki": 1.25
+  },
+  "resistances": {
+    "physical": 0.85
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Szlachetny Pojedynek",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "belial-crimson-thrust",
+        "belial-iaido-wave"
+      ],
+      "summary": "4-ciosowe kombo szermiercze i regularna Postawa Riposty."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 50,
+      "name": "Rozłam Krwi",
+      "atkMult": 1.2,
+      "speedMult": 1.15,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "belial-crimson-thrust",
+        "belial-iaido-wave",
+        "belial-schism-cross"
+      ],
+      "summary": "Wszystkie pchnięcia zostawiają głębokie krwawienie, a Cięcie Rozłamu przecina całą arenę w kształt krzyża."
+    }
+  ],
+  "skills": [
+    {
+      "id": "belial-crimson-thrust",
+      "name": "Pchnięcie Rozłamu",
+      "cooldownSec": 6.5,
+      "telegraphSec": 0.9,
+      "damageMult": 1.7,
+      "range": 250,
+      "coneDeg": 28,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "bleed",
+        "durationSec": 5.5,
+        "dpsRatio": 0.24
+      },
+      "partyRoleHint": "Przebija wszystkich w wąskiej linii — unikaj ustawiania drużyny gęsiego.",
+      "counterplay": "Krótki krok w bok lub Idealny Unik w stronę pleców Beliala.",
+      "description": "Błyskawiczny wypad odachi przebijający cele na dystansie 250 j.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_crimson_thrust",
+      "sfxKey": "hell/04_belial/skill_1"
+    },
+    {
+      "id": "belial-iaido-wave",
+      "name": "Fala Dobycia Ostrza",
+      "cooldownSec": 9,
+      "telegraphSec": 1.15,
+      "damageMult": 1.85,
+      "range": 340,
+      "coneDeg": 55,
+      "resourceCost": 35,
+      "debuff": {
+        "kind": "armorDown",
+        "durationSec": 5
+      },
+      "partyRoleHint": "Zmusza magów/strzelców na dystansie do czujności — fala leci przez całą połowę areny.",
+      "counterplay": "Skok przez falę z nietykalnością [V] lub wyjście ze stożka.",
+      "description": "Uwalnia karmazynowy sierp energii miecza tnący pancerz.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_iaido_wave",
+      "sfxKey": "hell/04_belial/skill_2"
+    },
+    {
+      "id": "belial-schism-cross",
+      "name": "Krzyżowy Wyrok Beliala",
+      "cooldownSec": 14,
+      "telegraphSec": 1.45,
+      "damageMult": 2.15,
+      "range": 280,
+      "aoeRadius": 190,
+      "resourceCost": 55,
+      "debuff": {
+        "kind": "bleed",
+        "durationSec": 6,
+        "dpsRatio": 0.28
+      },
+      "partyRoleHint": "Zostawia 4 bezpieczne ćwiartki między ramionami krzyża — cała drużyna wchodzi w przekątne.",
+      "counterplay": "Ustawienie się w bezpiecznym sektorze między liniami telegrafu.",
+      "description": "Błyskawicznie kreśli płonący krzyż z energii ostrza detonujący po 1.45 s.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_schism_cross",
+      "sfxKey": "hell/04_belial/skill_3"
+    }
+  ],
+  "signatureLoot": [
+    "Odachi Rozłamu Beliala",
+    "Płaszcz Szermierza Mroku",
+    "Krwawy Pieczętnik II"
+  ],
+  "trophyId": "trophy-hell-warrior-04-belial",
+  "lore": "Arystokrata piekielnych legionów i nauczyciel szermierki upadłych rycerzy. Gardzi chaosem — zabija z chłodną, chirurgiczną elegancją.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/04_belial/",
+    "referencePortrait": "art/production/hell-warriors/04-belial.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "04_belial.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (0.95× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.05× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #3 (1.2× ATK)"
+      },
+      {
+        "clip": "combo_4",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.48× ATK, nakłada bleed)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Postawa Karmazynowej Riposty"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Pchnięcie Rozłamu (tel. 0.9s, 1.7× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Fala Dobycia Ostrza (tel. 1.15s, 1.85× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Krzyżowy Wyrok Beliala (tel. 1.45s, 2.15× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.04_belial",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

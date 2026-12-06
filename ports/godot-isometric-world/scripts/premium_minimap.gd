@@ -345,8 +345,13 @@ func _draw_overlay() -> void:
 				dia.append(dia[0])
 				overlay_canvas.draw_polyline(dia, Color(1.0, 0.88, 0.42, 0.98), 1.6, true)
 
-	# 4c. Piekielny Wymiar: Prepared Warrior Spawn Arenas (crimson-gold rings) & Return Portal beacon
+	# 4c. Piekielny Wymiar: 5% Safe Sanctuary ring, Prepared Warrior Spawn Arenas & Return Portal beacon
 	if world.has_method("is_hell_realm") and bool(world.is_hell_realm(str(world.current_land))):
+		var hell_cap_w: Vector2 = world.capital_center
+		var hell_cap_pt: Vector2 = _world_to_radar(hell_cap_w.x, hell_cap_w.y, center_uv)
+		var sanc_rad_px: float = float(world.safe_city_radius) * px_per_m
+		if sanc_rad_px >= 6.0 and hell_cap_pt.distance_to(MAP_CENTER) - sanc_rad_px <= clip_r:
+			overlay_canvas.draw_arc(hell_cap_pt, sanc_rad_px, 0.0, TAU, 48, Color(0.76, 0.54, 1.0, 0.72), 1.8, true)
 		if "hell_warrior_spawns" in world:
 			for wz: Dictionary in world.hell_warrior_spawns:
 				var zp := _world_to_radar(float(wz.get("x", 0.0)), float(wz.get("z", 0.0)), center_uv)

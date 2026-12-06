@@ -1,0 +1,430 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "05_asmodeus",
+  "tier": 5,
+  "id": "hell-warrior-05-asmodeus",
+  "name": "Asmodeusz",
+  "title": "Inkwizytor Płomienia",
+  "religiousOrigin": "Księga Tobiasza / Demonologia klasyczna (Król Demonów Gniewu i Ognia)",
+  "realm": "hell-realm",
+  "weapon": "Kostur Klatki Dusz i płonąca kadzielnica inkwizytora",
+  "archetype": "pyromancer",
+  "fightingStyle": "Bojowy mag-inkwizytor kontrolujący arenę ścianami ognia, sferami żaru oraz pierwszą pełną mechaniką podziału obrażeń (Party Soak).",
+  "minTrainedLevel": 24,
+  "recommendedLevelRange": [
+    24,
+    30
+  ],
+  "recommendedPartyMin": 2,
+  "recommendedPartyMax": 3,
+  "partyMechanic": "party_soak",
+  "arenaIds": [
+    "hell_spawn_09",
+    "hell_spawn_10"
+  ],
+  "spawnScale": 1.23,
+  "hitboxRadius": 37,
+  "stats": {
+    "hp": 48500,
+    "atk": 352,
+    "def": 148,
+    "speed": 1.04,
+    "critChancePercent": 24,
+    "attackIntervalMs": 880,
+    "combatRange": 310,
+    "aggroRange": 500,
+    "staggerThreshold": 2850,
+    "xp": 2180,
+    "gold": 1700
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 48500,
+      "atk": 352,
+      "def": 148,
+      "staggerThreshold": 2850,
+      "xpPerPlayer": 2180,
+      "goldPerPlayer": 1700,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-05-asmodeus",
+        "tier": 5,
+        "minTrainedLevel": 24,
+        "partySize": 1,
+        "scaledHp": 48500,
+        "scaledAtk": 352,
+        "scaledDef": 148,
+        "avgHeroHp": 3433,
+        "avgHeroDef": 267,
+        "basicHitDamage": 224,
+        "basicHitPercentOfHeroHp": 6.5,
+        "heavySkillDamage": 840,
+        "heavySkillPercentOfHeroHp": 24.5,
+        "estimatedPartyTtkSec": 51.1
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 83420,
+      "atk": 387,
+      "def": 155,
+      "staggerThreshold": 4133,
+      "xpPerPlayer": 2442,
+      "goldPerPlayer": 1870,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-05-asmodeus",
+        "tier": 5,
+        "minTrainedLevel": 24,
+        "partySize": 2,
+        "scaledHp": 83420,
+        "scaledAtk": 387,
+        "scaledDef": 155,
+        "avgHeroHp": 3433,
+        "avgHeroDef": 267,
+        "basicHitDamage": 259,
+        "basicHitPercentOfHeroHp": 7.5,
+        "heavySkillDamage": 510,
+        "heavySkillPercentOfHeroHp": 14.9,
+        "estimatedPartyTtkSec": 44
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 118340,
+      "atk": 422,
+      "def": 163,
+      "staggerThreshold": 5415,
+      "xpPerPlayer": 2703,
+      "goldPerPlayer": 2040,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-05-asmodeus",
+        "tier": 5,
+        "minTrainedLevel": 24,
+        "partySize": 3,
+        "scaledHp": 118340,
+        "scaledAtk": 422,
+        "scaledDef": 163,
+        "avgHeroHp": 3433,
+        "avgHeroDef": 267,
+        "basicHitDamage": 294,
+        "basicHitPercentOfHeroHp": 8.6,
+        "heavySkillDamage": 568,
+        "heavySkillPercentOfHeroHp": 16.5,
+        "estimatedPartyTtkSec": 41.7
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 153260,
+      "atk": 458,
+      "def": 170,
+      "staggerThreshold": 6698,
+      "xpPerPlayer": 2965,
+      "goldPerPlayer": 2210,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-05-asmodeus",
+        "tier": 5,
+        "minTrainedLevel": 24,
+        "partySize": 4,
+        "scaledHp": 153260,
+        "scaledAtk": 458,
+        "scaledDef": 170,
+        "avgHeroHp": 3433,
+        "avgHeroDef": 267,
+        "basicHitDamage": 330,
+        "basicHitPercentOfHeroHp": 9.6,
+        "heavySkillDamage": 628,
+        "heavySkillPercentOfHeroHp": 18.3,
+        "estimatedPartyTtkSec": 40.6
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 188180,
+      "atk": 493,
+      "def": 178,
+      "staggerThreshold": 7980,
+      "xpPerPlayer": 3226,
+      "goldPerPlayer": 2380,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-05-asmodeus",
+        "tier": 5,
+        "minTrainedLevel": 24,
+        "partySize": 5,
+        "scaledHp": 188180,
+        "scaledAtk": 493,
+        "scaledDef": 178,
+        "avgHeroHp": 3433,
+        "avgHeroDef": 267,
+        "basicHitDamage": 365,
+        "basicHitPercentOfHeroHp": 10.6,
+        "heavySkillDamage": 685,
+        "heavySkillPercentOfHeroHp": 20,
+        "estimatedPartyTtkSec": 40
+      }
+    }
+  ],
+  "resource": {
+    "name": "Płomień Klatki",
+    "max": 100,
+    "startValue": 35,
+    "gainOnHit": 16,
+    "gainOnDamaged": 10,
+    "maxEffect": "Przy 100 pkt zapala wszystkie 3 kadzielnice dusz, zwiększając zasięg zaklęć o 25% na 8 s."
+  },
+  "combo": {
+    "hits": 3,
+    "multipliers": [
+      1,
+      1.12,
+      1.4
+    ],
+    "arcDeg": 60,
+    "lungeUnits": 0,
+    "finisherDebuff": "burn"
+  },
+  "activeDefense": {
+    "name": "Bariera Kadzielnicy",
+    "trigger": "Co 14 s lub przy przekroczeniu progu 50% HP",
+    "durationSec": 4,
+    "cooldownSec": 14,
+    "effect": "Otacza się pierścieniem ognia odbijającym 18% obrażeń wręcz i dającym tarczę równą 10% max HP.",
+    "counterplay": "Szybko zbij tarczę obrażeniami Wody/KI (Mędrzec/Planetarny), aby przerwać wybuch końcowy Bariery."
+  },
+  "weaknesses": {
+    "water": 1.4,
+    "ki": 1.2
+  },
+  "resistances": {
+    "fire": 0.65
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Sąd Kadzielnicy",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "asmodeus-flame-wall",
+        "asmodeus-soul-orbs"
+      ],
+      "summary": "Dzieli arenę ścianami żaru i wysyła naprowadzane kule dusz."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 55,
+      "name": "Stos Inkwizytora",
+      "atkMult": 1.18,
+      "speedMult": 1.08,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "asmodeus-flame-wall",
+        "asmodeus-soul-orbs",
+        "asmodeus-shared-brand"
+      ],
+      "summary": "Nakłada Piętno Stosu — drużyna musi wejść wspólnie w złoto-ognisty krąg, by podzielić obrażenia."
+    }
+  ],
+  "skills": [
+    {
+      "id": "asmodeus-flame-wall",
+      "name": "Kurtyna Piekielnego Żaru",
+      "cooldownSec": 9.5,
+      "telegraphSec": 1.25,
+      "damageMult": 1.65,
+      "range": 380,
+      "aoeRadius": 150,
+      "resourceCost": 30,
+      "debuff": {
+        "kind": "burn",
+        "durationSec": 5,
+        "dpsRatio": 0.25
+      },
+      "partyRoleHint": "Zostawia wąską lukę przejścia — drużyna musi przejść razem, by nie rozdzielić leczenia.",
+      "counterplay": "Przejście przez lukę lub zryw [V] nad płomieniem.",
+      "description": "Przywołuje sunącą ścianę ognia palącą każdego na swojej drodze.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_flame_wall",
+      "sfxKey": "hell/05_asmodeus/skill_1"
+    },
+    {
+      "id": "asmodeus-soul-orbs",
+      "name": "Sfery Uwięzionych Dusz",
+      "cooldownSec": 8,
+      "telegraphSec": 1,
+      "damageMult": 1.5,
+      "range": 400,
+      "aoeRadius": 75,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "slow",
+        "durationSec": 3.5
+      },
+      "partyRoleHint": "3 wolne sfery gonią różnych graczy — rozbiegnijcie się, by nie nakładać eksplozji.",
+      "counterplay": "Zniszczenie sfer atakiem obszarowym lub unik w chwili wybuchu.",
+      "description": "Wypuszcza z klatki kostura 3 płonące sfery wybuchające przy kontakcie.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_soul_orbs",
+      "sfxKey": "hell/05_asmodeus/skill_2"
+    },
+    {
+      "id": "asmodeus-shared-brand",
+      "name": "Piętno Wspólnego Stosu (Party Soak)",
+      "cooldownSec": 16,
+      "telegraphSec": 2.2,
+      "damageMult": 2.75,
+      "range": 420,
+      "aoeRadius": 135,
+      "resourceCost": 55,
+      "debuff": {
+        "kind": "burn",
+        "durationSec": 5,
+        "dpsRatio": 0.22
+      },
+      "partyRoleHint": "MECHANIKA DRUŻYNOWA: Obrażenia 275% ATK dzielą się po równo między wszystkich graczy stojących w kręgu (3 graczy = tylko 92% ATK każdy; 1 gracz = śmiertelny cios!).",
+      "counterplay": "Zbierzcie się w oznaczonym kręgu i włączcie tarczę/błogosławieństwo przed detonacją.",
+      "description": "Zaznacza jednego bohatera pieczęcią stosu, której żar trzeba wspólnie rozproszyć.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_party_soak",
+      "sfxKey": "hell/05_asmodeus/skill_3"
+    }
+  ],
+  "signatureLoot": [
+    "Kostur Klatki Dusz Asmodeusza",
+    "Kadzielnica Inkwizycji",
+    "Korona Żaru II"
+  ],
+  "trophyId": "trophy-hell-warrior-05-asmodeus",
+  "lore": "Wielki Inkwizytor Piekielnego Wymiaru, który spala w swojej klatce słabość i zwątpienie. Jego płomienie hartują jedynie zgrane drużyny.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/05_asmodeus/",
+    "referencePortrait": "art/production/hell-warriors/05-asmodeus.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "05_asmodeus.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (1× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.12× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.4× ATK, nakłada burn)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Bariera Kadzielnicy"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Kurtyna Piekielnego Żaru (tel. 1.25s, 1.65× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Sfery Uwięzionych Dusz (tel. 1s, 1.5× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Piętno Wspólnego Stosu (Party Soak) (tel. 2.2s, 2.75× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.05_asmodeus",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

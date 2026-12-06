@@ -1,0 +1,453 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "08_azazel",
+  "tier": 8,
+  "id": "hell-warrior-08-azazel",
+  "name": "Azazel",
+  "title": "Upadły Serafin Cienia",
+  "religiousOrigin": "Księga Henocha / Tradycja Abrahamiczna (Upadły Anioł Cienia i Wygnania)",
+  "realm": "hell-realm",
+  "weapon": "Półksiężycowe ostrza cienia i skrzydła czarnego popiołu",
+  "archetype": "shadow_assassin",
+  "fightingStyle": "Ekstremalnie szybki skrytobójca-serafin tworzący 2 lustrzane cienie, nakładający blokadę leczenia (`healBlock`) i tnący z powietrza.",
+  "minTrainedLevel": 34,
+  "recommendedLevelRange": [
+    34,
+    40
+  ],
+  "recommendedPartyMin": 3,
+  "recommendedPartyMax": 4,
+  "partyMechanic": "clone_purge_healblock",
+  "arenaIds": [
+    "hell_spawn_14",
+    "hell_spawn_15"
+  ],
+  "spawnScale": 1.365,
+  "hitboxRadius": 43,
+  "stats": {
+    "hp": 108000,
+    "atk": 505,
+    "def": 232,
+    "speed": 1.38,
+    "critChancePercent": 35,
+    "attackIntervalMs": 620,
+    "combatRange": 132,
+    "aggroRange": 540,
+    "staggerThreshold": 5200,
+    "xp": 4650,
+    "gold": 3750
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 108000,
+      "atk": 505,
+      "def": 232,
+      "staggerThreshold": 5200,
+      "xpPerPlayer": 4650,
+      "goldPerPlayer": 3750,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-08-azazel",
+        "tier": 8,
+        "minTrainedLevel": 34,
+        "partySize": 1,
+        "scaledHp": 108000,
+        "scaledAtk": 505,
+        "scaledDef": 232,
+        "avgHeroHp": 4860,
+        "avgHeroDef": 378,
+        "basicHitDamage": 324,
+        "basicHitPercentOfHeroHp": 6.7,
+        "heavySkillDamage": 879,
+        "heavySkillPercentOfHeroHp": 18.1,
+        "estimatedPartyTtkSec": 74.1
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 185760,
+      "atk": 556,
+      "def": 244,
+      "staggerThreshold": 7540,
+      "xpPerPlayer": 5208,
+      "goldPerPlayer": 4125,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-08-azazel",
+        "tier": 8,
+        "minTrainedLevel": 34,
+        "partySize": 2,
+        "scaledHp": 185760,
+        "scaledAtk": 556,
+        "scaledDef": 244,
+        "avgHeroHp": 4860,
+        "avgHeroDef": 378,
+        "basicHitDamage": 375,
+        "basicHitPercentOfHeroHp": 7.7,
+        "heavySkillDamage": 986,
+        "heavySkillPercentOfHeroHp": 20.3,
+        "estimatedPartyTtkSec": 63.9
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 263520,
+      "atk": 606,
+      "def": 255,
+      "staggerThreshold": 9880,
+      "xpPerPlayer": 5766,
+      "goldPerPlayer": 4500,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-08-azazel",
+        "tier": 8,
+        "minTrainedLevel": 34,
+        "partySize": 3,
+        "scaledHp": 263520,
+        "scaledAtk": 606,
+        "scaledDef": 255,
+        "avgHeroHp": 4860,
+        "avgHeroDef": 378,
+        "basicHitDamage": 425,
+        "basicHitPercentOfHeroHp": 8.7,
+        "heavySkillDamage": 1091,
+        "heavySkillPercentOfHeroHp": 22.4,
+        "estimatedPartyTtkSec": 60.6
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 341280,
+      "atk": 657,
+      "def": 267,
+      "staggerThreshold": 12220,
+      "xpPerPlayer": 6324,
+      "goldPerPlayer": 4875,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-08-azazel",
+        "tier": 8,
+        "minTrainedLevel": 34,
+        "partySize": 4,
+        "scaledHp": 341280,
+        "scaledAtk": 657,
+        "scaledDef": 267,
+        "avgHeroHp": 4860,
+        "avgHeroDef": 378,
+        "basicHitDamage": 476,
+        "basicHitPercentOfHeroHp": 9.8,
+        "heavySkillDamage": 1198,
+        "heavySkillPercentOfHeroHp": 24.7,
+        "estimatedPartyTtkSec": 59
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 419040,
+      "atk": 707,
+      "def": 278,
+      "staggerThreshold": 14560,
+      "xpPerPlayer": 6882,
+      "goldPerPlayer": 5250,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-08-azazel",
+        "tier": 8,
+        "minTrainedLevel": 34,
+        "partySize": 5,
+        "scaledHp": 419040,
+        "scaledAtk": 707,
+        "scaledDef": 278,
+        "avgHeroHp": 4860,
+        "avgHeroDef": 378,
+        "basicHitDamage": 526,
+        "basicHitPercentOfHeroHp": 10.8,
+        "heavySkillDamage": 1303,
+        "heavySkillPercentOfHeroHp": 26.8,
+        "estimatedPartyTtkSec": 58.1
+      }
+    }
+  ],
+  "resource": {
+    "name": "Pustka Skrzydeł",
+    "max": 100,
+    "startValue": 40,
+    "gainOnHit": 16,
+    "gainOnDamaged": 8,
+    "maxEffect": "Przy 100 pkt wzbija się w cień i rozdziela na prawdziwego Azazela oraz 2 lustrzane klony."
+  },
+  "combo": {
+    "hits": 4,
+    "multipliers": [
+      1,
+      1.1,
+      1.25,
+      1.6
+    ],
+    "arcDeg": 88,
+    "lungeUnits": 24,
+    "finisherDebuff": "healBlock"
+  },
+  "activeDefense": {
+    "name": "Przeskok Piór Cienia",
+    "trigger": "Co 9 s po otrzymaniu trafienia krytycznego",
+    "durationSec": 0.6,
+    "cooldownSec": 9,
+    "effect": "Rozsypuje się w czarne pióra i pojawia za plecami losowego gracza dystansowego.",
+    "counterplay": "Prawdziwy Azazel jako jedyny ma pękniętą złoto-czarną aureolę nad głową — drużyna natychmiast skupia ogień na prawdziwym celu."
+  },
+  "weaknesses": {
+    "area": 1.35,
+    "ki": 1.3
+  },
+  "resistances": {
+    "water": 0.85,
+    "electric": 0.85
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Upadek Piór",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "azazel-shadow-blink",
+        "azazel-feather-storm"
+      ],
+      "summary": "Błyskawiczne przeskoki za plecy i nakładanie Blokady Leczenia."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 60,
+      "name": "Lustro Wygnania",
+      "atkMult": 1.16,
+      "speedMult": 1.12,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "azazel-shadow-blink",
+        "azazel-feather-storm",
+        "azazel-twin-mirage"
+      ],
+      "summary": "Przywołuje 2 Cienie Azazela (każdy 12% HP bossa), które trzeba zlikwidować zanim połączą atak."
+    },
+    {
+      "phase": 3,
+      "hpThresholdPercent": 25,
+      "name": "Noc Pękniętej Aureoli",
+      "atkMult": 1.26,
+      "speedMult": 1.18,
+      "damageTakenMult": 1.1,
+      "unlockedSkills": [
+        "azazel-shadow-blink",
+        "azazel-feather-storm",
+        "azazel-twin-mirage"
+      ],
+      "summary": "Arena spowija się fioletowym mrokiem, a deszcz piór spada co 9 s."
+    }
+  ],
+  "skills": [
+    {
+      "id": "azazel-shadow-blink",
+      "name": "Cięcie z Pustki",
+      "cooldownSec": 7,
+      "telegraphSec": 0.9,
+      "damageMult": 1.85,
+      "range": 340,
+      "coneDeg": 65,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "healBlock",
+        "durationSec": 5
+      },
+      "partyRoleHint": "Blokuje mikstury i leczenie celu na 5 s — sojusznik musi przejąć aggro lub rzucić tarczę absorpcyjną!",
+      "counterplay": "Unik w chwili fioletowego rozbłysku za plecami (0.9 s telegrafu).",
+      "description": "Teleportacja za ofiarę zakończona podwójnym cięciem blokującym leczenie.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_shadow_blink",
+      "sfxKey": "hell/08_azazel/skill_1"
+    },
+    {
+      "id": "azazel-feather-storm",
+      "name": "Deszcz Czarnych Piór",
+      "cooldownSec": 9.5,
+      "telegraphSec": 1.25,
+      "damageMult": 1.75,
+      "range": 420,
+      "aoeRadius": 195,
+      "resourceCost": 35,
+      "debuff": {
+        "kind": "bleed",
+        "durationSec": 5,
+        "dpsRatio": 0.28
+      },
+      "partyRoleHint": "Pióra wbijają się w ziemię i po 2 s wybuchają — nie wracaj w miejsce poprzedniego uniku.",
+      "counterplay": "Płynny ruch po obwodzie i atak dystansowy w locie.",
+      "description": "Wzbija się nad arenę i zasypuje pole ostrymi jak brzytwa piórami cienia.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_feather_rain",
+      "sfxKey": "hell/08_azazel/skill_2"
+    },
+    {
+      "id": "azazel-twin-mirage",
+      "name": "Rozszczepienie Serafina (Klony)",
+      "cooldownSec": 19,
+      "telegraphSec": 1.5,
+      "damageMult": 2.1,
+      "range": 400,
+      "aoeRadius": 160,
+      "resourceCost": 55,
+      "debuff": {
+        "kind": "healBlock",
+        "durationSec": 4.5
+      },
+      "partyRoleHint": "MECHANIKA DRUŻYNOWA: 2 klony ładują jednoczesny atak przez 7 s — DPS obszarowy niszczy klony, podczas gdy tank trzyma prawdziwego Azazela.",
+      "counterplay": "Natychmiastowe użycie umiejętności obszarowych (obszar ×1.35 przeciwko Azazelowi).",
+      "description": "Tworzy dwa cieniste sobowtóry atakujące synchronicznie z trzech stron.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_clone_split",
+      "sfxKey": "hell/08_azazel/skill_3"
+    }
+  ],
+  "signatureLoot": [
+    "Ostrza Cienia Azazela",
+    "Pęknięta Aureola Wygnania",
+    "Pióro Serafina IV"
+  ],
+  "trophyId": "trophy-hell-warrior-08-azazel",
+  "lore": "Dawny strażnik niebios strącony za zdradę tajemnic kowalstwa i wojny. W Północnej Cytadeli Mroku porusza się szybciej niż ludzkie oko.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/08_azazel/",
+    "referencePortrait": "art/production/hell-warriors/08-azazel.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "08_azazel.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (1× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.1× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #3 (1.25× ATK)"
+      },
+      {
+        "clip": "combo_4",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.6× ATK, nakłada healBlock)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Przeskok Piór Cienia"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Cięcie z Pustki (tel. 0.9s, 1.85× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Deszcz Czarnych Piór (tel. 1.25s, 1.75× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Rozszczepienie Serafina (Klony) (tel. 1.5s, 2.1× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.08_azazel",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

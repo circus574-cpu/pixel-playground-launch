@@ -704,6 +704,8 @@ func step_global_timers(delta: float, modal_paused: bool) -> void:
 	# 2. Hero debuffs (poison / burn / bleed DoT + timer decay)
 	var expired_d: Array[String] = []
 	for dk: String in hero_debuffs.keys():
+		if not hero_debuffs.has(dk):
+			continue
 		var d: Dictionary = hero_debuffs[dk]
 		d["t"] = float(d.get("t", 0.0)) - delta
 		var dps := float(d.get("dps", 0.0))

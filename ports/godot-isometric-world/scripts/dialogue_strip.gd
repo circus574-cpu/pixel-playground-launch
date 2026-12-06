@@ -404,12 +404,17 @@ func _is_guide_npc(n_name: String, n_role: String) -> bool:
 	var rl := n_role.to_lower()
 	return nm in ["kaena", "aira", "sora", "lyra-7"] or ("przewodnicz" in rl) or ("przysięg" in rl) or ("opiekun" in rl)
 
+func _is_kharven_npc(npc_id: String, n_name: String) -> bool:
+	return npc_id == "hell_npc_kharven" or n_name.to_lower() == "kharven"
+
 func _is_trainer_npc(n_name: String, n_role: String) -> bool:
 	var nm := n_name.to_lower()
 	var rl := n_role.to_lower()
 	return nm in ["kenzo", "iwo", "raku", "kron-9"] or ("trening" in rl) or ("ćwiczeń" in rl) or ("kalibrac" in rl) or ("skupienia" in rl) or str(active_npc.get("building_role", "")) == "arena"
 
 func _greeting_for(n_name: String, n_role: String, land: String, is_int: bool) -> String:
+	if _is_kharven_npc(str(active_npc.get("id", "")), n_name):
+		return "Ach... kolejny śmiałek z planety Superior, który ośmielił się wypowiedzieć zakazane hasło! Jestem Kharven — Strażnik Szczeliny. Stoisz w Bezpiecznym Sanktuarium (5% całego wymiaru): tu żaden potwór Cię nie tknie. Za czterema Bramami rozciągają się szlaki Czarcich Strusiów (Poz. 5) i osiemnaście krwawych aren dziesięciu Sług Boga Mroku. O co chcesz zapytać, zanim ruszysz w popiół?"
 	if is_int:
 		if _is_trainer_npc(n_name, n_role):
 			return "Witaj na sali ćwiczeń! Jestem %s. Trening w mieście NIE daje PD i nie wbija poziomu, ale na stałe podnosi Twoje statystyki! Pierwsze 3 sesje każdej dyscypliny są darmowe — otwórz usługi i sprawdź swój rytm Ki!" % n_name
@@ -433,6 +438,151 @@ func _authored_dialogue(npc_id: String) -> Dictionary:
 		return {}
 	return world.quest_engine.dialogues_by_npc.get(npc_id, {})
 
+func _build_kharven_choices(branch: String = "root") -> void:
+	for ch in choices_vbox.get_children():
+		choices_vbox.remove_child(ch)
+		ch.queue_free()
+
+	if branch == "root":
+		var b_lore := Button.new()
+		b_lore.text = "🔥 KIM JESTEŚ I TEN WYMIAR?"
+		_style_pill(b_lore, Color(0.26, 0.08, 0.14, 0.96), Color(1.0, 0.56, 0.42, 0.98))
+		b_lore.pressed.connect(func() -> void:
+			_set_text("Piekielny Wymiar to oderwany odłamek rzeczywistości zawieszony poza planetą Superior w samej czasoprzestrzeni — trzykrotnie rozleglejszy od całej Pyry. Dawniej służyłem na dworze popiołu, ale gdy Bóg Mroku rozkazał zamknąć szczelinę, zbuntowałem się i zapieczętowałem ten azyl, by wojownicy z Superior mieli gdzie stanąć stopą.")
+			_build_kharven_choices("lore")
+		)
+		choices_vbox.add_child(b_lore)
+
+		var b_sanc := Button.new()
+		b_sanc.text = "🛡 SANKTUARIUM (5%) I SZLAKI"
+		_style_pill(b_sanc, Color(0.14, 0.12, 0.28, 0.96), Color(0.76, 0.58, 1.0, 0.98))
+		b_sanc.pressed.connect(func() -> void:
+			_set_text("Fioletowo-złoty krąg w promieniu 1280 metrów od Portalu to Bezpieczne Sanktuarium — równe 5% powierzchni wymiaru. Żaden wróg nie przekroczy czterech Bram Granicznych. Rozejrzyj się przy placu: stoją tu cztery drogowskazy wskazujące jasne szlaki z popiołu i skamielin. Trzymaj się ich, by ominąć 14 jezior wrzącej lawy i 96 wybuchających gejzerów!")
+			_build_kharven_choices("root")
+		)
+		choices_vbox.add_child(b_sanc)
+
+		var b_strus := Button.new()
+		b_strus.text = "🪶 CZARCI STRUŚ (POZ. 5)"
+		_style_pill(b_strus, Color(0.24, 0.15, 0.06, 0.96), Color(1.0, 0.78, 0.34, 0.98))
+		b_strus.pressed.connect(func() -> void:
+			_set_text("Zaraz za Bramami Sanktuarium grasują stada Czarcich Strusiów (Poziom 5). Nie lekceważ tych piekielnych ptaszysk — mają ogniste oczy, pędzą po popiele szybciej niż koń i kłują dziobem jak włócznią! To jednak doskonała rozgrzewka, złoto i doświadczenie w drodze na odległe areny. Są podatne na Lód i Światło, lecz odporne na Ogień.")
+			_build_kharven_choices("root")
+		)
+		choices_vbox.add_child(b_strus)
+
+		var b_war := Button.new()
+		b_war.text = "⚔ 10 WOJOWNIKÓW PIEKIEŁ"
+		_style_pill(b_war, Color(0.32, 0.07, 0.10, 0.98), Color(1.0, 0.38, 0.32, 0.98))
+		b_war.pressed.connect(func() -> void:
+			_set_text("Daleko za linią strusiów, od 2500 metrów wzwyż, płonie 18 aren dziesięciu humanoidalnych Sług Boga Mroku — od Malphasa (dobrze wytrenowany Poz. 10+) aż po Samaela na Tronie Popiołów (Poz. 40+, wyzwanie drużynowe!). Każdy walczy własnym stylem, blokuje, kontruje i zmienia fazy. Wybierz kierunek z drogowskazu, by poznać ich słabości:")
+			_build_kharven_choices("warriors")
+		)
+		choices_vbox.add_child(b_war)
+
+		var b_party := Button.new()
+		b_party.text = "👥 WALKA DRUŻYNOWA I UNIK"
+		_style_pill(b_party, Color(0.10, 0.22, 0.28, 0.96), Color(0.46, 0.90, 1.0, 0.98))
+		b_party.pressed.connect(func() -> void:
+			_set_text("Ta kraina powstała z myślą o zgranych drużynach (1–5 graczy) — moc wojowników skaluje się do liczebności ekipy. W starciu nie stój w miejscu: obserwuj krwawe kręgi telegrafów na ziemi, łap ★ IDEALNY UNIK by natychmiast odnowić Ki, przerywaj ich postawy kontrataku i nie bij w ślepo w tarcze fazowe!")
+			_build_kharven_choices("root")
+		)
+		choices_vbox.add_child(b_party)
+
+		var b_ret := Button.new()
+		b_ret.text = "🌀 WRÓĆ NA SUPERIOR"
+		_style_pill(b_ret, Color(0.22, 0.08, 0.26, 0.96), Color(0.96, 0.56, 0.88, 0.98))
+		b_ret.pressed.connect(func() -> void:
+			close_dialogue(false)
+			if world != null and world.has_method("leave_hell_realm"):
+				world.leave_hell_realm()
+		)
+		choices_vbox.add_child(b_ret)
+
+	elif branch == "lore":
+		var b_horn := Button.new()
+		b_horn.text = "⏳ SKĄD ZŁAMANY RÓG?"
+		_style_pill(b_horn, Color(0.28, 0.14, 0.08, 0.96), Color(1.0, 0.80, 0.40, 0.98))
+		b_horn.pressed.connect(func() -> void:
+			_set_text("Pamiątka po pojedynku z samym Samaelem, Panem Popiołów. Złamał mi róg jednym ciosem kosy, gdy wyrywałem klucz do tutejszego Portalu. Oprawiłem kikut w złoto, by pamiętać dwie rzeczy: że Sługi Boga Mroku można przechytrzyć... i że nigdy nie wolno wchodzić na Tron Popiołów bez przygotowanej drużyny.")
+		)
+		choices_vbox.add_child(b_horn)
+
+		var b_map := Button.new()
+		b_map.text = "🗺 JAK DZIAŁA MAPA WYMIARU?"
+		_style_pill(b_map, Color(0.14, 0.16, 0.28, 0.96), Color(0.68, 0.84, 1.0, 0.98))
+		b_map.pressed.connect(func() -> void:
+			_set_text("Otwórz mapę [M] albo kliknij minimapę: zobaczysz nasz oderwany odłamek unoszący się w gwiazdach czasoprzestrzeni, fioletowy krąg Bezpiecznego Sanktuarium (5%), 14 jezior lawy, białe szlaki popiołu oraz wszystkie 18 krwawych aren. W Atlasie [G] planeta Superior kręci się daleko obok nas — tu obowiązują już inne prawa.")
+		)
+		choices_vbox.add_child(b_map)
+
+		var b_back := Button.new()
+		b_back.text = "↩ WRÓĆ DO TEMATÓW"
+		_style_pill(b_back, Color(0.14, 0.14, 0.20, 0.95), Color(0.74, 0.82, 0.96, 0.94))
+		b_back.pressed.connect(func() -> void:
+			_set_text("Pytaj śmiało, wędrowcze. W Bezpiecznym Sanktuarium mamy cały czas tej wieczności.")
+			_build_kharven_choices("root")
+		)
+		choices_vbox.add_child(b_back)
+
+	elif branch == "warriors":
+		var b_w := Button.new()
+		b_w.text = "⬅ ZACHÓD (10–27+)"
+		_style_pill(b_w, Color(0.18, 0.12, 0.26, 0.96), Color(0.90, 0.76, 1.0, 0.98))
+		b_w.pressed.connect(func() -> void:
+			_set_text("Zachodni szlak przez Popielną Równinę to najlepszy start: czeka tam 01 Malphas (Poz. 10+, skrytobójca cienia z zasadzkami), głębiej 04 Belial (Poz. 20+, mistrz szpady, parowania i riposty) oraz 06 Aeshma (Poz. 27+, berserker furii, który rośnie w siłę, gdy traci HP!).")
+		)
+		choices_vbox.add_child(b_w)
+
+		var b_e := Button.new()
+		b_e.text = "➡ WSCHÓD (13–37+)"
+		_style_pill(b_e, Color(0.28, 0.14, 0.06, 0.96), Color(1.0, 0.72, 0.34, 0.98))
+		b_e.pressed.connect(func() -> void:
+			_set_text("Wschodni szlak nad Jeziorami Lawy strzegą: 02 Amon (Poz. 13+, ogniowy wojownik z zionięciem i falą żaru), 05 Asmodeusz (Poz. 24+, szermierz uroku z runicznymi barierami) oraz potężny 09 Abaddon (Poz. 37+, Niszczyciel Otchłani przyzywający kolumny ruiny!).")
+		)
+		choices_vbox.add_child(b_e)
+
+		var b_n := Button.new()
+		b_n.text = "⬆ PÓŁNOC (17–34+)"
+		_style_pill(b_n, Color(0.22, 0.16, 0.08, 0.96), Color(1.0, 0.86, 0.42, 0.98))
+		b_n.pressed.connect(func() -> void:
+			_set_text("Północne Pole Wrzących Gejzerów należy do 03 Nergala (Poz. 17+, żniwiarz zarazy i krwawienia z ogromną kosą) oraz 08 Azazela (Poz. 34+, piekielnego kozła-egzekutora z łańcuchami klątwy i przełamaniem pancerza). Uważaj na wybuchające gejzery w trakcie walki!")
+		)
+		choices_vbox.add_child(b_n)
+
+		var b_s := Button.new()
+		b_s.text = "⬇ POŁUDNIE: YAMA I SAMAEL"
+		_style_pill(b_s, Color(0.34, 0.06, 0.08, 0.98), Color(1.0, 0.36, 0.30, 0.98))
+		b_s.pressed.connect(func() -> void:
+			_set_text("Południe to Cmentarzysko Tytanów i Tron Popiołów. Drogi strzeże 07 Yama (Poz. 30+, Sędzia Dusz karzący chciwych natychmiastowym wyrokiem), a na samym krańcu czeka 10 SAMAEL (Poz. 40+, Anioł Śmierci i Popiołów) — trzy fazy, piekielne zaćmienie i siła dla pełnej drużyny legend!")
+		)
+		choices_vbox.add_child(b_s)
+
+		var b_back2 := Button.new()
+		b_back2.text = "↩ WRÓĆ DO TEMATÓW"
+		_style_pill(b_back2, Color(0.14, 0.14, 0.20, 0.95), Color(0.74, 0.82, 0.96, 0.94))
+		b_back2.pressed.connect(func() -> void:
+			_set_text("Wybierz dobrze swój pierwszy cel — i pamiętaj o Czarcich Strusiach po drodze!")
+			_build_kharven_choices("root")
+		)
+		choices_vbox.add_child(b_back2)
+
+	var b_bye_k := Button.new()
+	b_bye_k.text = "✕ ŻEGNAJ, KHARVENIE"
+	_style_pill(b_bye_k, Color(0.24, 0.10, 0.10, 0.95), Color(0.92, 0.50, 0.36, 0.92))
+	b_bye_k.pressed.connect(func() -> void:
+		close_dialogue(true)
+	)
+	choices_vbox.add_child(b_bye_k)
+
+	var cnt_k := choices_vbox.get_child_count()
+	choices_vbox.columns = 2 if cnt_k > 3 else 1
+	var btn_wk := 228.0 if choices_vbox.columns == 2 else 284.0
+	for ch in choices_vbox.get_children():
+		if ch is Button:
+			(ch as Button).custom_minimum_size = Vector2(btn_wk, 34.0)
+	_layout.call_deferred()
+
 func _rebuild_choices() -> void:
 	for ch in choices_vbox.get_children():
 		choices_vbox.remove_child(ch)
@@ -442,6 +592,9 @@ func _rebuild_choices() -> void:
 	var name_s := str(active_npc.get("name", ""))
 	var role_s := str(active_npc.get("role", ""))
 	var npc_id := str(active_npc.get("id", ""))
+	if _is_kharven_npc(npc_id, name_s):
+		_build_kharven_choices("root")
+		return
 	var authored := _authored_dialogue(npc_id)
 	var quest_lines: Dictionary = authored.get("quests", {})
 

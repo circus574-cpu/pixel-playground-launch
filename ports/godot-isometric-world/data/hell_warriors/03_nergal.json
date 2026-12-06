@@ -1,0 +1,430 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "03_nergal",
+  "tier": 3,
+  "id": "hell-warrior-03-nergal",
+  "name": "Nergal",
+  "title": "Łowca Szeolu",
+  "religiousOrigin": "Mitologia mezopotamska (Nergal, bóg podziemi i zarazy) / Szeol",
+  "realm": "hell-realm",
+  "weapon": "Łuk z kości tytana i płonące strzały zarazy",
+  "archetype": "hunter",
+  "fightingStyle": "Dystansowy łowca-pułapkarz — utrzymuje dystans, zakłada kolczaste wnyki, strzela salwami i przyciąga odizolowanych graczy.",
+  "minTrainedLevel": 17,
+  "recommendedLevelRange": [
+    17,
+    22
+  ],
+  "recommendedPartyMin": 2,
+  "recommendedPartyMax": 2,
+  "partyMechanic": "snare_rescue",
+  "arenaIds": [
+    "hell_spawn_05",
+    "hell_spawn_06"
+  ],
+  "spawnScale": 1.14,
+  "hitboxRadius": 32,
+  "stats": {
+    "hp": 26500,
+    "atk": 242,
+    "def": 102,
+    "speed": 1.24,
+    "critChancePercent": 22,
+    "attackIntervalMs": 820,
+    "combatRange": 340,
+    "aggroRange": 520,
+    "staggerThreshold": 1750,
+    "xp": 1150,
+    "gold": 880
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 26500,
+      "atk": 242,
+      "def": 102,
+      "staggerThreshold": 1750,
+      "xpPerPlayer": 1150,
+      "goldPerPlayer": 880,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-03-nergal",
+        "tier": 3,
+        "minTrainedLevel": 17,
+        "partySize": 1,
+        "scaledHp": 26500,
+        "scaledAtk": 242,
+        "scaledDef": 102,
+        "avgHeroHp": 2415,
+        "avgHeroDef": 188,
+        "basicHitDamage": 152,
+        "basicHitPercentOfHeroHp": 6.3,
+        "heavySkillDamage": 370,
+        "heavySkillPercentOfHeroHp": 15.3,
+        "estimatedPartyTtkSec": 43.2
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 45580,
+      "atk": 266,
+      "def": 107,
+      "staggerThreshold": 2538,
+      "xpPerPlayer": 1288,
+      "goldPerPlayer": 968,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-03-nergal",
+        "tier": 3,
+        "minTrainedLevel": 17,
+        "partySize": 2,
+        "scaledHp": 45580,
+        "scaledAtk": 266,
+        "scaledDef": 107,
+        "avgHeroHp": 2415,
+        "avgHeroDef": 188,
+        "basicHitDamage": 176,
+        "basicHitPercentOfHeroHp": 7.3,
+        "heavySkillDamage": 415,
+        "heavySkillPercentOfHeroHp": 17.2,
+        "estimatedPartyTtkSec": 37.2
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 64660,
+      "atk": 290,
+      "def": 112,
+      "staggerThreshold": 3325,
+      "xpPerPlayer": 1426,
+      "goldPerPlayer": 1056,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-03-nergal",
+        "tier": 3,
+        "minTrainedLevel": 17,
+        "partySize": 3,
+        "scaledHp": 64660,
+        "scaledAtk": 290,
+        "scaledDef": 112,
+        "avgHeroHp": 2415,
+        "avgHeroDef": 188,
+        "basicHitDamage": 200,
+        "basicHitPercentOfHeroHp": 8.3,
+        "heavySkillDamage": 461,
+        "heavySkillPercentOfHeroHp": 19.1,
+        "estimatedPartyTtkSec": 35.3
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 83740,
+      "atk": 315,
+      "def": 117,
+      "staggerThreshold": 4113,
+      "xpPerPlayer": 1564,
+      "goldPerPlayer": 1144,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-03-nergal",
+        "tier": 3,
+        "minTrainedLevel": 17,
+        "partySize": 4,
+        "scaledHp": 83740,
+        "scaledAtk": 315,
+        "scaledDef": 117,
+        "avgHeroHp": 2415,
+        "avgHeroDef": 188,
+        "basicHitDamage": 225,
+        "basicHitPercentOfHeroHp": 9.3,
+        "heavySkillDamage": 508,
+        "heavySkillPercentOfHeroHp": 21,
+        "estimatedPartyTtkSec": 34.4
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 102820,
+      "atk": 339,
+      "def": 122,
+      "staggerThreshold": 4900,
+      "xpPerPlayer": 1702,
+      "goldPerPlayer": 1232,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-03-nergal",
+        "tier": 3,
+        "minTrainedLevel": 17,
+        "partySize": 5,
+        "scaledHp": 102820,
+        "scaledAtk": 339,
+        "scaledDef": 122,
+        "avgHeroHp": 2415,
+        "avgHeroDef": 188,
+        "basicHitDamage": 249,
+        "basicHitPercentOfHeroHp": 10.3,
+        "heavySkillDamage": 554,
+        "heavySkillPercentOfHeroHp": 22.9,
+        "estimatedPartyTtkSec": 33.9
+      }
+    }
+  ],
+  "resource": {
+    "name": "Jad Szeolu",
+    "max": 100,
+    "startValue": 25,
+    "gainOnHit": 18,
+    "gainOnDamaged": 5,
+    "maxEffect": "Przy 100 pkt wystrzeliwuje Salwę Plagi: 5 zatrutych strzał tworzących kałuże zarazy."
+  },
+  "combo": {
+    "hits": 3,
+    "multipliers": [
+      0.95,
+      1.08,
+      1.38
+    ],
+    "arcDeg": 36,
+    "lungeUnits": -18,
+    "finisherDebuff": "poison"
+  },
+  "activeDefense": {
+    "name": "Wsteczne Saldo z Pułapką",
+    "trigger": "Gdy gracz wejdzie w dystans < 95 j.",
+    "durationSec": 0.5,
+    "cooldownSec": 8.5,
+    "effect": "Odskakuje 180 j. w tył i rzuca pod nogi gracza kostną sidłę (Unieruchomienie 2 s).",
+    "counterplay": "Partner w drużynie niszczy sidłę jednym atakiem obszarowym lub natychmiast przerywa pościg flankowaniem."
+  },
+  "weaknesses": {
+    "area": 1.3,
+    "fire": 1.25
+  },
+  "resistances": {
+    "water": 0.85
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Polowanie w Popiele",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "nergal-bone-volley",
+        "nergal-sheol-snare"
+      ],
+      "summary": "Kituje po obwodzie areny i odcina drogi ucieczki pułapkami."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 48,
+      "name": "Plaga Podziemi",
+      "atkMult": 1.16,
+      "speedMult": 1.14,
+      "damageTakenMult": 1.05,
+      "unlockedSkills": [
+        "nergal-bone-volley",
+        "nergal-sheol-snare",
+        "nergal-plague-rain"
+      ],
+      "summary": "Zasypuje arenę deszczem płonących strzał i zyskuje +15% szybkości ruchu przy oddalaniu się."
+    }
+  ],
+  "skills": [
+    {
+      "id": "nergal-bone-volley",
+      "name": "Salwa Kości Tytana",
+      "cooldownSec": 6,
+      "telegraphSec": 0.95,
+      "damageMult": 1.5,
+      "range": 420,
+      "coneDeg": 58,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "bleed",
+        "durationSec": 4.5,
+        "dpsRatio": 0.2
+      },
+      "partyRoleHint": "Okrążaj Nergala z dwóch stron, aby nie trafił całej drużyny jedną salwą.",
+      "counterplay": "Boczny sprint lub zbliżenie się za linię strzału podczas naciągu łuku.",
+      "description": "Wypuszcza 5 przebijających strzał kościanych w szerokim łuku.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_bone_volley",
+      "sfxKey": "hell/03_nergal/skill_1"
+    },
+    {
+      "id": "nergal-sheol-snare",
+      "name": "Sidła Szeolu",
+      "cooldownSec": 10.5,
+      "telegraphSec": 1.1,
+      "damageMult": 1.25,
+      "range": 360,
+      "aoeRadius": 95,
+      "resourceCost": 30,
+      "debuff": {
+        "kind": "root",
+        "durationSec": 2.5
+      },
+      "partyRoleHint": "Złapany gracz nie może unikać — sojusznik powinien przechwycić kolejny strzał lub ogłuszyć Nergala.",
+      "counterplay": "Wyjście z telegrafowanego okręgu sidła przed zatrzaśnięciem.",
+      "description": "Wystrzeliwuje kostną klatkę unieruchamiającą cel na 2.5 s.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_snare_cage",
+      "sfxKey": "hell/03_nergal/skill_2"
+    },
+    {
+      "id": "nergal-plague-rain",
+      "name": "Deszcz Zarazy Szeolu",
+      "cooldownSec": 13.5,
+      "telegraphSec": 1.45,
+      "damageMult": 1.9,
+      "range": 440,
+      "aoeRadius": 175,
+      "resourceCost": 50,
+      "debuff": {
+        "kind": "poison",
+        "durationSec": 6,
+        "dpsRatio": 0.22
+      },
+      "partyRoleHint": "Tworzy strefę trucizny na 6 s — drużyna musi przesunąć walkę w czysty sektor areny.",
+      "counterplay": "Natychmiastowe opuszczenie strefy lądowania strzał i atak w trakcie animacji.",
+      "description": "Zasypuje obszar płonącymi strzałami zarazy zostawiając toksyczne pole.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_plague_rain",
+      "sfxKey": "hell/03_nergal/skill_3"
+    }
+  ],
+  "signatureLoot": [
+    "Łuk Kości Szeolu",
+    "Kołczan Plagi Nergala",
+    "Pieczęć Łowcy Mroku"
+  ],
+  "trophyId": "trophy-hell-warrior-03-nergal",
+  "lore": "Bezlitośny myśliwy Szeolu, który poluje na dusze zagubione między gejzerami i Cmentarzyskiem Tytanów. Nikt nie uciekł przed jego ognistą cięciwą.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/03_nergal/",
+    "referencePortrait": "art/production/hell-warriors/03-nergal.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "03_nergal.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (0.95× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.08× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.38× ATK, nakłada poison)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Wsteczne Saldo z Pułapką"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Salwa Kości Tytana (tel. 0.95s, 1.5× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Sidła Szeolu (tel. 1.1s, 1.25× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Deszcz Zarazy Szeolu (tel. 1.45s, 1.9× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.03_nergal",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

@@ -1,0 +1,453 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "06_aeshma",
+  "tier": 6,
+  "id": "hell-warrior-06-aeshma",
+  "name": "Aeshma",
+  "title": "Berserker Furii",
+  "religiousOrigin": "Zoroastryzm (Aeshma-Daeva — Demon Krwawej Furii i Przemocy)",
+  "realm": "hell-realm",
+  "weapon": "Dwa łańcuchowe tasaki magmy i krwi",
+  "archetype": "berserker",
+  "fightingStyle": "Nieokiełznany berserker przyspieszający wraz z utratą HP — wirujące łańcuchy, skok egzekucyjny i krwawy szał wymagający rotacji aggro.",
+  "minTrainedLevel": 27,
+  "recommendedLevelRange": [
+    27,
+    33
+  ],
+  "recommendedPartyMin": 3,
+  "recommendedPartyMax": 3,
+  "partyMechanic": "blood_kite_cycle",
+  "arenaIds": [
+    "hell_spawn_11",
+    "hell_spawn_12"
+  ],
+  "spawnScale": 1.275,
+  "hitboxRadius": 39,
+  "stats": {
+    "hp": 66000,
+    "atk": 396,
+    "def": 164,
+    "speed": 1.32,
+    "critChancePercent": 30,
+    "attackIntervalMs": 650,
+    "combatRange": 122,
+    "aggroRange": 500,
+    "staggerThreshold": 3600,
+    "xp": 2840,
+    "gold": 2200
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 66000,
+      "atk": 396,
+      "def": 164,
+      "staggerThreshold": 3600,
+      "xpPerPlayer": 2840,
+      "goldPerPlayer": 2200,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-06-aeshma",
+        "tier": 6,
+        "minTrainedLevel": 27,
+        "partySize": 1,
+        "scaledHp": 66000,
+        "scaledAtk": 396,
+        "scaledDef": 164,
+        "avgHeroHp": 3892,
+        "avgHeroDef": 305,
+        "basicHitDamage": 250,
+        "basicHitPercentOfHeroHp": 6.4,
+        "heavySkillDamage": 745,
+        "heavySkillPercentOfHeroHp": 19.1,
+        "estimatedPartyTtkSec": 59.3
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 113520,
+      "atk": 436,
+      "def": 172,
+      "staggerThreshold": 5220,
+      "xpPerPlayer": 3181,
+      "goldPerPlayer": 2420,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-06-aeshma",
+        "tier": 6,
+        "minTrainedLevel": 27,
+        "partySize": 2,
+        "scaledHp": 113520,
+        "scaledAtk": 436,
+        "scaledDef": 172,
+        "avgHeroHp": 3892,
+        "avgHeroDef": 305,
+        "basicHitDamage": 290,
+        "basicHitPercentOfHeroHp": 7.5,
+        "heavySkillDamage": 835,
+        "heavySkillPercentOfHeroHp": 21.5,
+        "estimatedPartyTtkSec": 51.2
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 161040,
+      "atk": 475,
+      "def": 180,
+      "staggerThreshold": 6840,
+      "xpPerPlayer": 3522,
+      "goldPerPlayer": 2640,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-06-aeshma",
+        "tier": 6,
+        "minTrainedLevel": 27,
+        "partySize": 3,
+        "scaledHp": 161040,
+        "scaledAtk": 475,
+        "scaledDef": 180,
+        "avgHeroHp": 3892,
+        "avgHeroDef": 305,
+        "basicHitDamage": 329,
+        "basicHitPercentOfHeroHp": 8.5,
+        "heavySkillDamage": 922,
+        "heavySkillPercentOfHeroHp": 23.7,
+        "estimatedPartyTtkSec": 48.5
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 208560,
+      "atk": 515,
+      "def": 189,
+      "staggerThreshold": 8460,
+      "xpPerPlayer": 3862,
+      "goldPerPlayer": 2860,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-06-aeshma",
+        "tier": 6,
+        "minTrainedLevel": 27,
+        "partySize": 4,
+        "scaledHp": 208560,
+        "scaledAtk": 515,
+        "scaledDef": 189,
+        "avgHeroHp": 3892,
+        "avgHeroDef": 305,
+        "basicHitDamage": 369,
+        "basicHitPercentOfHeroHp": 9.5,
+        "heavySkillDamage": 1012,
+        "heavySkillPercentOfHeroHp": 26,
+        "estimatedPartyTtkSec": 47.2
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 256080,
+      "atk": 554,
+      "def": 197,
+      "staggerThreshold": 10080,
+      "xpPerPlayer": 4203,
+      "goldPerPlayer": 3080,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-06-aeshma",
+        "tier": 6,
+        "minTrainedLevel": 27,
+        "partySize": 5,
+        "scaledHp": 256080,
+        "scaledAtk": 554,
+        "scaledDef": 197,
+        "avgHeroHp": 3892,
+        "avgHeroDef": 305,
+        "basicHitDamage": 408,
+        "basicHitPercentOfHeroHp": 10.5,
+        "heavySkillDamage": 1100,
+        "heavySkillPercentOfHeroHp": 28.3,
+        "estimatedPartyTtkSec": 46.5
+      }
+    }
+  ],
+  "resource": {
+    "name": "Furia Krwi",
+    "max": 100,
+    "startValue": 20,
+    "gainOnHit": 14,
+    "gainOnDamaged": 14,
+    "maxEffect": "Przy 100 pkt wpada w Krwawy Szał na 6 s (+28% szybkości ataku, +20% ATK, ale -20% DEF — okno na ciężki burst drużyny!)."
+  },
+  "combo": {
+    "hits": 4,
+    "multipliers": [
+      1,
+      1.12,
+      1.28,
+      1.55
+    ],
+    "arcDeg": 102,
+    "lungeUnits": 20,
+    "finisherDebuff": "bleed"
+  },
+  "activeDefense": {
+    "name": "Skóra Zranionej Furii",
+    "trigger": "Pasywnie: za każde brakujące 10% HP zyskuje +3.5% szybkości ataku",
+    "durationSec": 999,
+    "cooldownSec": 0,
+    "effect": "W fazie finałowej nie da się go spowolnić zwykłym slowem — działają wyłącznie pełne ogłuszenia i twarde odpychanie.",
+    "counterplay": "Zachowaj Tryb KI i ogłuszenia na ostatnie 30% HP, aby spalić go zanim jego szał zdominuje arenę."
+  },
+  "weaknesses": {
+    "stun": 1.35,
+    "water": 1.2
+  },
+  "resistances": {
+    "fire": 0.8,
+    "physical": 0.88
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Głód Łańcuchów",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "aeshma-chain-whirl",
+        "aeshma-hook-pull"
+      ],
+      "summary": "Agresywnie skraca dystans hakami i nakłada kumulujące się krwawienie."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 60,
+      "name": "Krwawy Amok",
+      "atkMult": 1.15,
+      "speedMult": 1.14,
+      "damageTakenMult": 1.08,
+      "unlockedSkills": [
+        "aeshma-chain-whirl",
+        "aeshma-hook-pull",
+        "aeshma-execution-leap"
+      ],
+      "summary": "Zaczyna skakać na cel z najwyższym krwawieniem, wymuszając zmianę celu aggro."
+    },
+    {
+      "phase": 3,
+      "hpThresholdPercent": 25,
+      "name": "Niepowstrzymana Daeva",
+      "atkMult": 1.28,
+      "speedMult": 1.22,
+      "damageTakenMult": 1.18,
+      "unlockedSkills": [
+        "aeshma-chain-whirl",
+        "aeshma-hook-pull",
+        "aeshma-execution-leap"
+      ],
+      "summary": "Szaleńczy wyścig DPS: Aeshma bije brutalnie szybko, ale jego pęknięta garda przyjmuje +18% obrażeń."
+    }
+  ],
+  "skills": [
+    {
+      "id": "aeshma-chain-whirl",
+      "name": "Wir Tasaków Łańcuchowych",
+      "cooldownSec": 8,
+      "telegraphSec": 1.1,
+      "damageMult": 1.75,
+      "range": 175,
+      "aoeRadius": 175,
+      "resourceCost": 30,
+      "debuff": {
+        "kind": "bleed",
+        "durationSec": 5.5,
+        "dpsRatio": 0.28
+      },
+      "partyRoleHint": "Kręci się przez 2.5 s goniąc najbliższego gracza — ten gracz prowadzi go z dala od reszty drużyny.",
+      "counterplay": "Kiting po okręgu + ostrzał z dystansu podczas trwania wiru.",
+      "description": "Rozpędza oba tasaki na łańcuchach w krwawym huraganie 175 j.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_chain_whirl",
+      "sfxKey": "hell/06_aeshma/skill_1"
+    },
+    {
+      "id": "aeshma-hook-pull",
+      "name": "Rzut Łańcuchem Furii",
+      "cooldownSec": 10,
+      "telegraphSec": 1,
+      "damageMult": 1.45,
+      "range": 360,
+      "coneDeg": 24,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "slow",
+        "durationSec": 3
+      },
+      "partyRoleHint": "Celuje w najdalszego gracza (Mędrca/Androida) — tank może przeciąć linię łańcucha.",
+      "counterplay": "Boczny unik przed rzutem albo przerwanie zamachu.",
+      "description": "Wyrzuca zakrzywiony tasak na łańcuchu i przyciąga ofiarę pod topory.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_hook_pull",
+      "sfxKey": "hell/06_aeshma/skill_2"
+    },
+    {
+      "id": "aeshma-execution-leap",
+      "name": "Skok Egzekucji",
+      "cooldownSec": 13,
+      "telegraphSec": 1.4,
+      "damageMult": 2.25,
+      "range": 320,
+      "aoeRadius": 145,
+      "resourceCost": 50,
+      "debuff": {
+        "kind": "armorDown",
+        "durationSec": 5
+      },
+      "partyRoleHint": "Zadaje +35% obrażeń celom mającym aktywne Krwawienie — zamieńcie tanka przed skokiem.",
+      "counterplay": "Idealny Unik w momencie lądowania daje +25% obrażeń kontrataku.",
+      "description": "Wysoki skok z powietrza miażdżący ziemię dwoma tasakami.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_exec_leap",
+      "sfxKey": "hell/06_aeshma/skill_3"
+    }
+  ],
+  "signatureLoot": [
+    "Łańcuchowy Tasak Aeshmy",
+    "Uprząż Furii Daeva",
+    "Krwawy Rdzeń III"
+  ],
+  "trophyId": "trophy-hell-warrior-06-aeshma",
+  "lore": "Żywy żywioł szału z Krwawego Krateru. Im głębsze rany odnosi, tym głośniej śmieje się w bitewnej ekstazie.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/06_aeshma/",
+    "referencePortrait": "art/production/hell-warriors/06-aeshma.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "06_aeshma.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (1× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.12× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #3 (1.28× ATK)"
+      },
+      {
+        "clip": "combo_4",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.55× ATK, nakłada bleed)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Skóra Zranionej Furii"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Wir Tasaków Łańcuchowych (tel. 1.1s, 1.75× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Rzut Łańcuchem Furii (tel. 1s, 1.45× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Skok Egzekucji (tel. 1.4s, 2.25× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.06_aeshma",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

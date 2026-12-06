@@ -6,6 +6,7 @@ extends Node2D
 const ActorScript := preload("res://scripts/actor_view.gd")
 const AmbientScript := preload("res://scripts/ambient_fx.gd")
 const HellRealmFxScript := preload("res://scripts/hell_realm_fx.gd")
+const HellWarriorsAIScript := preload("res://scripts/hell_warriors_ai.gd")
 const Map3DScript := preload("res://scripts/map_3d.gd")
 const AtlasOverlayScript := preload("res://scripts/atlas_overlay.gd")
 const PremiumMinimapScript := preload("res://scripts/premium_minimap.gd")
@@ -105,11 +106,13 @@ var hell_return_land := "pyra"
 var hell_return_portal_pos := Vector2(6116.0, 6162.0)
 var near_hell_return_portal := false
 var hell_warrior_spawns: Array = []
+var hell_strus_packs: Array = []
 var hell_geysers: Array = []
 var _hell_minimap_tex: Texture2D
 var _hell_fx_node: Node2D
 var _pending_portal_password := ""
 var boss_ai: RefCounted
+var hell_warriors_ai: RefCounted
 var world_events: RefCounted
 var quest_engine: RefCounted
 var discovered_islands: Dictionary = {}
@@ -873,7 +876,13 @@ func enter_hell_realm(password: String) -> bool:
 		combat_vfx.spawn_teleport_flash(hero.position, _hero_race_key())
 	if audio != null:
 		audio.sfx("ui/portal", 0.96, 0.04)
-	show_combat_toast("🌀 Przekroczyłeś Portal do Piekielnego Wymiaru (3× Pyra) — uważaj na gorące gejzery i lawę!", Color(1.0, 0.44, 0.32))
+	show_combat_toast("🌀 Przekroczyłeś Portal do Piekielnego Wymiaru (3× Pyra) — porozmawiaj z Kharvenem przy Portalu!", Color(1.0, 0.48, 0.36))
+	for ag: Dictionary in live_agents:
+		if str(ag.get("id", "")) == "hell_npc_kharven":
+			var kh_node = ag.get("node", null)
+			if is_instance_valid(kh_node) and kh_node.has_method("show_bubble"):
+				kh_node.show_bubble("Witaj w Piekielnym Wymiarze! Podejdź — opowiem Ci o Sanktuarium, Strusiach i Wojownikach!", 6.5)
+			break
 	return true
 
 func leave_hell_realm() -> void:
@@ -1095,10 +1104,12 @@ func _load_hell_realm() -> void:
 			var on_road := false
 			var h := -6.0
 			if not out_rim:
-				var in_sanctuary := dist <= 360.0
-				var on_axis_ns := absf(dx - sin(dz * 0.0009) * 180.0) < 58.0 and absf(dz) < 5350.0
-				var on_axis_ew := absf(dz - cos(dx * 0.0009) * 180.0) < 58.0 and absf(dx) < 5350.0
-				on_road = (not in_sanctuary) and (on_axis_ns or on_axis_ew)
+				var in_sanctuary := dist <= 320.0
+				var on_axis_ns := absf(dx - sin(dz * 0.0009) * 180.0) < 64.0 and absf(dz) < 5350.0
+				var on_axis_ew := absf(dz - cos(dx * 0.0009) * 180.0) < 64.0 and absf(dx) < 5350.0
+				var on_sanc_ring := absf(dist - safe_city_radius) < 44.0
+				var on_arena_ring := absf(dist - 2680.0) < 38.0
+				on_road = (not in_sanctuary) and (on_axis_ns or on_axis_ew or on_sanc_ring or on_arena_ring)
 				if not in_sanctuary and not on_road:
 					for pi in lava_pools.size():
 						var p: Dictionary = lava_pools[pi]
@@ -1112,7 +1123,7 @@ func _load_hell_realm() -> void:
 						if rx_r * rx_r + rz_r * rz_r < wobble * wobble:
 							in_lava = true
 							break
-					if not in_lava and dist > 1450.0 and dist < 5250.0:
+					if not in_lava and dist > 1520.0 and dist < 5250.0:
 						var r1 := absf(dz - (1650.0 + sin(dx * 0.0011) * 520.0)) < 62.0 and dx > 720.0 and dx < 4600.0
 						var r2 := absf(dx - (-1980.0 + cos(dz * 0.0012) * 480.0)) < 58.0 and dz > -3400.0 and dz < 3200.0
 						if r1 or r2:
@@ -1130,11 +1141,11 @@ func _load_hell_realm() -> void:
 			heights[idx] = h
 			var lava_r := 1.0 if (in_lava and not out_rim) else 0.0
 			var void_g := 1.0 if out_rim else 0.0
-			var road_b := 0.82 if ((on_road or dist <= 360.0) and not in_lava) else 0.0
+			var road_b := 0.88 if ((on_road or dist <= 320.0) and not in_lava) else 0.0
 			surface_img.set_pixel(gx, gz, Color(lava_r, void_g, road_b, 1.0))
 			var ash_w := clampf(0.55 + 0.35 * sin(wx * 0.0023 + wz * 0.0019), 0.20, 1.0)
 			var w0 := ash_w if (not in_lava and not on_road) else 0.14
-			var w1 := 0.84 if (on_road or dist <= 360.0) else (0.48 if dist > rim_r - 360.0 else 0.14)
+			var w1 := 0.84 if (on_road or dist <= 320.0) else (0.48 if dist > rim_r - 360.0 else 0.14)
 			var w2 := clampf(maxf(h, 0.0) / 14.0, 0.0, 0.78)
 			w_img.set_pixel(gx, gz, Color(w0, w1, w2, 1.0))
 			if (gx & 1) == 0 and (gz & 1) == 0:
@@ -1147,12 +1158,17 @@ func _load_hell_realm() -> void:
 					# Fractured glowing crimson-violet edge where the realm tears into spacetime
 					mini_img.set_pixel(mx, mz, Color(0.62, 0.14, 0.34, 1.0))
 				elif in_lava:
-					mini_img.set_pixel(mx, mz, Color(0.92, 0.24, 0.05, 1.0))
-				elif on_road or dist <= 360.0:
-					mini_img.set_pixel(mx, mz, Color(0.28, 0.16, 0.19, 1.0))
+					mini_img.set_pixel(mx, mz, Color(0.98, 0.34, 0.06, 1.0))
+				elif absf(dist - safe_city_radius) < 56.0:
+					# Luminous violet-gold perimeter marking the 5% Safe Sanctuary around Portal!
+					mini_img.set_pixel(mx, mz, Color(0.62, 0.38, 0.92, 1.0))
+				elif on_road or dist <= 320.0:
+					mini_img.set_pixel(mx, mz, Color(0.48, 0.38, 0.35, 1.0))
+				elif dist < safe_city_radius:
+					mini_img.set_pixel(mx, mz, Color(0.20, 0.14, 0.24, 1.0))
 				else:
-					var ash_v := clampf(0.10 + maxf(h, 0.0) * 0.012, 0.07, 0.22)
-					mini_img.set_pixel(mx, mz, Color(ash_v * 1.12, ash_v * 0.80, ash_v * 0.90, 1.0))
+					var ash_v := clampf(0.11 + maxf(h, 0.0) * 0.013, 0.08, 0.24)
+					mini_img.set_pixel(mx, mz, Color(ash_v * 1.15, ash_v * 0.82, ash_v * 0.88, 1.0))
 
 	_island_surface_tex = ImageTexture.create_from_image(surface_img)
 	_island_weights_tex = ImageTexture.create_from_image(w_img)
@@ -1167,21 +1183,46 @@ func _load_hell_realm() -> void:
 	if sub_biomes.is_empty():
 		sub_biomes = [{"name": "Piekielny Wymiar — Mroczne Pustkowie", "x": cx, "z": cz}]
 
-	# Sampled curved cardinal obsidian trails matching onAxisNS & onAxisEW
+	# Sampled curved cardinal ash highways + 5% Sanctuary ring road + Inner Arena ring road
 	var ns_pts: Array = []
 	var ew_pts: Array = []
 	for si in range(-26, 27):
 		var off := float(si) * 200.0
 		ns_pts.append([cx + sin(off * 0.0009) * 180.0, cz + off])
 		ew_pts.append([cx + off, cz + cos(off * 0.0009) * 180.0])
+	var sanc_ring_pts: Array = []
+	var arena_ring_pts: Array = []
+	for ri in 49:
+		var ra := TAU * float(ri) / 48.0
+		sanc_ring_pts.append([cx + cos(ra) * safe_city_radius, cz + sin(ra) * safe_city_radius])
+		arena_ring_pts.append([cx + cos(ra) * 2680.0, cz + sin(ra) * 2680.0])
 	roads = [
 		{"tier": "highway", "pts": ns_pts},
 		{"tier": "highway", "pts": ew_pts},
+		{"tier": "highway", "pts": sanc_ring_pts},
+		{"tier": "trail", "pts": arena_ring_pts},
 	]
 	buildings = []
-	npcs_data = []
+	var kh_raw: Variant = hell_realm_db.get("portalNpc", hell_realm_db.get("portal_npc", {}))
+	var kh_d: Dictionary = kh_raw as Dictionary if kh_raw is Dictionary else {}
+	npcs_data = [{
+		"quest_npc_id": str(kh_d.get("id", "hell_npc_kharven")),
+		"name": str(kh_d.get("name", "Kharven")),
+		"role": str(kh_d.get("role", "Strażnik Szczeliny i Przewodnik Otchłani")),
+		"actor_id": str(kh_d.get("actorId", "npc.kharven")),
+		"x": float(kh_d.get("x", cx + 26.0)),
+		"z": float(kh_d.get("z", cz + 14.0)),
+		"patrol_radius": float(kh_d.get("patrolRadius", 14.0)),
+		"quest_mark": "!",
+	}]
 	exp_zones = []
 	hell_warrior_spawns = []
+	hell_strus_packs = []
+	var sp_raw: Variant = hell_realm_db.get("strusPacks", hell_realm_db.get("strus_packs", []))
+	if sp_raw is Array:
+		for sp_item in (sp_raw as Array):
+			if sp_item is Dictionary:
+				hell_strus_packs.append((sp_item as Dictionary).duplicate(true))
 	var ws_raw: Variant = hell_realm_db.get("warriorSpawns", hell_realm_db.get("warrior_spawn_zones", []))
 	if ws_raw is Array:
 		for wz_item in (ws_raw as Array):
@@ -1216,48 +1257,141 @@ func _load_hell_realm() -> void:
 	props = []
 	landmarks = [{"id": "hell_return_portal", "title": "Portal Powrotny — Planeta Superior", "x": hell_return_portal_pos.x, "z": hell_return_portal_pos.y}]
 
-	# Rich dark wasteland scenery distributed across the 12288x12288 expanse while preserving huge open spaces!
+	# Rich chunk-culled dark wasteland, fossil, lava-fissure, and obsidian scenery across 12288x12288!
 	var wasteland_sprites := [
-		["res://assets/objects/61486b9a-pyra-continent-obsidian-spire.webp", 260.0, 340.0],
-		["res://assets/biomes/pyra_obsidian_monolith.webp", 220.0, 310.0],
-		["res://assets/objects/c3f1e31a-pyra-continent-fissure.webp", 290.0, 170.0],
-		["res://assets/biomes/pyra_sulfur_boulders.webp", 220.0, 180.0],
-		["res://assets/biomes/pyra_charred_ironwood.webp", 230.0, 270.0],
-		["res://assets/biomes/pyra_dragon_ribcage.webp", 320.0, 240.0],
-		["res://assets/objects/5aa5d3c0-pyra-continent-rock-arch.webp", 310.0, 270.0],
-		["res://assets/library/fortifications/pyra-fort-ruined_wall.webp", 290.0, 240.0],
-		["res://assets/objects/3d90558c-pyra-continent-rocks.webp", 210.0, 170.0],
-		["res://assets/objects/49b51ecf-pyra-continent-crystals.webp", 190.0, 220.0],
-		["res://assets/biomes/pyra_obsidian_bridge_arch.webp", 300.0, 260.0],
-		["res://assets/objects/b6d73268-pyra-continent-cliff.webp", 320.0, 280.0],
+		["res://assets/biomes/pyra_dragon_ribcage.webp", 330.0, 250.0],
+		["res://assets/objects/c3f1e31a-pyra-continent-fissure.webp", 300.0, 175.0],
+		["res://assets/objects/61486b9a-pyra-continent-obsidian-spire.webp", 265.0, 345.0],
+		["res://assets/biomes/pyra_obsidian_monolith.webp", 225.0, 315.0],
+		["res://assets/biomes/pyra_charred_ironwood.webp", 235.0, 275.0],
+		["res://assets/biomes/pyra_sulfur_boulders.webp", 225.0, 185.0],
+		["res://assets/objects/5aa5d3c0-pyra-continent-rock-arch.webp", 315.0, 275.0],
+		["res://assets/library/fortifications/pyra-fort-ruined_wall.webp", 295.0, 245.0],
+		["res://assets/objects/3d90558c-pyra-continent-rocks.webp", 215.0, 175.0],
+		["res://assets/objects/49b51ecf-pyra-continent-crystals.webp", 195.0, 225.0],
+		["res://assets/biomes/pyra_obsidian_bridge_arch.webp", 305.0, 265.0],
+		["res://assets/objects/b6d73268-pyra-continent-cliff.webp", 325.0, 285.0],
+		["res://assets/library/props/prop_ruined_archway.webp", 280.0, 260.0],
+		["res://assets/biomes/pyra_war_totem.webp", 180.0, 250.0],
+	]
+	var roadside_sprites := [
+		["res://assets/biomes/pyra_dragon_ribcage.webp", 310.0, 235.0],
+		["res://assets/objects/c3f1e31a-pyra-continent-fissure.webp", 285.0, 165.0],
+		["res://assets/objects/61486b9a-pyra-continent-obsidian-spire.webp", 245.0, 325.0],
+		["res://assets/biomes/pyra_charred_ironwood.webp", 220.0, 265.0],
+		["res://assets/biomes/pyra_sulfur_boulders.webp", 210.0, 170.0],
+		["res://assets/biomes/pyra_obsidian_monolith.webp", 215.0, 300.0],
+		["res://assets/objects/pyra-street-lantern.webp", 125.0, 210.0],
+		["res://assets/library/fortifications/pyra-fort-ruined_wall.webp", 265.0, 220.0],
 	]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6662026
+
+	var is_clear_of_arenas := func(pvec: Vector2, pad: float) -> bool:
+		for wz_c: Dictionary in hell_warrior_spawns:
+			if pvec.distance_to(Vector2(float(wz_c.get("x", 0.0)), float(wz_c.get("z", 0.0)))) < pad:
+				return false
+		return true
+
+	# A) Scenic roadside fossils, glowing fissures, lanterns, spires & charred trees along ALL 4 cardinal ash highways!
+	for step_i in range(-54, 55):
+		var off := float(step_i) * 94.0
+		if absf(off) < 260.0 or absf(off) > 5150.0:
+			continue
+		for side: float in [-1.0, 1.0]:
+			var lat: float = side * rng.randf_range(80.0, 126.0)
+			# N-S Ash Highway flank
+			var ns_x := cx + sin(off * 0.0009) * 180.0 + lat
+			var ns_z := cz + off + rng.randf_range(-18.0, 18.0)
+			if is_walkable(ns_x, ns_z) and is_clear_of_arenas.call(Vector2(ns_x, ns_z), 110.0):
+				var spec_ns: Array = roadside_sprites[int(abs(step_i * 3 + int(side))) % roadside_sprites.size()]
+				var sc_ns := rng.randf_range(0.86, 1.24)
+				props.append({
+					"x": ns_x, "z": ns_z,
+					"sprite": str(spec_ns[0]), "kind": "rock",
+					"w": float(spec_ns[1]) * sc_ns, "h": float(spec_ns[2]) * sc_ns,
+				})
+			# E-W Ash Highway flank
+			var ew_x := cx + off + rng.randf_range(-18.0, 18.0)
+			var ew_z := cz + cos(off * 0.0009) * 180.0 + lat
+			if is_walkable(ew_x, ew_z) and is_clear_of_arenas.call(Vector2(ew_x, ew_z), 110.0):
+				var spec_ew: Array = roadside_sprites[int(abs(step_i * 5 + int(side) + 2)) % roadside_sprites.size()]
+				var sc_ew := rng.randf_range(0.86, 1.24)
+				props.append({
+					"x": ew_x, "z": ew_z,
+					"sprite": str(spec_ew[0]), "kind": "rock",
+					"w": float(spec_ew[1]) * sc_ew, "h": float(spec_ew[2]) * sc_ew,
+				})
+
+	# B) Scenic 5% Safe Sanctuary Perimeter Ring (r = 1280m) fossils, monoliths, fissures & ruined walls
+	for si in 48:
+		var ang := TAU * float(si) / 48.0
+		# Leave clean wide openings right at the 4 Cardinal Border Gates!
+		var d_card := minf(minf(absf(sin(ang)), absf(cos(ang))), 1.0)
+		if d_card < 0.09:
+			continue
+		var r_off := safe_city_radius + (76.0 if (si % 2 == 0) else -74.0)
+		var sx := cx + cos(ang) * r_off
+		var sz := cz + sin(ang) * r_off
+		if is_walkable(sx, sz):
+			var spec_s: Array = roadside_sprites[si % roadside_sprites.size()]
+			var sc_s := rng.randf_range(0.92, 1.26)
+			props.append({
+				"x": sx, "z": sz,
+				"sprite": str(spec_s[0]), "kind": "rock",
+				"w": float(spec_s[1]) * sc_s, "h": float(spec_s[2]) * sc_s,
+			})
+
+	# B2) Dramatic Lava Lake Shoreline Scenery (dragon fossils, obsidian spires, sulfur boulders & glowing fissures along ALL 14 molten lava shores!)
+	for lpi in lava_pools.size():
+		var lp_d: Dictionary = lava_pools[lpi]
+		var lpx := float(lp_d.get("x", 0.0))
+		var lpz := float(lp_d.get("z", 0.0))
+		var lprx := float(lp_d.get("rx", 220.0))
+		var lprz := float(lp_d.get("rz", 160.0))
+		var lrot := float(lp_d.get("rot", 0.0))
+		var lc := cos(-lrot)
+		var ls := sin(-lrot)
+		for sh_i in 12:
+			var sang := TAU * float(sh_i) / 12.0 + float(lpi) * 0.31
+			var ux := cos(sang) * (lprx * 1.24 + 34.0)
+			var uz := sin(sang) * (lprz * 1.24 + 34.0)
+			var sx := lpx + ux * lc - uz * ls
+			var sz := lpz + ux * ls + uz * lc
+			if is_walkable(sx, sz) and Vector2(sx, sz).distance_to(capital_center) > 250.0 and is_clear_of_arenas.call(Vector2(sx, sz), 115.0):
+				var spec_lp: Array = wasteland_sprites[(lpi * 5 + sh_i) % wasteland_sprites.size()]
+				var sc_lp := rng.randf_range(0.88, 1.30)
+				props.append({
+					"x": sx, "z": sz,
+					"sprite": str(spec_lp[0]), "kind": "rock",
+					"w": float(spec_lp[1]) * sc_lp, "h": float(spec_lp[2]) * sc_lp,
+				})
+
+	# C) Dense Wasteland Scenery (1,150 chunk-culled dragon fossils, fissures, spires, boulders, arches & ironwood)
 	var placed := 0
 	var attempts := 0
-	while placed < 280 and attempts < 1400:
+	while placed < 1150 and attempts < 5200:
 		attempts += 1
 		var ang := rng.randf_range(0.0, TAU)
-		var dist := sqrt(rng.randf()) * 5350.0
+		var dist := sqrt(rng.randf()) * 5420.0
 		var px := cx + cos(ang) * dist
 		var pz := cz + sin(ang) * dist
 		var pvec := Vector2(px, pz)
-		# Keep arrival sanctuary, cardinal ash roads, and all 18 warrior arena centers wide open!
-		if pvec.distance_to(capital_center) < 340.0:
+		# Keep Portal arrival plaza, road corridors, and warrior arena battle floors unobstructed!
+		if pvec.distance_to(capital_center) < 250.0:
 			continue
-		if absf(px - cx) < 110.0 or absf(pz - cz) < 110.0:
+		var dx_c := px - cx
+		var dz_c := pz - cz
+		if absf(dx_c - sin(dz_c * 0.0009) * 180.0) < 76.0 or absf(dz_c - cos(dx_c * 0.0009) * 180.0) < 76.0:
+			continue
+		if absf(dist - safe_city_radius) < 56.0:
 			continue
 		if not is_walkable(px, pz):
 			continue
-		var in_arena := false
-		for wz_c: Dictionary in hell_warrior_spawns:
-			if pvec.distance_to(Vector2(float(wz_c.get("x", 0.0)), float(wz_c.get("z", 0.0)))) < float(wz_c.get("radius", 240.0)) * 0.85:
-				in_arena = true
-				break
-		if in_arena:
+		if not is_clear_of_arenas.call(pvec, 118.0):
 			continue
 		var spec: Array = wasteland_sprites[placed % wasteland_sprites.size()]
-		var sc := rng.randf_range(0.84, 1.32)
+		var sc := rng.randf_range(0.84, 1.38)
 		props.append({
 			"x": px,
 			"z": pz,
@@ -1273,6 +1407,7 @@ func load_terrain(land: String) -> void:
 	_island_weights_tex = null
 	_hell_minimap_tex = null
 	hell_warrior_spawns = []
+	hell_strus_packs = []
 	hell_geysers = []
 	if is_hell_realm(land):
 		_load_hell_realm()
@@ -1982,7 +2117,7 @@ func build_world_objects_and_actors() -> void:
 			qm,
 			str(n.get("role", ""))
 		)
-		npc_actor.scale = Vector2(0.42, 0.42)
+		npc_actor.scale = Vector2(0.50, 0.50) if aid == "npc.kharven" else Vector2(0.42, 0.42)
 		var nx := float(n.get("x", 512.0))
 		var nz := float(n.get("z", 512.0))
 		npc_actor.position = iso(nx, nz, height_at(nx, nz))
@@ -2097,27 +2232,162 @@ func build_world_objects_and_actors() -> void:
 		p_nd.add_child(p_fx)
 		var p_lbl := Label.new()
 		p_lbl.text = "🌀 PORTAL POWROTNY (Planeta Superior)"
-		p_lbl.position = Vector2(-240, -248)
+		p_lbl.position = Vector2(-240, -252)
 		p_lbl.size = Vector2(480, 30)
 		p_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		p_lbl.add_theme_font_override("font", body_f)
 		p_lbl.add_theme_font_size_override("font_size", 16)
-		p_lbl.add_theme_color_override("font_color", Color(1.0, 0.62, 0.78))
+		p_lbl.add_theme_color_override("font_color", Color(1.0, 0.66, 0.84))
 		p_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.01, 0.03, 0.98))
 		p_lbl.add_theme_constant_override("outline_size", 6)
 		p_nd.add_child(p_lbl)
 		ysort.add_child(p_nd)
 
-		# 42 Active Erupting Hot Geysers scattered across the 3x Pyra wasteland
+		# Atmospheric Portal Sanctuary Hub (Safe Zone = 5% of total realm area, r = 1280m around Portal!)
+		var cx_s := capital_center.x
+		var cz_s := capital_center.y
+		# 8 Blazing Obsidian Braziers encircling the Portal Arrival Plaza
+		for bi in 8:
+			var bang := float(bi) * (TAU / 8.0) + PI / 8.0
+			var br := 58.0 if (bi % 2 == 0) else 72.0
+			var bx := cx_s + cos(bang) * br
+			var bz := cz_s + sin(bang) * br
+			var b_nd := Node2D.new()
+			var bpos := iso(bx, bz, height_at(bx, bz))
+			b_nd.position = bpos
+			add_contact_shadow(b_nd, 130.0, 0.36, 2.0)
+			var b_sp := make_fitted_sprite("res://assets/objects/pyra-citadel-brazier.webp", 125.0, 175.0, 0.88)
+			b_sp.modulate = Color(0.95, 0.72, 0.68, 1.0)
+			b_nd.add_child(b_sp)
+			b_nd.add_child(AmbientScript.create("hell_arena_brazier", Vector2(0.0, -34.0), "sanctuary_brazier"))
+			ysort.add_child(b_nd)
+			register_chunk.call(b_nd, bpos)
+
+		# Sanctuary Guardian Statues, Runic Obelisks, Obsidian Altar, Dragon Fossils & Glowing Fissures!
+		var sanctuary_props := [
+			[cx_s - 66.0, cz_s - 48.0, "res://assets/library/props/prop_guardian_statue.webp", 180.0, 250.0, Color(0.86, 0.72, 0.82, 1.0)],
+			[cx_s + 66.0, cz_s - 48.0, "res://assets/library/props/prop_guardian_statue.webp", 180.0, 250.0, Color(0.86, 0.72, 0.82, 1.0)],
+			[cx_s - 64.0, cz_s + 54.0, "res://assets/library/props/prop_runic_obelisk.webp", 185.0, 255.0, Color(0.84, 0.64, 0.96, 1.0)],
+			[cx_s + 64.0, cz_s + 54.0, "res://assets/library/props/prop_runic_obelisk.webp", 185.0, 255.0, Color(0.84, 0.64, 0.96, 1.0)],
+			[cx_s + 42.0, cz_s - 18.0, "res://assets/objects/pyra-aaa-altar.webp", 215.0, 210.0, Color(0.92, 0.66, 0.72, 1.0)],
+			[cx_s - 118.0, cz_s - 92.0, "res://assets/biomes/pyra_dragon_ribcage.webp", 310.0, 235.0, Color(0.88, 0.76, 0.72, 1.0)],
+			[cx_s + 122.0, cz_s + 98.0, "res://assets/biomes/pyra_dragon_ribcage.webp", 320.0, 240.0, Color(0.88, 0.76, 0.72, 1.0)],
+			[cx_s - 125.0, cz_s + 82.0, "res://assets/objects/c3f1e31a-pyra-continent-fissure.webp", 290.0, 170.0, Color(1.0, 0.82, 0.74, 1.0)],
+			[cx_s + 116.0, cz_s - 88.0, "res://assets/objects/c3f1e31a-pyra-continent-fissure.webp", 285.0, 165.0, Color(1.0, 0.82, 0.74, 1.0)],
+			[cx_s - 155.0, cz_s - 14.0, "res://assets/library/fortifications/pyra-fort-ruined_wall.webp", 275.0, 230.0, Color(0.82, 0.64, 0.68, 1.0)],
+			[cx_s + 155.0, cz_s + 16.0, "res://assets/library/fortifications/pyra-fort-ruined_wall.webp", 275.0, 230.0, Color(0.82, 0.64, 0.68, 1.0)],
+			[cx_s - 98.0, cz_s - 142.0, "res://assets/objects/61486b9a-pyra-continent-obsidian-spire.webp", 250.0, 330.0, Color(0.86, 0.68, 0.74, 1.0)],
+			[cx_s + 98.0, cz_s + 142.0, "res://assets/objects/61486b9a-pyra-continent-obsidian-spire.webp", 250.0, 330.0, Color(0.86, 0.68, 0.74, 1.0)],
+			[cx_s + 145.0, cz_s - 135.0, "res://assets/biomes/pyra_charred_ironwood.webp", 230.0, 270.0, Color(0.86, 0.68, 0.64, 1.0)],
+			[cx_s - 145.0, cz_s + 135.0, "res://assets/biomes/pyra_charred_ironwood.webp", 230.0, 270.0, Color(0.86, 0.68, 0.64, 1.0)],
+		]
+		for sp_item: Array in sanctuary_props:
+			var sx := float(sp_item[0])
+			var sz := float(sp_item[1])
+			var s_nd := Node2D.new()
+			var spos := iso(sx, sz, height_at(sx, sz))
+			s_nd.position = spos
+			add_contact_shadow(s_nd, float(sp_item[3]) * 0.72, 0.36, 3.0)
+			var s_sp := make_fitted_sprite(str(sp_item[2]), float(sp_item[3]), float(sp_item[4]), 0.88)
+			s_sp.modulate = sp_item[5] as Color
+			s_nd.add_child(s_sp)
+			ysort.add_child(s_nd)
+			register_chunk.call(s_nd, spos)
+
+		# 4 Real Volcanic Direction Signposts (DROGOWSKAZY) right around the Portal Arrival Hub!
+		var signposts := [
+			[cx_s + 18.0, cz_s - 84.0, "⬆ PÓŁNOC: Pole Gejzerów • Azazel (Poz. 10–34+)", Color(1.0, 0.86, 0.42)],
+			[cx_s + 18.0, cz_s + 84.0, "⬇ POŁUDNIE: Cmentarzysko Tytanów • Yama i Samael (Poz. 17–40+)", Color(1.0, 0.64, 0.46)],
+			[cx_s + 88.0, cz_s - 20.0, "➡ WSCHÓD: Jeziora Lawy • Amon, Asmodeusz, Abaddon (Poz. 13–37+)", Color(1.0, 0.74, 0.36)],
+			[cx_s - 88.0, cz_s - 20.0, "⬅ ZACHÓD: Popielna Równina • Malphas, Belial, Aeshma (Poz. 10–27+)", Color(0.92, 0.80, 1.0)],
+		]
+		for sg: Array in signposts:
+			var gx_s := float(sg[0])
+			var gz_s := float(sg[1])
+			var sg_nd := Node2D.new()
+			var sgpos := iso(gx_s, gz_s, height_at(gx_s, gz_s))
+			sg_nd.position = sgpos
+			add_contact_shadow(sg_nd, 115.0, 0.38, 2.0)
+			var sg_sp := make_fitted_sprite("res://assets/objects/ec9ccb6a-pyra-continent-sign.webp", 140.0, 185.0, 0.90)
+			sg_sp.modulate = Color(1.0, 0.88, 0.80, 1.0)
+			sg_nd.add_child(sg_sp)
+			var sg_lbl := Label.new()
+			sg_lbl.text = str(sg[2])
+			sg_lbl.position = Vector2(-260, -148)
+			sg_lbl.size = Vector2(520, 26)
+			sg_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sg_lbl.add_theme_font_override("font", body_f)
+			sg_lbl.add_theme_font_size_override("font_size", 14)
+			sg_lbl.add_theme_color_override("font_color", sg[3] as Color)
+			sg_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.01, 0.02, 0.98))
+			sg_lbl.add_theme_constant_override("outline_size", 5)
+			sg_nd.add_child(sg_lbl)
+			ysort.add_child(sg_nd)
+			register_chunk.call(sg_nd, sgpos)
+
+		# 4 Grand 5% Safe Sanctuary Border Gates (r = 1280m on N, S, E, W ash highways)
+		var border_gates := [
+			[cx_s + sin(-safe_city_radius * 0.0009) * 180.0, cz_s - safe_city_radius, "res://assets/library/fortifications/pyra-fort-gate_x.webp", "⚠ PÓŁNOCNA BRAMA SANKTUARIUM (5%) — ZA BRAMĄ WOJOWNICY PIEKIEŁ", Vector2(46.0, 0.0)],
+			[cx_s + sin(safe_city_radius * 0.0009) * 180.0, cz_s + safe_city_radius, "res://assets/library/fortifications/pyra-fort-gate_x.webp", "⚠ POŁUDNIOWA BRAMA SANKTUARIUM (5%) — ZA BRAMĄ WOJOWNICY PIEKIEŁ", Vector2(46.0, 0.0)],
+			[cx_s + safe_city_radius, cz_s + cos(safe_city_radius * 0.0009) * 180.0, "res://assets/library/fortifications/pyra-fort-gate_z.webp", "⚠ WSCHODNIA BRAMA SANKTUARIUM (5%) — ZA BRAMĄ WOJOWNICY PIEKIEŁ", Vector2(0.0, 46.0)],
+			[cx_s - safe_city_radius, cz_s + cos(-safe_city_radius * 0.0009) * 180.0, "res://assets/library/fortifications/pyra-fort-gate_z.webp", "⚠ ZACHODNIA BRAMA SANKTUARIUM (5%) — ZA BRAMĄ WOJOWNICY PIEKIEŁ", Vector2(0.0, 46.0)],
+		]
+		for bg: Array in border_gates:
+			var bgx := float(bg[0])
+			var bgz := float(bg[1])
+			var bperp: Vector2 = bg[4] as Vector2
+			var g_nd := Node2D.new()
+			var bgpos := iso(bgx, bgz, height_at(bgx, bgz))
+			g_nd.position = bgpos
+			add_contact_shadow(g_nd, 310.0, 0.42, 4.0)
+			var g_sp := make_fitted_sprite(str(bg[2]), 340.0, 320.0, 0.88)
+			g_sp.modulate = Color(0.92, 0.72, 0.84, 1.0)
+			g_nd.add_child(g_sp)
+			var g_lbl := Label.new()
+			g_lbl.text = str(bg[3])
+			g_lbl.position = Vector2(-310, -225)
+			g_lbl.size = Vector2(620, 28)
+			g_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			g_lbl.add_theme_font_override("font", body_f)
+			g_lbl.add_theme_font_size_override("font_size", 15)
+			g_lbl.add_theme_color_override("font_color", Color(1.0, 0.82, 0.36))
+			g_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.01, 0.03, 0.98))
+			g_lbl.add_theme_constant_override("outline_size", 6)
+			g_nd.add_child(g_lbl)
+			ysort.add_child(g_nd)
+			register_chunk.call(g_nd, bgpos)
+			for side_s: float in [-1.0, 1.0]:
+				var fbx: float = bgx + bperp.x * side_s
+				var fbz: float = bgz + bperp.y * side_s
+				var fb_nd := Node2D.new()
+				var fbpos := iso(fbx, fbz, height_at(fbx, fbz))
+				fb_nd.position = fbpos
+				add_contact_shadow(fb_nd, 130.0, 0.36, 2.0)
+				var fb_sp := make_fitted_sprite("res://assets/objects/pyra-citadel-brazier.webp", 125.0, 175.0, 0.88)
+				fb_nd.add_child(fb_sp)
+				fb_nd.add_child(AmbientScript.create("hell_arena_brazier", Vector2(0.0, -34.0), "gate_brazier"))
+				ysort.add_child(fb_nd)
+				register_chunk.call(fb_nd, fbpos)
+			var ws_x := bgx + bperp.x * 1.45
+			var ws_z := bgz + bperp.y * 1.45
+			var ws_nd := Node2D.new()
+			var wspos := iso(ws_x, ws_z, height_at(ws_x, ws_z))
+			ws_nd.position = wspos
+			add_contact_shadow(ws_nd, 110.0, 0.36, 2.0)
+			ws_nd.add_child(make_fitted_sprite("res://assets/objects/ec9ccb6a-pyra-continent-sign.webp", 135.0, 180.0, 0.90))
+			ysort.add_child(ws_nd)
+			register_chunk.call(ws_nd, wspos)
+
+		# 96 Active Erupting Hot Geysers scattered around Sanctuary rim, ash highways, lava lakes & all 18 arenas!
 		for gy: Dictionary in hell_geysers:
 			var gx := float(gy.get("x", 0.0))
 			var gz := float(gy.get("z", 0.0))
 			var g_nd := Node2D.new()
 			var gpos := iso(gx, gz, height_at(gx, gz))
 			g_nd.position = gpos
-			add_contact_shadow(g_nd, 210.0, 0.36, 3.0)
-			var g_sp := make_fitted_sprite("res://assets/biomes/pyra_magma_geyser.webp", 210.0, 220.0, 0.86)
-			g_sp.modulate = Color(0.88, 0.62, 0.56, 1.0)
+			add_contact_shadow(g_nd, 215.0, 0.38, 3.0)
+			var g_sp := make_fitted_sprite("res://assets/biomes/pyra_magma_geyser.webp", 220.0, 230.0, 0.86)
+			g_sp.modulate = Color(0.94, 0.68, 0.60, 1.0)
 			g_nd.add_child(g_sp)
 			var g_fx: Node2D = AmbientScript.create("hell_geyser", Vector2(0.0, -18.0), "hell_geyser")
 			g_fx.set("geyser_period", float(gy.get("period", 6.5)))
@@ -2127,51 +2397,57 @@ func build_world_objects_and_actors() -> void:
 			ysort.add_child(g_nd)
 			register_chunk.call(g_nd, gpos)
 
-		# 18 Prepared Warrior Spawn Arenas: outer-ring war totems, hellfire braziers & banners (open battleground interior!)
+		# 18 Prepared Warrior Spawn Arenas: close-in colosseum braziers, war totems, dragon fossils & obsidian monoliths
+		# (Note: exp_zones already draws ONE crisp banner per arena — no duplicate arena label!)
 		for wz_a: Dictionary in hell_warrior_spawns:
 			var ax := float(wz_a.get("x", 0.0))
 			var az := float(wz_a.get("z", 0.0))
-			var ar := float(wz_a.get("radius", 240.0))
-			var ring_r := ar * 0.62
-			# Floating tactical zone marker above arena center
-			var lbl_nd := Node2D.new()
-			var lpos := iso(ax, az, height_at(ax, az))
-			lbl_nd.position = lpos
-			var z_lbl := Label.new()
-			var z_min := int(wz_a.get("minLevel", wz_a.get("min_level", 12)))
-			var z_max := int(wz_a.get("maxLevel", wz_a.get("max_level", 20)))
-			z_lbl.text = "⚔ %s (Poz. %d–%d)" % [str(wz_a.get("name", "Arena Wojowników")), z_min, z_max]
-			z_lbl.position = Vector2(-240, -110)
-			z_lbl.size = Vector2(480, 28)
-			z_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			z_lbl.add_theme_font_override("font", body_f)
-			z_lbl.add_theme_font_size_override("font_size", 15)
-			z_lbl.add_theme_color_override("font_color", Color(1.0, 0.56, 0.28))
-			z_lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.01, 0.01, 0.98))
-			z_lbl.add_theme_constant_override("outline_size", 5)
-			lbl_nd.add_child(z_lbl)
-			ysort.add_child(lbl_nd)
-			register_chunk.call(lbl_nd, lpos)
-			# 4 outer obsidian war totems & 2 crimson hellfire braziers framing the arena
+			# 4 close-in hellfire braziers framing the active combat circle (r = 66m, always visible in fight!)
+			for bi in 4:
+				var bang := float(bi) * (PI * 0.5) + PI * 0.25
+				var bx := ax + cos(bang) * 66.0
+				var bz := az + sin(bang) * 66.0
+				if not is_walkable(bx, bz):
+					continue
+				var b_nd := Node2D.new()
+				var bpos := iso(bx, bz, height_at(bx, bz))
+				b_nd.position = bpos
+				add_contact_shadow(b_nd, 135.0, 0.36, 3.0)
+				var b_sp := make_fitted_sprite("res://assets/objects/pyra-citadel-brazier.webp", 130.0, 180.0, 0.88)
+				b_sp.modulate = Color(0.94, 0.64, 0.56, 1.0)
+				b_nd.add_child(b_sp)
+				b_nd.add_child(AmbientScript.create("hell_arena_brazier", Vector2(0.0, -34.0), "arena_brazier"))
+				ysort.add_child(b_nd)
+				register_chunk.call(b_nd, bpos)
+			# 4 outer war totems, dragon ribcage fossils & obsidian monoliths framing the colosseum (r = 86m)
 			for ti in 4:
-				var tang := float(ti) * (PI * 0.5) + PI * 0.25
-				var tx := ax + cos(tang) * ring_r
-				var tz := az + sin(tang) * ring_r
+				var tang := float(ti) * (PI * 0.5)
+				var tx := ax + cos(tang) * 86.0
+				var tz := az + sin(tang) * 86.0
 				if not is_walkable(tx, tz):
 					continue
 				var t_nd := Node2D.new()
 				var tpos := iso(tx, tz, height_at(tx, tz))
 				t_nd.position = tpos
-				add_contact_shadow(t_nd, 165.0, 0.34, 3.0)
-				var is_brazier := (ti % 2 == 0)
-				var sp_p := "res://assets/library/props/prop_bonfire_pit.webp" if is_brazier else "res://assets/biomes/pyra_war_totem.webp"
-				var t_sp := make_fitted_sprite(sp_p, 150.0 if is_brazier else 185.0, 150.0 if is_brazier else 255.0, 0.88)
-				t_sp.modulate = Color(0.84, 0.56, 0.54, 1.0)
+				var sp_p := "res://assets/biomes/pyra_war_totem.webp"
+				var sw := 195.0
+				var sh := 265.0
+				if ti == 1:
+					sp_p = "res://assets/biomes/pyra_dragon_ribcage.webp"
+					sw = 310.0
+					sh = 235.0
+				elif ti == 3:
+					sp_p = "res://assets/biomes/pyra_obsidian_monolith.webp"
+					sw = 225.0
+					sh = 310.0
+				add_contact_shadow(t_nd, sw * 0.75, 0.36, 3.0)
+				var t_sp := make_fitted_sprite(sp_p, sw, sh, 0.88)
+				t_sp.modulate = Color(0.88, 0.66, 0.62, 1.0)
 				t_nd.add_child(t_sp)
-				if is_brazier:
-					t_nd.add_child(AmbientScript.create("hell_arena_brazier", Vector2(0.0, -14.0), sp_p))
 				ysort.add_child(t_nd)
 				register_chunk.call(t_nd, tpos)
+		_spawn_hell_warriors()
+		_spawn_hell_struses()
 	if is_island_land(current_land):
 		var h_nd := Node2D.new()
 		var hp_w := capital_center + Vector2(-18.0, 14.0)
@@ -3281,12 +3557,48 @@ func _apply_damage_to_agent(h_idx: int, raw_dmg: int, is_crit: bool, race_k: Str
 	var is_el := bool(target.get("is_elite", false))
 	var el_tag := ""
 	var dmg := maxi(4, raw_dmg)
-	if not is_animal and boss_ai != null:
+	var is_hell_w := bool(target.get("is_hell_warrior", false))
+	if is_hell_w and hell_warriors_ai != null and target.get("hell_inst") is Dictionary:
+		var use_els_hw: Array[String] = elements if not elements.is_empty() else (boss_ai.hero_attack_elements(race_k, "R", 0, false, ki_mode_timer > 0.0) if boss_ai != null else ["physical"])
+		var hw_inst: Dictionary = target["hell_inst"]
+		var hw_pos: Vector2 = target["pos"] as Vector2
+		var to_hero_w := (hero_pos - hw_pos).normalized() if hero_pos.distance_squared_to(hw_pos) > 0.01 else Vector2(0.0, 1.0)
+		var hw_face: Vector2 = hw_inst.get("facing", Vector2(0.0, 1.0)) as Vector2
+		var from_behind := hw_face.dot(to_hero_w) < -0.25
+		var is_melee_hit := hero_pos.distance_to(hw_pos) <= 135.0
+		var hw_res: Dictionary = hell_warriors_ai.apply_damage_to_warrior(hw_inst, float(raw_dmg), use_els_hw, is_melee_hit, from_behind)
+		if bool(hw_res.get("riposte_triggered", false)):
+			var r_dmg := int(hw_res.get("riposte_damage", 240))
+			if boss_ai != null:
+				boss_ai._deal_raw_damage_to_hero(r_dmg, target, "RIPOSTA!")
+			show_combat_toast("⚔ %s SKONTROWAŁ RIPOSTĄ! Wstrzymaj ataki wręcz podczas czerwonej postawy!" % str(target.get("name", "Wojownik")), Color(1.0, 0.28, 0.32))
+			var rnode = target.get("node", null)
+			if is_instance_valid(rnode) and rnode.has_method("play_action"):
+				rnode.play_action("attack", "idle", 0.55)
+			return false
+		dmg = int(hw_res.get("damage", dmg))
+		target["cur_hp"] = int(hw_inst.get("hp", 0))
+		target["boss_shield_active"] = float(hw_inst.get("active_defense_t", 0.0)) > 0.05
+		var hnode = target.get("node", null)
+		if is_instance_valid(hnode):
+			hnode.boss_phase = int(hw_inst.get("phase_index", 0)) + 1
+			hnode.boss_shield_active = bool(target["boss_shield_active"])
+			if bool(hw_res.get("shield_broken", false)):
+				show_combat_toast("★ PRZEŁAMANIE GARDY %s! (+30%% obrażeń)" % str(target.get("name", "")).to_upper(), Color(0.42, 0.96, 1.0))
+			if bool(hw_res.get("phase_shifted", false)):
+				show_combat_toast("🔥 %s wchodzi w FAZĘ %d!" % [str(target.get("name", "")), int(hw_inst.get("phase_index", 0)) + 1], Color(1.0, 0.56, 0.22))
+				if combat_vfx != null:
+					combat_vfx.spawn_ki_burst(hnode.position, "legend", 210.0)
+			elif int(target["cur_hp"]) > 0 and hnode.has_method("play_action") and float(hw_inst.get("active_defense_t", 0.0)) <= 0.05:
+				hnode.play_action("hit", "idle", 0.35)
+	elif not is_animal and boss_ai != null:
 		var use_els: Array[String] = elements if not elements.is_empty() else boss_ai.hero_attack_elements(race_k, "R", 0, false, ki_mode_timer > 0.0)
 		var emod: Dictionary = boss_ai.compute_element_modifier(target, use_els)
 		dmg = maxi(3, int(round(float(dmg) * float(emod.get("mult", 1.0)))))
 		el_tag = str(emod.get("tag", ""))
-	target["cur_hp"] = maxi(0, int(target.get("cur_hp", 200)) - dmg)
+		target["cur_hp"] = maxi(0, int(target.get("cur_hp", 200)) - dmg)
+	else:
+		target["cur_hp"] = maxi(0, int(target.get("cur_hp", 200)) - dmg)
 	if apply_burn > 0.0:
 		target["burn_t"] = maxf(float(target.get("burn_t", 0.0)), apply_burn)
 		target["burn_dps"] = maxf(float(target.get("burn_dps", 0.0)), maxf(8.0, float(dmg) * 0.22))
@@ -5685,6 +5997,13 @@ func step_world(delta: float) -> void:
 					ag["boss_vuln_t"] = 0.0
 					node.boss_phase = 1
 					node.boss_shield_active = false
+				if bool(ag.get("is_hell_warrior", false)) and hell_warriors_ai != null:
+					var r_wid := str(ag.get("boss_id", ""))
+					var r_inst: Dictionary = hell_warriors_ai.create_instance(r_wid, ag["home"] as Vector2, int(ag.get("party_size", 1)))
+					if not r_inst.is_empty():
+						ag["hell_inst"] = r_inst
+						ag["max_hp"] = int(r_inst["max_hp"])
+						ag["cur_hp"] = int(r_inst["max_hp"])
 				ag["pos"] = ag["home"]
 				ag["ai_state"] = "idle"
 				ag["ai_timer"] = randf_range(1.2, 3.2)
@@ -5740,7 +6059,12 @@ func step_world(delta: float) -> void:
 		var next_p := prev_p
 		var stride := 0.62 if ag_kind == "npc" else 0.76
 		var ag_running := false
-		if is_monster:
+		if is_monster and bool(ag.get("is_hell_warrior", false)):
+			var hw_step: Dictionary = _step_hell_warrior_agent(ag, node, delta, hero_in_safe, modal_pauses_combat)
+			next_p = hw_step.get("next_p", prev_p) as Vector2
+			ag_running = bool(hw_step.get("running", false))
+			stride = float(hw_step.get("stride", 0.95))
+		elif is_monster:
 			if boss_ai == null:
 				boss_ai = BossAiScript.new()
 				boss_ai.setup(self)
@@ -5787,6 +6111,234 @@ func step_world(delta: float) -> void:
 				if node.has_method("show_bubble"):
 					var bark: String = DialogueStripScript.pick_ambient_bark(current_land, str(ag.get("role", "")), idx + int(world_time))
 					node.show_bubble(bark, 4.0)
+
+func _spawn_hell_warriors() -> void:
+	if hell_warriors_ai == null:
+		hell_warriors_ai = HellWarriorsAIScript.new()
+		hell_warriors_ai.load_catalog()
+	var party_n := 1
+	if live_peers != null and live_peers.has_method("get_peer_count"):
+		party_n = clampi(1 + int(live_peers.get_peer_count()), 1, 5)
+	for wz_v: Variant in hell_warrior_spawns:
+		if not (wz_v is Dictionary):
+			continue
+		var wz: Dictionary = wz_v
+		var aid := str(wz.get("id", ""))
+		var wd: Dictionary = hell_warriors_ai.get_warrior_for_arena(aid)
+		if wd.is_empty():
+			continue
+		var slug := str(wd.get("slug", ""))
+		var actor_key := "hell.%s" % slug
+		if not actors_db.has(actor_key):
+			continue # Auto-activates as soon as Meshy animated sheets are baked for this warrior!
+		var actor_def: Dictionary = (actors_db[actor_key] as Dictionary).duplicate(true)
+		var wid := str(wd.get("id", ""))
+		var w_name := "%s, %s" % [str(wd.get("name", "Wojownik")), str(wd.get("title", ""))]
+		var min_lv := int(wd.get("minTrainedLevel", 10))
+		var wx := float(wz.get("x", 6144.0))
+		var wz_pos := float(wz.get("z", 6144.0))
+		var hw_inst: Dictionary = hell_warriors_ai.create_instance(wid, Vector2(wx, wz_pos), party_n)
+		if hw_inst.is_empty():
+			continue
+		var w_actor := ActorScript.new()
+		w_actor.is_boss = true
+		w_actor.boss_id = wid
+		w_actor.boss_phase = 1
+		w_actor.setup(actor_def, w_name, false, false, "monster", min_lv, "", "Sługa Boga Mroku", true)
+		w_actor.scale = Vector2(0.72, 0.72)
+		w_actor.position = iso(wx, wz_pos, height_at(wx, wz_pos))
+		ysort.add_child(w_actor)
+		var weak_d: Dictionary = wd.get("weaknesses", {}) if wd.get("weaknesses") is Dictionary else {}
+		live_agents.append({
+			"kind": "monster",
+			"id": "%s::%s" % [wid, aid],
+			"actor_id": actor_key,
+			"boss_id": wid,
+			"name": w_name,
+			"level": min_lv,
+			"is_elite": true,
+			"is_boss": true,
+			"is_hell_warrior": true,
+			"party_size": party_n,
+			"hell_inst": hw_inst,
+			"hell_spec": wd,
+			"weak": weak_d,
+			"boss_phase": 1,
+			"boss_shield_active": false,
+			"max_hp": int(hw_inst["max_hp"]),
+			"cur_hp": int(hw_inst["max_hp"]),
+			"atk": int(hw_inst["atk"]),
+			"xp": int(hw_inst["xp_per_player"]),
+			"gold": int(hw_inst["gold_per_player"]),
+			"alive": true,
+			"was_aggro": false,
+			"dmg_dealt_to_hero": 0,
+			"death_hide_t": 0.0,
+			"respawn_t": 0.0,
+			"node": w_actor,
+			"home": Vector2(wx, wz_pos),
+			"pos": Vector2(wx, wz_pos),
+			"radius": float(wz.get("radius", 220.0)),
+			"speed": float(hw_inst["speed"]) * 18.0,
+			"ai_state": "idle",
+			"ai_timer": 1.0,
+			"ai_target": Vector2(wx, wz_pos),
+		})
+
+func _spawn_hell_struses() -> void:
+	if hell_strus_packs.is_empty():
+		return
+	var actor_def: Dictionary = actors_db.get("hell.czarci_strus", {}) as Dictionary
+	if actor_def.is_empty():
+		return
+	var s_idx := 0
+	for pack_v: Variant in hell_strus_packs:
+		if not (pack_v is Dictionary):
+			continue
+		var pack: Dictionary = pack_v
+		var pid := str(pack.get("id", "strus_pack"))
+		var lv := int(pack.get("level", 5))
+		var anchors: Array = pack.get("anchors", [])
+		for a_v: Variant in anchors:
+			if not (a_v is Dictionary):
+				continue
+			var a_d: Dictionary = a_v
+			var sx := float(a_d.get("x", pack.get("x", 6144.0)))
+			var sz := float(a_d.get("z", pack.get("z", 6144.0)))
+			if not is_walkable(sx, sz) or Vector2(sx, sz).distance_to(capital_center) <= safe_city_radius + 80.0:
+				continue
+			var strus_actor := ActorScript.new()
+			strus_actor.setup(
+				actor_def,
+				"Czarci Struś",
+				false,
+				false,
+				"monster",
+				lv,
+				"",
+				"",
+				false
+			)
+			strus_actor.scale = Vector2(0.56, 0.56)
+			strus_actor.position = iso(sx, sz, height_at(sx, sz))
+			ysort.add_child(strus_actor)
+			var s_hp := 135 + lv * 68 + lv * lv * 9
+			var s_atk := 16 + lv * 8
+			live_agents.append({
+				"kind": "monster",
+				"id": "%s_%02d" % [pid, s_idx + 1],
+				"actor_id": "hell.czarci_strus",
+				"name": "Czarci Struś",
+				"level": lv,
+				"is_elite": false,
+				"is_hell_strus": true,
+				"weak": {"ice": 1.25, "light": 1.15, "fire": 0.75},
+				"max_hp": s_hp,
+				"cur_hp": s_hp,
+				"atk": s_atk,
+				"atk_cd": 0.0,
+				"aggro_windup": 0.0,
+				"was_aggro": false,
+				"atk_count": 0,
+				"roared": false,
+				"dmg_dealt_to_hero": 0,
+				"xp": 18 + lv * 7,
+				"gold": 8 + lv * 4,
+				"alive": true,
+				"death_hide_t": 0.0,
+				"respawn_t": 0.0,
+				"node": strus_actor,
+				"home": Vector2(sx, sz),
+				"pos": Vector2(sx, sz),
+				"radius": 42.0,
+				"speed": 16.5,
+				"phase": float(s_idx) * 1.63,
+				"ai_state": "idle",
+				"ai_timer": randf_range(0.8, 3.2),
+				"ai_target": Vector2(sx, sz),
+			})
+			s_idx += 1
+
+func _step_hell_warrior_agent(ag: Dictionary, node: Node2D, delta: float, hero_in_safe: bool, modal_paused: bool) -> Dictionary:
+	var prev_p: Vector2 = ag["pos"]
+	if hell_warriors_ai == null or not (ag.get("hell_inst") is Dictionary):
+		return {"next_p": prev_p, "running": false, "stride": 0.85}
+	var inst: Dictionary = ag["hell_inst"]
+	if modal_paused or hero_in_safe or (hero_pos.distance_to(ag["home"] as Vector2) > float(ag.get("radius", 240.0)) * 2.6 and not bool(ag.get("was_aggro", false))):
+		# Calm patrol inside own arena until challenger steps close
+		var pp := _step_agent_patrol(ag, delta, 12.0, false)
+		inst["pos"] = pp
+		return {"next_p": pp, "running": false, "stride": 0.72}
+	var dist_hero := hero_pos.distance_to(prev_p)
+	if dist_hero > float(inst.get("aggro_range", 500.0)) * 1.45:
+		ag["was_aggro"] = false
+		var home_v: Vector2 = ag["home"] as Vector2
+		if prev_p.distance_to(home_v) > 24.0:
+			var back_p := prev_p.move_toward(home_v, 48.0 * delta)
+			inst["pos"] = back_p
+			return {"next_p": back_p, "running": false, "stride": 0.82}
+		return {"next_p": prev_p, "running": false, "stride": 0.75}
+	ag["was_aggro"] = true
+	inst["pos"] = prev_p
+	var ev: Dictionary = hell_warriors_ai.step_warrior_ai(inst, hero_pos, delta)
+	var next_p: Vector2 = inst["pos"] as Vector2
+	if not is_walkable(next_p.x, next_p.y):
+		next_p = prev_p
+		inst["pos"] = prev_p
+	var to_h: Vector2 = hero_pos - next_p
+	var s_face := Vector2(to_h.x - to_h.y, (to_h.x + to_h.y) * 0.5)
+	if s_face.length_squared() > 0.01 and node.has_method("face"):
+		node.face(s_face)
+	var ev_k := str(ev.get("event", "idle"))
+	ag["boss_shield_active"] = float(inst.get("active_defense_t", 0.0)) > 0.05
+	node.boss_shield_active = bool(ag["boss_shield_active"])
+	if ev_k == "combo_hit":
+		var c_step := int(ev.get("combo_step", 1))
+		var c_clip := "attack2" if c_step >= 3 else "attack"
+		if node.has_method("play_action"):
+			node.play_action(c_clip, "idle", 0.48)
+		if dist_hero <= float(inst.get("combat_range", 130.0)) + 26.0 and boss_ai != null:
+			boss_ai._deal_raw_damage_to_hero(int(ev.get("damage", 100)), ag, "")
+			var f_deb := str(ev.get("finisher_debuff", ""))
+			if not f_deb.is_empty():
+				boss_ai.apply_hero_debuff(f_deb, 4.0, float(inst["atk"]) * 0.18)
+	elif ev_k == "telegraph_start":
+		if node.has_method("play_action"):
+			node.play_action("skill", "idle", clampf(float(ev.get("telegraph_sec", 1.1)), 0.55, 2.2))
+		if boss_ai != null:
+			var t_rad := clampf(float((inst.get("casting_skill", {}) as Dictionary).get("aoeRadius", 120.0)) * 0.42, 42.0, 96.0)
+			var t_sec := float(ev.get("telegraph_sec", 1.1))
+			boss_ai.active_telegraphs.append({
+				"pos": hero_pos,
+				"radius": t_rad,
+				"life": t_sec,
+				"max_life": t_sec,
+				"dmg": 0.0,
+				"kind": "danger",
+				"fx": [],
+				"label": str(ev.get("skill_name", "Atak")),
+				"source": ag,
+			})
+	elif ev_k == "skill_fire":
+		var aoe_r := float(ev.get("aoe_radius", 0.0))
+		var hit_r := aoe_r if aoe_r > 10.0 else float(inst.get("combat_range", 180.0)) + 45.0
+		if combat_vfx != null:
+			combat_vfx.spawn_ki_burst(node.position, "legend", clampf(hit_r * 1.1, 120.0, 260.0))
+		if dist_hero <= hit_r and boss_ai != null:
+			boss_ai._deal_raw_damage_to_hero(int(ev.get("damage", 180)), ag, str(ev.get("skill_name", "")))
+			var deb: Variant = ev.get("debuff", {})
+			if deb is Dictionary and not (deb as Dictionary).is_empty():
+				var dd: Dictionary = deb
+				boss_ai.apply_hero_debuff(str(dd.get("kind", "burn")), float(dd.get("durationSec", 4.0)), float(inst["atk"]) * float(dd.get("dpsRatio", 0.2)))
+	elif ev_k == "active_defense":
+		if node.has_method("play_action"):
+			node.play_action("dodge", "idle", 0.58)
+		show_combat_toast("🛡 %s aktywuje: %s!" % [str(ag.get("name", "Wojownik")), str(ev.get("name", "Obrona"))], Color(1.0, 0.42, 0.56))
+	elif ev_k == "overdrive":
+		if combat_vfx != null:
+			combat_vfx.spawn_ki_burst(node.position, "legend", 240.0)
+		show_combat_toast("⚡ %s wyzwala pełny zasób: %s!" % [str(ag.get("name", "Wojownik")), str(ev.get("resource", "Moc"))], Color(1.0, 0.72, 0.22))
+	return {"next_p": next_p, "running": ev_k == "move", "stride": 1.05 if ev_k == "move" else 0.85}
 
 func _step_building_occlusion(delta: float) -> void:
 	if hero == null or not is_instance_valid(hero) or building_occluders.is_empty():

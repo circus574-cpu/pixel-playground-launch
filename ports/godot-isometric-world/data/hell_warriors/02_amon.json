@@ -1,0 +1,430 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "02_amon",
+  "tier": 2,
+  "id": "hell-warrior-02-amon",
+  "name": "Amon",
+  "title": "Pogromca Gehenny",
+  "religiousOrigin": "Stary Testament (Dolina Gehenny) / Demonologia Goetia",
+  "realm": "hell-realm",
+  "weapon": "Obsydianowy topór dwuręczny i tarcza naramienna",
+  "archetype": "juggernaut",
+  "fightingStyle": "Ciężki kolos-bruiser z niszczycielskim frontowym cięciem, blokiem naramiennym oraz taranującą szarżą łamiącą formację.",
+  "minTrainedLevel": 13,
+  "recommendedLevelRange": [
+    13,
+    18
+  ],
+  "recommendedPartyMin": 1,
+  "recommendedPartyMax": 2,
+  "partyMechanic": "frontal_cleave_swap",
+  "arenaIds": [
+    "hell_spawn_03",
+    "hell_spawn_04"
+  ],
+  "spawnScale": 1.095,
+  "hitboxRadius": 30,
+  "stats": {
+    "hp": 16200,
+    "atk": 198,
+    "def": 88,
+    "speed": 0.92,
+    "critChancePercent": 12,
+    "attackIntervalMs": 960,
+    "combatRange": 118,
+    "aggroRange": 420,
+    "staggerThreshold": 1380,
+    "xp": 820,
+    "gold": 620
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 16200,
+      "atk": 198,
+      "def": 88,
+      "staggerThreshold": 1380,
+      "xpPerPlayer": 820,
+      "goldPerPlayer": 620,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-02-amon",
+        "tier": 2,
+        "minTrainedLevel": 13,
+        "partySize": 1,
+        "scaledHp": 16200,
+        "scaledAtk": 198,
+        "scaledDef": 88,
+        "avgHeroHp": 1858,
+        "avgHeroDef": 140,
+        "basicHitDamage": 131,
+        "basicHitPercentOfHeroHp": 7.1,
+        "heavySkillDamage": 329,
+        "heavySkillPercentOfHeroHp": 17.7,
+        "estimatedPartyTtkSec": 36.1
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 27864,
+      "atk": 218,
+      "def": 92,
+      "staggerThreshold": 2001,
+      "xpPerPlayer": 918,
+      "goldPerPlayer": 682,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-02-amon",
+        "tier": 2,
+        "minTrainedLevel": 13,
+        "partySize": 2,
+        "scaledHp": 27864,
+        "scaledAtk": 218,
+        "scaledDef": 92,
+        "avgHeroHp": 1858,
+        "avgHeroDef": 140,
+        "basicHitDamage": 151,
+        "basicHitPercentOfHeroHp": 8.1,
+        "heavySkillDamage": 369,
+        "heavySkillPercentOfHeroHp": 19.9,
+        "estimatedPartyTtkSec": 31.1
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 39528,
+      "atk": 238,
+      "def": 97,
+      "staggerThreshold": 2622,
+      "xpPerPlayer": 1017,
+      "goldPerPlayer": 744,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-02-amon",
+        "tier": 2,
+        "minTrainedLevel": 13,
+        "partySize": 3,
+        "scaledHp": 39528,
+        "scaledAtk": 238,
+        "scaledDef": 97,
+        "avgHeroHp": 1858,
+        "avgHeroDef": 140,
+        "basicHitDamage": 171,
+        "basicHitPercentOfHeroHp": 9.2,
+        "heavySkillDamage": 409,
+        "heavySkillPercentOfHeroHp": 22,
+        "estimatedPartyTtkSec": 29.5
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 51192,
+      "atk": 257,
+      "def": 101,
+      "staggerThreshold": 3243,
+      "xpPerPlayer": 1115,
+      "goldPerPlayer": 806,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-02-amon",
+        "tier": 2,
+        "minTrainedLevel": 13,
+        "partySize": 4,
+        "scaledHp": 51192,
+        "scaledAtk": 257,
+        "scaledDef": 101,
+        "avgHeroHp": 1858,
+        "avgHeroDef": 140,
+        "basicHitDamage": 190,
+        "basicHitPercentOfHeroHp": 10.2,
+        "heavySkillDamage": 447,
+        "heavySkillPercentOfHeroHp": 24.1,
+        "estimatedPartyTtkSec": 28.8
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 62856,
+      "atk": 277,
+      "def": 106,
+      "staggerThreshold": 3864,
+      "xpPerPlayer": 1214,
+      "goldPerPlayer": 868,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-02-amon",
+        "tier": 2,
+        "minTrainedLevel": 13,
+        "partySize": 5,
+        "scaledHp": 62856,
+        "scaledAtk": 277,
+        "scaledDef": 106,
+        "avgHeroHp": 1858,
+        "avgHeroDef": 140,
+        "basicHitDamage": 210,
+        "basicHitPercentOfHeroHp": 11.3,
+        "heavySkillDamage": 487,
+        "heavySkillPercentOfHeroHp": 26.2,
+        "estimatedPartyTtkSec": 28.3
+      }
+    }
+  ],
+  "resource": {
+    "name": "Kowadło Gniewu",
+    "max": 100,
+    "startValue": 15,
+    "gainOnHit": 16,
+    "gainOnDamaged": 12,
+    "maxEffect": "Przy 100 pkt wyzwala Wstrząs Gehenny: fala ognia wokół niego i +20% DEF na 5 s."
+  },
+  "combo": {
+    "hits": 3,
+    "multipliers": [
+      1.05,
+      1.18,
+      1.48
+    ],
+    "arcDeg": 95,
+    "lungeUnits": 10,
+    "finisherDebuff": "armorDown"
+  },
+  "activeDefense": {
+    "name": "Puklerz Czaszki",
+    "trigger": "Przy ciągłym ostrzale z frontu (35% HP lub co 12 s)",
+    "durationSec": 2.2,
+    "cooldownSec": 12,
+    "effect": "Redukuje obrażenia z frontu o 60%, ale plecy pozostają całkowicie odsłonięte (+25% obrażeń).",
+    "counterplay": "Tank utrzymuje przód Amona, podczas gdy drugi gracz (lub gracz po uniku za plecy) bije w odsłonięty grzbiet."
+  },
+  "weaknesses": {
+    "ki": 1.3,
+    "electric": 1.25
+  },
+  "resistances": {
+    "physical": 0.82,
+    "fire": 0.85
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Żelazny Marsz",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "amon-gehenna-charge",
+        "amon-obsidian-cleave"
+      ],
+      "summary": "Miażdży front ciężkim toporem i wymusza rotację wokół pleców."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 50,
+      "name": "Piec Gehenny",
+      "atkMult": 1.18,
+      "speedMult": 1.08,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "amon-gehenna-charge",
+        "amon-obsidian-cleave",
+        "amon-quake-slam"
+      ],
+      "summary": "Kraty na pancerzu rozżarzają się do czerwoności — odblokowuje Podwójny Wstrząs Ziemi."
+    }
+  ],
+  "skills": [
+    {
+      "id": "amon-gehenna-charge",
+      "name": "Taran Gehenny",
+      "cooldownSec": 8.5,
+      "telegraphSec": 1.25,
+      "damageMult": 1.75,
+      "range": 340,
+      "aoeRadius": 85,
+      "resourceCost": 30,
+      "debuff": {
+        "kind": "stun",
+        "durationSec": 1.2
+      },
+      "partyRoleHint": "Jeśli Amon spudłuje szarżą w krawędź areny, traci 25% DEF na 2.5 s.",
+      "counterplay": "Odskok prostopadły w ostatnich 0.3 s telegrafu + natychmiastowy burst.",
+      "description": "Rozpędza się z tarczą naramienną, ogłuszając wszystkich na torze.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_charge_slam",
+      "sfxKey": "hell/02_amon/skill_1"
+    },
+    {
+      "id": "amon-obsidian-cleave",
+      "name": "Rozłupanie Obsydianu",
+      "cooldownSec": 7,
+      "telegraphSec": 1.1,
+      "damageMult": 1.65,
+      "range": 145,
+      "coneDeg": 115,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "armorDown",
+        "durationSec": 5
+      },
+      "partyRoleHint": "Nie stój przed Amonem razem z tankiem — stożek 115° rozbija pancerz.",
+      "counterplay": "Ustawienie po przeciwnej stronie bossa lub krótki unik za jego plecy.",
+      "description": "Szerokie poziome cięcie toporem kruszące pancerz o 25%.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_obsidian_cleave",
+      "sfxKey": "hell/02_amon/skill_2"
+    },
+    {
+      "id": "amon-quake-slam",
+      "name": "Wstrząs Pieca Gehenny",
+      "cooldownSec": 13,
+      "telegraphSec": 1.5,
+      "damageMult": 2,
+      "range": 195,
+      "aoeRadius": 195,
+      "resourceCost": 50,
+      "debuff": {
+        "kind": "burn",
+        "durationSec": 5,
+        "dpsRatio": 0.22
+      },
+      "partyRoleHint": "Wymusza krótkie odejście wręcz i daje idealne okno dla Mędrca/Androida.",
+      "counterplay": "Wyjście poza czerwony krąg 195 j. lub Idealny Unik w momencie uderzenia.",
+      "description": "Wbija topór w ziemię, wywołując pierścień płomieni i falę uderzeniową.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_quake_ring",
+      "sfxKey": "hell/02_amon/skill_3"
+    }
+  ],
+  "signatureLoot": [
+    "Topór Rozłupania Amona",
+    "Naramiennik Gehenny",
+    "Rdzeń Kuźni Mroku I"
+  ],
+  "trophyId": "trophy-hell-warrior-02-amon",
+  "lore": "Strażnik rozpadlin magmy i mistrz oblężeń armii Boga Mroku. W jego piersi bije piec Gehenny zasilany popiołem poległych tytanów.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/02_amon/",
+    "referencePortrait": "art/production/hell-warriors/02-amon.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "02_amon.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (1.05× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.18× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.48× ATK, nakłada armorDown)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Puklerz Czaszki"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Taran Gehenny (tel. 1.25s, 1.75× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Rozłupanie Obsydianu (tel. 1.1s, 1.65× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Wstrząs Pieca Gehenny (tel. 1.5s, 2× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.02_amon",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

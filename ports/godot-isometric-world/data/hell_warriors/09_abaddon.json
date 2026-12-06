@@ -1,0 +1,474 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "09_abaddon",
+  "tier": 9,
+  "id": "hell-warrior-09-abaddon",
+  "name": "Abaddon",
+  "title": "Niszczyciel Otchłani",
+  "religiousOrigin": "Apokalipsa św. Jana 9:11 (Anioł Otchłani — Abaddon / Apollyon)",
+  "realm": "hell-realm",
+  "weapon": "Monumentalna halabarda-klucz Otchłani",
+  "archetype": "siege_titan",
+  "fightingStyle": "Kolosalny rycerz apokalipsy z niszczycielskimi falami pierścieniowymi (safe-ring), kruszeniem pancerza (tank-swap) i rojem szarańczy otchłani.",
+  "minTrainedLevel": 37,
+  "recommendedLevelRange": [
+    37,
+    45
+  ],
+  "recommendedPartyMin": 4,
+  "recommendedPartyMax": 5,
+  "partyMechanic": "safe_ring_armor_swap",
+  "arenaIds": [
+    "hell_spawn_16",
+    "hell_spawn_17"
+  ],
+  "spawnScale": 1.41,
+  "hitboxRadius": 46,
+  "stats": {
+    "hp": 142000,
+    "atk": 555,
+    "def": 278,
+    "speed": 1.06,
+    "critChancePercent": 28,
+    "attackIntervalMs": 920,
+    "combatRange": 162,
+    "aggroRange": 540,
+    "staggerThreshold": 6600,
+    "xp": 5900,
+    "gold": 4800
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 142000,
+      "atk": 555,
+      "def": 278,
+      "staggerThreshold": 6600,
+      "xpPerPlayer": 5900,
+      "goldPerPlayer": 4800,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-09-abaddon",
+        "tier": 9,
+        "minTrainedLevel": 37,
+        "partySize": 1,
+        "scaledHp": 142000,
+        "scaledAtk": 555,
+        "scaledDef": 278,
+        "avgHeroHp": 5271,
+        "avgHeroDef": 412,
+        "basicHitDamage": 357,
+        "basicHitPercentOfHeroHp": 6.8,
+        "heavySkillDamage": 1217,
+        "heavySkillPercentOfHeroHp": 23.1,
+        "estimatedPartyTtkSec": 89.1
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 244240,
+      "atk": 611,
+      "def": 292,
+      "staggerThreshold": 9570,
+      "xpPerPlayer": 6608,
+      "goldPerPlayer": 5280,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-09-abaddon",
+        "tier": 9,
+        "minTrainedLevel": 37,
+        "partySize": 2,
+        "scaledHp": 244240,
+        "scaledAtk": 611,
+        "scaledDef": 292,
+        "avgHeroHp": 5271,
+        "avgHeroDef": 412,
+        "basicHitDamage": 413,
+        "basicHitPercentOfHeroHp": 7.8,
+        "heavySkillDamage": 1360,
+        "heavySkillPercentOfHeroHp": 25.8,
+        "estimatedPartyTtkSec": 76.9
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 346480,
+      "atk": 666,
+      "def": 306,
+      "staggerThreshold": 12540,
+      "xpPerPlayer": 7316,
+      "goldPerPlayer": 5760,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-09-abaddon",
+        "tier": 9,
+        "minTrainedLevel": 37,
+        "partySize": 3,
+        "scaledHp": 346480,
+        "scaledAtk": 666,
+        "scaledDef": 306,
+        "avgHeroHp": 5271,
+        "avgHeroDef": 412,
+        "basicHitDamage": 468,
+        "basicHitPercentOfHeroHp": 8.9,
+        "heavySkillDamage": 1501,
+        "heavySkillPercentOfHeroHp": 28.5,
+        "estimatedPartyTtkSec": 72.9
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 448720,
+      "atk": 722,
+      "def": 320,
+      "staggerThreshold": 15510,
+      "xpPerPlayer": 8024,
+      "goldPerPlayer": 6240,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-09-abaddon",
+        "tier": 9,
+        "minTrainedLevel": 37,
+        "partySize": 4,
+        "scaledHp": 448720,
+        "scaledAtk": 722,
+        "scaledDef": 320,
+        "avgHeroHp": 5271,
+        "avgHeroDef": 412,
+        "basicHitDamage": 524,
+        "basicHitPercentOfHeroHp": 9.9,
+        "heavySkillDamage": 1643,
+        "heavySkillPercentOfHeroHp": 31.2,
+        "estimatedPartyTtkSec": 71
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 550960,
+      "atk": 777,
+      "def": 334,
+      "staggerThreshold": 18480,
+      "xpPerPlayer": 8732,
+      "goldPerPlayer": 6720,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-09-abaddon",
+        "tier": 9,
+        "minTrainedLevel": 37,
+        "partySize": 5,
+        "scaledHp": 550960,
+        "scaledAtk": 777,
+        "scaledDef": 334,
+        "avgHeroHp": 5271,
+        "avgHeroDef": 412,
+        "basicHitDamage": 579,
+        "basicHitPercentOfHeroHp": 11,
+        "heavySkillDamage": 1784,
+        "heavySkillPercentOfHeroHp": 33.8,
+        "estimatedPartyTtkSec": 70
+      }
+    }
+  ],
+  "resource": {
+    "name": "Pieczęć Otchłani",
+    "max": 100,
+    "startValue": 35,
+    "gainOnHit": 16,
+    "gainOnDamaged": 12,
+    "maxEffect": "Przy 100 pkt przekręca Klucz Otchłani w ziemi — otwiera 3 gejzery zagłady i przyzywa Rój Otchłani."
+  },
+  "combo": {
+    "hits": 3,
+    "multipliers": [
+      1.1,
+      1.28,
+      1.62
+    ],
+    "arcDeg": 112,
+    "lungeUnits": 16,
+    "finisherDebuff": "armorDown"
+  },
+  "activeDefense": {
+    "name": "Bastion Katedralny",
+    "trigger": "Co 16 s oraz przy przejściach fazowych (65%, 30%)",
+    "durationSec": 4.5,
+    "cooldownSec": 16,
+    "effect": "Pancerz zamyka szczeliny ognia (-45% obrażeń fizycznych), ale przeciążone złącza przyjmują +40% obrażeń Elektrycznych i KI!",
+    "counterplay": "Androidy (Elektryczność) i Mędrcy (KI) przejmują ciężar DPS podczas Bastionu, przełamując zbroję przed końcem trwania."
+  },
+  "weaknesses": {
+    "electric": 1.4,
+    "ki": 1.3
+  },
+  "resistances": {
+    "physical": 0.72,
+    "fire": 0.75
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Klucz Przepaści",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "abaddon-abyss-cleave",
+        "abaddon-ring-of-ruin"
+      ],
+      "summary": "Wymusza zmianę tanka przy Armor Down oraz wchodzenie w bezpieczny pierścień fali."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 65,
+      "name": "Otwarcie Studni",
+      "atkMult": 1.16,
+      "speedMult": 1.08,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "abaddon-abyss-cleave",
+        "abaddon-ring-of-ruin",
+        "abaddon-locust-swarm"
+      ],
+      "summary": "Uwalnia z halabardy Rój Szarańczy Otchłani ścigający drużynę."
+    },
+    {
+      "phase": 3,
+      "hpThresholdPercent": 30,
+      "name": "Piąta Trąba Zagłady",
+      "atkMult": 1.28,
+      "speedMult": 1.14,
+      "damageTakenMult": 1.08,
+      "unlockedSkills": [
+        "abaddon-abyss-cleave",
+        "abaddon-ring-of-ruin",
+        "abaddon-locust-swarm",
+        "abaddon-annihilation-pillar"
+      ],
+      "summary": "Zaczyna zrzucać Kolumny Anihilacji — finałowy sprawdzian koordynacji 4–5 graczy."
+    }
+  ],
+  "skills": [
+    {
+      "id": "abaddon-abyss-cleave",
+      "name": "Cięcie Klucza Otchłani",
+      "cooldownSec": 7,
+      "telegraphSec": 1.15,
+      "damageMult": 1.95,
+      "range": 185,
+      "coneDeg": 110,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "armorDown",
+        "durationSec": 7
+      },
+      "partyRoleHint": "MECHANIKA DRUŻYNOWA: 2 trafienia z rzędu w tego samego tanka podwajają obrażenia — drugi wojownik przejmuje aggro!",
+      "counterplay": "Rotacja tanków lub idealny unik w krytycznej klatce.",
+      "description": "Potężne zamachnięcie halabardą o zasięgu 185 j. miażdżące pancerz.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_abyss_cleave",
+      "sfxKey": "hell/09_abaddon/skill_1"
+    },
+    {
+      "id": "abaddon-ring-of-ruin",
+      "name": "Fala Pierścieniowa Zagłady (Safe-Ring)",
+      "cooldownSec": 12.5,
+      "telegraphSec": 1.65,
+      "damageMult": 2.3,
+      "range": 420,
+      "aoeRadius": 340,
+      "resourceCost": 40,
+      "debuff": {
+        "kind": "burn",
+        "durationSec": 5.5,
+        "dpsRatio": 0.3
+      },
+      "partyRoleHint": "Wewnętrzny krąg < 110 j. przy samym Abaddonie jest BEZPIECZNY — cała drużyna wbiega do środka na pełny DPS!",
+      "counterplay": "Wbiegnięcie pod samego bossa przed detonacją zewnętrznego pierścienia.",
+      "description": "Wypuszcza niszczycielską pierścieniową falę magmy między 110 a 340 j.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_safe_ring",
+      "sfxKey": "hell/09_abaddon/skill_2"
+    },
+    {
+      "id": "abaddon-locust-swarm",
+      "name": "Rój Otchłani",
+      "cooldownSec": 16,
+      "telegraphSec": 1.4,
+      "damageMult": 1.65,
+      "range": 440,
+      "aoeRadius": 170,
+      "resourceCost": 45,
+      "debuff": {
+        "kind": "poison",
+        "durationSec": 6,
+        "dpsRatio": 0.3
+      },
+      "partyRoleHint": "Zostawia wędrującą chmurę roju przez 8 s — nie blokujcie drogi odwrotu.",
+      "counterplay": "Obejście chmury i czyszczenie obszarowe.",
+      "description": "Otwiera studnię piekieł, wypuszczając chmarę płonących cieni.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_locust_cloud",
+      "sfxKey": "hell/09_abaddon/skill_3"
+    },
+    {
+      "id": "abaddon-annihilation-pillar",
+      "name": "Kolumna Anihilacji",
+      "cooldownSec": 15,
+      "telegraphSec": 1.85,
+      "damageMult": 2.55,
+      "range": 480,
+      "aoeRadius": 140,
+      "resourceCost": 55,
+      "debuff": {
+        "kind": "stun",
+        "durationSec": 1.6
+      },
+      "partyRoleHint": "Zaznacza 3 graczy naraz — rozbiegnijcie się, aby kolumny się nie nakładały!",
+      "counterplay": "Rozproszenie drużyny i unik tuż przed uderzeniem słupa ognia.",
+      "description": "Przywołuje 3 słupy czarnego ognia z nieba rozrywające posadzkę.",
+      "animationClip": "skill_4",
+      "vfxPreset": "hell_annihilation_pillar",
+      "sfxKey": "hell/09_abaddon/skill_4"
+    }
+  ],
+  "signatureLoot": [
+    "Halabarda Klucz Otchłani",
+    "Hełm Katedralny Abaddona",
+    "Rdzeń Apokalipsy IV"
+  ],
+  "trophyId": "trophy-hell-warrior-09-abaddon",
+  "lore": "Stróż Wschodnich Wrót Żaru i Zachodniego Kresu Obsydianu. Gdy jego halabarda uderza w ziemię, pękają granice samego Piekielnego Wymiaru.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/09_abaddon/",
+    "referencePortrait": "art/production/hell-warriors/09-abaddon.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "09_abaddon.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (1.1× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.28× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.62× ATK, nakłada armorDown)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Bastion Katedralny"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Cięcie Klucza Otchłani (tel. 1.15s, 1.95× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Fala Pierścieniowa Zagłady (Safe-Ring) (tel. 1.65s, 2.3× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Rój Otchłani (tel. 1.4s, 1.65× ATK)"
+      },
+      {
+        "clip": "skill_4",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #4: Kolumna Anihilacji (tel. 1.85s, 2.55× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.09_abaddon",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

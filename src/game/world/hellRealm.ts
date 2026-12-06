@@ -21,7 +21,7 @@ export const HELL_REALM_GRID_SIZE = 512;
 export const HELL_REALM_ARRIVAL = {
   x: HELL_REALM_WORLD_SIZE * 0.5, // 6144
   z: HELL_REALM_WORLD_SIZE * 0.5, // 6144
-  safeRadius: 260,
+  safeRadius: 1280, // ~5.0% of playable realm area (pi * 1280^2 / pi * 5720^2 = 5.01%)
   returnPortal: {
     x: HELL_REALM_WORLD_SIZE * 0.5 - 28,
     z: HELL_REALM_WORLD_SIZE * 0.5 + 18,
@@ -196,6 +196,7 @@ export const HELL_SUB_BIOMES: readonly HellSubBiome[] = [
 
 /** Glowing volcanic lava calderas & magma lakes — positioned cleanly away from spawn arenas. */
 export const HELL_LAVA_POOLS: readonly HellLavaPool[] = [
+  // 6 Major Volcanic Calderas
   {
     id: "lava_caldera_ne",
     name: "Jezioro Wrzącej Magmy",
@@ -234,6 +235,79 @@ export const HELL_LAVA_POOLS: readonly HellLavaPool[] = [
     rz: 190,
     rot: 0.12,
   },
+  // 8 Scenic Lava Pits & Chasms flanking Sanctuary rim and Ash Highways (always clear of roads & arenas!)
+  {
+    id: "lava_pit_sanc_nw",
+    name: "Szczelina Zachodniej Bramy",
+    x: 5620,
+    z: 5620,
+    rx: 165,
+    rz: 110,
+    rot: -0.48,
+  },
+  {
+    id: "lava_pit_sanc_ne",
+    name: "Niecka Wschodniego Żaru",
+    x: 6680,
+    z: 5620,
+    rx: 175,
+    rz: 115,
+    rot: 0.42,
+  },
+  {
+    id: "lava_pit_sanc_sw",
+    name: "Kocioł Popielnego Progu",
+    x: 4980,
+    z: 7310,
+    rx: 180,
+    rz: 120,
+    rot: 0.36,
+  },
+  {
+    id: "lava_pit_sanc_se",
+    name: "Ognisty Krąg Południa",
+    x: 7310,
+    z: 7310,
+    rx: 190,
+    rz: 125,
+    rot: -0.34,
+  },
+  {
+    id: "lava_pit_trail_n",
+    name: "Wulkaniczny Rów Północy",
+    x: 5620,
+    z: 4180,
+    rx: 160,
+    rz: 105,
+    rot: 0.18,
+  },
+  {
+    id: "lava_pit_trail_e",
+    name: "Koryto Wrzącego Obsydianu",
+    x: 7860,
+    z: 5640,
+    rx: 185,
+    rz: 115,
+    rot: -0.25,
+  },
+  {
+    id: "lava_pit_trail_w",
+    name: "Rozpadlina Popiołu",
+    x: 4380,
+    z: 5680,
+    rx: 175,
+    rz: 110,
+    rot: 0.29,
+  },
+  {
+    id: "lava_pit_trail_s",
+    name: "Jezioro Kości Tytanów",
+    x: 5580,
+    z: 7940,
+    rx: 180,
+    rz: 115,
+    rot: -0.21,
+  },
 ];
 
 /**
@@ -260,17 +334,19 @@ export function sampleHellRealmTerrain(x: number, z: number): HellTerrainSample 
     return { height: -6.0, walkable: false, isLava: true, isRoad: false, ashWeight: 0 };
   }
 
-  // Central Portal Arrival Sanctuary is always flat, solid dark obsidian
-  const inSanctuary = dist <= 360;
+  // Central Portal Arrival Plaza (always flat, solid dark obsidian)
+  const inSanctuaryPlaza = dist <= 320;
 
-  // Cardinal obsidian ash trails radiating from the Portal Sanctuary (always walkable crossings)
-  const onAxisNS = Math.abs(dx - Math.sin(dz * 0.0009) * 180) < 58 && Math.abs(dz) < 5350;
-  const onAxisEW = Math.abs(dz - Math.cos(dx * 0.0009) * 180) < 58 && Math.abs(dx) < 5350;
-  const isRoad = !inSanctuary && (onAxisNS || onAxisEW);
+  // Cardinal obsidian-ash highways + Sanctuary 5% perimeter ring road (1280m) + Inner Arena ring trail (2680m)
+  const onAxisNS = Math.abs(dx - Math.sin(dz * 0.0009) * 180) < 64 && Math.abs(dz) < 5350;
+  const onAxisEW = Math.abs(dz - Math.cos(dx * 0.0009) * 180) < 64 && Math.abs(dx) < 5350;
+  const onSanctuaryRing = Math.abs(dist - HELL_REALM_ARRIVAL.safeRadius) < 44;
+  const onArenaRing = Math.abs(dist - 2680) < 38;
+  const isRoad = !inSanctuaryPlaza && (onAxisNS || onAxisEW || onSanctuaryRing || onArenaRing);
 
-  // Check volcanic lava lakes (except on safe bridges/roads or sanctuary)
+  // Check volcanic lava lakes (except on safe bridges/roads or sanctuary plaza)
   let inLavaPool = false;
-  if (!inSanctuary && !isRoad) {
+  if (!inSanctuaryPlaza && !isRoad) {
     for (const pool of HELL_LAVA_POOLS) {
       const lx = x - pool.x;
       const lz = z - pool.z;
@@ -288,7 +364,7 @@ export function sampleHellRealmTerrain(x: number, z: number): HellTerrainSample 
 
   // Winding magma fissures/rivers in outer wasteland (narrow enough to navigate around, crossed by cardinal trails)
   let inMagmaRiver = false;
-  if (!inSanctuary && !isRoad && dist > 1450 && dist < 5250) {
+  if (!inSanctuaryPlaza && !isRoad && dist > 1520 && dist < 5250) {
     const r1 = Math.abs(dz - (1650 + Math.sin(dx * 0.0011) * 520)) < 62 && dx > 720 && dx < 4600;
     const r2 = Math.abs(dx - (-1980 + Math.cos(dz * 0.0012) * 480)) < 58 && dz > -3400 && dz < 3200;
     inMagmaRiver = r1 || r2;
@@ -328,16 +404,16 @@ type RawSpawnSpec = {
 };
 
 const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
-  // Inner Ring — First Wasteland Contact (Lv. 12–18)
+  // First Ring — Distant Wasteland Vanguard (~2580–2810 m from Portal, well beyond 1280 m Safe Sanctuary!)
   {
     id: "hell_spawn_01",
     name: "Krąg Popielnej Straży",
     sectorId: "popielna_rownina",
-    x: 4920,
-    z: 5020,
+    x: 4520,
+    z: 3960,
     radius: 210,
-    minLevel: 12,
-    maxLevel: 16,
+    minLevel: 10,
+    maxLevel: 15,
     maxWarriors: 5,
     archetypes: ["ash_vanguard", "cinder_scout"],
   },
@@ -345,11 +421,11 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     id: "hell_spawn_02",
     name: "Polana Gorących Wyziewów",
     sectorId: "pole_gejzerow",
-    x: 6320,
-    z: 4520,
+    x: 6420,
+    z: 3420,
     radius: 220,
-    minLevel: 13,
-    maxLevel: 17,
+    minLevel: 10,
+    maxLevel: 15,
     maxWarriors: 5,
     archetypes: ["ash_vanguard", "steam_striker"],
   },
@@ -357,10 +433,10 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     id: "hell_spawn_03",
     name: "Próg Rozpadliny Magmy",
     sectorId: "rozpadlina_magmy",
-    x: 7520,
-    z: 5180,
+    x: 8560,
+    z: 4720,
     radius: 210,
-    minLevel: 14,
+    minLevel: 13,
     maxLevel: 18,
     maxWarriors: 5,
     archetypes: ["magma_duelist", "cinder_lancer"],
@@ -369,10 +445,10 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     id: "hell_spawn_04",
     name: "Płaskowyż Czarnego Pyłu",
     sectorId: "dolina_czarnego_pylu",
-    x: 4960,
-    z: 7380,
+    x: 4820,
+    z: 8360,
     radius: 220,
-    minLevel: 14,
+    minLevel: 13,
     maxLevel: 18,
     maxWarriors: 5,
     archetypes: ["ash_vanguard", "dust_reaver"],
@@ -381,11 +457,11 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     id: "hell_spawn_05",
     name: "Brama Kości Tytanów",
     sectorId: "cmentarzysko_tytanow",
-    x: 6420,
-    z: 7620,
+    x: 6460,
+    z: 8820,
     radius: 230,
-    minLevel: 15,
-    maxLevel: 20,
+    minLevel: 17,
+    maxLevel: 22,
     maxWarriors: 6,
     archetypes: ["obsidian_berserker", "ash_vanguard"],
   },
@@ -393,16 +469,16 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     id: "hell_spawn_06",
     name: "Bastion Żarzących Popiołów",
     sectorId: "ognisty_row_otchlani",
-    x: 7480,
-    z: 7120,
+    x: 8420,
+    z: 7420,
     radius: 220,
-    minLevel: 16,
-    maxLevel: 20,
+    minLevel: 17,
+    maxLevel: 22,
     maxWarriors: 5,
     archetypes: ["magma_duelist", "obsidian_berserker"],
   },
 
-  // Mid Wasteland — Deep Dark Battlegrounds (Lv. 20–32)
+  // Mid Wasteland — Deep Dark Battlegrounds (Lv. 20–35)
   {
     id: "hell_spawn_07",
     name: "Równina Popielnych Legionów",
@@ -422,8 +498,8 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 6850,
     z: 2850,
     radius: 260,
-    minLevel: 22,
-    maxLevel: 28,
+    minLevel: 20,
+    maxLevel: 26,
     maxWarriors: 6,
     archetypes: ["steam_striker", "magma_duelist"],
   },
@@ -458,8 +534,8 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 9220,
     z: 6180,
     radius: 270,
-    minLevel: 26,
-    maxLevel: 32,
+    minLevel: 27,
+    maxLevel: 33,
     maxWarriors: 6,
     archetypes: ["magma_duelist", "abyss_champion"],
   },
@@ -470,8 +546,8 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 2880,
     z: 9380,
     radius: 260,
-    minLevel: 25,
-    maxLevel: 32,
+    minLevel: 27,
+    maxLevel: 33,
     maxWarriors: 6,
     archetypes: ["dust_reaver", "cinder_lancer"],
   },
@@ -482,8 +558,8 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 6240,
     z: 9520,
     radius: 280,
-    minLevel: 28,
-    maxLevel: 35,
+    minLevel: 30,
+    maxLevel: 36,
     maxWarriors: 6,
     archetypes: ["obsidian_berserker", "abyss_champion"],
   },
@@ -494,13 +570,13 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 9520,
     z: 9320,
     radius: 260,
-    minLevel: 28,
-    maxLevel: 36,
+    minLevel: 34,
+    maxLevel: 40,
     maxWarriors: 6,
     archetypes: ["magma_duelist", "abyss_champion"],
   },
 
-  // Outer Abyssal Reaches — Endgame Warrior Grounds (Lv. 35–50)
+  // Outer Abyssal Reaches — Endgame Warrior Grounds (Lv. 34–50)
   {
     id: "hell_spawn_15",
     name: "Północna Cytadela Mroku",
@@ -508,8 +584,8 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 6180,
     z: 1320,
     radius: 300,
-    minLevel: 35,
-    maxLevel: 44,
+    minLevel: 34,
+    maxLevel: 40,
     maxWarriors: 6,
     archetypes: ["abyss_champion", "obsidian_berserker"],
   },
@@ -520,8 +596,8 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 10820,
     z: 5620,
     radius: 300,
-    minLevel: 38,
-    maxLevel: 46,
+    minLevel: 37,
+    maxLevel: 45,
     maxWarriors: 6,
     archetypes: ["abyss_champion", "magma_duelist"],
   },
@@ -532,8 +608,8 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 1460,
     z: 5820,
     radius: 300,
-    minLevel: 38,
-    maxLevel: 46,
+    minLevel: 37,
+    maxLevel: 45,
     maxWarriors: 5,
     archetypes: ["abyss_champion", "dust_reaver"],
   },
@@ -544,7 +620,7 @@ const RAW_WARRIOR_SPAWNS: readonly RawSpawnSpec[] = [
     x: 6144,
     z: 10860,
     radius: 320,
-    minLevel: 42,
+    minLevel: 40,
     maxLevel: 50,
     maxWarriors: 6,
     archetypes: ["abyss_champion", "obsidian_berserker", "magma_duelist"],
@@ -579,7 +655,7 @@ export const HELL_WARRIOR_SPAWN_ZONES: readonly HellWarriorSpawnZone[] = buildWa
 
 function buildHotGeysers(): readonly HellGeyserNode[] {
   const out: HellGeyserNode[] = [];
-  // Deterministic ring + basin clusters across the 12288x12288 dark wasteland
+  // Rich clusters of active volcanic geysers around Sanctuary outer gates, ash highways, lava lakes, and arenas
   const seeds: Array<[number, number, number]> = [
     // Pole Wrzących Gejzerów (dense dramatic geyser field in the north)
     [5750, 3150, 1.25],
@@ -592,46 +668,96 @@ function buildHotGeysers(): readonly HellGeyserNode[] {
     [5880, 2480, 1.28],
     [7280, 3050, 1.18],
     [5260, 2860, 1.24],
-    // Near Portal Arrival outer rim (visible atmospheric landmarks right after arrival)
-    [5740, 5860, 1.05],
-    [6540, 5820, 1.1],
-    [5840, 6560, 1.08],
-    [6520, 6480, 1.12],
-    // Popielna Równina & NW
+    // Sanctuary scenic volcanic vents (visible right inside & around the 5% Safe Sanctuary perimeter!)
+    [5940, 6020, 1.05],
+    [6350, 6010, 1.1],
+    [5960, 6290, 1.08],
+    [6340, 6280, 1.12],
+    [5740, 5860, 1.08],
+    [6540, 5820, 1.12],
+    [5840, 6560, 1.1],
+    [6520, 6480, 1.14],
+    [6020, 4960, 1.18],
+    [6290, 4960, 1.16],
+    [6020, 7320, 1.18],
+    [6290, 7320, 1.2],
+    [4960, 6010, 1.16],
+    [4960, 6280, 1.18],
+    [7320, 6010, 1.2],
+    [7320, 6280, 1.18],
+    // Highway-side volcanic geysers (N/S/E/W ash trails)
+    [6010, 4320, 1.22],
+    [6290, 4120, 1.24],
+    [6010, 7960, 1.22],
+    [6290, 8160, 1.2],
+    [4220, 6020, 1.18],
+    [4420, 6290, 1.2],
+    [7960, 6020, 1.24],
+    [8160, 6290, 1.22],
+    // Flanking each major Warrior Arena (dramatic live background steam & fire!)
+    [4420, 3860, 1.2],
+    [4620, 4050, 1.18],
+    [6330, 3330, 1.26],
+    [6520, 3510, 1.24],
+    [8460, 4630, 1.28],
+    [8660, 4810, 1.26],
+    [4730, 8260, 1.2],
+    [4920, 8450, 1.22],
+    [6360, 8720, 1.25],
+    [6560, 8910, 1.24],
+    [8320, 7330, 1.28],
+    [8520, 7510, 1.26],
+    [2850, 3160, 1.24],
+    [3050, 3340, 1.22],
+    [6760, 2760, 1.3],
+    [6940, 2940, 1.28],
+    [9320, 3060, 1.32],
+    [9520, 3240, 1.3],
+    [2320, 6190, 1.24],
+    [2520, 6370, 1.26],
+    [9120, 6090, 1.32],
+    [9320, 6270, 1.3],
+    [2780, 9290, 1.24],
+    [2980, 9470, 1.26],
+    [6140, 9430, 1.3],
+    [6340, 9610, 1.28],
+    [9420, 9230, 1.34],
+    [9620, 9410, 1.32],
+    [6080, 1230, 1.3],
+    [6280, 1410, 1.32],
+    [10720, 5530, 1.34],
+    [10920, 5710, 1.32],
+    [1360, 5730, 1.28],
+    [1560, 5910, 1.3],
+    [6040, 10760, 1.38],
+    [6250, 10760, 1.38],
+    [6040, 10960, 1.36],
+    [6250, 10960, 1.36],
+    // Outer wastelands
     [4380, 4620, 1.15],
     [3520, 3980, 1.2],
     [2680, 4420, 1.1],
     [3360, 2620, 1.25],
-    // Rozpadlina Magmy & NE
     [7920, 4380, 1.3],
     [8860, 4420, 1.28],
     [8980, 2720, 1.32],
     [10020, 4120, 1.22],
-    // Obsydianowe Pustkowie & West
     [3480, 6080, 1.14],
     [1980, 5320, 1.22],
     [2180, 7260, 1.18],
     [3920, 6820, 1.1],
-    // Krwawy Krater & East
     [8420, 5880, 1.26],
     [9640, 5420, 1.34],
     [10480, 6220, 1.3],
     [9480, 7420, 1.24],
-    // Dolina Czarnego Pyłu & SW
     [4520, 7960, 1.16],
     [3580, 9680, 1.22],
     [2540, 8420, 1.18],
     [4680, 9560, 1.15],
-    // Cmentarzysko Tytanów & South
     [5680, 8640, 1.2],
     [6820, 8680, 1.24],
     [5840, 10240, 1.28],
     [6740, 10320, 1.26],
-    // Ognisty Rów Otchłani & SE + Far North
-    [8060, 7820, 1.25],
-    [9120, 9780, 1.32],
-    [5680, 1620, 1.2],
-    [6620, 1580, 1.22],
   ];
 
   for (let i = 0; i < seeds.length; i++) {
@@ -652,6 +778,104 @@ function buildHotGeysers(): readonly HellGeyserNode[] {
 
 export const HELL_GEYSERS: readonly HellGeyserNode[] = buildHotGeysers();
 
+export type HellPortalNpcSpec = {
+  id: string;
+  name: string;
+  role: string;
+  actorId: string;
+  x: number;
+  z: number;
+  patrolRadius: number;
+};
+
+export const HELL_PORTAL_NPC: HellPortalNpcSpec = {
+  id: "hell_npc_kharven",
+  name: "Kharven",
+  role: "Strażnik Szczeliny i Przewodnik Otchłani",
+  actorId: "npc.kharven",
+  x: HELL_REALM_ARRIVAL.x + 26,
+  z: HELL_REALM_ARRIVAL.z + 14,
+  patrolRadius: 16,
+};
+
+export type HellStrusPack = {
+  id: string;
+  name: string;
+  level: number;
+  actorId: string;
+  x: number;
+  z: number;
+  count: number;
+  radius: number;
+  anchors: readonly { x: number; z: number }[];
+};
+
+function buildStrusPacks(): readonly HellStrusPack[] {
+  const cx = HELL_REALM_ARRIVAL.x;
+  const cz = HELL_REALM_ARRIVAL.z;
+  // 16 packs of Lv 5 "Czarci Struś" prowling outside the 5% Safe Sanctuary (r > 1420m)
+  // along all 4 Ash Highways and intermediate trails leading toward the 18 Warrior Arenas!
+  const raw: Array<[string, string, number, number, number]> = [
+    // North Highway (toward Pole Gejzerów, Nergal & Azazel)
+    ["strus_n1", "Stado Północnej Bramy", cx + Math.sin(-1520 * 0.0009) * 180 + 24, cz - 1520, 3],
+    ["strus_n2", "Stado Siarkowego Traktu", cx + Math.sin(-1920 * 0.0009) * 180 - 28, cz - 1920, 3],
+    ["strus_n3", "Stado Wrzasku Gejzerów", cx + Math.sin(-2320 * 0.0009) * 180 + 32, cz - 2320, 3],
+    ["strus_n4", "Stado Północnej Przełęczy", 5880, 2980, 2],
+    // South Highway (toward Cmentarzysko Tytanów, Yama & Samael)
+    ["strus_s1", "Stado Południowej Bramy", cx + Math.sin(1520 * 0.0009) * 180 - 26, cz + 1520, 3],
+    ["strus_s2", "Stado Kościanego Szlaku", cx + Math.sin(1940 * 0.0009) * 180 + 28, cz + 1940, 3],
+    ["strus_s3", "Stado Progu Tytanów", cx + Math.sin(2340 * 0.0009) * 180 - 30, cz + 2340, 3],
+    ["strus_s4", "Stado Drogi Popiołów", 6180, 9180, 2],
+    // East Highway (toward Jeziora Lawy, Amon, Asmodeusz & Abaddon)
+    ["strus_e1", "Stado Wschodniej Bramy", cx + 1520, cz + Math.cos(1520 * 0.0009) * 180 + 24, 3],
+    ["strus_e2", "Stado Żarzących Szczelin", cx + 1940, cz + Math.cos(1940 * 0.0009) * 180 - 26, 3],
+    ["strus_e3", "Stado Przedpola Lawy", cx + 2340, cz + Math.cos(2340 * 0.0009) * 180 + 28, 3],
+    ["strus_e4", "Stado Krwawego Krateru", 8920, 5820, 2],
+    // West Highway (toward Popielna Równina, Malphas, Belial & Aeshma)
+    ["strus_w1", "Stado Zachodniej Bramy", cx - 1520, cz + Math.cos(-1520 * 0.0009) * 180 - 24, 3],
+    ["strus_w2", "Stado Czarnego Pyłu", cx - 1940, cz + Math.cos(-1940 * 0.0009) * 180 + 26, 3],
+    ["strus_w3", "Stado Popielnego Traktu", cx - 2340, cz + Math.cos(-2340 * 0.0009) * 180 - 28, 3],
+    ["strus_w4", "Stado Zachodnich Skamielin", 3620, 6220, 2],
+  ];
+
+  const out: HellStrusPack[] = [];
+  for (let pi = 0; pi < raw.length; pi++) {
+    const [id, name, px, pz, count] = raw[pi]!;
+    const rx = Math.round(px);
+    const rz = Math.round(pz);
+    if (!sampleHellRealmTerrain(rx, rz).walkable) continue;
+    const anchors: Array<{ x: number; z: number }> = [];
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2 + pi * 0.52;
+      const dist = 36 + (i % 2) * 18;
+      let ax = Math.round(rx + Math.cos(ang) * dist);
+      let az = Math.round(rz + Math.sin(ang) * dist);
+      if (
+        !sampleHellRealmTerrain(ax, az).walkable ||
+        Math.hypot(ax - cx, az - cz) <= HELL_REALM_ARRIVAL.safeRadius + 100
+      ) {
+        ax = rx;
+        az = rz;
+      }
+      anchors.push({ x: ax, z: az });
+    }
+    out.push({
+      id,
+      name,
+      level: 5,
+      actorId: "hell.czarci_strus",
+      x: rx,
+      z: rz,
+      count,
+      radius: 135,
+      anchors,
+    });
+  }
+  return out;
+}
+
+export const HELL_STRUS_PACKS: readonly HellStrusPack[] = buildStrusPacks();
+
 export const HELL_REALM_SPEC = {
   id: HELL_REALM_ID,
   name: HELL_REALM_NAME,
@@ -664,8 +888,10 @@ export const HELL_REALM_SPEC = {
   worldSize: HELL_REALM_WORLD_SIZE,
   gridSize: HELL_REALM_GRID_SIZE,
   arrival: HELL_REALM_ARRIVAL,
+  portalNpc: HELL_PORTAL_NPC,
   subBiomes: HELL_SUB_BIOMES,
   lavaPools: HELL_LAVA_POOLS,
   geysers: HELL_GEYSERS,
+  strusPacks: HELL_STRUS_PACKS,
   warriorSpawns: HELL_WARRIOR_SPAWN_ZONES,
 } as const;
