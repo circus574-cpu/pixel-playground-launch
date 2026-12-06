@@ -1,7 +1,7 @@
 name: KI Legends Google gameplay OTA 1.14.47
 on:
   push:
-    branches: [main, fix/retry-google-ota-1-14-47]
+    branches: [main, fix/ota-remote-stdin-1-14-47]
     paths: [.github/workflows/ota-google-gameplay.yml]
   workflow_run:
     workflows: [Ki Legends automatic Aruba deployment]
@@ -140,17 +140,20 @@ jobs:
           ssh_opts=(-i "$key" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/ki-ota-hosts")
           host=codex@85.235.150.189
           tar -cf - -C "$RUNNER_TEMP/google-ota" . | ssh "${ssh_opts[@]}" "$host" 'set -eu; umask 077; d="$HOME/ki-legends-aruba-staging/incoming-google-1.14.47"; mkdir -p "$d"; tar -xf - -C "$d"'
-          ssh "${ssh_opts[@]}" "$host" 'bash -s' <<'REMOTE'
+          echo 'OTA files received on server'
+          ssh "${ssh_opts[@]}" "$host" 'bash -c "$(cat)" </dev/null' <<'REMOTE'
           set -euo pipefail
           app=app-xh4qbckykxsq1iofxdoe5t3h
           src="$HOME/ki-legends-aruba-staging/incoming-google-1.14.47"
           cd "$HOME/ki-multiplayer-db"
+          echo 'Reading active release from the database'
           actual="$(docker compose -p ki-multiplayer-db -f compose.yml exec -T db psql -XAt -U ki_owner -d ki_multiplayer -c 'SELECT active_version FROM godot_android.settings WHERE id = 1')"
           if [ "$actual" = 1.14.47 ]; then echo 'Already active'; exit 0; fi
           if [ "$actual" != 1.14.46 ]; then echo "Unexpected active release: $actual" >&2; exit 1; fi
           echo "Previous release is active"
           new="$(jq -er '.packs["core-c101"].file | select(test("^core-c101-[0-9a-f]{12}\\.pck$"))' "$src/manifest.json")"
-          test -s "$src/$new"
+          test -s "$src/$new" || { echo 'Missing candidate core pack' >&2; exit 1; }
+          echo 'Staging and verifying release files'
           stage="$(docker exec -u root "$app" mktemp -d /data/godot-content/.incoming-google-1.14.47.XXXXXX)"
           docker exec -u root "$app" cp -al /data/godot-content/releases/1.14.46/. "$stage/"
           docker exec -u root "$app" rm -- "$stage/manifest.json"
@@ -195,6 +198,8 @@ jobs:
           UPDATE godot_android.settings SET active_version='1.14.47', updated_at=now() WHERE id=1;
           COMMIT;
           SQL
+          echo 'Activation transaction committed'
           REMOTE
-          curl -fsS --retry 3 --max-time 15 'https://kilegends.pl/ws/godot/manifest?client=101' | jq -e '.manifest.version == "1.14.47" and (.manifest.packs | length) == 38' >/dev/null
+          echo 'Checking publicly served version'
+          curl -fsS --retry 3 --max-time 15 'https://kilegends.pl/ws/godot/manifest?client=101' | jq -e 'if .manifest.version == "1.14.47" and (.manifest.packs | length) == 38 then true else error("Public OTA version: " + (.manifest.version // "missing")) end' >/dev/null
           echo 'Live manifest verified: 1.14.47'
