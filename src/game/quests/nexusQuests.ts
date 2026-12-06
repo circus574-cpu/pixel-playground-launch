@@ -67,8 +67,8 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 90,
-      coins: 50,
+      xp: 20,
+      coins: 48,
       itemId: "potion",
       itemCount: 2,
       plannedFutureItemId: "W-N1",
@@ -138,8 +138,8 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 125,
-      coins: 65,
+      xp: 30,
+      coins: 40,
       itemId: "vest",
       itemCount: 1,
       plannedFutureItemId: "A-N1",
@@ -209,8 +209,8 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 165,
-      coins: 85,
+      xp: 40,
+      coins: 45,
       itemId: "potion",
       itemCount: 2,
       plannedFutureItemId: "M-06",
@@ -281,8 +281,8 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 215,
-      coins: 110,
+      xp: 50,
+      coins: 45,
       itemId: "sword",
       itemCount: 1,
       plannedFutureItemId: "W-N2",
@@ -352,8 +352,8 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 265,
-      coins: 140,
+      xp: 50,
+      coins: 48,
       itemId: "vest",
       itemCount: 1,
       plannedFutureItemId: "A-N2",
@@ -423,8 +423,8 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 350,
-      coins: 185,
+      xp: 60,
+      coins: 54,
       itemId: "sword",
       itemCount: 1,
       plannedFutureItemId: "W-N3",
@@ -607,7 +607,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 75, coins: 45, itemId: "potion" },
+    reward: { xp: 35, coins: 45, itemId: "potion" },
   },
   {
     id: "S-N02",
@@ -655,7 +655,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 95, coins: 55, itemId: "potion" },
+    reward: { xp: 35, coins: 45, itemId: "potion" },
   },
   {
     id: "S-N03",
@@ -703,7 +703,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 115, coins: 65, itemId: "potion" },
+    reward: { xp: 45, coins: 50, itemId: "potion" },
   },
   {
     id: "S-N04",
@@ -743,7 +743,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 140, coins: 80, itemId: "tusk" },
+    reward: { xp: 55, coins: 60, itemId: "tusk" },
   },
   {
     id: "S-N05",
@@ -783,7 +783,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 155, coins: 90, itemId: "vest" },
+    reward: { xp: 55, coins: 60, itemId: "vest" },
   },
   {
     id: "S-N06",
@@ -823,7 +823,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 170, coins: 100, itemId: "potion" },
+    reward: { xp: 65, coins: 65, itemId: "potion" },
   },
   {
     id: "S-N07",
@@ -879,7 +879,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 150, coins: 95, itemId: "potion" },
+    reward: { xp: 45, coins: 50, itemId: "potion" },
   },
   {
     id: "S-N08",
@@ -919,7 +919,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 200, coins: 115, itemId: "sword" },
+    reward: { xp: 75, coins: 75, itemId: "sword" },
   },
   {
     id: "S-N09",
@@ -967,7 +967,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 185, coins: 110, itemId: "tusk" },
+    reward: { xp: 65, coins: 65, itemId: "tusk" },
   },
   {
     id: "S-N10",
@@ -1144,7 +1144,7 @@ export const NEXUS_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 215, coins: 125, itemId: "potion", plannedFutureItemId: "M-12" },
+    reward: { xp: 90, coins: 95, itemId: "potion", plannedFutureItemId: "M-12" },
   },
   {
     id: "H-N02",

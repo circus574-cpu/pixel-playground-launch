@@ -358,6 +358,13 @@ export class GodotLive {
       } catch {
         return;
       }
+      if (msg["t"] === "ping") {
+        const ts = typeof msg["ts"] === "number" && Number.isFinite(msg["ts"]) ? msg["ts"] : 0;
+        if (socket.readyState === 1 && socket.bufferedAmount < 64_000) {
+          socket.send(JSON.stringify({ t: "pong", ts, serverTime: Date.now() }));
+        }
+        return;
+      }
       if (!me) {
         if (msg["t"] !== "hello" || signingIn) return;
         signingIn = true;
@@ -462,7 +469,16 @@ export class GodotLive {
         return;
       }
 
-      if (me.checkingAccess || me.socket.readyState !== 1) return;
+      if (me.socket.readyState !== 1) return;
+      if (msg["t"] === "ping") {
+        send(me, {
+          t: "pong",
+          ts: typeof msg["ts"] === "number" ? msg["ts"] : 0,
+          serverTime: Date.now(),
+        });
+        return;
+      }
+      if (me.checkingAccess) return;
       switch (msg["t"]) {
         case "pos":
           void this.position(me, msg);
@@ -1243,7 +1259,6 @@ export class GodotLive {
       }
       if (now - me.accessCheckedAt >= 1_000) {
         void this.refresh(me, now);
-        continue;
       }
       const peers = all
         .filter((p) => p !== me && near(me, p, me.character ? ISOMETRIC_RADIUS : LEGACY_RADIUS))

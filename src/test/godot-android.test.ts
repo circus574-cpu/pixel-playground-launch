@@ -71,6 +71,83 @@ describe("Android save rules", () => {
   });
 });
 
+describe("Android low-latency ping endpoints (zero-DB)", () => {
+  it("answers GET /ws/godot/ping immediately without hitting store or accounts", async () => {
+    const throwingStore = new Proxy({} as GodotStore, {
+      get() {
+        throw new Error("DB store must not be touched by /ping");
+      },
+    });
+    const throwingAccounts = new Proxy({} as AccountService, {
+      get() {
+        throw new Error("AccountService must not be touched by /ping");
+      },
+    });
+    const srv = http.createServer((req, res) => {
+      void godotHttp(req, res, {
+        store: throwingStore,
+        accounts: throwingAccounts,
+        online: () => ({ count: 0, byLand: {} }),
+      });
+    });
+    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
+    try {
+      const port = (srv.address() as AddressInfo).port;
+      const resp = await fetch(`http://127.0.0.1:${port}/ws/godot/ping`);
+      expect(resp.status).toBe(200);
+      const body = (await resp.json()) as { ok: boolean; serverTime: number };
+      expect(body.ok).toBe(true);
+      expect(typeof body.serverTime).toBe("number");
+    } finally {
+      srv.closeAllConnections();
+      await new Promise((resolve) => srv.close(resolve));
+    }
+  });
+
+  it("answers WebSocket { t: 'ping', ts } immediately with { t: 'pong', ts, serverTime }", async () => {
+    const liveOnly = new GodotLive(
+      () => null,
+      async () => {
+        throw new Error("auth must not be called for ping");
+      },
+      async () => null,
+    );
+    const srv = http.createServer();
+    const wss = new WebSocketServer({ server: srv });
+    wss.on("connection", (sock) => liveOnly.attach(sock));
+    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
+    try {
+      const port = (srv.address() as AddressInfo).port;
+      const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+      const pong = await new Promise<Record<string, unknown>>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("Timed out waiting for pong")), 3000);
+        ws.on("open", () => {
+          ws.send(JSON.stringify({ t: "ping", ts: 123456 }));
+        });
+        ws.on("message", (buf) => {
+          const msg = JSON.parse(buf.toString("utf8")) as Record<string, unknown>;
+          if (msg["t"] === "pong") {
+            clearTimeout(timer);
+            resolve(msg);
+          }
+        });
+        ws.on("error", (err) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+      });
+      expect(pong["t"]).toBe("pong");
+      expect(pong["ts"]).toBe(123456);
+      expect(typeof pong["serverTime"]).toBe("number");
+      ws.close();
+    } finally {
+      liveOnly.closeAll();
+      srv.closeAllConnections();
+      await new Promise((resolve) => srv.close(resolve));
+    }
+  });
+});
+
 const url = process.env["KI_ACCOUNTS_TEST_DATABASE_URL"];
 
 describe.runIf(url)("Android backend on PostgreSQL", () => {

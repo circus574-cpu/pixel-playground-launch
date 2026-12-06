@@ -127,6 +127,13 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => installStaleChunkReload(), []);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("ki-world-v1") !== "1") {
+      document.documentElement.dataset["kiWorldV2"] = "1";
+    } else {
+      delete document.documentElement.dataset["kiWorldV2"];
+    }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -72,8 +72,8 @@ export const AETHER_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 90,
-      coins: 50,
+      xp: 20,
+      coins: 48,
       itemId: "potion",
       itemCount: 2,
       plannedFutureItemId: "W-A1",
@@ -146,8 +146,8 @@ export const AETHER_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 120,
-      coins: 65,
+      xp: 30,
+      coins: 40,
       itemId: "vest",
       itemCount: 1,
       plannedFutureItemId: "A-A1",
@@ -218,8 +218,8 @@ export const AETHER_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 160,
-      coins: 85,
+      xp: 40,
+      coins: 45,
       itemId: "potion",
       itemCount: 2,
       plannedFutureItemId: "M-05",
@@ -289,8 +289,8 @@ export const AETHER_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 210,
-      coins: 110,
+      xp: 50,
+      coins: 45,
       itemId: "sword",
       itemCount: 1,
       plannedFutureItemId: "W-A2",
@@ -360,8 +360,8 @@ export const AETHER_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 260,
-      coins: 135,
+      xp: 50,
+      coins: 48,
       itemId: "vest",
       itemCount: 1,
       plannedFutureItemId: "A-A2",
@@ -431,8 +431,8 @@ export const AETHER_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 340,
-      coins: 180,
+      xp: 60,
+      coins: 54,
       itemId: "sword",
       itemCount: 1,
       plannedFutureItemId: "W-A3",
@@ -615,7 +615,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 75, coins: 40, itemId: "potion" },
+    reward: { xp: 35, coins: 45, itemId: "potion" },
   },
   {
     id: "S-A02",
@@ -663,7 +663,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 95, coins: 55, itemId: "potion" },
+    reward: { xp: 35, coins: 45, itemId: "potion" },
   },
   {
     id: "S-A03",
@@ -703,7 +703,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 115, coins: 65, itemId: "potion" },
+    reward: { xp: 45, coins: 50, itemId: "potion" },
   },
   {
     id: "S-A04",
@@ -751,7 +751,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 130, coins: 75, itemId: "tusk" },
+    reward: { xp: 45, coins: 50, itemId: "tusk" },
   },
   {
     id: "S-A05",
@@ -791,7 +791,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 145, coins: 85, itemId: "potion" },
+    reward: { xp: 55, coins: 60, itemId: "potion" },
   },
   {
     id: "S-A06",
@@ -839,7 +839,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 160, coins: 95, itemId: "vest" },
+    reward: { xp: 55, coins: 60, itemId: "vest" },
   },
   {
     id: "S-A07",
@@ -887,7 +887,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 185, coins: 110, itemId: "sword" },
+    reward: { xp: 65, coins: 65, itemId: "sword" },
   },
   {
     id: "S-A08",
@@ -943,7 +943,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 150, coins: 95, itemId: "potion" },
+    reward: { xp: 45, coins: 50, itemId: "potion" },
   },
   {
     id: "S-A09",
@@ -983,7 +983,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 205, coins: 120, itemId: "tusk" },
+    reward: { xp: 75, coins: 75, itemId: "tusk" },
   },
   {
     id: "S-A10",
@@ -1023,7 +1023,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 225, coins: 130, itemId: "potion" },
+    reward: { xp: 75, coins: 75, itemId: "potion" },
   },
   {
     id: "S-A11",
@@ -1071,7 +1071,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 195, coins: 115, itemId: "vest" },
+    reward: { xp: 65, coins: 65, itemId: "vest" },
   },
   {
     id: "S-A12",
@@ -1159,7 +1159,7 @@ export const AETHER_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 210, coins: 125, itemId: "potion", plannedFutureItemId: "M-11" },
+    reward: { xp: 90, coins: 95, itemId: "potion", plannedFutureItemId: "M-11" },
   },
   {
     id: "H-A02",

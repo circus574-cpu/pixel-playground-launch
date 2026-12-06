@@ -5,7 +5,8 @@ import { RateLimiter } from "../accounts/http";
 import { ContentError, PACK_FILE_PATTERN, VERSION_PATTERN } from "./contentFiles";
 import { RevisionConflict, type GodotStore } from "./store";
 import { MAX_SAVE_SLOT, PLAYER_SAVE_SLOTS, SaveRejected } from "./saveRules";
-import { ANDROID_ITEM_CATALOG, AndroidEconomyError } from "./economy";
+import { ANDROID_ITEM_CATALOG, AndroidEconomyError, getActiveProgressionBalance } from "./economy";
+import { createDefaultProgressionBalance } from "../../game/progressionBalance";
 import { ANDROID_GOALS_CATALOG } from "./goals";
 import { SERVICE_MESSAGE } from "../serviceAccess";
 
@@ -102,6 +103,10 @@ export async function godotHttp(
 
   try {
     /* ------------------------------- public ------------------------------- */
+    if (method === "GET" && path === "/ping") {
+      return send(200, { ok: true, serverTime: Date.now() });
+    }
+
     if (method === "GET" && path === "/status") {
       const s = await store.settings();
       const live = deps.online();
@@ -269,6 +274,9 @@ export async function godotHttp(
     /* ------------------- authoritative Android characters ------------------- */
     if (method === "GET" && path === "/catalog") {
       return send(200, { items: ANDROID_ITEM_CATALOG });
+    }
+    if (method === "GET" && path === "/progression") {
+      return send(200, { config: getActiveProgressionBalance() });
     }
     if (method === "GET" && path === "/goals") {
       const race = url.searchParams.get("race");
@@ -476,6 +484,40 @@ export async function godotHttp(
         deps.settingsChanged?.();
         await accounts.audit(actor, "GODOT_SETTINGS", null, settings);
         return send(200, { settings });
+      }
+      if (method === "GET" && path === "/admin/progression") {
+        await staff(false);
+        const current = await store.getProgressionBalance();
+        return send(200, {
+          ...current,
+          defaults: createDefaultProgressionBalance(),
+        });
+      }
+      if (method === "PUT" && path === "/admin/progression") {
+        const actor = await staff(true);
+        const body = await jsonBody(64_000);
+        const rawConfig = body["config"] ?? body;
+        const saved = await store.saveProgressionBalance(actor, rawConfig);
+        await accounts.audit(actor, "GODOT_PROGRESSION_BALANCE", null, {
+          revision: saved.revision,
+          xpLv1to5: saved.config.xpByLevel.slice(0, 5),
+          earlyQuests: saved.config.earlyQuests,
+        });
+        return send(200, {
+          ...saved,
+          defaults: createDefaultProgressionBalance(),
+        });
+      }
+      if (method === "POST" && path === "/admin/progression/reset") {
+        const actor = await staff(true);
+        const saved = await store.resetProgressionBalance(actor);
+        await accounts.audit(actor, "GODOT_PROGRESSION_RESET", null, {
+          revision: saved.revision,
+        });
+        return send(200, {
+          ...saved,
+          defaults: createDefaultProgressionBalance(),
+        });
       }
       const rel = path.match(/^\/admin\/releases\/([^/]+)$/);
       if (method === "DELETE" && rel) {

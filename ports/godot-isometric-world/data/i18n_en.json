@@ -1,0 +1,3438 @@
+{
+  "version": 1,
+  "exact": {
+    "Planeta Superior": "Planet Superior",
+    "Zielona Przystań": "Green Haven",
+    "Sanktuarium Tysiąca Źródeł": "Sanctuary of a Thousand Springs",
+    "Węzeł Świadomości": "Node of Consciousness",
+    "Twierdza Popiołu": "Citadel of Ash",
+    "Planetarni": "Planerians",
+    "Planetarny": "Planerian",
+    "Mędrcy": "Sages",
+    "Mędrzec": "Sage",
+    "Androidy": "Androids",
+    "Android": "Android",
+    "Legendy": "Legends",
+    "Legenda": "Legend",
+    "Wyspa Pierwszego Echa": "Island of the First Echo",
+    "Wyspa Złamanej Pieczęci": "Island of the Broken Seal",
+    "Wyspa Odwróconej Latarki": "Island of the Inverted Beacon",
+    "Wyspa Czterech Cum": "Island of the Four Moorings",
+    "Wyspa Milczącego Nieba": "Island of the Silent Sky",
+    "Wyspa Ostatniego Tonu": "Island of the Final Tone",
+    "Ygdrasha, Matka Puszczy": "Ygdrasha, Mother of the Wildwood",
+    "Starożytna Władczyni Puszczy": "Ancient Sovereign of the Wildwood",
+    "Gaj Pradawnych Korzeni (Głęboka Knieja Verdantii)": "Ancient Root Grove (Deep Wilds of Verdantia)",
+    "Thorgar, Alfa Kłów": "Thorgar, Fang Alpha",
+    "Władca Ciernistego Stada": "Lord of the Thorn Pack",
+    "Jaskinia Pradawnych Kłów (Północne Wzgórza Verdantii)": "Cavern of Ancient Fangs (Northern Hills of Verdantia)",
+    "Arcykapłan Pustki": "High Priest of the Void",
+    "Kustosz Zgasłej Gwiazdy": "Custodian of the Extinguished Star",
+    "Zapomniane Sanktuarium Nicości (Podziemia Aetherii)": "Forgotten Sanctuary of Nothingness (Aetheria Depths)",
+    "Aurelith, Smok Sanktuarium": "Aurelith, Sanctuary Dragon",
+    "Żywa Pieczęć Archontów": "Living Seal of the Archons",
+    "Wielki Ołtarz Eteru (Zawieszona Iglica)": "Grand Altar of Aether (Suspended Spire)",
+    "Arbiter Zero": "Arbiter Zero",
+    "Pierwotny Protokół Porządku": "Prime Protocol of Order",
+    "Sektor Egzekutorów (Przemysłowy Rdzeń Nexus-0)": "Enforcer Sector (Nexus Industrial Core)",
+    "Hydra-Rdzeń": "Hydra-Core",
+    "Wielogłowy Klaster Przeliczeniowy": "Multi-Headed Compute Cluster",
+    "Podziemna Krypta Rdzenia (Sektor Głęboki)": "Subterranean Core Crypt (Deep Sector)",
+    "Kharzul, Mistrz Areny": "Kharzul, Arena Master",
+    "Niezwyciężony Czempion Krateru": "Undefeated Champion of the Crater",
+    "Wielka Arena Popiołów (Cytadela Ognia)": "Grand Arena of Ash (Fire Citadel)",
+    "Pyrrhax, Smok Wulkanu": "Pyrrhax, Volcano Dragon",
+    "Władca Płonącej Otchłani": "Lord of the Burning Abyss",
+    "Gardziel Wulkanu (Krater Główny Pyry)": "Volcano Maw (Main Crater of Pyra)",
+    "Mchowy Szlamak": "Moss Slime",
+    "Cierniowy Wilk": "Thorn Wolf",
+    "Liściak Skrytobójca": "Leaf Assassin",
+    "Korzeniowy Pełzacz": "Root Crawler",
+    "Grzybowy Zarodnik": "Spore Fungus",
+    "Bursztynowa Osa": "Amber Wasp",
+    "Skalny Jeleń": "Stone Stag",
+    "Leśny Pająk": "Forest Spider",
+    "Puchacz Pyłowy": "Dust Owl",
+    "Strażnik Ruin": "Ruin Guardian",
+    "Świetlik Pieczęci": "Seal Firefly",
+    "Pergaminowy Strażnik": "Parchment Warden",
+    "Kryształowy Motyl": "Crystal Moth",
+    "Szmaragdowy Wąż": "Emerald Serpent",
+    "Duch Bibliotekarza": "Librarian Specter",
+    "Złoty Skarabeusz": "Golden Scarab",
+    "Lew Świątyni": "Temple Lion",
+    "Oko Wiedzy": "Eye of Knowledge",
+    "Marionetka Rytuału": "Ritual Marionette",
+    "Mgielny Żuraw": "Mist Crane",
+    "Dron Zwiadowca": "Scout Drone",
+    "Pełzacz Serwisowy": "Service Crawler",
+    "Skaner Gąsienicowy": "Tracked Scanner",
+    "Pająk Spawalniczy": "Welding Spider",
+    "Wieżyczka Autonomiczna": "Autonomous Turret",
+    "Rój Nanitów": "Nanite Swarm",
+    "Pies Łowca": "Hunter Hound",
+    "Strażnik Rdzenia": "Core Sentinel",
+    "Latarnia Plazmowa": "Plasma Lantern",
+    "Kruk Danych": "Data Raven",
+    "Węgielek": "Emberling",
+    "Ognista Salamandra": "Fire Salamander",
+    "Popielny Wilk": "Ash Wolf",
+    "Skalny Berserker": "Crag Berserker",
+    "Magmowy Krab": "Magma Crab",
+    "Żarowy Nietoperz": "Cinder Bat",
+    "Golem Ruin": "Ruin Golem",
+    "Płomień-Duch": "Flame Wraith",
+    "Byk Areny": "Arena Bull",
+    "Skorpion Obsydianowy": "Obsidian Scorpion",
+    "Mała osa": "Small Wasp",
+    "Cios Szlaku": "Trail Strike",
+    "Szybki Unik": "Swift Evade",
+    "Lekki Krok": "Light Step",
+    "Pęd Szlaku": "Trail Rush",
+    "Wir Energii": "Energy Vortex",
+    "Wiatr w Plecy": "Tailwind",
+    "Oko Zwiadowcy": "Scout's Eye",
+    "Cios z Cienia": "Shadow Strike",
+    "Nieuchwytny": "Elusive",
+    "Burza Wędrowca": "Wanderer's Tempest",
+    "Impuls Ziemi": "Earth Pulse",
+    "Adaptacja": "Adaptation",
+    "Kamienna Skóra": "Stone Skin",
+    "Kruszący Stąp": "Crushing Stomp",
+    "Rezonans": "Resonance",
+    "Żyła Ziemi": "Earth Vein",
+    "Głaz Strażnik": "Boulder Sentinel",
+    "Trzęsienie": "Quake",
+    "Gniew Doliny": "Wrath of the Valley",
+    "Korzenny Oddech": "Root Breath",
+    "Zielona Krew": "Verdant Blood",
+    "Leśna Cierpliwość": "Forest Patience",
+    "Tarcza Liści": "Leaf Shield",
+    "Korzenie Odporności": "Roots of Resilience",
+    "Ziarno Życia": "Seed of Life",
+    "Strażnik Gaju": "Grove Guardian",
+    "Dar Lasu": "Gift of the Woods",
+    "Pieśń Korzeni": "Song of Roots",
+    "Forma Rezonansu Świata": "World Resonance Form",
+    "Pocisk Ki": "Ki Bolt",
+    "Pieczęć Energii": "Energy Seal",
+    "Znak Wiedzy": "Mark of Knowledge",
+    "Szybka Pieczęć": "Swift Seal",
+    "Strumień Ki": "Ki Stream",
+    "Echo Pieczęci": "Seal Echo",
+    "Precyzja Mędrca": "Sage's Precision",
+    "Złoty Krąg": "Golden Circle",
+    "Pieczęć Skupienia": "Focus Seal",
+    "Sąd Światła": "Judgment of Light",
+    "Świetlista Bariera": "Luminous Barrier",
+    "Kontrola Kręgu": "Circle Mastery",
+    "Gęste Światło": "Dense Light",
+    "Krąg Spowolnienia": "Circle of Slowing",
+    "Odbicie": "Reflection",
+    "Strażnik Kręgu": "Circle Warden",
+    "Kopuła": "Sanctuary Dome",
+    "Lustro": "Mirror Ward",
+    "Świątynia Światła": "Temple of Light",
+    "Skupienie KI": "Ki Focus",
+    "Głęboki Oddech": "Deep Breath",
+    "Mądrość Strażników": "Warden's Wisdom",
+    "Medytacja Bojowa": "Battle Meditation",
+    "Czysty Umysł": "Clear Mind",
+    "Strumień Wiedzy": "Stream of Wisdom",
+    "Dar Mędrca": "Sage's Boon",
+    "Skupienie Mistrza": "Master's Focus",
+    "Pełnia Skupienia": "Total Clarity",
+    "Forma Oświecenia": "Enlightenment Form",
+    "Strzał Impulsowy": "Pulse Shot",
+    "Namierzanie": "Target Lock",
+    "Kalibracja": "Calibration",
+    "Stabilizatory": "Stabilizers",
+    "Salwa Precyzyjna": "Precision Salvo",
+    "Analiza Słabości": "Weakness Scan",
+    "Szybkie Przeładowanie": "Rapid Reload",
+    "Snajper": "Sniper",
+    "Rój": "Micro Swarm",
+    "Protokół Egzekucji": "Execution Protocol",
+    "Tarcza Plazmowa": "Plasma Shield",
+    "Płyty Pancerne": "Armor Plating",
+    "Generator Tarczy": "Shield Generator",
+    "Impuls Odpychający": "Repulsor Pulse",
+    "Protokół Adaptacji": "Adaptation Protocol",
+    "Samonaprawa": "Self-Repair",
+    "Tarcza Kolcowa": "Spike Shield",
+    "Tarcza Modułowa": "Modular Shield",
+    "Fortyfikacja": "Fortification",
+    "Wyładowanie Rdzenia": "Core Discharge",
+    "Zarządzanie Rdzeniem": "Core Management",
+    "Radiatory": "Heat Sinks",
+    "Rozładowanie Awaryjne": "Emergency Vent",
+    "Rezerwowy Akumulator": "Backup Capacitor",
+    "Optymalizacja": "Optimization",
+    "Przeciążony Rdzeń": "Overcharged Core",
+    "Stabilny Rdzeń": "Stable Core",
+    "Przeciążenie Systemu": "System Overload",
+    "Forma Pełnego Rdzenia": "Full Core Form",
+    "Uderzenie Żaru": "Ember Strike",
+    "Ogniste Cięcie": "Flame Slash",
+    "Rozgrzane Ostrza": "Heated Blades",
+    "Łańcuch Ciosów": "Combo Chain",
+    "Szarża Płomienia": "Flame Charge",
+    "Rozżarzone Pięści": "Blazing Fists",
+    "Okrucieństwo": "Ruthlessness",
+    "Taniec Płomieni": "Dance of Flames",
+    "Pojedynkowicz": "Duelist",
+    "Tysiąc Cięć": "Thousand Cuts",
+    "Przełamanie": "Guard Break",
+    "Hartowana Skóra": "Tempered Skin",
+    "Honor Wojownika": "Warrior's Honor",
+    "Płomienny Szał": "Blazing Fury",
+    "Żelazna Wola": "Iron Will",
+    "Krew Legendy": "Blood of Legend",
+    "Wściekłość": "Berserk Rage",
+    "Kontrolowany Żar": "Controlled Ember",
+    "Ostatni Płomień": "Final Flame",
+    "Wybuch Ki": "Ki Burst",
+    "Żar": "Ember",
+    "Ognisty Oddech": "Fire Breath",
+    "Eksplozja Żaru": "Ember Explosion",
+    "Szybkie Rozżarzenie": "Rapid Ignition",
+    "Nieugaszony": "Unquenchable",
+    "Wulkan": "Volcano",
+    "Detonator": "Detonator",
+    "Ognisty Kataklizm": "Fiery Cataclysm",
+    "Forma Płomiennego Legendy": "Blazing Legend Form",
+    "Mikstura Życia": "Health Potion",
+    "Mikstura Esencji KI": "Ki Essence Potion",
+    "Eliksir Żywotności Korzenia": "Root Vitality Elixir",
+    "Eliksir Ognistego Szału": "Fiery Fury Elixir",
+    "Eliksir Spokoju Siódmej Oktawy": "Seventh Octave Serenity Elixir",
+    "Zastrzyk Przeciążeniowy Plazmy": "Plasma Overdrive Injector",
+    "Żelazny Wywar Skalny": "Iron Crag Brew",
+    "Kieł Bestii": "Beast Fang",
+    "Mchowa Galaretka": "Moss Jelly",
+    "Zielone Ziele": "Green Herb",
+    "Skóra Wilcza": "Wolf Hide",
+    "Cierń Wilka": "Wolf Thorn",
+    "Serce Puszczy": "Heart of the Wildwood",
+    "Zielona Esencja": "Verdant Essence",
+    "Kwiat Ygdrashy": "Ygdrasha Blossom",
+    "Wojownik Pyry": "Pyra Warrior",
+    "Strażnik Verdantii": "Verdantia Guardian",
+    "Mędrzec Aetherii": "Aetheria Sage",
+    "Egzekutor Nexusa": "Nexus Enforcer",
+    "TRYB OFFLINE": "OFFLINE MODE",
+    "☀ DZIEŃ": "☀ DAY",
+    "🌤 ZŁOTA GODZ.": "🌤 GOLDEN HR",
+    "🌅 ZMIERZCH": "🌅 DUSK",
+    "🌙 NOC": "🌙 NIGHT",
+    "JĘZYK GRY / LANGUAGE": "GAME LANGUAGE / JĘZYK GRY",
+    "Arena Krwi i Popiołu": "Arena of Blood & Ash",
+    "Baszta Strażnicza": "Watchtower Bastion",
+    "Baza Południowego Kanału": "South Canal Base",
+    "Brama Stolicy": "Capital Gate",
+    "Chata Zielarza Alchemika": "Herbalist Alchemist Hut",
+    "Cytadela Tytanowa Sektor-9": "Titanium Citadel Sector-9",
+    "Czuwalnia Siódmego Dzwonu": "Seventh Bell Watch",
+    "Dom Mieszkańców": "Citizens' House",
+    "Dom Podwójnego Echa": "House of Twin Echoes",
+    "Dom Wymiany Zwojów": "Scroll Exchange Hall",
+    "Dom Zgromadzeń": "Assembly Hall",
+    "Estakada Wschodniego Portu": "East Port Overpass",
+    "Gospoda Ogniska": "Hearthfire Inn",
+    "Herbaciarnia Obłoków": "Cloud Teahouse",
+    "Kanał bez Sygnału": "Dead-Signal Channel",
+    "Karczma Pod Liściem": "Under-the-Leaf Tavern",
+    "Kolos Areny Dziedzictwa": "Heritage Arena Colossus",
+    "Kopuła Badawcza Bio-Rdzenia": "Bio-Core Research Dome",
+    "Krypta Cmentarzyska Smoków": "Dragon Graveyard Crypt",
+    "Krypta Gwiazd i Astrolabium": "Crypt of Stars & Astrolabe",
+    "Krąg Skupienia Ki": "Ki Focus Circle",
+    "Krąg Łowców": "Hunters' Circle",
+    "Kuźnia Korzeni": "Root Forge",
+    "Kuźnia Run Lodu": "Frost Rune Forge",
+    "Kuźnia Żaru": "Ember Forge",
+    "Labirynt Korzeni Druidów": "Druid Roots Labyrinth",
+    "Labirynt Wulkanicznej Kaldery": "Volcanic Caldera Labyrinth",
+    "Laboratorium Kalibracji": "Calibration Lab",
+    "Latarnia Placu": "Plaza Lantern",
+    "Lodowa Cytadela Szczytów": "Ice Peak Citadel",
+    "Lodowe Sanktuarium Pieczęci": "Frost Seal Sanctuary",
+    "Lodowy Labirynt Pieczęci": "Frost Seal Labyrinth",
+    "Magazyn Portu Zerowego": "Port Zero Warehouse",
+    "Magazyn Przystani": "Harbor Storehouse",
+    "Magazyn Rdzeni ARCH-5": "ARCH-5 Core Vault",
+    "Moduł Mieszkalny": "Habitation Module",
+    "Most Szlaku": "Waystone Bridge",
+    "Obserwatorium Czarnej Igły": "Black Needle Observatory",
+    "Odlewnia Magmy": "Magma Foundry",
+    "Osada Bazaltowych Górników": "Basalt Miners' Settlement",
+    "Osada Północnej Przełęczy": "North Pass Village",
+    "Osada Wschodnich Zasp": "East Snowdrift Village",
+    "Ołtarz Płomiennego Pojedynku": "Flame Duel Altar",
+    "Pawilon Śnieżnej Rady": "Snow Council Pavilion",
+    "Podziemia Cmentarzyska Mechów": "Mech Graveyard Undercroft",
+    "Poligon Kalibracji Bojowej": "Combat Calibration Range",
+    "Posterunek Wschodniej Grani": "East Ridge Outpost",
+    "Postój Pękniętych Cystern": "Cracked Cisterns Stop",
+    "Przeprawa Porzuconych Listów": "Lost Letters Crossing",
+    "Przełęcz Szmaragdowej Oazy": "Emerald Oasis Pass",
+    "Przystań Północnych Fiordów": "Northern Fjords Harbor",
+    "Przystań Wielkiego Jeziora": "Great Lake Harbor",
+    "Północna Strażnica Lodowca": "North Glacier Watch",
+    "Rdzeń Przeciążonej Pamięci": "Overloaded Memory Core",
+    "Reaktor Pomocniczy Sektor-2": "Auxiliary Reactor Sector-2",
+    "Sala Przysięgi": "Oath Hall",
+    "Sanktuarium Południowego Brzegu": "South Shore Sanctuary",
+    "Sektor Labiryntu Rdzenia": "Core Labyrinth Sector",
+    "Sektor Północnych Kolektorów": "North Collectors Sector",
+    "Skarbiec Twierdzy": "Citadel Vault",
+    "Skarbiec Zwojów": "Scroll Vault",
+    "Stacja Ostatniej Zmiany": "Last Shift Station",
+    "Stacja Regeneracji SOLA-6": "SOLA-6 Regen Station",
+    "Stajnia Górska": "Mountain Stables",
+    "Strażnica Popielnego Szlaku": "Ash Trail Watchpost",
+    "Strażnica Starego Lasu": "Oldwood Watchpost",
+    "Studnia Długiego Korzenia": "Longroot Well",
+    "Targ Klanów": "Clans Market",
+    "Terminal Wymiany MIRA-2": "MIRA-2 Trade Terminal",
+    "Twierdza Popiołu (Cytadela)": "Ash Citadel",
+    "Twierdza Szmaragdowego Gaju": "Emerald Grove Citadel",
+    "Wiatrak Doliny": "Valley Windmill",
+    "Wieża Mroźnego Maga": "Frost Mage Tower",
+    "Węzeł Zachodnich Wydm": "West Dunes Hub",
+    "Węzeł Świadomości (Centrum)": "Consciousness Nexus (Center)",
+    "Zachodnie Archiwum Mrozu": "Western Frost Archive",
+    "Zakład Uzbrojenia HEF-4": "HEF-4 Armaments Plant",
+    "Zatoka Południowych Rybaków": "South Fishermen's Bay",
+    "Zatopione Katakumby Lotosu": "Sunken Lotus Catacombs",
+    "Zielony Targ": "Verdant Market",
+    "Śnieżne Obserwatorium Sygnałów": "Snow Signal Observatory",
+    "Źródło Pierwszego Oddechu": "First Breath Spring",
+    "Źródło pod Szronem": "Frostbound Spring",
+    "Alchemiczka Szlaku": "Trail Alchemist",
+    "Alchemiczka mrozu": "Frost Alchemist",
+    "Alchemik popiołu": "Ash Alchemist",
+    "Analityk Polowy": "Field Analyst",
+    "Archiwistka wymiany": "Exchange Archivist",
+    "Badacz Lodowców": "Glacier Researcher",
+    "Dowódca murów": "Wall Commander",
+    "Dowódca obwodu": "Circuit Commander",
+    "Dozorca dzwonów lawowych": "Lava Bell Keeper",
+    "Dozorca przewodów źródlanych": "Spring Conduit Keeper",
+    "Gospodyni ogniska": "Hearth Innkeeper",
+    "Gospodyni": "Innkeeper",
+    "Instruktor kalibracji": "Calibration Instructor",
+    "Inżynier uzbrojenia": "Armaments Engineer",
+    "Kapitan przystani": "Harbor Captain",
+    "Karawana Źródeł": "Spring Caravan",
+    "Kowal żaru": "Ember Blacksmith",
+    "Kronikarka Cmentarzyska Smoków": "Dragon Graveyard Chronicler",
+    "Kupczyni klanów": "Clan Merchant",
+    "Kupczyni": "Merchant",
+    "Listonoszka rzeczna": "River Courier",
+    "Mistrz polowania": "Hunt Master",
+    "Mistrz skupienia": "Focus Master",
+    "Mistrz treningu": "Training Master",
+    "Mistrz ćwiczeń": "Drill Master",
+    "Mistrzyni herbaty": "Tea Master",
+    "Mobilny Zaopatrzeniowiec": "Mobile Quartermaster",
+    "Odkrywczyni Katakumb Lotosu": "Lotus Catacombs Explorer",
+    "Operatorka regeneracji": "Regen Operator",
+    "Operatorka wymiany": "Trade Operator",
+    "Opiekun Ołtarzy": "Altar Keeper",
+    "Opiekun miasta": "City Steward",
+    "Opiekun zapisu zmian": "Shift Log Keeper",
+    "Opiekun zdziczałego sadu": "Wild Orchard Keeper",
+    "Opiekunka depozytu": "Vault Custodian",
+    "Opiekunka źródeł": "Spring Custodian",
+    "Patrol Szlaku": "Trail Patrol",
+    "Poszukiwaczka Wraków Mechów": "Mech Wreck Scavenger",
+    "Przewodniczka miasta": "City Guide",
+    "Przewodniczka sieci": "Network Guide",
+    "Przewodnik po Lodowym Labiryncie": "Frost Labyrinth Guide",
+    "Rzemieślnik pieczęci": "Seal Crafter",
+    "Strażniczka Astrolabium": "Astrolabe Warden",
+    "Strażniczka Kniei": "Wildwood Warden",
+    "Strażniczka przysięgi": "Oath Warden",
+    "Strażniczka skarbca": "Vault Warden",
+    "Strażniczka zwojów": "Scroll Warden",
+    "Strażnik Korzeni Druidów": "Druid Roots Guardian",
+    "Strażnik Przełęczy": "Pass Guardian",
+    "Strażnik bramy": "Gate Guard",
+    "Strażnik magazynu": "Warehouse Guard",
+    "Strażnik perymetru": "Perimeter Guard",
+    "Strażnik sanktuarium": "Sanctuary Guard",
+    "Strażnik szczytów": "Peak Guardian",
+    "Syntezator plazmy": "Plasma Synthesizer",
+    "Techniczka przekaźników terenowych": "Field Relay Technician",
+    "Technik Sektora Labiryntu": "Labyrinth Sector Technician",
+    "Wartownik Szlaku": "Trail Sentinel",
+    "Wartownik Traktu": "Highroad Sentinel",
+    "Wozaczka z Popielnego Szlaku": "Ash Trail Carter",
+    "Wędrowna astronomka": "Wandering Astronomer",
+    "Wędrowny Handlarz": "Wandering Trader",
+    "Wędrowny Kupiec": "Wandering Merchant",
+    "Zarządca Sali Przysięgi": "Oath Hall Steward",
+    "Zarządca Sali Rady": "Council Hall Steward",
+    "Zarządca synchronizacji": "Sync Administrator",
+    "Zbieracz Esencji": "Essence Gatherer",
+    "Zielarka korzeni": "Root Herbalist",
+    "Zwiadowca Rubieży": "Frontier Scout",
+    "Zwiadowca Sektora": "Sector Scout",
+    "Łowca Kaldery (Przygoda)": "Caldera Hunter (Adventure)",
+    "Konwój Kupiecki Drewna Żywicznego (Dane oczekujące)": "Resinwood Merchant Convoy (Pending Data)",
+    "Odkrycie na Szlaku: Rój Kryształowych Motyli": "Trail Discovery: Crystal Butterfly Swarm",
+    "Poszukiwania Zaginionego Posłańca Neli": "Search for Missing Courier Nela",
+    "Spotkanie na Szlaku: Kordon Dronów Zwiadowców": "Trail Encounter: Scout Drone Cordon",
+    "Spotkanie na Szlaku: Przemarsz Ognistych Salamander": "Trail Encounter: Fire Salamander March",
+    "Zagrożenie Obszarowe: Opad Gorącego Popiołu": "Area Hazard: Scalding Ashfall",
+    "Zagrożenie Obszarowe: Przebudzenie Marionetek Rytuału": "Area Hazard: Ritual Marionettes Awakening",
+    "Zagrożenie Obszarowe: Wyciek Roju Nanitów": "Area Hazard: Nanite Swarm Breach",
+    "Zagrożenie Obszarowe: Wykwit Grzybowych Zarodników": "Area Hazard: Fungal Spore Bloom",
+    "Zasadzka Watahy Cierniowych Wilków": "Thorn Wolf Pack Ambush",
+    "Zlecenie Odnawialne D01: Patrol Oznaczeń Szlaku": "Repeatable Contract D01: Trail Marker Patrol",
+    "Zlecenie Odnawialne D02: Kalibracja Pylonów": "Repeatable Contract D02: Pylon Calibration",
+    "Zlecenie Odnawialne D04: Archiwum w Terenie": "Repeatable Contract D04: Field Archive",
+    "Zlecenie Odnawialne D07: Szlak po Burzy": "Repeatable Contract D07: Trail After the Storm",
+    "Akt I: Pęknięta Mapa i Wspólny Podpis": "Act I: The Cracked Map & Shared Signature",
+    "Akt II: Dwie Przysięgi pod Wulkanem": "Act II: Two Oaths Beneath the Volcano",
+    "Akt IV: Marszałek Pustej Przysięgi i Honor Żyjących": "Act IV: Marshal of the Hollow Oath",
+    "Akt IV: Prawo Rzeki i Serce Splątanych Korzeni": "Act IV: Law of the River & Tangled Roots",
+    "Pierwsze kroki przed Ciszą": "First Steps Before the Silence",
+    "Próba Popiołu i Areny": "Trial of Ash & Arena",
+    "Próba Tarasów Świtu": "Trial of the Dawn Terraces",
+    "Dzwon na Północnej Grani (Finał Prologu Legend)": "Bell on the North Ridge (Legends Prologue Finale)",
+    "Za pierwszym mostem (Finał Prologu Planetarnych)": "Beyond the First Bridge (Planetary Prologue Finale)",
+    "Przebudzenie w Węźle Świadomości": "Awakening in the Consciousness Nexus",
+    "Przebudzenie Świadomości Zero": "Awakening of Consciousness Zero",
+    "Konklawe Czterech Stolic": "Conclave of the Four Capitals",
+    "Ekspedycja na Wyspę Mgły (I1)": "Expedition to Mist Island (I1)",
+    "Rafa Żelaznych Wraków (I4)": "Iron Wreck Reef (I4)",
+    "Serce Wielkiego Wiru (I6)": "Heart of the Great Maelstrom (I6)",
+    "Żar pod kowadłem Goro": "Embers Beneath Goro's Anvil",
+    "Żarzące węgle do pieców gospodarskich": "Glowing Coals for the Hearth Ovens",
+    "Grobla w ogniu salamander": "Causeway in Salamander Fire",
+    "Pancerz od tyłu (Próba Magmowego Kraba)": "Armor from Behind (Magma Crab Trial)",
+    "Honor przerwanego pojedynku": "Honor of the Broken Duel",
+    "Czarny piasek i obsydianowe żądła": "Black Sand & Obsidian Stingers",
+    "Kiedy milkną bębny areny": "When the Arena Drums Fall Silent",
+    "Klamry wygnanego klanu": "Clasps of the Exiled Clan",
+    "Klinga powrotu": "Blade of Return",
+    "Łuski z lawowego koryta": "Scales from the Lava Channel",
+    "Rdzeń obsydianowego golema": "Core of the Obsidian Golem",
+    "Skrzydła żaru nad kraterem": "Ember Wings Over the Crater",
+    "Esencja Płomień-Ducha": "Flame-Spirit Essence",
+    "Olej do północnych latarń": "Oil for the Northern Lanterns",
+    "Posterunek na wschodniej skale": "Outpost on the Eastern Crag",
+    "Bursztynowy miód i żądła": "Amber Honey & Stingers",
+    "Ciernie na szlaku kupieckim": "Thorns on the Merchant Trail",
+    "Cień w gąszczu (Zasadzka Liściaków)": "Shadow in the Thicket (Leafkin Ambush)",
+    "Hartowane drewno i żywy korzeń": "Tempered Wood & Living Root",
+    "Zielone ziele dla przystani": "Green Herbs for the Harbor",
+    "Cisza Dzwonu Świtu": "Silence of the Dawn Bell",
+    "Ciepło pod śniegiem": "Warmth Beneath the Snow",
+    "Świetliki w Ogrodach Medytacji": "Fireflies in the Meditation Gardens",
+    "Zwierciadła Archiwum Nad Chmurami": "Mirrors of the Cloud Archive",
+    "Siódma Oktawa Ciszy": "Seventh Octave of Silence",
+    "Symfonia Siedmiu Oktaw": "Symphony of Seven Octaves",
+    "Bufor Pamięci Eko-0": "Eco-0 Memory Buffer",
+    "Czarna Skrzynka z Terminala": "Terminal Black Box",
+    "Dziennik Pierwszej Kalibracji": "First Calibration Log",
+    "Echo Portu Zerowego": "Echo of Port Zero",
+    "Kordon Stacji Meridian": "Meridian Station Cordon",
+    "Polowanie na Kruki Danych": "Hunt for Data Ravens",
+    "Przeciążenie w Głównym Reaktorze": "Main Reactor Overload",
+    "Synteza Rdzenia Omega": "Omega Core Synthesis",
+    "Zimna Fuzja HEF-4": "HEF-4 Cold Fusion",
+    "Zwarcie przy Reaktorze": "Short Circuit at the Reactor",
+    "Stal i Reaktor": "Steel & Reactor",
+    "Podziemny Maglev: Nexus — Pyra": "Underground Maglev: Nexus — Pyra",
+    "Ukryta Przygoda: Dzwon Zatopionej Doliny": "Hidden Adventure: Bell of the Sunken Valley",
+    "Ukryta Przygoda: Ostatni Zapis Wyprawy Botaników": "Hidden Adventure: Last Log of the Botanist Expedition",
+    "Ukryta Przygoda: Ostatnia Łódź z Dolnego Miasta": "Hidden Adventure: Last Boat from Lower Town",
+    "Ukryta Przygoda: Prawdziwa Kreska Orena": "Hidden Adventure: Oren's True Mark",
+    "Ukryta Przygoda: Przysięga Dwunastu z Kaplicy": "Hidden Adventure: Oath of the Twelve at the Chapel",
+    "Ukryta Przygoda: Przysięga pod Starym Dębem": "Hidden Adventure: Oath Beneath the Old Oak",
+    "Ukryta Przygoda: Stal bez Rozkazu": "Hidden Adventure: Steel Without Orders",
+    "Ukryta Przygoda: Złoto Popielnych Klanów": "Hidden Adventure: Gold of the Ash Clans",
+    "Wstęga dla żyjącego": "Ribbon for the Living",
+    "Hełm": "Helmet",
+    "Amulet": "Amulet",
+    "Broń": "Weapon",
+    "Rękawice": "Gloves",
+    "Pancerz": "Armor",
+    "Tarcza": "Shield",
+    "Pierścień": "Ring",
+    "Buty": "Boots",
+    "Rekrut": "Recruit",
+    "Adept Miasta": "City Adept",
+    "Wojownik Miasta": "City Warrior",
+    "Weteran Stolicy": "Capital Veteran",
+    "Mistrz Ki": "Ki Master",
+    "UMIEJĘTNOŚĆ STARTOWA": "STARTING SKILL",
+    "UMIEJĘTNOŚĆ AKTYWNA": "ACTIVE SKILL",
+    "WĘZEŁ PASYWNY": "PASSIVE NODE",
+    "WYBÓR ROZŁĄCZNY": "EXCLUSIVE CHOICE",
+    "ULTIMATE GAŁĘZI": "BRANCH ULTIMATE",
+    "TRANSFORMACJA TRYBU KI": "KI MODE TRANSFORMATION",
+    "WĘZEŁ": "NODE",
+    "korzeń": "root",
+    "Szlak Wędrowca": "Wayfarer's Trail",
+    "Żywa Ziemia": "Living Earth",
+    "Pieczęcie": "Seals",
+    "Kręgi i Bariery": "Circles & Barriers",
+    "Skupienie": "Focus",
+    "Systemy Celownicze": "Targeting Systems",
+    "Pancerz i Tarcze": "Armor & Shields",
+    "Rdzeń": "Core",
+    "Ogień Walki": "Fire of Battle",
+    "Wybuch KI": "Ki Burst",
+    "Atak wręcz ×1,0 co 650 ms; trzeci cios serii ×1,3. Bez kosztu Ki.": "Melee attack ×1.0 every 650 ms; 3rd combo hit ×1.3. No Ki cost.",
+    "Zryw w wybranym kierunku (160 j.), 0,4 s nietykalności; 8 Ki; odn. 6 s.": "Dash in target direction (160 u.), 0.4 s invulnerability; 8 Ki; CD 6 s.",
+    "+6% szybkości ruchu.": "+6% movement speed.",
+    "Po uniku następny atak zadaje +25% obrażeń (5 s).": "After a dodge, your next attack deals +25% damage (5 s).",
+    "Pocisk dystansowy ×1,0 co 800 ms, zasięg 420 j. Bez kosztu Ki.": "Ranged bolt ×1.0 every 800 ms, range 420 u. No Ki cost.",
+    "Znak na celu; po 3 s wybucha za ×2,0; 12 Ki; odn. 8 s.": "Marks target; detonates after 3 s for ×2.0; 12 Ki; CD 8 s.",
+    "Wrogowie z pieczęcią przyjmują +10% obrażeń.": "Sealed enemies take +10% increased damage.",
+    "Odnowienie Pieczęci Energii −20%.": "Energy Seal cooldown −20%.",
+    "Strzał ×1,0 co 700 ms, zasięg 360 j.; każdy strzał +4 Ładunku Rdzenia (maks. 100). Przy 100 przegrzanie: 2 s bez strzałów. Ładunek opada o 6/s poza strzelaniem.": "Shot ×1.0 every 700 ms, range 360 u.; +4 Core Charge per shot (max 100). Overheats at 100: 2 s lockout. Charge decays 6/s when idle.",
+    "Oznacza cel na 6 s: +15% szansy krytyku przeciw niemu; 8 Ki; odn. 8 s.": "Marks target for 6 s: +15% crit chance against it; 8 Ki; CD 8 s.",
+    "+6% szansy krytyku.": "+6% critical strike chance.",
+    "Zasięg strzałów +15%.": "Shot range +15%.",
+    "Cios wręcz ×1,0 co 750 ms; każde trafienie +4 Żaru (maks. 100). Żar daje +0,1% obrażeń za punkt (maks. +10%) i opada o 5/s poza walką.": "Melee strike ×1.0 every 750 ms; +4 Ember per hit (max 100). Ember grants +0.1% damage per point (max +10%) and decays 5/s out of combat.",
+    "Kombinacja 3 cięć, łącznie ×1,8; 10 Ki; odn. 6 s.": "3-slash combo dealing ×1.8 total damage; 10 Ki; CD 6 s.",
+    "Cięcia podpalają na 3 s (łącznie 30% Ataku).": "Slashes ignite targets for 3 s (30% Attack total).",
+    "Po 3 trafieniach z rzędu odstęp ataków −10% na 4 s.": "After 3 consecutive hits, attack interval −10% for 4 s.",
+    "Wyspa I: Pierwsze Echo": "Island I: First Echo",
+    "Wyspa II: Złamana Pieczęć": "Island II: Broken Seal",
+    "Wyspa III: Odwrócona Latarka": "Island III: Inverted Beacon",
+    "Wyspa IV: Cztery Cumy": "Island IV: Four Moorings",
+    "Wyspa V: Milczące Niebo": "Island V: Silent Sky",
+    "Wyspa VI: Ostatni Ton": "Island VI: Final Tone",
+    "Północna wyspa spotkań czterech ludów. Ruiny pierwszego przekaźnika Chóru rozbrzmiewają echem dawnego paktu.": "Northern meeting isle of the four peoples. Ruins of the first Choir relay echo with the ancient pact.",
+    "Lodowcowy archipelag, gdzie dwie sprzeczne kroniki ewakuacji zostały zapieczętowane w kryształach eteru.": "Glacial archipelago where two conflicting evacuation chronicles were sealed in aether crystals.",
+    "Poligon synchronizacji Veyra. Autonomiczne wieżyczki i drony strzegą rdzenia posłuszeństwa.": "Veyr's synchronization proving ground. Autonomous turrets and drones guard the obedience core.",
+    "Neutralny port sojuszu i punkt ewakuacyjny czterech flot. Okoliczne klify opanowały najsilniejsze bestie.": "Neutral alliance port and evacuation hub of the four fleets. Surrounding cliffs are overrun by apex beasts.",
+    "Strefa Endgame Poz. 18–24. Roztrzaskane przekaźniki podniebne i zniekształcone echa Ciszy.": "Endgame Zone Lv. 18–24. Shattered sky relays and distorted echoes of the Silence.",
+    "Południowy krater Endgame Poz. 22–40 i brama do Jądra Chóru Architekta Veyra. Najwyższa próba dla Mistrzów Ki.": "Southern Endgame Crater Lv. 22–40 and gate to Architect Veyr's Choir Core. The ultimate trial for Ki Masters.",
+    "Stary Las, Wielkie Jezioro i ośnieżone północne pasmo górskie. Zielona dolina rzek i przystani.": "Oldwood Forest, the Great Lake, and the snowy northern mountain range. A lush valley of rivers and harbors.",
+    "Śnieżne szczyty, lodowce i tarasowe sanktuaria źródeł z jedyną szmaragdową górą w sercu mrozów.": "Snowy peaks, glaciers, and terraced spring sanctuaries with a single emerald mountain at the heart of frost.",
+    "Czynne wulkany, rzeki lawy spływające kanionami do morza, bazaltowe granie i północne fiordy.": "Active volcanoes, rivers of lava carving canyons to the sea, basalt ridges, and northern fjords.",
+    "Pustynno-tytanowy kontynent przecięty wielkim kanałem chłodzącym, estakadami i portami przemysłowymi.": "Desert-titanium continent bisected by a grand cooling canal, skyways, and industrial ports.",
+    "102 misje fabularne, reputacja frakcji, dziedzictwo i wyprawy": "102 story quests, faction reputation, heritage & expeditions",
+    "Strażniczka Kaena wzywa Cię do sprawdzenia zabezpieczeń wokół Areny Dziedzictwa oraz zbadania pęknięć na pomniku Kolosa (statue-3).": "Warden Kaena summons you to inspect defenses around the Heritage Arena and examine cracks on the Colossus statue.",
+    "Rodzina uznała ratownika za zmarłego, bo nie wrócił do klanu. Odnajdź ślad u Torena i zawieś wstęgę żyjących.": "A rescuer's family declared him lost after he failed to return. Follow his trail with Toren and hang the Ribbon of the Living.",
+    "Zbierz żarzące węgle z 3 Węgielków na obrzeżach miasta, by ogrzać schrony na czas Ciszy.": "Gather glowing coals from 3 Emberlings on the city outskirts to heat the shelters for the Silence.",
+    "Odzyskaj popielne futra i pancerze krabów, by kowal Goro odnowił broń dawnej straży.": "Recover ash pelts and crab shells so blacksmith Goro can reforge the weapons of the old guard.",
+    "Kontuzjowany wojownik chce kontynuować walkę przy war-shrine-2 z obawy przed utratą imienia. Rozstrzygnij spór.": "An injured warrior refuses to stand down at the war shrine for fear of losing his name. Settle the dispute.",
+    "Goro potrzebuje łusek Ognistych Salamander do wyłożenia rękawic kowalskich.": "Goro needs Fire Salamander scales to line his forge gauntlets.",
+    "Zdobądź czysty obsydian z Golema Ruin na północnej grani.": "Acquire pure obsidian from the Ruin Golem on the northern ridge.",
+    "Żarowe Nietoperze podpalają zapasy lin na północnym podejściu. Oczyść niebo nad granią.": "Ember Bats are torching the rope supplies on the northern approach. Clear the skies above the ridge.",
+    "Powstrzymaj Flame Wraithy lewitujące nad północnymi rozpadlinami lawy.": "Stop the Flame Wraiths hovering over the northern lava fissures.",
+    "Sprawdź stan starego ołtarza przy basalt-5 i przepędź Popielne Wilki.": "Inspect the ancient altar at the basalt ridge and drive away the Ash Wolves.",
+    "Hana potrzebuje nienaruszonej skorupy Magmowego Kraba zdobytej przez zajście bestii od tyłu.": "Hana needs an intact Magma Crab carapace claimed by flanking the beast from behind.",
+    "Odwiedź opuszczony posterunek przy basalt-6 i przynieś porzucone narzędzia płatnerskie.": "Visit the abandoned basalt outpost and retrieve the left-behind armorer's tools.",
+    "Odkrycie Kaplicy Dezerterów (war-shrine-1) ujawnia ukrytą listę dwunastu strażników. Porozmawiaj z Torenem.": "Discovering the Deserters' Chapel reveals a hidden roster of twelve guards. Speak with Toren.",
+    "Odkrycie Bastionu Złamanej Przysięgi (fortress-0) pozwala przekuć pęknięte ogniwo bramy na pamiątkowy ryngraf u Goro.": "Discovering the Bastion of the Broken Oath lets Goro reforge a cracked gate link into a commemorative gorget.",
+    "DOTKNIJ, ABY WEJŚĆ": "TAP TO ENTER",
+    "Dotknij, aby pominąć ›": "Tap to skip ›",
+    "✦  CZTERY ŚWIATY  ·  JEDNA LEGENDA  ✦": "✦  FOUR WORLDS  ·  ONE LEGEND  ✦",
+    "✦  CZTERY ŚWIATY  ·  PLANETA SUPERIOR  ✦": "✦  FOUR WORLDS  ·  PLANET SUPERIOR  ✦",
+    "ŁADOWANIE…": "LOADING…",
+    "Wczytywanie świata": "Loading world",
+    "Wczytywanie świata…": "Loading world…",
+    "SPRÓBUJ PONOWNIE": "TRY AGAIN",
+    "Nie udało się wczytać gry. Spróbuj ponownie.": "Failed to load the game. Please try again.",
+    "WEJŚCIE DO ŚWIATA": "ENTER THE WORLD",
+    "NOWE KONTO": "NEW ACCOUNT",
+    "Wprowadź dane swojego konta Ki Legends, aby wejść na Planetę Superior.": "Enter your Ki Legends account details to enter Planet Superior.",
+    "Załóż konto — na podany adres e-mail otrzymasz link aktywacyjny.": "Create an account — you will receive an activation link by email.",
+    "Adres e-mail": "Email address",
+    "Nazwa konta (nowe konto)": "Account nickname (new account)",
+    "Hasło": "Password",
+    "Zapamiętaj mnie": "Remember me",
+    "Pokaż hasło": "Show password",
+    "ZALOGUJ SIĘ": "SIGN IN",
+    "UTWÓRZ KONTO": "CREATE ACCOUNT",
+    "MAM JUŻ KONTO": "I ALREADY HAVE AN ACCOUNT",
+    "WYJDŹ": "EXIT",
+    "ANULUJ": "CANCEL",
+    "Wpisz adres e-mail oraz hasło.": "Please enter your email and password.",
+    "Łączenie z serwerem…": "Connecting to server…",
+    "Łączenie z Planetą Superior…": "Connecting to Planet Superior…",
+    "Konto zostało utworzone! Kliknij link w e-mailu aktywacyjnym i zaloguj się.": "Account created! Click the link in your activation email and sign in.",
+    "Nie udało się założyć konta.": "Failed to create account.",
+    "Logowanie nie powiodło się.": "Sign-in failed.",
+    "Serwer": "Server",
+    "Brak połączenia": "No connection",
+    "Pobieranie": "Downloading",
+    "Nie udało się przygotować gry.": "Failed to prepare game data.",
+    "Pobieranie zasobów świata": "Downloading world assets",
+    "Pobieranie zasobów świata (1/1)…": "Downloading world assets (1/1)…",
+    "Weryfikacja i uruchamianie zasobów…": "Verifying and launching assets…",
+    "Zapis w chmurze": "Cloud save",
+    "UŻYJ ZAPISU Z CHMURY": "USE CLOUD SAVE",
+    "ZACHOWAJ TEN Z URZĄDZENIA": "KEEP DEVICE SAVE",
+    "1 wątek · bez limitu": "1 thread · unlimited",
+    "Brak danych": "No data",
+    "Brak informacji o treści gry. Połącz się z internetem.": "Missing game content manifest. Please connect to the internet.",
+    "WYBIERZ BOHATERA": "SELECT HERO",
+    "Przesuwaj listę góra / dół i dotknij bohatera, aby rozwinąć jego statystyki": "Scroll up/down and tap a hero to inspect their stats",
+    "+ NOWA POSTAĆ": "+ NEW HERO",
+    "GRAJ": "PLAY",
+    "USUŃ POSTAĆ": "DELETE HERO",
+    "NA PEWNO? USUŃ": "SURE? DELETE",
+    "← WSTECZ": "← BACK",
+    "← WRÓĆ · TRYB SERWISOWY": "← BACK · SERVICE MODE",
+    "ŻYCIE (HP)": "HEALTH (HP)",
+    "ENERGIA KI": "KI ENERGY",
+    "ATAK": "ATTACK",
+    "OBRONA": "DEFENSE",
+    "SZYBKOŚĆ": "SPEED",
+    "ZŁOTO / BANK": "GOLD / BANK",
+    "KRYTYK": "CRIT",
+    "MOC KI": "KI POWER",
+    "WYBIERZ SWOJĄ RASĘ": "CHOOSE YOUR ORIGIN",
+    "Dotknij rasy, aby uruchomić transformację w Formę KI i przejść do wpisania nicku.": "Tap an origin to preview Ki Transformation and name your hero.",
+    "WYBIERZ RASĘ POWYŻEJ": "SELECT AN ORIGIN ABOVE",
+    "Wojownik wręcz": "Melee Fighter",
+    "Mag dystansowy": "Ranged Mage",
+    "Strzelec z tarczami": "Shield Gunner",
+    "Wojownik w zwarciu": "Close-Quarters Burst",
+    "UTWÓRZ POSTAĆ": "CREATE HERO",
+    "Nick musi mieć co najmniej 3 znaki!": "Nickname must be at least 3 characters!",
+    "Wpisz od 3 do 16 znaków (litery, cyfry lub myślnik).": "Enter 3 to 16 characters (letters, digits, or hyphen).",
+    "Np. Ignis, Jan, Aurelius...": "e.g. Ignis, Nova, Aurelius...",
+    "Podgląd administratora. Ta scena nie zmienia zapisów postaci.": "Administrator preview. This scene does not modify character saves.",
+    "MENU GRY": "GAME MENU",
+    "← WZNÓW": "← RESUME",
+    "▶ WZNÓW": "▶ RESUME",
+    "▶  WZNÓW GRĘ": "▶  RESUME GAME",
+    "KI Legends • Planeta Superior": "KI Legends • Planet Superior",
+    "⚔ GRA": "⚔ GAME",
+    "🔊 DŹWIĘK": "🔊 AUDIO",
+    "✥ UKŁAD HUD": "✥ HUD LAYOUT",
+    "👤 KONTO": "👤 ACCOUNT",
+    "🗺 MAPA ŚWIATA": "🗺 WORLD MAP",
+    "🏰 STOLICA": "🏰 CAPITAL",
+    "⇄ ZMIEŃ POSTAĆ": "⇄ SWITCH HERO",
+    "⇄  ZMIEŃ POSTAĆ": "⇄  SWITCH HERO",
+    "WYLOGUJ": "SIGN OUT",
+    "WYLOGUJ KONTO": "SIGN OUT ACCOUNT",
+    "WYJDŹ Z GRY": "QUIT GAME",
+    "✕ WYJDŹ Z GRY": "✕ QUIT GAME",
+    "↺ DOMYŚLNE": "↺ DEFAULTS",
+    "↺ RESETUJ UKŁAD HUD": "↺ RESET HUD LAYOUT",
+    "▶  TESTUJ DŹWIĘK UMIEJĘTNOŚCI": "▶  TEST SKILL SFX",
+    "✎  EDYTUJ POŁOŻENIE HUDU NA EKRANIE": "✎  EDIT ON-SCREEN HUD LAYOUT",
+    "📱 MARGINES TELEFONU (NOTCH)": "📱 PHONE SAFE MARGIN (NOTCH)",
+    "📊  WYKAZ FPS I PING: WŁĄCZONY (UKRYJ)": "📊  FPS & PING METER: ON (HIDE)",
+    "📊  WYKAZ FPS I PING: WYŁĄCZONY (WŁĄCZ)": "📊  FPS & PING METER: OFF (ENABLE)",
+    "📊  WYKAZ FPS I PING: WYŁĄCZONY (POKAŻ)": "📊  FPS & PING METER: OFF (SHOW)",
+    "🔇  WSZYSTKIE DŹWIĘKI WYCISZONE (WŁĄCZ)": "🔇  ALL AUDIO MUTED (UNMUTE)",
+    "🔊  DŹWIĘK AKTYWNY (WYCISZ)": "🔊  AUDIO ACTIVE (MUTE)",
+    "🔊  DŹWIĘK WŁĄCZONY (WYCISZ WSZYSTKO)": "🔊  AUDIO ENABLED (MUTE ALL)",
+    "Wyświetla pod minimapą licznik klatek na sekundę (FPS) oraz bieżące opóźnienie do serwera (Ping ms).": "Displays frames per second (FPS) and live server latency (Ping ms) beneath the minimap.",
+    "WYDAJNOŚĆ I SIEĆ (FPS / PING)": "PERFORMANCE & NETWORK (FPS / PING)",
+    "KAMERA I ODDALENIE WIDOKU": "CAMERA & ZOOM DISTANCE",
+    "Przybliżenie kamery": "Camera zoom",
+    "DALEKO (0.85×)": "FAR (0.85×)",
+    "DOMYŚLNIE (1.15×)": "DEFAULT (1.15×)",
+    "BLISKO (1.50×)": "CLOSE (1.50×)",
+    "PORA DNIA I ATMOSFERA ŚWIATA": "TIME OF DAY & WORLD ATMOSPHERE",
+    "STEROWANIE I NAWIGACJA": "CONTROLS & NAVIGATION",
+    "• Ruch: wirtualny joystick w lewym dolnym rogu (lekkie wychylenie = chód, pełne = bieg).\n• Duża Mapa Świata (tap na minimapę): szybka podróż do Stolic i odkrytych Kamieni Szlaku (✦).\n• Kamień Powrotu [C] / przycisk POWRÓT: darmowy powrót do bezpiecznej stolicy (2,5 s).\n• Walka: prawy dolny łuk umiejętności (Combo [Q], 1–4, Forma KI [R] od Poz. 20 oraz Mikstura [H]).": "• Movement: virtual joystick in bottom-left (light tilt = walk, full = run).\n• World Map (tap minimap): fast travel to Capitals and discovered Waystones (✦).\n• Recall Stone [C] / RECALL button: free return to your safe capital (2.5s).\n• Combat: bottom-right skill arc (Combo [Q], 1–4, KI Form [R] from Lv. 20, and Potion [H]).",
+    "MIKSER DŹWIĘKU KI LEGENDS": "KI LEGENDS AUDIO MIXER",
+    "Muzyka kontynentu": "Continent music",
+    "Otoczenie i natura": "Ambience & nature",
+    "Efekty walki i UI": "Combat & UI SFX",
+    "Aktywne ścieżki: 4 motywy kontynentów, 4 ścieżki labiryntów, tła miejskie i dziczy, 40 dźwięków umiejętności ras oraz 40 premium odgłosów potworów.": "Active tracks: 4 continent themes, 4 labyrinth themes, city & wilderness beds, 40 racial skill SFX, and 40 premium monster voices.",
+    "MODYFIKACJA POŁOŻENIA HUDU I PRZYCISKÓW": "HUD & BUTTON LAYOUT EDITOR",
+    "Przeciągnij palcem każdy blok interfejsu bezpośrednio na ekranie gry: Portret i HP, Przyciski Menu, Minimapę, Przyciski Walki (łuk umiejętności + mikstura) oraz Pasek PD.": "Drag any HUD block directly on the game screen: Portrait & HP, Menu Buttons, Minimap, Combat Arc (skills + potion), and XP Bar.",
+    "Skala przycisków i minimapy": "Buttons & minimap scale",
+    "AKTYWNA POSTAĆ I SESJA": "ACTIVE HERO & SESSION",
+    "WYŁ": "OFF",
+    "WŁ": "ON",
+    "SZYBKA NAWIGACJA": "QUICK NAVIGATION",
+    "KAMERA I ZOOM": "CAMERA & ZOOM",
+    "PORA DNIA": "TIME OF DAY",
+    "AUTOMATYCZNA": "AUTO",
+    "ŚWIT": "DAWN",
+    "DZIEŃ": "DAY",
+    "ZMIERZCH": "DUSK",
+    "NOC": "NIGHT",
+    "STEROWANIE": "CONTROLS",
+    "MUZYKA KONTYNENTU": "CONTINENT MUSIC",
+    "OTOCZENIE I AMBIENT": "WORLD AMBIENCE",
+    "EFEKTY WALKI I UI (SFX)": "COMBAT & UI SFX",
+    "SKALA INTERFEJSU (HUD)": "HUD INTERFACE SCALE",
+    "EDYTOR UKŁADU HUD": "HUD LAYOUT EDITOR",
+    "SESJA I KONTO": "SESSION & ACCOUNT",
+    "✥ EDYTOR HUD": "✥ HUD EDITOR",
+    "ZAPISZ": "SAVE",
+    "RESET": "RESET",
+    "POSTAĆ": "HERO",
+    "EKWIPUNEK": "EQUIPMENT",
+    "PLECAK": "BACKPACK",
+    "TALENTY": "TALENTS",
+    "UMIEJĘTNOŚCI": "SKILLS",
+    "DRZEWKO UMIEJĘTNOŚCI": "SKILL TREE",
+    "KARTA POSTACI": "CHARACTER SHEET",
+    "STATYSTYKI": "ATTRIBUTES",
+    "ZAŁÓŻ": "EQUIP",
+    "ZDEJMIJ": "UNEQUIP",
+    "UŻYJ": "USE",
+    "WYRZUĆ": "DROP",
+    "ULEPSZ": "UPGRADE",
+    "ODBLOKUJ": "UNLOCK",
+    "PRZYPISZ DO PASKA": "ASSIGN TO BAR",
+    "WSZYSTKIE": "ALL",
+    "BROŃ": "WEAPON",
+    "ZBROJA": "ARMOR",
+    "HEŁM": "HELMET",
+    "RĘKAWICE": "GLOVES",
+    "BUTY": "BOOTS",
+    "SPODNIE": "LEGS",
+    "TARCZA": "SHIELD",
+    "AMULET": "AMULET",
+    "PIERŚCIEŃ": "RING",
+    "ARTEFAKT": "ARTIFACT",
+    "MIKSTURY": "POTIONS",
+    "MATERIAŁY": "MATERIALS",
+    "UŻYTKOWE": "CONSUMABLES",
+    "ZADANIOWE": "QUEST ITEMS",
+    "AKTYWNE": "ACTIVE",
+    "PASYWNE": "PASSIVE",
+    "FORMA KI": "KI FORM",
+    "TRANSFORMACJA KI": "KI TRANSFORMATION",
+    "BEZPIECZNA STOLICA": "SAFE CAPITAL",
+    "BEZPIECZNA STREFA": "SAFE ZONE",
+    "POWRÓT DO STOLICY": "RETURN TO CAPITAL",
+    "PODNIEŚ": "PICK UP",
+    "POROZMAWIAJ": "TALK",
+    "WEJDŹ": "ENTER",
+    "OTWÓRZ": "OPEN",
+    "ZBIERZ": "GATHER",
+    "UNIK": "DODGE",
+    "ELIKSIR": "POTION",
+    "SKOK": "JUMP",
+    "INTERAKCJA": "INTERACT",
+    "MAPA": "MAP",
+    "GLOBUS": "GLOBE",
+    "DZIENNIK": "JOURNAL",
+    "MENU": "MENU",
+    "DZIENNIK ZADAŃ I ROZWOJU": "QUEST & PROGRESSION JOURNAL",
+    "📜 PRZYGODY": "📜 ADVENTURES",
+    "W TOKU": "IN PROGRESS",
+    "✓ UKOŃCZONE": "✓ COMPLETED",
+    "✓ ŚLEDZONE": "✓ TRACKED",
+    "! PRZYJMIJ MISJĘ": "! ACCEPT QUEST",
+    "★ ODBIERZ NAGRODĘ": "★ CLAIM REWARD",
+    "Brak misji w tej kategorii — porozmawiaj z NPC z wykrzyknikiem (!) w mieście.": "No quests in this category — talk to NPCs with an exclamation mark (!) in town.",
+    "Postęp i nagrody są weryfikowane oraz zapisywane na serwerze gry.": "Progress and rewards are verified and saved on the game server.",
+    "Połącz się z serwerem gry, aby zobaczyć cele rozwoju swojej rasy.": "Connect to the game server to view your origin progression goals.",
+    "Weryfikacja celu na serwerze…": "Verifying goal on server…",
+    "Odejdź, aby zakończyć": "Walk away to end",
+    "ZAPYTAJ O ŚLADY": "ASK ABOUT CLUES",
+    "◆ O REGIONIE": "◆ ABOUT THIS REGION",
+    "⚒ EKWIPUNEK: SKLEP VS KUŹNIA": "⚒ GEAR: SHOP VS SMITHY",
+    "⚔ O TRENINGU W MIEŚCIE (0 PD)": "⚔ ABOUT CITY TRAINING (0 XP)",
+    "⚔ ROZPOCZNIJ TRENING / USŁUGI": "⚔ START TRAINING / SERVICES",
+    "🧭 PODRÓŻ I FORMA KI (POZ. 20)": "🧭 TRAVEL & KI FORM (LV. 20)",
+    "✕ ŻEGNAJ": "✕ FAREWELL",
+    "USŁUGI BUDYNKU": "BUILDING SERVICES",
+    "SKLEP": "SHOP",
+    "KUŹNIA": "SMITHY",
+    "BANK": "BANK",
+    "KARCZMA": "INN",
+    "ARENA TRENINGOWA": "TRAINING ARENA",
+    "ŚWIĄTYNIA": "SANCTUARY",
+    "KUP": "BUY",
+    "SPRZEDAJ": "SELL",
+    "CRAFTING": "CRAFTING",
+    "WYKUJ": "FORGE",
+    "KUCIE": "FORGING",
+    "ULEPSZANIE": "ENHANCEMENT",
+    "WPŁAĆ 100 zł": "DEPOSIT 100 gold",
+    "WYPŁAĆ 100 zł": "WITHDRAW 100 gold",
+    "Wpłacono 100 zł do Skarbca Banku.": "Deposited 100 gold into Bank Vault.",
+    "Brak miejsca w plecaku (24/24)!": "Backpack is full (24/24)!",
+    "Plecak jest pełny (24/24)!": "Backpack is full (24/24)!",
+    "Brak przedmiotów na sprzedaż w plecaku.": "No sellable items in backpack.",
+    "Brak receptur spełniających ten filtr — zbierz surowce w świecie lub wybierz kategorię.": "No recipes match this filter — gather materials in the world or pick a category.",
+    "Odpocznij po zakończeniu walki.": "Rest after combat ends.",
+    "ODPOCZNIJ (PEŁNE HP/KI)": "REST (FULL HP/KI)",
+    "WYJDŹ Z BUDYNKU": "LEAVE BUILDING",
+    "★ OTWÓRZ UKRYTY SKARB": "★ OPEN HIDDEN TREASURE",
+    "⚔ ATAK [Q]": "⚔ ATTACK [Q]",
+    "✦ KI [R]": "✦ KI [R]",
+    "💨 UNIK [V]": "💨 DODGE [V]",
+    "🧪 ELIKSIR [H]": "🧪 POTION [H]",
+    "WYJŚCIE Z LABIRYNTU": "EXIT LABYRINTH",
+    "CZAT": "CHAT",
+    "ZNAJOMI": "FRIENDS",
+    "DRUŻYNA": "PARTY",
+    "GILDIA": "GUILD",
+    "ŚWIAT": "WORLD",
+    "KRAINA": "LAND",
+    "LOKALNY": "LOCAL",
+    "SZEPT": "WHISPER",
+    "Połączono": "Connected",
+    "Łączenie…": "Connecting…",
+    "Rozłączono": "Disconnected",
+    "Napisz wiadomość": "Write a message",
+    "WYŚLIJ": "SEND",
+    "WYSŁANO": "SENT",
+    "ZAPROSZONO": "INVITED",
+    "DODAJ": "ADD",
+    "ZAPROŚ": "INVITE",
+    "AKCEPTUJ": "ACCEPT",
+    "ODRZUĆ": "DECLINE",
+    "OPUŚĆ": "LEAVE",
+    "WYRZUĆ Z DRUŻYNY": "KICK FROM PARTY",
+    "UTWÓRZ GILDIĘ": "CREATE GUILD",
+    "Nick adresata": "Recipient nickname",
+    "Wpisz nick adresata.": "Enter recipient nickname.",
+    "Nick gracza do dodania…": "Player nickname to add…",
+    "Zaproś gracza do drużyny (nick)…": "Invite player to party (nickname)…",
+    "Zaproś gracza do gildii (nick)…": "Invite player to guild (nickname)…",
+    "Nazwa gildii (np. Zakon Płomienia)": "Guild name (e.g. Order of Flame)",
+    "TAG (2–5, np. PYRA)": "TAG (2–5, e.g. PYRA)",
+    "Brak znajomych. Wpisz nick powyżej lub kliknij innego gracza na mapie!": "No friends yet. Enter a nickname above or tap another player on the map!",
+    "Nie należysz do żadnej drużyny (maks. 4 graczy). Wpisz nick lub kliknij gracza na mapie.": "You are not in a party (max 4 players). Enter a nickname or tap a player on the map.",
+    "Nie należysz do żadnej gildii. Załóż własny Zakon Ki (nazwa 3–24 znaki, tag 2–5 liter/cyfr):": "You are not in a guild. Found your own Ki Order (name 3–24 chars, tag 2–5 letters/digits):",
+    "GLOBUS 3D": "3D GLOBE",
+    "MAPA 2D": "2D MAP",
+    "MAPA ŚWIATA": "WORLD MAP",
+    "◆ KONTYNENT": "◆ CONTINENT",
+    "✕ ZAMKNIJ": "✕ CLOSE",
+    "⚡ TELEPORT": "⚡ TELEPORT",
+    "⚡ TELEPORT: WŁ.": "⚡ TELEPORT: ON",
+    "Przełącz: cały świat (1×) / pozycja bohatera (4×)": "Toggle: whole world (1×) / hero position (4×)",
+    "Włącz tryb teleportu: kliknij dowolne miejsce na mapie świata": "Enable teleport mode: click anywhere on the world map",
+    "PODRÓŻUJ": "TRAVEL",
+    "TU JESTEŚ": "YOU ARE HERE",
+    "PANEL GM — NARZĘDZIA ADMINISTRATORA": "GM PANEL — ADMINISTRATOR TOOLS",
+    "OTWÓRZ PLECAK [I]": "OPEN BACKPACK [I]",
+    "Ilość przy tworzeniu:": "Spawn quantity:",
+    "⚡ OTWÓRZ DUŻĄ MAPĘ ŚWIATA I KLIKNIJ PUNKT TELEPORTU": "⚡ OPEN WORLD MAP AND CLICK TELEPORT POINT"
+  },
+  "phrases": [
+    [
+      "Strzał ×1,0 co 700 ms, zasięg 360 j.; każdy strzał +4 Ładunku Rdzenia (maks. 100). Przy 100 przegrzanie: 2 s bez strzałów. Ładunek opada o 6/s poza strzelaniem.",
+      "Shot ×1.0 every 700 ms, range 360 u.; +4 Core Charge per shot (max 100). Overheats at 100: 2 s lockout. Charge decays 6/s when idle."
+    ],
+    [
+      "Cios wręcz ×1,0 co 750 ms; każde trafienie +4 Żaru (maks. 100). Żar daje +0,1% obrażeń za punkt (maks. +10%) i opada o 5/s poza walką.",
+      "Melee strike ×1.0 every 750 ms; +4 Ember per hit (max 100). Ember grants +0.1% damage per point (max +10%) and decays 5/s out of combat."
+    ],
+    [
+      "Strażniczka Kaena wzywa Cię do sprawdzenia zabezpieczeń wokół Areny Dziedzictwa oraz zbadania pęknięć na pomniku Kolosa (statue-3).",
+      "Warden Kaena summons you to inspect defenses around the Heritage Arena and examine cracks on the Colossus statue."
+    ],
+    [
+      "Odkrycie Bastionu Złamanej Przysięgi (fortress-0) pozwala przekuć pęknięte ogniwo bramy na pamiątkowy ryngraf u Goro.",
+      "Discovering the Bastion of the Broken Oath lets Goro reforge a cracked gate link into a commemorative gorget."
+    ],
+    [
+      "Kontuzjowany wojownik chce kontynuować walkę przy war-shrine-2 z obawy przed utratą imienia. Rozstrzygnij spór.",
+      "An injured warrior refuses to stand down at the war shrine for fear of losing his name. Settle the dispute."
+    ],
+    [
+      "Południowy krater Endgame Poz. 22–40 i brama do Jądra Chóru Architekta Veyra. Najwyższa próba dla Mistrzów Ki.",
+      "Southern Endgame Crater Lv. 22–40 and gate to Architect Veyr's Choir Core. The ultimate trial for Ki Masters."
+    ],
+    [
+      "Rodzina uznała ratownika za zmarłego, bo nie wrócił do klanu. Odnajdź ślad u Torena i zawieś wstęgę żyjących.",
+      "A rescuer's family declared him lost after he failed to return. Follow his trail with Toren and hang the Ribbon of the Living."
+    ],
+    [
+      "Północna wyspa spotkań czterech ludów. Ruiny pierwszego przekaźnika Chóru rozbrzmiewają echem dawnego paktu.",
+      "Northern meeting isle of the four peoples. Ruins of the first Choir relay echo with the ancient pact."
+    ],
+    [
+      "Odkrycie Kaplicy Dezerterów (war-shrine-1) ujawnia ukrytą listę dwunastu strażników. Porozmawiaj z Torenem.",
+      "Discovering the Deserters' Chapel reveals a hidden roster of twelve guards. Speak with Toren."
+    ],
+    [
+      "Neutralny port sojuszu i punkt ewakuacyjny czterech flot. Okoliczne klify opanowały najsilniejsze bestie.",
+      "Neutral alliance port and evacuation hub of the four fleets. Surrounding cliffs are overrun by apex beasts."
+    ],
+    [
+      "Lodowcowy archipelag, gdzie dwie sprzeczne kroniki ewakuacji zostały zapieczętowane w kryształach eteru.",
+      "Glacial archipelago where two conflicting evacuation chronicles were sealed in aether crystals."
+    ],
+    [
+      "Pustynno-tytanowy kontynent przecięty wielkim kanałem chłodzącym, estakadami i portami przemysłowymi.",
+      "Desert-titanium continent bisected by a grand cooling canal, skyways, and industrial ports."
+    ],
+    [
+      "Stary Las, Wielkie Jezioro i ośnieżone północne pasmo górskie. Zielona dolina rzek i przystani.",
+      "Oldwood Forest, the Great Lake, and the snowy northern mountain range. A lush valley of rivers and harbors."
+    ],
+    [
+      "Śnieżne szczyty, lodowce i tarasowe sanktuaria źródeł z jedyną szmaragdową górą w sercu mrozów.",
+      "Snowy peaks, glaciers, and terraced spring sanctuaries with a single emerald mountain at the heart of frost."
+    ],
+    [
+      "Czynne wulkany, rzeki lawy spływające kanionami do morza, bazaltowe granie i północne fiordy.",
+      "Active volcanoes, rivers of lava carving canyons to the sea, basalt ridges, and northern fjords."
+    ],
+    [
+      "Hana potrzebuje nienaruszonej skorupy Magmowego Kraba zdobytej przez zajście bestii od tyłu.",
+      "Hana needs an intact Magma Crab carapace claimed by flanking the beast from behind."
+    ],
+    [
+      "Poligon synchronizacji Veyra. Autonomiczne wieżyczki i drony strzegą rdzenia posłuszeństwa.",
+      "Veyr's synchronization proving ground. Autonomous turrets and drones guard the obedience core."
+    ],
+    [
+      "Strefa Endgame Poz. 18–24. Roztrzaskane przekaźniki podniebne i zniekształcone echa Ciszy.",
+      "Endgame Zone Lv. 18–24. Shattered sky relays and distorted echoes of the Silence."
+    ],
+    [
+      "Zbierz żarzące węgle z 3 Węgielków na obrzeżach miasta, by ogrzać schrony na czas Ciszy.",
+      "Gather glowing coals from 3 Emberlings on the city outskirts to heat the shelters for the Silence."
+    ],
+    [
+      "Żarowe Nietoperze podpalają zapasy lin na północnym podejściu. Oczyść niebo nad granią.",
+      "Ember Bats are torching the rope supplies on the northern approach. Clear the skies above the ridge."
+    ],
+    [
+      "Odwiedź opuszczony posterunek przy basalt-6 i przynieś porzucone narzędzia płatnerskie.",
+      "Visit the abandoned basalt outpost and retrieve the left-behind armorer's tools."
+    ],
+    [
+      "Odzyskaj popielne futra i pancerze krabów, by kowal Goro odnowił broń dawnej straży.",
+      "Recover ash pelts and crab shells so blacksmith Goro can reforge the weapons of the old guard."
+    ],
+    [
+      "Goro potrzebuje łusek Ognistych Salamander do wyłożenia rękawic kowalskich.",
+      "Goro needs Fire Salamander scales to line his forge gauntlets."
+    ],
+    [
+      "Zryw w wybranym kierunku (160 j.), 0,4 s nietykalności; 8 Ki; odn. 6 s.",
+      "Dash in target direction (160 u.), 0.4 s invulnerability; 8 Ki; CD 6 s."
+    ],
+    [
+      "Oznacza cel na 6 s: +15% szansy krytyku przeciw niemu; 8 Ki; odn. 8 s.",
+      "Marks target for 6 s: +15% crit chance against it; 8 Ki; CD 8 s."
+    ],
+    [
+      "Powstrzymaj Flame Wraithy lewitujące nad północnymi rozpadlinami lawy.",
+      "Stop the Flame Wraiths hovering over the northern lava fissures."
+    ],
+    [
+      "Sprawdź stan starego ołtarza przy basalt-5 i przepędź Popielne Wilki.",
+      "Inspect the ancient altar at the basalt ridge and drive away the Ash Wolves."
+    ],
+    [
+      "Atak wręcz ×1,0 co 650 ms; trzeci cios serii ×1,3. Bez kosztu Ki.",
+      "Melee attack ×1.0 every 650 ms; 3rd combo hit ×1.3. No Ki cost."
+    ],
+    [
+      "Pocisk dystansowy ×1,0 co 800 ms, zasięg 420 j. Bez kosztu Ki.",
+      "Ranged bolt ×1.0 every 800 ms, range 420 u. No Ki cost."
+    ],
+    [
+      "102 misje fabularne, reputacja frakcji, dziedzictwo i wyprawy",
+      "102 story quests, faction reputation, heritage & expeditions"
+    ],
+    [
+      "Zdobądź czysty obsydian z Golema Ruin na północnej grani.",
+      "Acquire pure obsidian from the Ruin Golem on the northern ridge."
+    ],
+    [
+      "Znak na celu; po 3 s wybucha za ×2,0; 12 Ki; odn. 8 s.",
+      "Marks target; detonates after 3 s for ×2.0; 12 Ki; CD 8 s."
+    ],
+    [
+      "Jaskinia Pradawnych Kłów (Północne Wzgórza Verdantii)",
+      "Cavern of Ancient Fangs (Northern Hills of Verdantia)"
+    ],
+    [
+      "Zagrożenie Obszarowe: Przebudzenie Marionetek Rytuału",
+      "Area Hazard: Ritual Marionettes Awakening"
+    ],
+    [
+      "Zapomniane Sanktuarium Nicości (Podziemia Aetherii)",
+      "Forgotten Sanctuary of Nothingness (Aetheria Depths)"
+    ],
+    [
+      "Konwój Kupiecki Drewna Żywicznego (Dane oczekujące)",
+      "Resinwood Merchant Convoy (Pending Data)"
+    ],
+    [
+      "Spotkanie na Szlaku: Przemarsz Ognistych Salamander",
+      "Trail Encounter: Fire Salamander March"
+    ],
+    [
+      "Akt IV: Marszałek Pustej Przysięgi i Honor Żyjących",
+      "Act IV: Marshal of the Hollow Oath"
+    ],
+    [
+      "Po 3 trafieniach z rzędu odstęp ataków −10% na 4 s.",
+      "After 3 consecutive hits, attack interval −10% for 4 s."
+    ],
+    [
+      "Zagrożenie Obszarowe: Wykwit Grzybowych Zarodników",
+      "Area Hazard: Fungal Spore Bloom"
+    ],
+    [
+      "Gaj Pradawnych Korzeni (Głęboka Knieja Verdantii)",
+      "Ancient Root Grove (Deep Wilds of Verdantia)"
+    ],
+    [
+      "Po uniku następny atak zadaje +25% obrażeń (5 s).",
+      "After a dodge, your next attack deals +25% damage (5 s)."
+    ],
+    [
+      "Kombinacja 3 cięć, łącznie ×1,8; 10 Ki; odn. 6 s.",
+      "3-slash combo dealing ×1.8 total damage; 10 Ki; CD 6 s."
+    ],
+    [
+      "Za pierwszym mostem (Finał Prologu Planetarnych)",
+      "Beyond the First Bridge (Planetary Prologue Finale)"
+    ],
+    [
+      "Ukryta Przygoda: Ostatni Zapis Wyprawy Botaników",
+      "Hidden Adventure: Last Log of the Botanist Expedition"
+    ],
+    [
+      "Zlecenie Odnawialne D01: Patrol Oznaczeń Szlaku",
+      "Repeatable Contract D01: Trail Marker Patrol"
+    ],
+    [
+      "Dzwon na Północnej Grani (Finał Prologu Legend)",
+      "Bell on the North Ridge (Legends Prologue Finale)"
+    ],
+    [
+      "Ukryta Przygoda: Ostatnia Łódź z Dolnego Miasta",
+      "Hidden Adventure: Last Boat from Lower Town"
+    ],
+    [
+      "Sektor Egzekutorów (Przemysłowy Rdzeń Nexus-0)",
+      "Enforcer Sector (Nexus Industrial Core)"
+    ],
+    [
+      "Akt IV: Prawo Rzeki i Serce Splątanych Korzeni",
+      "Act IV: Law of the River & Tangled Roots"
+    ],
+    [
+      "Spotkanie na Szlaku: Kordon Dronów Zwiadowców",
+      "Trail Encounter: Scout Drone Cordon"
+    ],
+    [
+      "Ukryta Przygoda: Przysięga Dwunastu z Kaplicy",
+      "Hidden Adventure: Oath of the Twelve at the Chapel"
+    ],
+    [
+      "Odkrycie na Szlaku: Rój Kryształowych Motyli",
+      "Trail Discovery: Crystal Butterfly Swarm"
+    ],
+    [
+      "Wrogowie z pieczęcią przyjmują +10% obrażeń.",
+      "Sealed enemies take +10% increased damage."
+    ],
+    [
+      "Cięcia podpalają na 3 s (łącznie 30% Ataku).",
+      "Slashes ignite targets for 3 s (30% Attack total)."
+    ],
+    [
+      "Zagrożenie Obszarowe: Opad Gorącego Popiołu",
+      "Area Hazard: Scalding Ashfall"
+    ],
+    [
+      "Zlecenie Odnawialne D02: Kalibracja Pylonów",
+      "Repeatable Contract D02: Pylon Calibration"
+    ],
+    [
+      "Zlecenie Odnawialne D04: Archiwum w Terenie",
+      "Repeatable Contract D04: Field Archive"
+    ],
+    [
+      "Ukryta Przygoda: Przysięga pod Starym Dębem",
+      "Hidden Adventure: Oath Beneath the Old Oak"
+    ],
+    [
+      "Podziemna Krypta Rdzenia (Sektor Głęboki)",
+      "Subterranean Core Crypt (Deep Sector)"
+    ],
+    [
+      "Zagrożenie Obszarowe: Wyciek Roju Nanitów",
+      "Area Hazard: Nanite Swarm Breach"
+    ],
+    [
+      "Ukryta Przygoda: Dzwon Zatopionej Doliny",
+      "Hidden Adventure: Bell of the Sunken Valley"
+    ],
+    [
+      "Ukryta Przygoda: Złoto Popielnych Klanów",
+      "Hidden Adventure: Gold of the Ash Clans"
+    ],
+    [
+      "Wielki Ołtarz Eteru (Zawieszona Iglica)",
+      "Grand Altar of Aether (Suspended Spire)"
+    ],
+    [
+      "Zlecenie Odnawialne D07: Szlak po Burzy",
+      "Repeatable Contract D07: Trail After the Storm"
+    ],
+    [
+      "Pancerz od tyłu (Próba Magmowego Kraba)",
+      "Armor from Behind (Magma Crab Trial)"
+    ],
+    [
+      "Ukryta Przygoda: Prawdziwa Kreska Orena",
+      "Hidden Adventure: Oren's True Mark"
+    ],
+    [
+      "Wielka Arena Popiołów (Cytadela Ognia)",
+      "Grand Arena of Ash (Fire Citadel)"
+    ],
+    [
+      "Poszukiwania Zaginionego Posłańca Neli",
+      "Search for Missing Courier Nela"
+    ],
+    [
+      "Gardziel Wulkanu (Krater Główny Pyry)",
+      "Volcano Maw (Main Crater of Pyra)"
+    ],
+    [
+      "Akt I: Pęknięta Mapa i Wspólny Podpis",
+      "Act I: The Cracked Map & Shared Signature"
+    ],
+    [
+      "Żarzące węgle do pieców gospodarskich",
+      "Glowing Coals for the Hearth Ovens"
+    ],
+    [
+      "Akt II: Dwie Przysięgi pod Wulkanem",
+      "Act II: Two Oaths Beneath the Volcano"
+    ],
+    [
+      "Cień w gąszczu (Zasadzka Liściaków)",
+      "Shadow in the Thicket (Leafkin Ambush)"
+    ],
+    [
+      "Techniczka przekaźników terenowych",
+      "Field Relay Technician"
+    ],
+    [
+      "Zasadzka Watahy Cierniowych Wilków",
+      "Thorn Wolf Pack Ambush"
+    ],
+    [
+      "Wielogłowy Klaster Przeliczeniowy",
+      "Multi-Headed Compute Cluster"
+    ],
+    [
+      "Czarny piasek i obsydianowe żądła",
+      "Black Sand & Obsidian Stingers"
+    ],
+    [
+      "Zwierciadła Archiwum Nad Chmurami",
+      "Mirrors of the Cloud Archive"
+    ],
+    [
+      "Ukryta Przygoda: Stal bez Rozkazu",
+      "Hidden Adventure: Steel Without Orders"
+    ],
+    [
+      "Odnowienie Pieczęci Energii −20%.",
+      "Energy Seal cooldown −20%."
+    ],
+    [
+      "Przewodnik po Lodowym Labiryncie",
+      "Frost Labyrinth Guide"
+    ],
+    [
+      "Przebudzenie w Węźle Świadomości",
+      "Awakening in the Consciousness Nexus"
+    ],
+    [
+      "Przeciążenie w Głównym Reaktorze",
+      "Main Reactor Overload"
+    ],
+    [
+      "Sanktuarium Południowego Brzegu",
+      "South Shore Sanctuary"
+    ],
+    [
+      "Niezwyciężony Czempion Krateru",
+      "Undefeated Champion of the Crater"
+    ],
+    [
+      "Eliksir Spokoju Siódmej Oktawy",
+      "Seventh Octave Serenity Elixir"
+    ],
+    [
+      "Zastrzyk Przeciążeniowy Plazmy",
+      "Plasma Overdrive Injector"
+    ],
+    [
+      "Śnieżne Obserwatorium Sygnałów",
+      "Snow Signal Observatory"
+    ],
+    [
+      "Kronikarka Cmentarzyska Smoków",
+      "Dragon Graveyard Chronicler"
+    ],
+    [
+      "Posterunek na wschodniej skale",
+      "Outpost on the Eastern Crag"
+    ],
+    [
+      "Hartowane drewno i żywy korzeń",
+      "Tempered Wood & Living Root"
+    ],
+    [
+      "Świetliki w Ogrodach Medytacji",
+      "Fireflies in the Meditation Gardens"
+    ],
+    [
+      "Podziemny Maglev: Nexus — Pyra",
+      "Underground Maglev: Nexus — Pyra"
+    ],
+    [
+      "Labirynt Wulkanicznej Kaldery",
+      "Volcanic Caldera Labyrinth"
+    ],
+    [
+      "Podziemia Cmentarzyska Mechów",
+      "Mech Graveyard Undercroft"
+    ],
+    [
+      "Przebudzenie Świadomości Zero",
+      "Awakening of Consciousness Zero"
+    ],
+    [
+      "Ekspedycja na Wyspę Mgły (I1)",
+      "Expedition to Mist Island (I1)"
+    ],
+    [
+      "Dziennik Pierwszej Kalibracji",
+      "First Calibration Log"
+    ],
+    [
+      "Starożytna Władczyni Puszczy",
+      "Ancient Sovereign of the Wildwood"
+    ],
+    [
+      "Ołtarz Płomiennego Pojedynku",
+      "Flame Duel Altar"
+    ],
+    [
+      "Przeprawa Porzuconych Listów",
+      "Lost Letters Crossing"
+    ],
+    [
+      "Sektor Północnych Kolektorów",
+      "North Collectors Sector"
+    ],
+    [
+      "Dozorca przewodów źródlanych",
+      "Spring Conduit Keeper"
+    ],
+    [
+      "Wozaczka z Popielnego Szlaku",
+      "Ash Trail Carter"
+    ],
+    [
+      "Wyspa III: Odwrócona Latarka",
+      "Island III: Inverted Beacon"
+    ],
+    [
+      "Pierwotny Protokół Porządku",
+      "Prime Protocol of Order"
+    ],
+    [
+      "Eliksir Żywotności Korzenia",
+      "Root Vitality Elixir"
+    ],
+    [
+      "Kopuła Badawcza Bio-Rdzenia",
+      "Bio-Core Research Dome"
+    ],
+    [
+      "Krypta Gwiazd i Astrolabium",
+      "Crypt of Stars & Astrolabe"
+    ],
+    [
+      "Lodowe Sanktuarium Pieczęci",
+      "Frost Seal Sanctuary"
+    ],
+    [
+      "Posterunek Wschodniej Grani",
+      "East Ridge Outpost"
+    ],
+    [
+      "Przystań Północnych Fiordów",
+      "Northern Fjords Harbor"
+    ],
+    [
+      "Reaktor Pomocniczy Sektor-2",
+      "Auxiliary Reactor Sector-2"
+    ],
+    [
+      "Strażnica Popielnego Szlaku",
+      "Ash Trail Watchpost"
+    ],
+    [
+      "Twierdza Popiołu (Cytadela)",
+      "Ash Citadel"
+    ],
+    [
+      "Twierdza Szmaragdowego Gaju",
+      "Emerald Grove Citadel"
+    ],
+    [
+      "Węzeł Świadomości (Centrum)",
+      "Consciousness Nexus (Center)"
+    ],
+    [
+      "Zatoka Południowych Rybaków",
+      "South Fishermen's Bay"
+    ],
+    [
+      "Odkrywczyni Katakumb Lotosu",
+      "Lotus Catacombs Explorer"
+    ],
+    [
+      "Poszukiwaczka Wraków Mechów",
+      "Mech Wreck Scavenger"
+    ],
+    [
+      "Honor przerwanego pojedynku",
+      "Honor of the Broken Duel"
+    ],
+    [
+      "Ciernie na szlaku kupieckim",
+      "Thorns on the Merchant Trail"
+    ],
+    [
+      "Zielone ziele dla przystani",
+      "Green Herbs for the Harbor"
+    ],
+    [
+      "Czarna Skrzynka z Terminala",
+      "Terminal Black Box"
+    ],
+    [
+      "Sanktuarium Tysiąca Źródeł",
+      "Sanctuary of a Thousand Springs"
+    ],
+    [
+      "Aurelith, Smok Sanktuarium",
+      "Aurelith, Sanctuary Dragon"
+    ],
+    [
+      "Cytadela Tytanowa Sektor-9",
+      "Titanium Citadel Sector-9"
+    ],
+    [
+      "Estakada Wschodniego Portu",
+      "East Port Overpass"
+    ],
+    [
+      "Krypta Cmentarzyska Smoków",
+      "Dragon Graveyard Crypt"
+    ],
+    [
+      "Obserwatorium Czarnej Igły",
+      "Black Needle Observatory"
+    ],
+    [
+      "Osada Bazaltowych Górników",
+      "Basalt Miners' Settlement"
+    ],
+    [
+      "Poligon Kalibracji Bojowej",
+      "Combat Calibration Range"
+    ],
+    [
+      "Przełęcz Szmaragdowej Oazy",
+      "Emerald Oasis Pass"
+    ],
+    [
+      "Przystań Wielkiego Jeziora",
+      "Great Lake Harbor"
+    ],
+    [
+      "Północna Strażnica Lodowca",
+      "North Glacier Watch"
+    ],
+    [
+      "Rdzeń Przeciążonej Pamięci",
+      "Overloaded Memory Core"
+    ],
+    [
+      "Zatopione Katakumby Lotosu",
+      "Sunken Lotus Catacombs"
+    ],
+    [
+      "Pierwsze kroki przed Ciszą",
+      "First Steps Before the Silence"
+    ],
+    [
+      "Rafa Żelaznych Wraków (I4)",
+      "Iron Wreck Reef (I4)"
+    ],
+    [
+      "Rdzeń obsydianowego golema",
+      "Core of the Obsidian Golem"
+    ],
+    [
+      "Skrzydła żaru nad kraterem",
+      "Ember Wings Over the Crater"
+    ],
+    [
+      "Forma Płomiennego Legendy",
+      "Blazing Legend Form"
+    ],
+    [
+      "Czuwalnia Siódmego Dzwonu",
+      "Seventh Bell Watch"
+    ],
+    [
+      "Osada Północnej Przełęczy",
+      "North Pass Village"
+    ],
+    [
+      "Postój Pękniętych Cystern",
+      "Cracked Cisterns Stop"
+    ],
+    [
+      "Stacja Regeneracji SOLA-6",
+      "SOLA-6 Regen Station"
+    ],
+    [
+      "Studnia Długiego Korzenia",
+      "Longroot Well"
+    ],
+    [
+      "Źródło Pierwszego Oddechu",
+      "First Breath Spring"
+    ],
+    [
+      "Technik Sektora Labiryntu",
+      "Labyrinth Sector Technician"
+    ],
+    [
+      "Serce Wielkiego Wiru (I6)",
+      "Heart of the Great Maelstrom (I6)"
+    ],
+    [
+      "Grobla w ogniu salamander",
+      "Causeway in Salamander Fire"
+    ],
+    [
+      "Olej do północnych latarń",
+      "Oil for the Northern Lanterns"
+    ],
+    [
+      "Polowanie na Kruki Danych",
+      "Hunt for Data Ravens"
+    ],
+    [
+      "Wyspa II: Złamana Pieczęć",
+      "Island II: Broken Seal"
+    ],
+    [
+      "Wyspa Odwróconej Latarki",
+      "Island of the Inverted Beacon"
+    ],
+    [
+      "Władca Ciernistego Stada",
+      "Lord of the Thorn Pack"
+    ],
+    [
+      "Władca Płonącej Otchłani",
+      "Lord of the Burning Abyss"
+    ],
+    [
+      "Baza Południowego Kanału",
+      "South Canal Base"
+    ],
+    [
+      "Chata Zielarza Alchemika",
+      "Herbalist Alchemist Hut"
+    ],
+    [
+      "Labirynt Korzeni Druidów",
+      "Druid Roots Labyrinth"
+    ],
+    [
+      "Lodowa Cytadela Szczytów",
+      "Ice Peak Citadel"
+    ],
+    [
+      "Lodowy Labirynt Pieczęci",
+      "Frost Seal Labyrinth"
+    ],
+    [
+      "Sektor Labiryntu Rdzenia",
+      "Core Labyrinth Sector"
+    ],
+    [
+      "Zachodnie Archiwum Mrozu",
+      "Western Frost Archive"
+    ],
+    [
+      "Dozorca dzwonów lawowych",
+      "Lava Bell Keeper"
+    ],
+    [
+      "Mobilny Zaopatrzeniowiec",
+      "Mobile Quartermaster"
+    ],
+    [
+      "Opiekun zdziczałego sadu",
+      "Wild Orchard Keeper"
+    ],
+    [
+      "Strażnik Korzeni Druidów",
+      "Druid Roots Guardian"
+    ],
+    [
+      "Łowca Kaldery (Przygoda)",
+      "Caldera Hunter (Adventure)"
+    ],
+    [
+      "Konklawe Czterech Stolic",
+      "Conclave of the Four Capitals"
+    ],
+    [
+      "Kiedy milkną bębny areny",
+      "When the Arena Drums Fall Silent"
+    ],
+    [
+      "Bursztynowy miód i żądła",
+      "Amber Honey & Stingers"
+    ],
+    [
+      "Wyspa Złamanej Pieczęci",
+      "Island of the Broken Seal"
+    ],
+    [
+      "Ygdrasha, Matka Puszczy",
+      "Ygdrasha, Mother of the Wildwood"
+    ],
+    [
+      "Kustosz Zgasłej Gwiazdy",
+      "Custodian of the Extinguished Star"
+    ],
+    [
+      "Eliksir Ognistego Szału",
+      "Fiery Fury Elixir"
+    ],
+    [
+      "Kolos Areny Dziedzictwa",
+      "Heritage Arena Colossus"
+    ],
+    [
+      "Laboratorium Kalibracji",
+      "Calibration Lab"
+    ],
+    [
+      "Stacja Ostatniej Zmiany",
+      "Last Shift Station"
+    ],
+    [
+      "Terminal Wymiany MIRA-2",
+      "MIRA-2 Trade Terminal"
+    ],
+    [
+      "Zakład Uzbrojenia HEF-4",
+      "HEF-4 Armaments Plant"
+    ],
+    [
+      "Strażniczka Astrolabium",
+      "Astrolabe Warden"
+    ],
+    [
+      "Zarządca Sali Przysięgi",
+      "Oath Hall Steward"
+    ],
+    [
+      "Zarządca synchronizacji",
+      "Sync Administrator"
+    ],
+    [
+      "Łuski z lawowego koryta",
+      "Scales from the Lava Channel"
+    ],
+    [
+      "Wyspa V: Milczące Niebo",
+      "Island V: Silent Sky"
+    ],
+    [
+      "Wyspa Milczącego Nieba",
+      "Island of the Silent Sky"
+    ],
+    [
+      "Żywa Pieczęć Archontów",
+      "Living Seal of the Archons"
+    ],
+    [
+      "Wieżyczka Autonomiczna",
+      "Autonomous Turret"
+    ],
+    [
+      "Forma Rezonansu Świata",
+      "World Resonance Form"
+    ],
+    [
+      "Magazyn Portu Zerowego",
+      "Port Zero Warehouse"
+    ],
+    [
+      "Strażnica Starego Lasu",
+      "Oldwood Watchpost"
+    ],
+    [
+      "Operatorka regeneracji",
+      "Regen Operator"
+    ],
+    [
+      "Klamry wygnanego klanu",
+      "Clasps of the Exiled Clan"
+    ],
+    [
+      "Symfonia Siedmiu Oktaw",
+      "Symphony of Seven Octaves"
+    ],
+    [
+      "Kordon Stacji Meridian",
+      "Meridian Station Cordon"
+    ],
+    [
+      "Zwarcie przy Reaktorze",
+      "Short Circuit at the Reactor"
+    ],
+    [
+      "TRANSFORMACJA TRYBU KI",
+      "KI MODE TRANSFORMATION"
+    ],
+    [
+      "Wyspa I: Pierwsze Echo",
+      "Island I: First Echo"
+    ],
+    [
+      "Wyspa Pierwszego Echa",
+      "Island of the First Echo"
+    ],
+    [
+      "Wyspa Ostatniego Tonu",
+      "Island of the Final Tone"
+    ],
+    [
+      "Kharzul, Mistrz Areny",
+      "Kharzul, Arena Master"
+    ],
+    [
+      "Pyrrhax, Smok Wulkanu",
+      "Pyrrhax, Volcano Dragon"
+    ],
+    [
+      "Szybkie Przeładowanie",
+      "Rapid Reload"
+    ],
+    [
+      "Rozładowanie Awaryjne",
+      "Emergency Vent"
+    ],
+    [
+      "Forma Pełnego Rdzenia",
+      "Full Core Form"
+    ],
+    [
+      "Magazyn Rdzeni ARCH-5",
+      "ARCH-5 Core Vault"
+    ],
+    [
+      "Osada Wschodnich Zasp",
+      "East Snowdrift Village"
+    ],
+    [
+      "Pawilon Śnieżnej Rady",
+      "Snow Council Pavilion"
+    ],
+    [
+      "Węzeł Zachodnich Wydm",
+      "West Dunes Hub"
+    ],
+    [
+      "Instruktor kalibracji",
+      "Calibration Instructor"
+    ],
+    [
+      "Strażniczka przysięgi",
+      "Oath Warden"
+    ],
+    [
+      "Próba Popiołu i Areny",
+      "Trial of Ash & Arena"
+    ],
+    [
+      "Żar pod kowadłem Goro",
+      "Embers Beneath Goro's Anvil"
+    ],
+    [
+      "Esencja Płomień-Ducha",
+      "Flame-Spirit Essence"
+    ],
+    [
+      "Synteza Rdzenia Omega",
+      "Omega Core Synthesis"
+    ],
+    [
+      "Zasięg strzałów +15%.",
+      "Shot range +15%."
+    ],
+    [
+      "Wyspa IV: Cztery Cumy",
+      "Island IV: Four Moorings"
+    ],
+    [
+      "Wyspa VI: Ostatni Ton",
+      "Island VI: Final Tone"
+    ],
+    [
+      "Pergaminowy Strażnik",
+      "Parchment Warden"
+    ],
+    [
+      "Skorpion Obsydianowy",
+      "Obsidian Scorpion"
+    ],
+    [
+      "Zarządzanie Rdzeniem",
+      "Core Management"
+    ],
+    [
+      "Rezerwowy Akumulator",
+      "Backup Capacitor"
+    ],
+    [
+      "Przeciążenie Systemu",
+      "System Overload"
+    ],
+    [
+      "Żelazny Wywar Skalny",
+      "Iron Crag Brew"
+    ],
+    [
+      "JĘZYK GRY / LANGUAGE",
+      "GAME LANGUAGE"
+    ],
+    [
+      "Arena Krwi i Popiołu",
+      "Arena of Blood & Ash"
+    ],
+    [
+      "Herbaciarnia Obłoków",
+      "Cloud Teahouse"
+    ],
+    [
+      "Opiekun zapisu zmian",
+      "Shift Log Keeper"
+    ],
+    [
+      "Przewodniczka miasta",
+      "City Guide"
+    ],
+    [
+      "Rzemieślnik pieczęci",
+      "Seal Crafter"
+    ],
+    [
+      "Strażnik sanktuarium",
+      "Sanctuary Guard"
+    ],
+    [
+      "UMIEJĘTNOŚĆ STARTOWA",
+      "STARTING SKILL"
+    ],
+    [
+      "+6% szybkości ruchu.",
+      "+6% movement speed."
+    ],
+    [
+      "Liściak Skrytobójca",
+      "Leaf Assassin"
+    ],
+    [
+      "Korzenie Odporności",
+      "Roots of Resilience"
+    ],
+    [
+      "Wyładowanie Rdzenia",
+      "Core Discharge"
+    ],
+    [
+      "Szybkie Rozżarzenie",
+      "Rapid Ignition"
+    ],
+    [
+      "Mikstura Esencji KI",
+      "Ki Essence Potion"
+    ],
+    [
+      "Dom Podwójnego Echa",
+      "House of Twin Echoes"
+    ],
+    [
+      "Karczma Pod Liściem",
+      "Under-the-Leaf Tavern"
+    ],
+    [
+      "Wieża Mroźnego Maga",
+      "Frost Mage Tower"
+    ],
+    [
+      "Archiwistka wymiany",
+      "Exchange Archivist"
+    ],
+    [
+      "Inżynier uzbrojenia",
+      "Armaments Engineer"
+    ],
+    [
+      "Listonoszka rzeczna",
+      "River Courier"
+    ],
+    [
+      "Przewodniczka sieci",
+      "Network Guide"
+    ],
+    [
+      "Strażniczka skarbca",
+      "Vault Warden"
+    ],
+    [
+      "Wędrowna astronomka",
+      "Wandering Astronomer"
+    ],
+    [
+      "Próba Tarasów Świtu",
+      "Trial of the Dawn Terraces"
+    ],
+    [
+      "Ciepło pod śniegiem",
+      "Warmth Beneath the Snow"
+    ],
+    [
+      "Siódma Oktawa Ciszy",
+      "Seventh Octave of Silence"
+    ],
+    [
+      "Bufor Pamięci Eko-0",
+      "Eco-0 Memory Buffer"
+    ],
+    [
+      "Echo Portu Zerowego",
+      "Echo of Port Zero"
+    ],
+    [
+      "Wstęga dla żyjącego",
+      "Ribbon for the Living"
+    ],
+    [
+      "UMIEJĘTNOŚĆ AKTYWNA",
+      "ACTIVE SKILL"
+    ],
+    [
+      "+6% szansy krytyku.",
+      "+6% critical strike chance."
+    ],
+    [
+      "Wyspa Czterech Cum",
+      "Island of the Four Moorings"
+    ],
+    [
+      "Thorgar, Alfa Kłów",
+      "Thorgar, Fang Alpha"
+    ],
+    [
+      "Korzeniowy Pełzacz",
+      "Root Crawler"
+    ],
+    [
+      "Duch Bibliotekarza",
+      "Librarian Specter"
+    ],
+    [
+      "Marionetka Rytuału",
+      "Ritual Marionette"
+    ],
+    [
+      "Skaner Gąsienicowy",
+      "Tracked Scanner"
+    ],
+    [
+      "Ognista Salamandra",
+      "Fire Salamander"
+    ],
+    [
+      "Świetlista Bariera",
+      "Luminous Barrier"
+    ],
+    [
+      "Mądrość Strażników",
+      "Warden's Wisdom"
+    ],
+    [
+      "Protokół Egzekucji",
+      "Execution Protocol"
+    ],
+    [
+      "Impuls Odpychający",
+      "Repulsor Pulse"
+    ],
+    [
+      "Protokół Adaptacji",
+      "Adaptation Protocol"
+    ],
+    [
+      "Strażnik Verdantii",
+      "Verdantia Guardian"
+    ],
+    [
+      "Dom Wymiany Zwojów",
+      "Scroll Exchange Hall"
+    ],
+    [
+      "Źródło pod Szronem",
+      "Frostbound Spring"
+    ],
+    [
+      "Alchemiczka Szlaku",
+      "Trail Alchemist"
+    ],
+    [
+      "Operatorka wymiany",
+      "Trade Operator"
+    ],
+    [
+      "Opiekunka depozytu",
+      "Vault Custodian"
+    ],
+    [
+      "Strażniczka zwojów",
+      "Scroll Warden"
+    ],
+    [
+      "Strażnik Przełęczy",
+      "Pass Guardian"
+    ],
+    [
+      "Strażnik perymetru",
+      "Perimeter Guard"
+    ],
+    [
+      "Zarządca Sali Rady",
+      "Council Hall Steward"
+    ],
+    [
+      "Cisza Dzwonu Świtu",
+      "Silence of the Dawn Bell"
+    ],
+    [
+      "Systemy Celownicze",
+      "Targeting Systems"
+    ],
+    [
+      "Węzeł Świadomości",
+      "Node of Consciousness"
+    ],
+    [
+      "Arcykapłan Pustki",
+      "High Priest of the Void"
+    ],
+    [
+      "Grzybowy Zarodnik",
+      "Spore Fungus"
+    ],
+    [
+      "Świetlik Pieczęci",
+      "Seal Firefly"
+    ],
+    [
+      "Kryształowy Motyl",
+      "Crystal Moth"
+    ],
+    [
+      "Pełzacz Serwisowy",
+      "Service Crawler"
+    ],
+    [
+      "Pająk Spawalniczy",
+      "Welding Spider"
+    ],
+    [
+      "Latarnia Plazmowa",
+      "Plasma Lantern"
+    ],
+    [
+      "Leśna Cierpliwość",
+      "Forest Patience"
+    ],
+    [
+      "Pieczęć Skupienia",
+      "Focus Seal"
+    ],
+    [
+      "Krąg Spowolnienia",
+      "Circle of Slowing"
+    ],
+    [
+      "Świątynia Światła",
+      "Temple of Light"
+    ],
+    [
+      "Skupienie Mistrza",
+      "Master's Focus"
+    ],
+    [
+      "Przeciążony Rdzeń",
+      "Overcharged Core"
+    ],
+    [
+      "Rozżarzone Pięści",
+      "Blazing Fists"
+    ],
+    [
+      "Ognisty Kataklizm",
+      "Fiery Cataclysm"
+    ],
+    [
+      "Baszta Strażnicza",
+      "Watchtower Bastion"
+    ],
+    [
+      "Kanał bez Sygnału",
+      "Dead-Signal Channel"
+    ],
+    [
+      "Krąg Skupienia Ki",
+      "Ki Focus Circle"
+    ],
+    [
+      "Magazyn Przystani",
+      "Harbor Storehouse"
+    ],
+    [
+      "Skarbiec Twierdzy",
+      "Citadel Vault"
+    ],
+    [
+      "Alchemiczka mrozu",
+      "Frost Alchemist"
+    ],
+    [
+      "Gospodyni ogniska",
+      "Hearth Innkeeper"
+    ],
+    [
+      "Kapitan przystani",
+      "Harbor Captain"
+    ],
+    [
+      "Mistrzyni herbaty",
+      "Tea Master"
+    ],
+    [
+      "Strażniczka Kniei",
+      "Wildwood Warden"
+    ],
+    [
+      "Strażnik magazynu",
+      "Warehouse Guard"
+    ],
+    [
+      "Strażnik szczytów",
+      "Peak Guardian"
+    ],
+    [
+      "Syntezator plazmy",
+      "Plasma Synthesizer"
+    ],
+    [
+      "Wędrowny Handlarz",
+      "Wandering Trader"
+    ],
+    [
+      "Zwiadowca Rubieży",
+      "Frontier Scout"
+    ],
+    [
+      "Zwiadowca Sektora",
+      "Sector Scout"
+    ],
+    [
+      "Zimna Fuzja HEF-4",
+      "HEF-4 Cold Fusion"
+    ],
+    [
+      "Planeta Superior",
+      "Planet Superior"
+    ],
+    [
+      "Zielona Przystań",
+      "Green Haven"
+    ],
+    [
+      "Twierdza Popiołu",
+      "Citadel of Ash"
+    ],
+    [
+      "Złoty Skarabeusz",
+      "Golden Scarab"
+    ],
+    [
+      "Strażnik Rdzenia",
+      "Core Sentinel"
+    ],
+    [
+      "Skalny Berserker",
+      "Crag Berserker"
+    ],
+    [
+      "Żarowy Nietoperz",
+      "Cinder Bat"
+    ],
+    [
+      "Medytacja Bojowa",
+      "Battle Meditation"
+    ],
+    [
+      "Pełnia Skupienia",
+      "Total Clarity"
+    ],
+    [
+      "Forma Oświecenia",
+      "Enlightenment Form"
+    ],
+    [
+      "Strzał Impulsowy",
+      "Pulse Shot"
+    ],
+    [
+      "Salwa Precyzyjna",
+      "Precision Salvo"
+    ],
+    [
+      "Analiza Słabości",
+      "Weakness Scan"
+    ],
+    [
+      "Generator Tarczy",
+      "Shield Generator"
+    ],
+    [
+      "Rozgrzane Ostrza",
+      "Heated Blades"
+    ],
+    [
+      "Szarża Płomienia",
+      "Flame Charge"
+    ],
+    [
+      "Kontrolowany Żar",
+      "Controlled Ember"
+    ],
+    [
+      "Mchowa Galaretka",
+      "Moss Jelly"
+    ],
+    [
+      "Mędrzec Aetherii",
+      "Aetheria Sage"
+    ],
+    [
+      "Egzekutor Nexusa",
+      "Nexus Enforcer"
+    ],
+    [
+      "Moduł Mieszkalny",
+      "Habitation Module"
+    ],
+    [
+      "Alchemik popiołu",
+      "Ash Alchemist"
+    ],
+    [
+      "Mistrz polowania",
+      "Hunt Master"
+    ],
+    [
+      "Mistrz skupienia",
+      "Focus Master"
+    ],
+    [
+      "Opiekunka źródeł",
+      "Spring Custodian"
+    ],
+    [
+      "Wartownik Szlaku",
+      "Trail Sentinel"
+    ],
+    [
+      "Wartownik Traktu",
+      "Highroad Sentinel"
+    ],
+    [
+      "Zbieracz Esencji",
+      "Essence Gatherer"
+    ],
+    [
+      "Zielarka korzeni",
+      "Root Herbalist"
+    ],
+    [
+      "Pancerz i Tarcze",
+      "Armor & Shields"
+    ],
+    [
+      "Bursztynowa Osa",
+      "Amber Wasp"
+    ],
+    [
+      "Szmaragdowy Wąż",
+      "Emerald Serpent"
+    ],
+    [
+      "Korzenny Oddech",
+      "Root Breath"
+    ],
+    [
+      "Pieczęć Energii",
+      "Energy Seal"
+    ],
+    [
+      "Precyzja Mędrca",
+      "Sage's Precision"
+    ],
+    [
+      "Strumień Wiedzy",
+      "Stream of Wisdom"
+    ],
+    [
+      "Tarcza Plazmowa",
+      "Plasma Shield"
+    ],
+    [
+      "Tarcza Modułowa",
+      "Modular Shield"
+    ],
+    [
+      "Taniec Płomieni",
+      "Dance of Flames"
+    ],
+    [
+      "Hartowana Skóra",
+      "Tempered Skin"
+    ],
+    [
+      "Honor Wojownika",
+      "Warrior's Honor"
+    ],
+    [
+      "Ostatni Płomień",
+      "Final Flame"
+    ],
+    [
+      "Zielona Esencja",
+      "Verdant Essence"
+    ],
+    [
+      "Dom Mieszkańców",
+      "Citizens' House"
+    ],
+    [
+      "Gospoda Ogniska",
+      "Hearthfire Inn"
+    ],
+    [
+      "Kuźnia Run Lodu",
+      "Frost Rune Forge"
+    ],
+    [
+      "Skarbiec Zwojów",
+      "Scroll Vault"
+    ],
+    [
+      "Analityk Polowy",
+      "Field Analyst"
+    ],
+    [
+      "Badacz Lodowców",
+      "Glacier Researcher"
+    ],
+    [
+      "Karawana Źródeł",
+      "Spring Caravan"
+    ],
+    [
+      "Kupczyni klanów",
+      "Clan Merchant"
+    ],
+    [
+      "Mistrz treningu",
+      "Training Master"
+    ],
+    [
+      "Opiekun Ołtarzy",
+      "Altar Keeper"
+    ],
+    [
+      "Wędrowny Kupiec",
+      "Wandering Merchant"
+    ],
+    [
+      "Wojownik Miasta",
+      "City Warrior"
+    ],
+    [
+      "Weteran Stolicy",
+      "Capital Veteran"
+    ],
+    [
+      "WYBÓR ROZŁĄCZNY",
+      "EXCLUSIVE CHOICE"
+    ],
+    [
+      "ULTIMATE GAŁĘZI",
+      "BRANCH ULTIMATE"
+    ],
+    [
+      "Kręgi i Bariery",
+      "Circles & Barriers"
+    ],
+    [
+      "Mchowy Szlamak",
+      "Moss Slime"
+    ],
+    [
+      "Cierniowy Wilk",
+      "Thorn Wolf"
+    ],
+    [
+      "Puchacz Pyłowy",
+      "Dust Owl"
+    ],
+    [
+      "Dron Zwiadowca",
+      "Scout Drone"
+    ],
+    [
+      "Burza Wędrowca",
+      "Wanderer's Tempest"
+    ],
+    [
+      "Kamienna Skóra",
+      "Stone Skin"
+    ],
+    [
+      "Szybka Pieczęć",
+      "Swift Seal"
+    ],
+    [
+      "Kontrola Kręgu",
+      "Circle Mastery"
+    ],
+    [
+      "Strażnik Kręgu",
+      "Circle Warden"
+    ],
+    [
+      "Głęboki Oddech",
+      "Deep Breath"
+    ],
+    [
+      "Płyty Pancerne",
+      "Armor Plating"
+    ],
+    [
+      "Tarcza Kolcowa",
+      "Spike Shield"
+    ],
+    [
+      "Stabilny Rdzeń",
+      "Stable Core"
+    ],
+    [
+      "Uderzenie Żaru",
+      "Ember Strike"
+    ],
+    [
+      "Ogniste Cięcie",
+      "Flame Slash"
+    ],
+    [
+      "Łańcuch Ciosów",
+      "Combo Chain"
+    ],
+    [
+      "Płomienny Szał",
+      "Blazing Fury"
+    ],
+    [
+      "Ognisty Oddech",
+      "Fire Breath"
+    ],
+    [
+      "Eksplozja Żaru",
+      "Ember Explosion"
+    ],
+    [
+      "Mikstura Życia",
+      "Health Potion"
+    ],
+    [
+      "Kwiat Ygdrashy",
+      "Ygdrasha Blossom"
+    ],
+    [
+      "Dom Zgromadzeń",
+      "Assembly Hall"
+    ],
+    [
+      "Kuźnia Korzeni",
+      "Root Forge"
+    ],
+    [
+      "Latarnia Placu",
+      "Plaza Lantern"
+    ],
+    [
+      "Odlewnia Magmy",
+      "Magma Foundry"
+    ],
+    [
+      "Sala Przysięgi",
+      "Oath Hall"
+    ],
+    [
+      "Stajnia Górska",
+      "Mountain Stables"
+    ],
+    [
+      "Wiatrak Doliny",
+      "Valley Windmill"
+    ],
+    [
+      "Dowódca obwodu",
+      "Circuit Commander"
+    ],
+    [
+      "Mistrz ćwiczeń",
+      "Drill Master"
+    ],
+    [
+      "Opiekun miasta",
+      "City Steward"
+    ],
+    [
+      "Strażnik bramy",
+      "Gate Guard"
+    ],
+    [
+      "Klinga powrotu",
+      "Blade of Return"
+    ],
+    [
+      "Stal i Reaktor",
+      "Steel & Reactor"
+    ],
+    [
+      "Szlak Wędrowca",
+      "Wayfarer's Trail"
+    ],
+    [
+      "Strażnik Ruin",
+      "Ruin Guardian"
+    ],
+    [
+      "Mgielny Żuraw",
+      "Mist Crane"
+    ],
+    [
+      "Popielny Wilk",
+      "Ash Wolf"
+    ],
+    [
+      "Wiatr w Plecy",
+      "Tailwind"
+    ],
+    [
+      "Oko Zwiadowcy",
+      "Scout's Eye"
+    ],
+    [
+      "Cios z Cienia",
+      "Shadow Strike"
+    ],
+    [
+      "Kruszący Stąp",
+      "Crushing Stomp"
+    ],
+    [
+      "Głaz Strażnik",
+      "Boulder Sentinel"
+    ],
+    [
+      "Strażnik Gaju",
+      "Grove Guardian"
+    ],
+    [
+      "Pieśń Korzeni",
+      "Song of Roots"
+    ],
+    [
+      "Echo Pieczęci",
+      "Seal Echo"
+    ],
+    [
+      "Gęste Światło",
+      "Dense Light"
+    ],
+    [
+      "Stabilizatory",
+      "Stabilizers"
+    ],
+    [
+      "Optymalizacja",
+      "Optimization"
+    ],
+    [
+      "Pojedynkowicz",
+      "Duelist"
+    ],
+    [
+      "Zielone Ziele",
+      "Green Herb"
+    ],
+    [
+      "Serce Puszczy",
+      "Heart of the Wildwood"
+    ],
+    [
+      "Wojownik Pyry",
+      "Pyra Warrior"
+    ],
+    [
+      "🌤 ZŁOTA GODZ.",
+      "🌤 GOLDEN HR"
+    ],
+    [
+      "Brama Stolicy",
+      "Capital Gate"
+    ],
+    [
+      "Dowódca murów",
+      "Wall Commander"
+    ],
+    [
+      "Patrol Szlaku",
+      "Trail Patrol"
+    ],
+    [
+      "WĘZEŁ PASYWNY",
+      "PASSIVE NODE"
+    ],
+    [
+      "Arbiter Zero",
+      "Arbiter Zero"
+    ],
+    [
+      "Skalny Jeleń",
+      "Stone Stag"
+    ],
+    [
+      "Lew Świątyni",
+      "Temple Lion"
+    ],
+    [
+      "Magmowy Krab",
+      "Magma Crab"
+    ],
+    [
+      "Płomień-Duch",
+      "Flame Wraith"
+    ],
+    [
+      "Impuls Ziemi",
+      "Earth Pulse"
+    ],
+    [
+      "Gniew Doliny",
+      "Wrath of the Valley"
+    ],
+    [
+      "Zielona Krew",
+      "Verdant Blood"
+    ],
+    [
+      "Tarcza Liści",
+      "Leaf Shield"
+    ],
+    [
+      "Ziarno Życia",
+      "Seed of Life"
+    ],
+    [
+      "Skupienie KI",
+      "Ki Focus"
+    ],
+    [
+      "Czysty Umysł",
+      "Clear Mind"
+    ],
+    [
+      "Fortyfikacja",
+      "Fortification"
+    ],
+    [
+      "Okrucieństwo",
+      "Ruthlessness"
+    ],
+    [
+      "Żelazna Wola",
+      "Iron Will"
+    ],
+    [
+      "Krew Legendy",
+      "Blood of Legend"
+    ],
+    [
+      "Skóra Wilcza",
+      "Wolf Hide"
+    ],
+    [
+      "TRYB OFFLINE",
+      "OFFLINE MODE"
+    ],
+    [
+      "Zielony Targ",
+      "Verdant Market"
+    ],
+    [
+      "Adept Miasta",
+      "City Adept"
+    ],
+    [
+      "Hydra-Rdzeń",
+      "Hydra-Core"
+    ],
+    [
+      "Leśny Pająk",
+      "Forest Spider"
+    ],
+    [
+      "Rój Nanitów",
+      "Nanite Swarm"
+    ],
+    [
+      "Kruk Danych",
+      "Data Raven"
+    ],
+    [
+      "Cios Szlaku",
+      "Trail Strike"
+    ],
+    [
+      "Szybki Unik",
+      "Swift Evade"
+    ],
+    [
+      "Wir Energii",
+      "Energy Vortex"
+    ],
+    [
+      "Nieuchwytny",
+      "Elusive"
+    ],
+    [
+      "Znak Wiedzy",
+      "Mark of Knowledge"
+    ],
+    [
+      "Strumień Ki",
+      "Ki Stream"
+    ],
+    [
+      "Sąd Światła",
+      "Judgment of Light"
+    ],
+    [
+      "Namierzanie",
+      "Target Lock"
+    ],
+    [
+      "Samonaprawa",
+      "Self-Repair"
+    ],
+    [
+      "Tysiąc Cięć",
+      "Thousand Cuts"
+    ],
+    [
+      "Przełamanie",
+      "Guard Break"
+    ],
+    [
+      "Nieugaszony",
+      "Unquenchable"
+    ],
+    [
+      "Kieł Bestii",
+      "Beast Fang"
+    ],
+    [
+      "Cierń Wilka",
+      "Wolf Thorn"
+    ],
+    [
+      "Krąg Łowców",
+      "Hunters' Circle"
+    ],
+    [
+      "Kuźnia Żaru",
+      "Ember Forge"
+    ],
+    [
+      "Most Szlaku",
+      "Waystone Bridge"
+    ],
+    [
+      "Targ Klanów",
+      "Clans Market"
+    ],
+    [
+      "Żywa Ziemia",
+      "Living Earth"
+    ],
+    [
+      "Ogień Walki",
+      "Fire of Battle"
+    ],
+    [
+      "Planetarni",
+      "Planerians"
+    ],
+    [
+      "Planetarny",
+      "Planerian"
+    ],
+    [
+      "Oko Wiedzy",
+      "Eye of Knowledge"
+    ],
+    [
+      "Pies Łowca",
+      "Hunter Hound"
+    ],
+    [
+      "Golem Ruin",
+      "Ruin Golem"
+    ],
+    [
+      "Lekki Krok",
+      "Light Step"
+    ],
+    [
+      "Pęd Szlaku",
+      "Trail Rush"
+    ],
+    [
+      "Żyła Ziemi",
+      "Earth Vein"
+    ],
+    [
+      "Trzęsienie",
+      "Quake"
+    ],
+    [
+      "Złoty Krąg",
+      "Golden Circle"
+    ],
+    [
+      "Dar Mędrca",
+      "Sage's Boon"
+    ],
+    [
+      "Kalibracja",
+      "Calibration"
+    ],
+    [
+      "Wściekłość",
+      "Berserk Rage"
+    ],
+    [
+      "🌅 ZMIERZCH",
+      "🌅 DUSK"
+    ],
+    [
+      "Kowal żaru",
+      "Ember Blacksmith"
+    ],
+    [
+      "Byk Areny",
+      "Arena Bull"
+    ],
+    [
+      "Adaptacja",
+      "Adaptation"
+    ],
+    [
+      "Pocisk Ki",
+      "Ki Bolt"
+    ],
+    [
+      "Radiatory",
+      "Heat Sinks"
+    ],
+    [
+      "Wybuch Ki",
+      "Ki Burst"
+    ],
+    [
+      "Detonator",
+      "Detonator"
+    ],
+    [
+      "Gospodyni",
+      "Innkeeper"
+    ],
+    [
+      "Pierścień",
+      "Ring"
+    ],
+    [
+      "Mistrz Ki",
+      "Ki Master"
+    ],
+    [
+      "Pieczęcie",
+      "Seals"
+    ],
+    [
+      "Skupienie",
+      "Focus"
+    ],
+    [
+      "Wybuch KI",
+      "Ki Burst"
+    ],
+    [
+      "Androidy",
+      "Androids"
+    ],
+    [
+      "Węgielek",
+      "Emberling"
+    ],
+    [
+      "Mała osa",
+      "Small Wasp"
+    ],
+    [
+      "Rezonans",
+      "Resonance"
+    ],
+    [
+      "Dar Lasu",
+      "Gift of the Woods"
+    ],
+    [
+      "Kupczyni",
+      "Merchant"
+    ],
+    [
+      "Rękawice",
+      "Gloves"
+    ],
+    [
+      "Mędrzec",
+      "Sage"
+    ],
+    [
+      "Android",
+      "Android"
+    ],
+    [
+      "Legendy",
+      "Legends"
+    ],
+    [
+      "Legenda",
+      "Legend"
+    ],
+    [
+      "Odbicie",
+      "Reflection"
+    ],
+    [
+      "Snajper",
+      "Sniper"
+    ],
+    [
+      "☀ DZIEŃ",
+      "☀ DAY"
+    ],
+    [
+      "Pancerz",
+      "Armor"
+    ],
+    [
+      "Mędrcy",
+      "Sages"
+    ],
+    [
+      "Kopuła",
+      "Sanctuary Dome"
+    ],
+    [
+      "Lustro",
+      "Mirror Ward"
+    ],
+    [
+      "Wulkan",
+      "Volcano"
+    ],
+    [
+      "Amulet",
+      "Amulet"
+    ],
+    [
+      "Tarcza",
+      "Shield"
+    ],
+    [
+      "Rekrut",
+      "Recruit"
+    ],
+    [
+      "korzeń",
+      "root"
+    ],
+    [
+      "🌙 NOC",
+      "🌙 NIGHT"
+    ],
+    [
+      "WĘZEŁ",
+      "NODE"
+    ],
+    [
+      "Rdzeń",
+      "Core"
+    ],
+    [
+      "misje fabularne, reputacja frakcji, dziedzictwo i wyprawy",
+      "story quests, faction reputation, heritage & expeditions"
+    ],
+    [
+      "PRZENIKANIE (NOCLIP — OMIJANIE WODY/GÓR):",
+      "NOCLIP (PASS WATER/MOUNTAINS):"
+    ],
+    [
+      "wątki równolegle · bez limitu",
+      "parallel threads · unlimited"
+    ],
+    [
+      "— DOSTĘPNE W TYM REGIONIE (",
+      "— AVAILABLE IN THIS REGION ("
+    ],
+    [
+      "Sprawdź e-mail i hasło (kod",
+      "Check email and password (code"
+    ],
+    [
+      "gotowe do wykucia na górze",
+      "craftable at top"
+    ],
+    [
+      "Pobieranie zasobów świata",
+      "Downloading world assets"
+    ],
+    [
+      "Pierwsze 3 sesje DARMOWE!",
+      "First 3 sessions FREE!"
+    ],
+    [
+      "Skarbiec Banku jest pełny",
+      "Bank Vault is full"
+    ],
+    [
+      "Ukończono (offline QA):",
+      "Completed (offline QA):"
+    ],
+    [
+      "⚡ PRZYSPIESZENIE 3.5×:",
+      "⚡ SPEED BOOST 3.5×:"
+    ],
+    [
+      "Wysłane zaproszenie:",
+      "Invite sent:"
+    ],
+    [
+      "— UKOŃCZONE MISJE (",
+      "— COMPLETED QUESTS ("
+    ],
+    [
+      "Płatnerka Obsydianu",
+      "Obsidian Armorer"
+    ],
+    [
+      "DOŚWIADCZENIE (PD):",
+      "EXPERIENCE (XP):"
+    ],
+    [
+      "NAZWIJ BOHATERA · ",
+      "NAME YOUR HERO · "
+    ],
+    [
+      "— AKTYWNE MISJE (",
+      "— ACTIVE QUESTS ("
+    ],
+    [
+      "🕊 LOT NAD ZIEMIĄ:",
+      "🕊 FLIGHT MODE:"
+    ],
+    [
+      "Osiągnięto limit ",
+      "Reached limit "
+    ],
+    [
+      "Odebrano z Banku:",
+      "Withdrawn from Bank:"
+    ],
+    [
+      "TWOJE POSTACIE (",
+      "YOUR HEROES ("
+    ],
+    [
+      "Wymagany poziom ",
+      "Required level "
+    ],
+    [
+      "◆ DZIEDZICTWO (",
+      "◆ HERITAGE ("
+    ],
+    [
+      "wymaga poziomu ",
+      "requires level "
+    ],
+    [
+      "Następna ranga:",
+      "Next rank:"
+    ],
+    [
+      "Brak składnika:",
+      "Missing material:"
+    ],
+    [
+      "Wykuto w kuźni:",
+      "Forged at smithy:"
+    ],
+    [
+      "szybkości ruchu",
+      "movement speed"
+    ],
+    [
+      "Bez kosztu Ki.",
+      "No Ki cost."
+    ],
+    [
+      "szansy krytyku",
+      "crit chance"
+    ],
+    [
+      "⚡ ZDARZENIE:",
+      "⚡ WORLD EVENT:"
+    ],
+    [
+      "📜 PRZYGODY (",
+      "📜 ADVENTURES ("
+    ],
+    [
+      "Twoja ranga:",
+      "Your rank:"
+    ],
+    [
+      "Zaproszenie:",
+      "Invitation:"
+    ],
+    [
+      "Współrzędne:",
+      "Coordinates:"
+    ],
+    [
+      "SPRZEDAJ 1 (",
+      "SELL 1 ("
+    ],
+    [
+      "Niepospolity",
+      "Uncommon"
+    ],
+    [
+      "Mechanika: ",
+      "Mechanic: "
+    ],
+    [
+      "✦ FORMA GM:",
+      "✦ GM FORM:"
+    ],
+    [
+      "⚔ WYPRAWY (",
+      "⚔ EXPEDITIONS ("
+    ],
+    [
+      "🧪 ELIKSIR (",
+      "🧪 POTION ("
+    ],
+    [
+      "! PRZYJMIJ:",
+      "! ACCEPT:"
+    ],
+    [
+      "Zablokowane",
+      "Locked"
+    ],
+    [
+      "Odnowienie:",
+      "Cooldown:"
+    ],
+    [
+      "Sanktuarium",
+      "Sanctuary"
+    ],
+    [
+      "Uzdrowiciel",
+      "Healer"
+    ],
+    [
+      "Reputacja:",
+      "Reputation:"
+    ],
+    [
+      "Ukończone:",
+      "Completed:"
+    ],
+    [
+      "Kontynent:",
+      "Continent:"
+    ],
+    [
+      "sesji/stat",
+      "sessions/stat"
+    ],
+    [
+      "Receptury:",
+      "Recipes:"
+    ],
+    [
+      "Składniki:",
+      "Ingredients:"
+    ],
+    [
+      "Sprzedano:",
+      "Sold:"
+    ],
+    [
+      "Pusty slot",
+      "Empty slot"
+    ],
+    [
+      "? ODBIERZ:",
+      "? TURN IN:"
+    ],
+    [
+      "Legendarny",
+      "Legendary"
+    ],
+    [
+      "[FORMA KI]",
+      "[KI FORM]"
+    ],
+    [
+      "Skupienie ",
+      "Focus "
+    ],
+    [
+      "pkt skilli",
+      "skill pts"
+    ],
+    [
+      "Nieaktywne",
+      "Inactive"
+    ],
+    [
+      "Obrażenia:",
+      "Damage:"
+    ],
+    [
+      "Przewoźnik",
+      "Ferryman"
+    ],
+    [
+      "DRUŻYNA (",
+      "PARTY ("
+    ],
+    [
+      "Limit na ",
+      "Limit at "
+    ],
+    [
+      "Następny:",
+      "Next:"
+    ],
+    [
+      "★ OTWÓRZ:",
+      "★ OPEN:"
+    ],
+    [
+      "WYŁĄCZONY",
+      "DISABLED"
+    ],
+    [
+      "WYŁĄCZONE",
+      "OFF"
+    ],
+    [
+      "Zwiadowca",
+      "Scout"
+    ],
+    [
+      "★ CELE (",
+      "★ GOALS ("
+    ],
+    [
+      "Bohater:",
+      "Hero:"
+    ],
+    [
+      "wymagane",
+      "required"
+    ],
+    [
+      "Kupiono:",
+      "Purchased:"
+    ],
+    [
+      "ZAŁOŻONY",
+      "EQUIPPED"
+    ],
+    [
+      "Ładunek ",
+      "Charge "
+    ],
+    [
+      "łącznie ",
+      "total "
+    ],
+    [
+      "WŁĄCZONY",
+      "ENABLED"
+    ],
+    [
+      "WŁĄCZONE",
+      "ON"
+    ],
+    [
+      "Dostępne",
+      "Available"
+    ],
+    [
+      "Nagroda:",
+      "Reward:"
+    ],
+    [
+      "Strażnik",
+      "Guard"
+    ],
+    [
+      "Alchemik",
+      "Alchemist"
+    ],
+    [
+      "DALEJ: ",
+      "NEXT: "
+    ],
+    [
+      "Poziom:",
+      "Level:"
+    ],
+    [
+      "Poziom ",
+      "Level "
+    ],
+    [
+      "Premia:",
+      "Bonus:"
+    ],
+    [
+      "obrażeń",
+      "damage"
+    ],
+    [
+      "darmowy",
+      "free"
+    ],
+    [
+      "Aktywne",
+      "Active"
+    ],
+    [
+      "Zasięg:",
+      "Range:"
+    ],
+    [
+      "Stolica",
+      "Capital"
+    ],
+    [
+      "Karczma",
+      "Inn"
+    ],
+    [
+      "Kapitan",
+      "Captain"
+    ],
+    [
+      "CZAT (",
+      "CHAT ("
+    ],
+    [
+      "Złoto:",
+      "Gold:"
+    ],
+    [
+      "Koszt:",
+      "Cost:"
+    ],
+    [
+      "Zwykły",
+      "Common"
+    ],
+    [
+      "Rzadki",
+      "Rare"
+    ],
+    [
+      "Epicki",
+      "Epic"
+    ],
+    [
+      "Ranga ",
+      "Rank "
+    ],
+    [
+      "Kuźnia",
+      "Smithy"
+    ],
+    [
+      "Mentor",
+      "Mentor"
+    ],
+    [
+      "Kupiec",
+      "Merchant"
+    ],
+    [
+      "Mistrz",
+      "Master"
+    ],
+    [
+      "Poz. ",
+      "Lv. "
+    ],
+    [
+      "POZ. ",
+      "LV. "
+    ],
+    [
+      "KUP (",
+      "BUY ("
+    ],
+    [
+      "Nurt ",
+      "Flow "
+    ],
+    [
+      "odn. ",
+      "CD "
+    ],
+    [
+      "KRYT ",
+      "CRIT "
+    ],
+    [
+      "zlec.",
+      "quests"
+    ],
+    [
+      "Etap ",
+      "Stage "
+    ],
+    [
+      "Faza ",
+      "Phase "
+    ],
+    [
+      "Sklep",
+      "Shop"
+    ],
+    [
+      "Arena",
+      "Arena"
+    ],
+    [
+      "Kowal",
+      "Blacksmith"
+    ],
+    [
+      "Poz.",
+      "Lv."
+    ],
+    [
+      "Żar ",
+      "Ember "
+    ],
+    [
+      "KRYT",
+      "CRIT"
+    ],
+    [
+      "PKT:",
+      "PTS:"
+    ],
+    [
+      "tal.",
+      "tal."
+    ],
+    [
+      "szt.",
+      "pcs"
+    ],
+    [
+      "Bank",
+      "Bank"
+    ],
+    [
+      " zł",
+      " gold"
+    ],
+    [
+      " PD",
+      " XP"
+    ],
+    [
+      "OSŁ",
+      "SHD"
+    ]
+  ]
+}

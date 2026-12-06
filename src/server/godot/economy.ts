@@ -1,8 +1,32 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { computePassiveEquipmentBonuses } from "../../game/items";
-import { KIT_NODES, RACE_BASE } from "../../game/kit/nodes.generated";
-import type { RaceId } from "../../game/world/races";
+import { KIT_NODES } from "../../game/kit/nodes.generated";
+import { DEVELOPMENT_TITLES } from "../../game/development/completion";
+import { MODULES, VARIANTS } from "../../game/development/modifiers";
+import {
+  MODULE_ENERGY,
+  MODULE_IDS,
+  VARIANT_IDS,
+  type ModuleId,
+  type VariantId,
+} from "../../game/development/state";
+import {
+  TRIAL_IDS,
+  TRIALS,
+  trialDefinition,
+  trialReward,
+  type TrialId,
+  type TrialTier,
+} from "../../game/development/trials/catalog";
+import { requiredTrialUnlocks } from "../../game/development/trials/unlocks";
+import {
+  cloneProgressionBalance,
+  createDefaultProgressionBalance,
+  ProgressionBalanceConfigSchema,
+  xpNeededFromConfig,
+  type ProgressionBalanceConfig,
+} from "../../game/progressionBalance";
 import {
   ANDROID_CRAFT_RECIPE_MAP,
   ANDROID_CRAFT_RECIPES,
@@ -1318,6 +1342,48 @@ export type AndroidProgressState = {
   speciesKills: Record<string, number>;
 };
 
+export type RacialTrialChronicleEntry = {
+  trialId: TrialId;
+  tier: TrialTier;
+  completedAt: number;
+  score: number;
+};
+
+export type AndroidRacialTrialsState = {
+  tiers: Partial<Record<TrialId, TrialTier>>;
+  practice: number;
+  unlockedVariants: VariantId[];
+  activeVariantId: VariantId | null;
+  unlockedModules: ModuleId[];
+  equippedModuleIds: ModuleId[];
+  title: string | null;
+  chronicle: RacialTrialChronicleEntry[];
+};
+
+export function emptyRacialTrialsState(): AndroidRacialTrialsState {
+  return {
+    tiers: {},
+    practice: 0,
+    unlockedVariants: [],
+    activeVariantId: null,
+    unlockedModules: [],
+    equippedModuleIds: [],
+    title: null,
+    chronicle: [],
+  };
+}
+
+export function computeRacialMasterTitle(
+  race: AndroidRace,
+  tiers: Partial<Record<TrialId, TrialTier>>,
+): string | null {
+  const raceTrials = TRIALS.filter((t) => t.race === race);
+  if (raceTrials.length === 12 && raceTrials.every((t) => (tiers[t.id] ?? 0) >= 3)) {
+    return DEVELOPMENT_TITLES[race];
+  }
+  return null;
+}
+
 export type AndroidHeroState = {
   version: number;
   position: SavedPosition | null;
@@ -1349,6 +1415,7 @@ export type AndroidHeroState = {
   lastArenaAt: number;
   lastRestAt: number;
   progress: AndroidProgressState;
+  racialTrials?: AndroidRacialTrialsState;
 };
 
 export const ASSIGNABLE_SKILL_NODES = [
@@ -1382,6 +1449,7 @@ export type AndroidComputedStats = {
   trainingMasteryTitle: string;
   trainingCapPerStat: number;
   dojoTitle?: string;
+  racialMasterTitle?: string | null;
   activeSetBonuses?: Record<string, number>;
 };
 
@@ -1439,36 +1507,55 @@ export const characterNameSchema = z
   .regex(/^[\p{L}\p{N}_\- ]{3,16}$/u);
 
 /**
- * Rebalanced solo & MMORPG XP curve (Stage 4):
- * Lv. 1->20 total = 46,010 XP (down ~30x from legacy 1.34M wall); Endgame Lv. 20->100 scales smoothly.
+ * Rebalanced solo & MMORPG XP curve (Stage 4 +100% from Lv.3):
+ * Lv. 1->2 = 180, Lv. 2->3 = 300, Lv. 3+ doubled (+100%, Lv. 1->5 total = 3,040 XP).
  */
 export const XP_NEEDED_BY_LEVEL: readonly number[] = [
   180, // 1 -> 2
   300, // 2 -> 3
-  450, // 3 -> 4
-  620, // 4 -> 5
-  820, // 5 -> 6
-  1040, // 6 -> 7
-  1280, // 7 -> 8
-  1540, // 8 -> 9
-  1820, // 9 -> 10
-  2120, // 10 -> 11
-  2440, // 11 -> 12
-  2780, // 12 -> 13
-  3140, // 13 -> 14
-  3520, // 14 -> 15
-  3920, // 15 -> 16
-  4340, // 16 -> 17
-  4780, // 17 -> 18
-  5240, // 18 -> 19
-  5720, // 19 -> 20
-  6200, // 20 -> 21
+  1080, // 3 -> 4 (+100%)
+  1480, // 4 -> 5 (+100%)
+  1960, // 5 -> 6 (+100%)
+  2500, // 6 -> 7 (+100%)
+  3080, // 7 -> 8 (+100%)
+  3700, // 8 -> 9 (+100%)
+  4360, // 9 -> 10 (+100%)
+  5080, // 10 -> 11 (+100%)
+  5860, // 11 -> 12 (+100%)
+  6680, // 12 -> 13 (+100%)
+  7540, // 13 -> 14 (+100%)
+  8440, // 14 -> 15 (+100%)
+  9400, // 15 -> 16 (+100%)
+  10420, // 16 -> 17 (+100%)
+  11480, // 17 -> 18 (+100%)
+  12580, // 18 -> 19 (+100%)
+  13720, // 19 -> 20 (+100%)
+  14880, // 20 -> 21 (+100%)
 ];
+
+let activeProgressionBalance: ProgressionBalanceConfig = createDefaultProgressionBalance();
+
+/** Returns a defensive copy of the live server progression & balance configuration. */
+export function getActiveProgressionBalance(): ProgressionBalanceConfig {
+  return cloneProgressionBalance(activeProgressionBalance);
+}
+
+/** Validates and immediately deploys a new progression & balance configuration on the live server. */
+export function setActiveProgressionBalance(raw: unknown): ProgressionBalanceConfig {
+  const parsed = ProgressionBalanceConfigSchema.parse(raw);
+  activeProgressionBalance = cloneProgressionBalance(parsed);
+  return getActiveProgressionBalance();
+}
+
+/** Restores the canonical default progression & balance configuration. */
+export function resetActiveProgressionBalance(): ProgressionBalanceConfig {
+  activeProgressionBalance = createDefaultProgressionBalance();
+  return getActiveProgressionBalance();
+}
 
 export function xpNeededForLevel(level: number): number {
   const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(level)));
-  if (lv <= XP_NEEDED_BY_LEVEL.length) return XP_NEEDED_BY_LEVEL[lv - 1]!;
-  return 6200 + (lv - 20) * 650;
+  return xpNeededFromConfig(activeProgressionBalance, lv);
 }
 
 /** Max permanent City Training sessions per stat at given hero level. */
@@ -1597,9 +1684,9 @@ export function computeAndroidStats(
   state: AndroidHeroState,
   nowMs?: number,
 ): AndroidComputedStats {
-  const spec = RACE_BASE[race as RaceId];
+  const spec = activeProgressionBalance.races[race];
   const lvOff = Math.max(0, level - 1);
-  const spdLvOff = Math.min(lvOff, 19);
+  const spdLvOff = Math.min(lvOff, Math.max(0, spec.perLevel.speedCapLevel - 1));
 
   let eqHp = 0;
   let eqKi = 0;
@@ -1655,7 +1742,10 @@ export function computeAndroidStats(
     tr.def +
     eqDef;
   const rawSpd =
-    spec.base.speed * (1 + 0.05 * spdLvOff) + (state.bonusStats.spd || 0) * 15 + tr.spd + eqSpd;
+    spec.base.speed * (1 + (spec.perLevel.speedBonusPct / 100) * spdLvOff) +
+    (state.bonusStats.spd || 0) * 15 +
+    tr.spd +
+    eqSpd;
   const rawKiRegen = spec.base.kiRegen + spec.perLevel.kiRegen * lvOff + tr.kiRegen;
 
   const maxHp = Math.round(rawHp * (1 + (tal.hpPct + setPct.maxHpPercent) / 100));
@@ -1673,8 +1763,8 @@ export function computeAndroidStats(
   const critChance = Number(
     Math.min(
       100,
-      spec.base.criticalChancePercent +
-        spec.perLevel.criticalChancePercent * lvOff +
+      spec.base.critPct +
+        spec.perLevel.critPct * lvOff +
         (state.bonusStats.crit || 0) * 2 +
         tr.crit +
         tal.critAdd +
@@ -1700,6 +1790,8 @@ export function computeAndroidStats(
     trainingMasteryTitle: tr.masteryTitle,
     trainingCapPerStat: maxTrainingPerStat(level),
     dojoTitle: computeDojoTitle(state.progress?.dojoTrials ?? []),
+    racialMasterTitle:
+      state.racialTrials?.title ?? computeRacialMasterTitle(race, state.racialTrials?.tiers ?? {}),
     activeSetBonuses: v2Passive.setCounts,
   };
 }
@@ -1736,8 +1828,17 @@ export function createInitialAndroidState(
     bankGold: 0,
     hp: 1,
     ki: 1,
-    freeStatPoints: Math.max(0, (level - 1) * 3 + 5),
-    skillPoints: Math.max(0, level - 1 + 1 - Math.max(0, nodes.length - 1)),
+    freeStatPoints: Math.max(
+      0,
+      (level - 1) * activeProgressionBalance.races[race].perLevel.freeStatPoints +
+        activeProgressionBalance.startingFreeStatPoints,
+    ),
+    skillPoints: Math.max(
+      0,
+      (level - 1) * activeProgressionBalance.races[race].perLevel.skillPoints +
+        activeProgressionBalance.startingSkillPoints -
+        Math.max(0, nodes.length - 1),
+    ),
     bonusStats: { hp: 0, ki: 0, atk: 0, def: 0, spd: 0, crit: 0 },
     training: { hp: 0, ki: 0, atk: 0, def: 0, spd: 0, crit: 0 },
     lastTrainingAt: 0,
@@ -1779,6 +1880,7 @@ export function createInitialAndroidState(
       discoveredIslands: [],
       speciesKills: {},
     },
+    racialTrials: emptyRacialTrialsState(),
   };
   const stats = computeAndroidStats(race, level, state);
   state.hp = stats.maxHp;
@@ -2102,12 +2204,108 @@ export function normalizeAndroidState(
       discoveredIslands: normStrList(progRaw["discoveredIslands"], 12),
       speciesKills: normNumMap(progRaw["speciesKills"], 128, 1_000_000),
     },
+    racialTrials: normalizeRacialTrialsState(r["racialTrials"], race),
   };
 
   const stats = computeAndroidStats(race, level, state);
   state.hp = Math.max(1, Math.min(stats.maxHp, state.hp));
   state.ki = Math.max(0, Math.min(stats.maxKi, state.ki));
   return state;
+}
+
+function normalizeRacialTrialsState(raw: unknown, race: AndroidRace): AndroidRacialTrialsState {
+  if (!raw || typeof raw !== "object") return emptyRacialTrialsState();
+  const obj = raw as Record<string, unknown>;
+  const tiers: Partial<Record<TrialId, TrialTier>> = {};
+  const rawTiers =
+    obj["tiers"] && typeof obj["tiers"] === "object"
+      ? (obj["tiers"] as Record<string, unknown>)
+      : {};
+  let expectedPractice = 0;
+  for (const id of TRIAL_IDS) {
+    const def = trialDefinition(id);
+    if (!def || def.race !== race) continue;
+    const t = clampInt(rawTiers[id], 0, 3, 0);
+    if (t >= 1 && t <= 3) {
+      tiers[id] = t as TrialTier;
+      for (let k = 1; k <= t; k++) {
+        expectedPractice += trialReward(k as TrialTier);
+      }
+    }
+  }
+  const unlocks = requiredTrialUnlocks(tiers);
+  const rawUnlockedVariants = Array.isArray(obj["unlockedVariants"]) ? obj["unlockedVariants"] : [];
+  const unlockedVariantsSet = new Set<VariantId>(unlocks.variants);
+  for (const v of rawUnlockedVariants) {
+    if (
+      typeof v === "string" &&
+      (VARIANT_IDS as readonly string[]).includes(v) &&
+      VARIANTS[v as VariantId].race === race
+    ) {
+      unlockedVariantsSet.add(v as VariantId);
+    }
+  }
+  const unlockedVariants = Array.from(unlockedVariantsSet);
+  const rawActiveVariant = obj["activeVariantId"];
+  const activeVariantId: VariantId | null =
+    typeof rawActiveVariant === "string" && unlockedVariants.includes(rawActiveVariant as VariantId)
+      ? (rawActiveVariant as VariantId)
+      : null;
+
+  const unlockedModulesSet = new Set<ModuleId>(race === "android" ? unlocks.modules : []);
+  if (race === "android" && Array.isArray(obj["unlockedModules"])) {
+    for (const m of obj["unlockedModules"]) {
+      if (typeof m === "string" && (MODULE_IDS as readonly string[]).includes(m)) {
+        unlockedModulesSet.add(m as ModuleId);
+      }
+    }
+  }
+  const unlockedModules = Array.from(unlockedModulesSet);
+  const equippedModuleIds: ModuleId[] = [];
+  if (race === "android" && Array.isArray(obj["equippedModuleIds"])) {
+    let energy = 0;
+    for (const m of obj["equippedModuleIds"]) {
+      if (
+        typeof m === "string" &&
+        unlockedModules.includes(m as ModuleId) &&
+        !equippedModuleIds.includes(m as ModuleId) &&
+        equippedModuleIds.length < 3 &&
+        energy + MODULE_ENERGY[m as ModuleId] <= 10
+      ) {
+        equippedModuleIds.push(m as ModuleId);
+        energy += MODULE_ENERGY[m as ModuleId];
+      }
+    }
+  }
+
+  const chronicle: RacialTrialChronicleEntry[] = [];
+  if (Array.isArray(obj["chronicle"])) {
+    for (const entry of obj["chronicle"].slice(0, 60)) {
+      if (!entry || typeof entry !== "object") continue;
+      const e = entry as Record<string, unknown>;
+      const tid = typeof e["trialId"] === "string" ? e["trialId"] : "";
+      const def = trialDefinition(tid);
+      if (!def || def.race !== race) continue;
+      const tier = clampInt(e["tier"], 1, 3, 1) as TrialTier;
+      chronicle.push({
+        trialId: def.id,
+        tier,
+        completedAt: clampInt(e["completedAt"], 0, Number.MAX_SAFE_INTEGER, 0),
+        score: clampInt(e["score"], 0, 100_000, 0),
+      });
+    }
+  }
+
+  return {
+    tiers,
+    practice: Math.max(expectedPractice, clampInt(obj["practice"], 0, 50_000, expectedPractice)),
+    unlockedVariants,
+    activeVariantId,
+    unlockedModules,
+    equippedModuleIds,
+    title: computeRacialMasterTitle(race, tiers),
+    chronicle,
+  };
 }
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -2169,8 +2367,9 @@ function grantXp(
     if (state.xp < need) break;
     state.xp -= need;
     curLevel += 1;
-    state.freeStatPoints += 3;
-    state.skillPoints += 1;
+    const perLv = activeProgressionBalance.races[race].perLevel;
+    state.freeStatPoints += perLv.freeStatPoints;
+    state.skillPoints += perLv.skillPoints;
     leveledUp = true;
   }
   if (leveledUp) {
@@ -2312,6 +2511,27 @@ export const androidActionSchema = z.discriminatedUnion("type", [
         "dojo_heritage_5",
         "dojo_heritage_6",
       ]),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("complete_racial_trial"),
+      trialId: z.enum(TRIAL_IDS),
+      tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+      score: z.number().int().min(0).max(100_000).optional(),
+      errors: z.number().int().min(0).max(99).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("select_racial_variant"),
+      variantId: z.enum(VARIANT_IDS).nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("toggle_racial_module"),
+      moduleId: z.enum(MODULE_IDS),
     })
     .strict(),
   z
@@ -2876,7 +3096,7 @@ export function applyAndroidAction(
         throw new AndroidEconomyError("NODE_ALREADY_UNLOCKED", "Ten talent jest już odblokowany.");
       if (state.skillPoints <= 0)
         throw new AndroidEconomyError("NO_SKILL_POINTS", "Brak punktów umiejętności.");
-      const raceNodes = KIT_NODES[current.race as RaceId] ?? [];
+      const raceNodes = KIT_NODES[current.race as keyof typeof KIT_NODES] ?? [];
       const node = raceNodes.find((n) => n.id === action.nodeId);
       if (!node)
         throw new AndroidEconomyError("UNKNOWN_ITEM", "Nieznany węzeł talentu dla tej rasy.");
@@ -3061,6 +3281,136 @@ export function applyAndroidAction(
       break;
     }
 
+    case "complete_racial_trial": {
+      const def = trialDefinition(action.trialId);
+      if (!def) {
+        throw new AndroidEconomyError("INVALID_ACTION", "Nieznana próba rasowa.");
+      }
+      if (def.race !== current.race) {
+        throw new AndroidEconomyError("FORBIDDEN", "Ta próba należy do innej rasy.");
+      }
+      const rt = (state.racialTrials = normalizeRacialTrialsState(
+        state.racialTrials,
+        current.race,
+      ));
+      const prevTier = rt.tiers[def.id] ?? 0;
+      if (action.tier > prevTier + 1) {
+        throw new AndroidEconomyError(
+          "INVALID_ACTION",
+          `Najpierw ukończ stopień ${prevTier + 1} próby ${def.name}.`,
+        );
+      }
+      if (action.errors !== undefined && action.errors > def.maxErrors) {
+        throw new AndroidEconomyError(
+          "INVALID_ACTION",
+          `Przekroczono limit błędów (${action.errors}/${def.maxErrors}).`,
+        );
+      }
+      const isNewTier = action.tier > prevTier;
+      const roman = ["I", "II", "III"][action.tier - 1] ?? "I";
+      const extras: string[] = [];
+      if (isNewTier) {
+        rt.tiers[def.id] = action.tier;
+        const practiceGain = trialReward(action.tier);
+        rt.practice += practiceGain;
+        const coinBonus = [25, 40, 60][action.tier - 1] ?? 25;
+        gold = Math.min(MAX_GOLD, gold + coinBonus);
+        extras.push(`+${practiceGain} Praktyki`, `+${coinBonus} zł`);
+      }
+      const unlocks = requiredTrialUnlocks(rt.tiers);
+      for (const v of unlocks.variants) {
+        if (!rt.unlockedVariants.includes(v)) {
+          rt.unlockedVariants.push(v);
+          extras.push(`Odblokowano wariant: ${VARIANTS[v].name}`);
+        }
+      }
+      if (current.race === "android") {
+        for (const m of unlocks.modules) {
+          if (!rt.unlockedModules.includes(m)) {
+            rt.unlockedModules.push(m);
+            extras.push(`Odblokowano moduł: ${MODULES[m].name}`);
+          }
+        }
+      }
+      const prevTitle = rt.title;
+      rt.title = computeRacialMasterTitle(current.race, rt.tiers);
+      if (rt.title && rt.title !== prevTitle) {
+        extras.push(`TYTUŁ MISTRZOWSKI: ${rt.title}`);
+      }
+      rt.chronicle.unshift({
+        trialId: def.id,
+        tier: action.tier,
+        completedAt: nowMs,
+        score: action.score ?? 100,
+      });
+      if (rt.chronicle.length > 60) {
+        rt.chronicle.length = 60;
+      }
+      notice = isNewTier
+        ? `🏛 Ukończono próbę ${def.name} (${roman})! ${extras.join(" • ")}`
+        : `🏛 Powtórzono próbę ${def.name} (${roman}) — wpis dodany do Kroniki.`;
+      break;
+    }
+
+    case "select_racial_variant": {
+      const rt = (state.racialTrials = normalizeRacialTrialsState(
+        state.racialTrials,
+        current.race,
+      ));
+      if (action.variantId === null) {
+        rt.activeVariantId = null;
+        notice = "Wyłączono wariant mistrzowski umiejętności.";
+      } else {
+        const vDef = VARIANTS[action.variantId];
+        if (
+          !vDef ||
+          vDef.race !== current.race ||
+          !rt.unlockedVariants.includes(action.variantId)
+        ) {
+          throw new AndroidEconomyError(
+            "FORBIDDEN",
+            "Ten wariant umiejętności nie jest jeszcze odblokowany.",
+          );
+        }
+        rt.activeVariantId = action.variantId;
+        notice = `Aktywowano wariant ${vDef.ability}: ${vDef.name} (${vDef.description})`;
+      }
+      break;
+    }
+
+    case "toggle_racial_module": {
+      if (current.race !== "android") {
+        throw new AndroidEconomyError(
+          "FORBIDDEN",
+          "Moduły konstrukcyjne są dostępne wyłącznie dla Androidów.",
+        );
+      }
+      const rt = (state.racialTrials = normalizeRacialTrialsState(
+        state.racialTrials,
+        current.race,
+      ));
+      if (!rt.unlockedModules.includes(action.moduleId)) {
+        throw new AndroidEconomyError("FORBIDDEN", "Ten moduł nie został jeszcze odblokowany.");
+      }
+      const idx = rt.equippedModuleIds.indexOf(action.moduleId);
+      if (idx >= 0) {
+        rt.equippedModuleIds.splice(idx, 1);
+        notice = `Odłączono moduł: ${MODULES[action.moduleId].name}.`;
+      } else {
+        const curEnergy = rt.equippedModuleIds.reduce((n, id) => n + MODULE_ENERGY[id], 0);
+        const nextEnergy = curEnergy + MODULE_ENERGY[action.moduleId];
+        if (rt.equippedModuleIds.length >= 3 || nextEnergy > 10) {
+          throw new AndroidEconomyError(
+            "INVALID_ACTION",
+            `Limit modułów (maks. 3 i 10 energii; zajęte: ${curEnergy}/10).`,
+          );
+        }
+        rt.equippedModuleIds.push(action.moduleId);
+        notice = `Zamontowano moduł: ${MODULES[action.moduleId].name} (${nextEnergy}/10 energii).`;
+      }
+      break;
+    }
+
     case "gather_node": {
       const nid = action.nodeId.trim();
       const node = androidGatherable(land, nid);
@@ -3215,7 +3565,15 @@ export function applyAndroidAction(
         delete state.activeQuests[qdef.id];
         state.completedQuests[qdef.id] = new Date(nowMs).toISOString();
         if (firstTime || qdef.repeatable) {
-          gold = Math.min(MAX_GOLD, gold + qdef.coins);
+          const isEarly = qdef.minLevel >= 1 && qdef.minLevel <= 5;
+          const earlyScale = isEarly ? activeProgressionBalance.earlyQuests[current.race] : null;
+          const rewardCoins = earlyScale
+            ? Math.max(0, Math.round((qdef.coins * earlyScale.goldScalePct) / 100))
+            : qdef.coins;
+          const rewardXp = earlyScale
+            ? Math.max(0, Math.round((qdef.xp * earlyScale.xpScalePct) / 100))
+            : qdef.xp;
+          gold = Math.min(MAX_GOLD, gold + rewardCoins);
           const extras: string[] = [];
           if (qdef.itemId && ANDROID_ITEM_MAP.has(qdef.itemId)) {
             const qty = qdef.itemCount ?? 1;
@@ -3233,10 +3591,10 @@ export function applyAndroidAction(
             );
             extras.push(`+${qdef.factionAmount} rep. ${qdef.factionId}`);
           }
-          const res = grantXp(current.race, level, state, qdef.xp, nowMs);
+          const res = grantXp(current.race, level, state, rewardXp, nowMs);
           level = res.level;
           const extraTxt = extras.length ? ` • ${extras.join(" • ")}` : "";
-          notice = `✓ Ukończono: ${qdef.title} (+${qdef.xp} PD, +${qdef.coins} zł${extraTxt})${res.leveledUp ? ` — AWANS na poziom ${level}!` : ""}`;
+          notice = `✓ Ukończono: ${qdef.title} (+${rewardXp} PD, +${rewardCoins} zł${extraTxt})${res.leveledUp ? ` — AWANS na poziom ${level}!` : ""}`;
         } else {
           notice = `✓ Ukończono: ${qdef.title}`;
         }
@@ -3445,7 +3803,8 @@ export function applyAndroidAction(
             ? action.level
             : 1;
       const eliteMult = isElite ? 3 : 1;
-      const baseXp = (18 + lvl * 7) * eliteMult;
+      const midHighTierBonus = Math.max(0, lvl - 5) * 6;
+      const baseXp = (18 + lvl * 7 + midHighTierBonus) * eliteMult;
       const lvDiff = level - lvl;
       const xpMult = lvDiff >= 5 ? 0.25 : lvDiff >= 3 ? 0.5 : 1.0;
       const rewardXp = animal ? 14 : Math.max(4, Math.round(baseXp * xpMult));
@@ -3696,11 +4055,36 @@ export function applyAndroidAction(
           break;
         }
         case "set_level": {
+          const prevLevel = level;
           level = clampInt(action.value ?? level, 1, MAX_LEVEL, level);
+          const delta = level - prevLevel;
+          const perLv = activeProgressionBalance.races[current.race].perLevel;
+          if (delta > 0) {
+            state.skillPoints = clampInt(
+              state.skillPoints + delta * perLv.skillPoints,
+              0,
+              200,
+              state.skillPoints,
+            );
+            state.freeStatPoints = clampInt(
+              state.freeStatPoints + delta * perLv.freeStatPoints,
+              0,
+              2000,
+              state.freeStatPoints,
+            );
+          }
+          // Guarantee canonical available skill points match level minus already-unlocked non-root nodes
+          const spentNodes = Math.max(0, state.unlockedNodes.filter((id) => id !== "R").length);
+          const totalSkillBudget =
+            activeProgressionBalance.startingSkillPoints + (level - 1) * perLv.skillPoints;
+          const minCanonicalSkillPts = Math.max(0, totalSkillBudget - spentNodes);
+          if (state.skillPoints < minCanonicalSkillPts) {
+            state.skillPoints = clampInt(minCanonicalSkillPts, 0, 200, state.skillPoints);
+          }
           const stats = computeAndroidStats(current.race, level, state, nowMs);
           state.hp = stats.maxHp;
           state.ki = stats.maxKi;
-          notice = `GM: Ustawiono poziom ${level}`;
+          notice = `GM: Ustawiono poziom ${level} (Talenty: ${state.skillPoints} pkt, Staty: ${state.freeStatPoints} pkt)`;
           break;
         }
         case "add_gold":
@@ -3763,15 +4147,20 @@ export function applyAndroidAction(
               : [
                   ...new Set([
                     "R",
-                    ...(KIT_NODES[current.race as RaceId] ?? []).map((node) => node.id),
+                    ...(KIT_NODES[current.race as keyof typeof KIT_NODES] ?? []).map(
+                      (node) => node.id,
+                    ),
                   ]),
                 ];
           if (action.op === "reset_talents") {
             state.hotbarSlots = [...DEFAULT_HOTBAR_SLOTS] as [string, string, string, string];
+            state.skillPoints = clampInt(Math.max(state.skillPoints, level), 0, 200, level);
           }
           clampVitals();
           notice =
-            action.op === "reset_talents" ? "GM: Zresetowano talenty." : "GM: Odblokowano talenty.";
+            action.op === "reset_talents"
+              ? `GM: Zresetowano talenty (${state.skillPoints} pkt).`
+              : "GM: Odblokowano talenty.";
           break;
         }
         case "set_test_hp": {

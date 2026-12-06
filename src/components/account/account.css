@@ -1,8 +1,17 @@
 /* Ki Legends Anime/Manga Unified Theme — Account (/konto), Embedded Auth (#konto), and Admin Command Center (/admin) */
 @font-face {
   font-family: "KiDisplay";
-  src: url("/game/assets/fonts/Cinzel-Variable.woff2") format("woff2");
-  font-weight: 400 800;
+  src: url("/game/fonts/cinzel-latin-ext-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KiDisplay";
+  src: url("/game/fonts/cinzel-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
   font-display: swap;
 }
 

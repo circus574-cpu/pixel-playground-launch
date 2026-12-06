@@ -64,8 +64,8 @@ export const PYRA_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 40,
-      coins: 40,
+      xp: 20,
+      coins: 48,
       itemId: "potion",
       factionReputation: { factionId: "F-P", amount: 15 },
     },
@@ -136,8 +136,8 @@ export const PYRA_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 60,
-      coins: 30,
+      xp: 30,
+      coins: 40,
       itemId: "potion",
       factionReputation: { factionId: "F-P", amount: 15 },
     },
@@ -208,8 +208,8 @@ export const PYRA_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 80,
-      coins: 35,
+      xp: 40,
+      coins: 45,
       itemId: "tusk",
       factionReputation: { factionId: "F-P", amount: 15 },
     },
@@ -259,8 +259,8 @@ export const PYRA_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 100,
-      coins: 35,
+      xp: 50,
+      coins: 45,
       itemId: "vest",
       factionReputation: { factionId: "F-P", amount: 15 },
     },
@@ -331,8 +331,8 @@ export const PYRA_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 100,
-      coins: 35,
+      xp: 50,
+      coins: 48,
       itemId: "potion",
       factionReputation: { factionId: "F-P", amount: 15 },
     },
@@ -406,8 +406,8 @@ export const PYRA_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 100,
-      coins: 40,
+      xp: 60,
+      coins: 54,
       itemId: "sword",
       plannedFutureItemId: "W-P2",
       factionReputation: { factionId: "F-P", amount: 25 },
@@ -455,8 +455,8 @@ export const PYRA_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 200,
-      coins: 75,
+      xp: 100,
+      coins: 95,
       itemId: "vest",
       factionReputation: { factionId: "F-P", amount: 35 },
     },
@@ -564,7 +564,7 @@ export const PYRA_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 85, coins: 40, itemId: "potion" },
+    reward: { xp: 45, coins: 50, itemId: "potion" },
   },
   {
     id: "S-P02",
@@ -606,7 +606,7 @@ export const PYRA_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 75, coins: 35, itemId: "potion" },
+    reward: { xp: 35, coins: 45, itemId: "potion" },
   },
   {
     id: "S-P03",
@@ -749,7 +749,7 @@ export const PYRA_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 95, coins: 40, itemId: "tusk" },
+    reward: { xp: 45, coins: 50, itemId: "tusk" },
   },
   {
     id: "S-P06",
@@ -924,7 +924,7 @@ export const PYRA_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 120, coins: 50, itemId: "potion" },
+    reward: { xp: 55, coins: 60, itemId: "potion" },
   },
   {
     id: "S-P10",
@@ -1093,7 +1093,7 @@ export const PYRA_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 145, coins: 60, itemId: "potion" },
+    reward: { xp: 70, coins: 75, itemId: "potion" },
   },
   {
     id: "H-P02",
@@ -1131,7 +1131,7 @@ export const PYRA_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 175, coins: 75, itemId: "vest" },
+    reward: { xp: 90, coins: 95, itemId: "vest" },
   },
   {
     id: "H-P03",

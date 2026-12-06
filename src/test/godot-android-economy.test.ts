@@ -1035,4 +1035,71 @@ describe("Android authoritative economy, city training & progression engine", ()
     expect(v2.land).toBe("island-6");
     expect(v2.gold).toBe(170); // repeat charges 30g
   });
+
+  it("GM set_level and reset_talents grant canonical skillPoints and freeStatPoints even when repairing Lv.20 with 0 points", () => {
+    // 1. Fresh Lv.1 -> GM set_level 20 awards 19 delta points (total >= 20) and 19 * 3 freeStatPoints
+    const lv1 = freshHero("android", 200, 1);
+    const boosted = applyAndroidAction(
+      lv1,
+      { type: "gm_action", op: "set_level", value: 20 },
+      { isStaff: true },
+    );
+    expect(boosted.level).toBe(20);
+    expect(boosted.state.skillPoints).toBeGreaterThanOrEqual(20);
+    expect(boosted.state.freeStatPoints).toBeGreaterThanOrEqual(57);
+
+    // 2. Unlocking a node consumes 1 point cleanly
+    const unlocked = applyAndroidAction(
+      { race: "android", ...boosted },
+      { type: "unlock_talent", nodeId: "A1" },
+      { isStaff: true },
+    );
+    expect(unlocked.state.unlockedNodes).toContain("A1");
+    expect(unlocked.state.skillPoints).toBe(boosted.state.skillPoints - 1);
+
+    // 3. Legacy broken Lv.20 save with 0 skillPoints and 2 spent nodes gets repaired on set_level 20
+    const brokenLv20 = freshHero("android", 200, 20);
+    brokenLv20.state.unlockedNodes = ["R", "A1", "B1"];
+    brokenLv20.state.skillPoints = 0;
+    const repaired = applyAndroidAction(
+      brokenLv20,
+      { type: "gm_action", op: "set_level", value: 20 },
+      { isStaff: true },
+    );
+    expect(repaired.state.skillPoints).toBe(18); // 20 - 2 non-root nodes
+
+    // 4. GM reset_talents refunds full canonical skillPoints for current level
+    const brokenReset = freshHero("android", 200, 20);
+    brokenReset.state.unlockedNodes = ["R", "A1"];
+    brokenReset.state.skillPoints = 0;
+    const reset = applyAndroidAction(
+      brokenReset,
+      { type: "gm_action", op: "reset_talents" },
+      { isStaff: true },
+    );
+    expect(reset.state.unlockedNodes).toEqual(["R"]);
+    expect(reset.state.skillPoints).toBe(20);
+  });
+
+  it("applies +100% XP jump from Lv.3 and equalizes Lv.1-5 prologue quest XP & gold across all 4 races", () => {
+    expect(xpNeededForLevel(1)).toBe(180);
+    expect(xpNeededForLevel(2)).toBe(300);
+    expect(xpNeededForLevel(3)).toBe(1080);
+    expect(xpNeededForLevel(4)).toBe(1480);
+    expect(xpNeededForLevel(5)).toBe(1960);
+
+    const prefixes = ["P", "V", "A", "N"] as const;
+    for (const p of prefixes) {
+      let sumXp = 0;
+      let sumCoins = 0;
+      for (let i = 1; i <= 6; i++) {
+        const q = androidPlayableQuest(`O-${p}0${i}`);
+        expect(q).toBeDefined();
+        sumXp += q!.xp;
+        sumCoins += q!.coins;
+      }
+      expect(sumXp).toBe(250);
+      expect(sumCoins).toBe(280);
+    }
+  });
 });
