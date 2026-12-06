@@ -1,13 +1,15 @@
 name: KI Legends Google gameplay OTA 1.14.47
 on:
   push:
-    branches: [fix/restore-main-google-android-20261206]
+    branches: [main, fix/retry-google-ota-1-14-47]
+    paths: [.github/workflows/ota-google-gameplay.yml]
   workflow_run:
     workflows: [Ki Legends automatic Aruba deployment]
     branches: [main]
     types: [completed]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: ki-google-ota-1-14-47
   cancel-in-progress: false
@@ -16,6 +18,7 @@ jobs:
     if: >-
       ${{ github.event_name == 'push' ||
       (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_sha == 'adc5a2a49fd91e261f28c149a9f0c649d1023157' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-24.04
@@ -23,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: adc5a2a49fd91e261f28c149a9f0c649d1023157
           sparse-checkout: |
             scripts/godot
             ports/godot-pyra
@@ -120,13 +123,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Publish only after production deploy and keep the previous release
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'workflow_run' || github.ref == 'refs/heads/main'
         env:
+          GH_TOKEN: ${{ github.token }}
           SSH_PRIVATE_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
         shell: bash
         run: |
           set -euo pipefail
           curl -fsS --retry 3 --max-time 15 'https://kilegends.pl/ws/godot/ping' | jq -e '.ok == true and (.serverTime | type) == "number"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47591463122" | jq -e '.conclusion == "success" and .head_branch == "main" and .head_sha == "adc5a2a49fd91e261f28c149a9f0c649d1023157"' >/dev/null
           umask 077
           key="$RUNNER_TEMP/ki-ota-key"
           trap 'rm -f -- "$key"' EXIT
@@ -142,7 +147,8 @@ jobs:
           cd "$HOME/ki-multiplayer-db"
           actual="$(docker compose -p ki-multiplayer-db -f compose.yml exec -T db psql -XAt -U ki_owner -d ki_multiplayer -c 'SELECT active_version FROM godot_android.settings WHERE id = 1')"
           if [ "$actual" = 1.14.47 ]; then echo 'Already active'; exit 0; fi
-          test "$actual" = 1.14.46
+          if [ "$actual" != 1.14.46 ]; then echo "Unexpected active release: $actual" >&2; exit 1; fi
+          echo "Previous release is active"
           new="$(jq -er '.packs["core-c101"].file | select(test("^core-c101-[0-9a-f]{12}\\.pck$"))' "$src/manifest.json")"
           test -s "$src/$new"
           stage="$(docker exec -u root "$app" mktemp -d /data/godot-content/.incoming-google-1.14.47.XXXXXX)"
@@ -153,15 +159,18 @@ jobs:
           docker exec -u root "$app" chmod 755 "$stage"
           docker exec -u root "$app" chmod 644 "$stage/$new" "$stage/manifest.json"
           docker exec -i "$app" node - "$stage" <<'NODE'
+          const assert = require('node:assert/strict');
           const fs = require('node:fs'), crypto = require('node:crypto'), path = require('node:path');
           const stage = process.argv[2], m = JSON.parse(fs.readFileSync(path.join(stage, 'manifest.json')));
-          if (m.version !== '1.14.47' || Object.keys(m.packs).length !== 38) process.exit(1);
+          assert.equal(m.version, '1.14.47');
+          assert.equal(Object.keys(m.packs).length, 38);
           const base = JSON.parse(fs.readFileSync('/data/godot-content/releases/1.14.46/manifest.json'));
           for (const [k,p] of Object.entries(m.packs)) {
-            if (k !== 'core-c101' && JSON.stringify(base.packs[k]) !== JSON.stringify(p)) process.exit(1);
-            if (!/^[\w.-]+\.pck$/.test(p.file)) process.exit(1);
+            if (k !== 'core-c101') assert.deepEqual(p, base.packs[k], `Unexpected metadata change for ${k}`);
+            assert.match(p.file, /^[\w.-]+\.pck$/);
             const bytes = fs.readFileSync(path.join(stage,p.file));
-            if (bytes.length !== p.bytes || crypto.createHash('sha256').update(bytes).digest('hex') !== p.sha256) process.exit(1);
+            assert.equal(bytes.length, p.bytes, `Pack size mismatch: ${k}`);
+            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), p.sha256, `Pack hash mismatch: ${k}`);
           }
           console.log('38 server-side packs verified');
           NODE
