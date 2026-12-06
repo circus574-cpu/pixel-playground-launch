@@ -143,6 +143,9 @@ var guide_tour_wait_bark_t := 0.0
 var guide_tour_agent_idx := -1
 var guide_tour_beacon_t := 0.0
 var _guide_tour_boot_checked := false
+var guide_tour_seen_fn: Callable
+var guide_tour_mark_fn: Callable
+var _guide_tour_seen_in_session: Dictionary = {}
 var camera := Camera2D.new()
 var hud := CanvasLayer.new()
 var atmosphere: Control
@@ -5051,25 +5054,14 @@ func _guide_tour_key() -> String:
 	return "%s::%s" % [cid, current_land]
 
 func _is_guide_tour_done() -> bool:
-	if not FileAccess.file_exists("user://guide_tour_done.json"):
-		return false
-	var raw := FileAccess.get_file_as_string("user://guide_tour_done.json")
-	var parsed = JSON.parse_string(raw)
-	if parsed is Dictionary:
-		return bool((parsed as Dictionary).get(_guide_tour_key(), false))
-	return false
+	if guide_tour_seen_fn.is_valid():
+		return bool(guide_tour_seen_fn.call(current_land))
+	return bool(_guide_tour_seen_in_session.get(_guide_tour_key(), false))
 
 func _mark_guide_tour_done() -> void:
-	var store: Dictionary = {}
-	if FileAccess.file_exists("user://guide_tour_done.json"):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string("user://guide_tour_done.json"))
-		if parsed is Dictionary:
-			store = parsed as Dictionary
-	store[_guide_tour_key()] = true
-	var f := FileAccess.open("user://guide_tour_done.json", FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(store))
-		f.close()
+	_guide_tour_seen_in_session[_guide_tour_key()] = true
+	if guide_tour_mark_fn.is_valid():
+		guide_tour_mark_fn.call(current_land)
 
 func _find_guide_agent_idx() -> int:
 	for i in live_agents.size():

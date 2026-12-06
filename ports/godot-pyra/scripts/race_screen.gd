@@ -42,8 +42,9 @@ var _ki_sfx: AudioStreamPlayer
 ## renders atmospheric elemental chamber, runic pedestal, real animated hero3d clips
 ## (idle -> transform -> kiidle / kiattack), and smooth feathered radiant anime Ki Aura VFX.
 class RaceStageView extends Control:
-	static var _glow_tex: Texture2D = null
-	static var _wisp_tex: Texture2D = null
+	# These GPU textures belong to this stage, not to the script's lifetime.
+	var _glow_tex: Texture2D = null
+	var _wisp_tex: Texture2D = null
 
 	var race_id: String = "legend"
 	var hero_def: Dictionary = {}
@@ -61,7 +62,7 @@ class RaceStageView extends Control:
 	var showcase_cycle_t: float = 0.0
 	var tex_loader: Callable
 
-	static func _ensure_vfx_textures() -> void:
+	func _ensure_vfx_textures() -> void:
 		if _glow_tex == null:
 			var sz := 96
 			var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)

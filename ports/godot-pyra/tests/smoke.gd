@@ -139,6 +139,14 @@ func run() -> void:
 	bt_node.touched = true
 	bt_steps.append(bt_node.may_start())                          # touched: go
 	verify(bt_steps == [false, true, false, false, true], "the game starts after the film only when the work is done and the player has touched the screen", bt_steps)
+	# This probe deliberately never runs _ready(). Adopt the GUI allocated by
+	# boot.gd's field initializers so freeing the probe frees its widgets too.
+	for property in ["status", "bar", "quit_button", "box", "pill", "pill_label",
+			"dl_dock", "dl_status_lbl", "dl_speed_lbl", "dl_detail_lbl", "dl_meta_lbl",
+			"boot_music", "video", "last_frame"]:
+		var widget := bt_node.get(property) as Node
+		if is_instance_valid(widget) and widget.get_parent() == null:
+			bt_node.add_child(widget)
 	bt_node.free()
 	for viewport: Vector2i in [Vector2i(854,480),Vector2i(1280,720),Vector2i(1600,720)]:
 		root.size = viewport
@@ -1827,6 +1835,29 @@ func run() -> void:
 	call_deferred("_finish_after_cleanup", succeeded)
 
 func _finish_after_cleanup(succeeded: bool) -> void:
+	# Nodes are gone, but shared textures otherwise outlive the renderer. Release
+	# them here while both the headless and OpenGL runners can still free RIDs.
+	PyraActor.sheet_cache.clear()
+	PyraActor.dissolve_shader = null
+	PyraAmbient.soft_texture = null
+	PyraFx.glow_texture = null
+	PyraFx.add_material = null
+	GlobeView.glow_texture = null
+	MapStyle.vignette_texture = null
+	MapStyle.title_font = null
+	root.theme = null
+	PyraSkin.cache.clear()
+	PyraSkin.theme_cache = null
+	var look: GDScript = load("res://scripts/look.gd")
+	look.textures.clear()
+	var title_font := look.letters_font as FontFile
+	if title_font != null:
+		title_font.clear_cache()
+		title_font = null
+	look.letters_font = null
 	for i in 5:
 		await process_frame
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		RenderingServer.force_sync()
 	quit(0 if succeeded else 1)
