@@ -1,8 +1,14 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { computePassiveEquipmentBonuses } from "../../game/items";
-import { KIT_NODES, RACE_BASE } from "../../game/kit/nodes.generated";
-import type { RaceId } from "../../game/world/races";
+import { KIT_NODES } from "../../game/kit/nodes.generated";
+import {
+  cloneProgressionBalance,
+  createDefaultProgressionBalance,
+  ProgressionBalanceConfigSchema,
+  xpNeededFromConfig,
+  type ProgressionBalanceConfig,
+} from "../../game/progressionBalance";
 import {
   ANDROID_CRAFT_RECIPE_MAP,
   ANDROID_CRAFT_RECIPES,
@@ -1439,36 +1445,55 @@ export const characterNameSchema = z
   .regex(/^[\p{L}\p{N}_\- ]{3,16}$/u);
 
 /**
- * Rebalanced solo & MMORPG XP curve (Stage 4):
- * Lv. 1->20 total = 46,010 XP (down ~30x from legacy 1.34M wall); Endgame Lv. 20->100 scales smoothly.
+ * Rebalanced solo & MMORPG XP curve (Stage 4 +100% from Lv.3):
+ * Lv. 1->2 = 180, Lv. 2->3 = 300, Lv. 3+ doubled (+100%, Lv. 1->5 total = 3,040 XP).
  */
 export const XP_NEEDED_BY_LEVEL: readonly number[] = [
   180, // 1 -> 2
   300, // 2 -> 3
-  450, // 3 -> 4
-  620, // 4 -> 5
-  820, // 5 -> 6
-  1040, // 6 -> 7
-  1280, // 7 -> 8
-  1540, // 8 -> 9
-  1820, // 9 -> 10
-  2120, // 10 -> 11
-  2440, // 11 -> 12
-  2780, // 12 -> 13
-  3140, // 13 -> 14
-  3520, // 14 -> 15
-  3920, // 15 -> 16
-  4340, // 16 -> 17
-  4780, // 17 -> 18
-  5240, // 18 -> 19
-  5720, // 19 -> 20
-  6200, // 20 -> 21
+  1080, // 3 -> 4 (+100%)
+  1480, // 4 -> 5 (+100%)
+  1960, // 5 -> 6 (+100%)
+  2500, // 6 -> 7 (+100%)
+  3080, // 7 -> 8 (+100%)
+  3700, // 8 -> 9 (+100%)
+  4360, // 9 -> 10 (+100%)
+  5080, // 10 -> 11 (+100%)
+  5860, // 11 -> 12 (+100%)
+  6680, // 12 -> 13 (+100%)
+  7540, // 13 -> 14 (+100%)
+  8440, // 14 -> 15 (+100%)
+  9400, // 15 -> 16 (+100%)
+  10420, // 16 -> 17 (+100%)
+  11480, // 17 -> 18 (+100%)
+  12580, // 18 -> 19 (+100%)
+  13720, // 19 -> 20 (+100%)
+  14880, // 20 -> 21 (+100%)
 ];
+
+let activeProgressionBalance: ProgressionBalanceConfig = createDefaultProgressionBalance();
+
+/** Returns a defensive copy of the live server progression & balance configuration. */
+export function getActiveProgressionBalance(): ProgressionBalanceConfig {
+  return cloneProgressionBalance(activeProgressionBalance);
+}
+
+/** Validates and immediately deploys a new progression & balance configuration on the live server. */
+export function setActiveProgressionBalance(raw: unknown): ProgressionBalanceConfig {
+  const parsed = ProgressionBalanceConfigSchema.parse(raw);
+  activeProgressionBalance = cloneProgressionBalance(parsed);
+  return getActiveProgressionBalance();
+}
+
+/** Restores the canonical default progression & balance configuration. */
+export function resetActiveProgressionBalance(): ProgressionBalanceConfig {
+  activeProgressionBalance = createDefaultProgressionBalance();
+  return getActiveProgressionBalance();
+}
 
 export function xpNeededForLevel(level: number): number {
   const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(level)));
-  if (lv <= XP_NEEDED_BY_LEVEL.length) return XP_NEEDED_BY_LEVEL[lv - 1]!;
-  return 6200 + (lv - 20) * 650;
+  return xpNeededFromConfig(activeProgressionBalance, lv);
 }
 
 /** Max permanent City Training sessions per stat at given hero level. */
@@ -1597,9 +1622,9 @@ export function computeAndroidStats(
   state: AndroidHeroState,
   nowMs?: number,
 ): AndroidComputedStats {
-  const spec = RACE_BASE[race as RaceId];
+  const spec = activeProgressionBalance.races[race];
   const lvOff = Math.max(0, level - 1);
-  const spdLvOff = Math.min(lvOff, 19);
+  const spdLvOff = Math.min(lvOff, Math.max(0, spec.perLevel.speedCapLevel - 1));
 
   let eqHp = 0;
   let eqKi = 0;
@@ -1655,7 +1680,10 @@ export function computeAndroidStats(
     tr.def +
     eqDef;
   const rawSpd =
-    spec.base.speed * (1 + 0.05 * spdLvOff) + (state.bonusStats.spd || 0) * 15 + tr.spd + eqSpd;
+    spec.base.speed * (1 + (spec.perLevel.speedBonusPct / 100) * spdLvOff) +
+    (state.bonusStats.spd || 0) * 15 +
+    tr.spd +
+    eqSpd;
   const rawKiRegen = spec.base.kiRegen + spec.perLevel.kiRegen * lvOff + tr.kiRegen;
 
   const maxHp = Math.round(rawHp * (1 + (tal.hpPct + setPct.maxHpPercent) / 100));
@@ -1673,8 +1701,8 @@ export function computeAndroidStats(
   const critChance = Number(
     Math.min(
       100,
-      spec.base.criticalChancePercent +
-        spec.perLevel.criticalChancePercent * lvOff +
+      spec.base.critPct +
+        spec.perLevel.critPct * lvOff +
         (state.bonusStats.crit || 0) * 2 +
         tr.crit +
         tal.critAdd +
@@ -1736,8 +1764,17 @@ export function createInitialAndroidState(
     bankGold: 0,
     hp: 1,
     ki: 1,
-    freeStatPoints: Math.max(0, (level - 1) * 3 + 5),
-    skillPoints: Math.max(0, level - 1 + 1 - Math.max(0, nodes.length - 1)),
+    freeStatPoints: Math.max(
+      0,
+      (level - 1) * activeProgressionBalance.races[race].perLevel.freeStatPoints +
+        activeProgressionBalance.startingFreeStatPoints,
+    ),
+    skillPoints: Math.max(
+      0,
+      (level - 1) * activeProgressionBalance.races[race].perLevel.skillPoints +
+        activeProgressionBalance.startingSkillPoints -
+        Math.max(0, nodes.length - 1),
+    ),
     bonusStats: { hp: 0, ki: 0, atk: 0, def: 0, spd: 0, crit: 0 },
     training: { hp: 0, ki: 0, atk: 0, def: 0, spd: 0, crit: 0 },
     lastTrainingAt: 0,
@@ -2169,8 +2206,9 @@ function grantXp(
     if (state.xp < need) break;
     state.xp -= need;
     curLevel += 1;
-    state.freeStatPoints += 3;
-    state.skillPoints += 1;
+    const perLv = activeProgressionBalance.races[race].perLevel;
+    state.freeStatPoints += perLv.freeStatPoints;
+    state.skillPoints += perLv.skillPoints;
     leveledUp = true;
   }
   if (leveledUp) {
@@ -2876,7 +2914,7 @@ export function applyAndroidAction(
         throw new AndroidEconomyError("NODE_ALREADY_UNLOCKED", "Ten talent jest już odblokowany.");
       if (state.skillPoints <= 0)
         throw new AndroidEconomyError("NO_SKILL_POINTS", "Brak punktów umiejętności.");
-      const raceNodes = KIT_NODES[current.race as RaceId] ?? [];
+      const raceNodes = KIT_NODES[current.race as keyof typeof KIT_NODES] ?? [];
       const node = raceNodes.find((n) => n.id === action.nodeId);
       if (!node)
         throw new AndroidEconomyError("UNKNOWN_ITEM", "Nieznany węzeł talentu dla tej rasy.");
@@ -3215,7 +3253,15 @@ export function applyAndroidAction(
         delete state.activeQuests[qdef.id];
         state.completedQuests[qdef.id] = new Date(nowMs).toISOString();
         if (firstTime || qdef.repeatable) {
-          gold = Math.min(MAX_GOLD, gold + qdef.coins);
+          const isEarly = qdef.minLevel >= 1 && qdef.minLevel <= 5;
+          const earlyScale = isEarly ? activeProgressionBalance.earlyQuests[current.race] : null;
+          const rewardCoins = earlyScale
+            ? Math.max(0, Math.round((qdef.coins * earlyScale.goldScalePct) / 100))
+            : qdef.coins;
+          const rewardXp = earlyScale
+            ? Math.max(0, Math.round((qdef.xp * earlyScale.xpScalePct) / 100))
+            : qdef.xp;
+          gold = Math.min(MAX_GOLD, gold + rewardCoins);
           const extras: string[] = [];
           if (qdef.itemId && ANDROID_ITEM_MAP.has(qdef.itemId)) {
             const qty = qdef.itemCount ?? 1;
@@ -3233,10 +3279,10 @@ export function applyAndroidAction(
             );
             extras.push(`+${qdef.factionAmount} rep. ${qdef.factionId}`);
           }
-          const res = grantXp(current.race, level, state, qdef.xp, nowMs);
+          const res = grantXp(current.race, level, state, rewardXp, nowMs);
           level = res.level;
           const extraTxt = extras.length ? ` • ${extras.join(" • ")}` : "";
-          notice = `✓ Ukończono: ${qdef.title} (+${qdef.xp} PD, +${qdef.coins} zł${extraTxt})${res.leveledUp ? ` — AWANS na poziom ${level}!` : ""}`;
+          notice = `✓ Ukończono: ${qdef.title} (+${rewardXp} PD, +${rewardCoins} zł${extraTxt})${res.leveledUp ? ` — AWANS na poziom ${level}!` : ""}`;
         } else {
           notice = `✓ Ukończono: ${qdef.title}`;
         }
@@ -3699,10 +3745,16 @@ export function applyAndroidAction(
           const prevLevel = level;
           level = clampInt(action.value ?? level, 1, MAX_LEVEL, level);
           const delta = level - prevLevel;
+          const perLv = activeProgressionBalance.races[current.race].perLevel;
           if (delta > 0) {
-            state.skillPoints = clampInt(state.skillPoints + delta, 0, 200, state.skillPoints);
+            state.skillPoints = clampInt(
+              state.skillPoints + delta * perLv.skillPoints,
+              0,
+              200,
+              state.skillPoints,
+            );
             state.freeStatPoints = clampInt(
-              state.freeStatPoints + delta * 3,
+              state.freeStatPoints + delta * perLv.freeStatPoints,
               0,
               2000,
               state.freeStatPoints,
@@ -3710,7 +3762,9 @@ export function applyAndroidAction(
           }
           // Guarantee canonical available skill points match level minus already-unlocked non-root nodes
           const spentNodes = Math.max(0, state.unlockedNodes.filter((id) => id !== "R").length);
-          const minCanonicalSkillPts = Math.max(0, level - spentNodes);
+          const totalSkillBudget =
+            activeProgressionBalance.startingSkillPoints + (level - 1) * perLv.skillPoints;
+          const minCanonicalSkillPts = Math.max(0, totalSkillBudget - spentNodes);
           if (state.skillPoints < minCanonicalSkillPts) {
             state.skillPoints = clampInt(minCanonicalSkillPts, 0, 200, state.skillPoints);
           }
@@ -3780,7 +3834,9 @@ export function applyAndroidAction(
               : [
                   ...new Set([
                     "R",
-                    ...(KIT_NODES[current.race as RaceId] ?? []).map((node) => node.id),
+                    ...(KIT_NODES[current.race as keyof typeof KIT_NODES] ?? []).map(
+                      (node) => node.id,
+                    ),
                   ]),
                 ];
           if (action.op === "reset_talents") {

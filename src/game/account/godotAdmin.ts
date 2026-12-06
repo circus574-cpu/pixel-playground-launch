@@ -1,5 +1,6 @@
-/** Admin client of the Android game backend (/ws/godot/admin/*): content releases, client gating, cloud saves, presence. */
+/** Admin client of the Android game backend (/ws/godot/admin/*): content releases, client gating, cloud saves, presence, progression balance. */
 import { accessToken } from "./vpsAuth";
+import type { ProgressionBalanceConfig, StoredProgressionBalance } from "../progressionBalance";
 
 const BASE = "/ws/godot";
 
@@ -243,5 +244,18 @@ export const godotAdminUpdateCharacter = (id: string, patch: Record<string, unkn
 
 export const godotAdminDeleteCharacter = (id: string) =>
   call<{ deleted: boolean }>("DELETE", `/admin/characters/${encodeURIComponent(id)}`);
+
+export type GodotProgressionResponse = StoredProgressionBalance & {
+  defaults: ProgressionBalanceConfig;
+};
+
+export const godotGetProgression = () =>
+  call<GodotProgressionResponse>("GET", "/admin/progression");
+
+export const godotSaveProgression = (config: ProgressionBalanceConfig) =>
+  call<GodotProgressionResponse>("PUT", "/admin/progression", { body: { config } });
+
+export const godotResetProgression = () =>
+  call<GodotProgressionResponse>("POST", "/admin/progression/reset", { body: {} });
 
 export const formatMegabytes = (bytes: number) => (bytes / 1048576).toFixed(1) + " MB";

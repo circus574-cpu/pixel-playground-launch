@@ -65,8 +65,8 @@ export const INTERCONTINENTAL_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 320,
-      coins: 190,
+      xp: 90,
+      coins: 85,
       itemId: "sword",
       plannedFutureItemId: "U-W05",
       factionReputation: { factionId: "F-L", amount: 45 },
@@ -135,8 +135,8 @@ export const INTERCONTINENTAL_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 350,
-      coins: 210,
+      xp: 90,
+      coins: 85,
       itemId: "vest",
       plannedFutureItemId: "U-A05",
       factionReputation: { factionId: "F-L", amount: 50 },
@@ -197,8 +197,8 @@ export const INTERCONTINENTAL_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 380,
-      coins: 220,
+      xp: 100,
+      coins: 95,
       itemId: "potion",
       plannedFutureItemId: "M-15",
       factionReputation: { factionId: "F-L", amount: 55 },
@@ -268,8 +268,8 @@ export const INTERCONTINENTAL_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 410,
-      coins: 240,
+      xp: 100,
+      coins: 95,
       itemId: "vest",
       plannedFutureItemId: "U-A06",
       factionReputation: { factionId: "F-L", amount: 60 },

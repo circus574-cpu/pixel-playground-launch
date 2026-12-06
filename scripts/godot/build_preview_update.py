@@ -186,7 +186,10 @@ def main():
     world_pack_inputs: dict[str, str] = {}
     prior_inputs: dict = prior_report.get('world_pack_inputs', {}) if isinstance(prior_report, dict) else {}
 
-    # Always build lightweight core-c101
+    # Always build lightweight core-c101 with an explicit release stamp so UI shows the true mounted OTA version on launch #1.
+    core_release = work / 'core_release.json'
+    core_release.write_text(json.dumps({'version': args.version, 'clientCode': 101}, indent=2) + '\n')
+    buckets['core-c101'].append({'pck': 'res://' + PREFIX + 'core_release.json', 'disk': str(core_release)})
     core_meta, _ = _pack_items(builder, work, out, 'core-c101', buckets['core-c101'])
     new_packs['core-c101'] = core_meta
 

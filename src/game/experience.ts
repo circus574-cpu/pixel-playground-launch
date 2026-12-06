@@ -1,5 +1,8 @@
 import { LEVEL_MAX } from "./kit/progression";
-export const xpNeeded = (level: number) => 100 + (level - 1) * 60;
+export const xpNeeded = (level: number) => {
+  const base = 100 + (level - 1) * 60;
+  return level >= 3 ? Math.round(base * 2.4) : base;
+};
 /** Shared canonical progression, including transactional rewards. Callbacks preserve ordinary level effects. */
 export function advanceExperience(
   player: { xp: number; level: number },

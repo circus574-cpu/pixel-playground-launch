@@ -1080,4 +1080,26 @@ describe("Android authoritative economy, city training & progression engine", ()
     expect(reset.state.unlockedNodes).toEqual(["R"]);
     expect(reset.state.skillPoints).toBe(20);
   });
+
+  it("applies +100% XP jump from Lv.3 and equalizes Lv.1-5 prologue quest XP & gold across all 4 races", () => {
+    expect(xpNeededForLevel(1)).toBe(180);
+    expect(xpNeededForLevel(2)).toBe(300);
+    expect(xpNeededForLevel(3)).toBe(1080);
+    expect(xpNeededForLevel(4)).toBe(1480);
+    expect(xpNeededForLevel(5)).toBe(1960);
+
+    const prefixes = ["P", "V", "A", "N"] as const;
+    for (const p of prefixes) {
+      let sumXp = 0;
+      let sumCoins = 0;
+      for (let i = 1; i <= 6; i++) {
+        const q = androidPlayableQuest(`O-${p}0${i}`);
+        expect(q).toBeDefined();
+        sumXp += q!.xp;
+        sumCoins += q!.coins;
+      }
+      expect(sumXp).toBe(250);
+      expect(sumCoins).toBe(280);
+    }
+  });
 });

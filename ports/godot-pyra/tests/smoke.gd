@@ -78,7 +78,7 @@ func run() -> void:
 	var app_ver := str(ProjectSettings.get_setting("application/config/version", ""))
 	var preset_ver := str(config.get_value("preset.0.options", "version/name", ""))
 	verify(app_ver.begins_with("1.14") and preset_ver == app_ver, "the service-preview app is on 1.14.x matching export_presets.cfg (versionCode 101 isolates it from c100 cores)", [app_ver, preset_ver])
-	verify(title_script.shown_version('{"manifest":{"version":"1.2"}}') == "1.2" and title_script.shown_version('{"manifest":{"version":"2026.11.17.2"}}') == app_ver and title_script.shown_version("not json") == app_ver, "the player sees the version of the downloaded release (1.1, 1.2, ...), the app version otherwise", [app_ver])
+	verify(title_script.shown_version('{"manifest":{"version":"1.2"}}') == "1.2" and title_script.shown_version('{"manifest":{"version":"1.14.48"}}') == "1.14.48" and title_script.shown_version('{"manifest":{"version":"2026.11.17.2"}}') == app_ver and title_script.shown_version("not json") == app_ver, "the player sees the version of the downloaded release (1.2, 1.14.48, ...), the app version otherwise", [app_ver])
 	# scripts/skin.gd is loaded by the APK's boot.gd before the server's code is mounted, so an installed app keeps the APK's copy for ever:
 	# its functions must stay those of APK 1.0 (new looks go to scripts/look.gd). Release 1.1 broke the sign-in window by breaking this.
 	var skin_names: Array = []

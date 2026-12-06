@@ -30,11 +30,11 @@ function MapaPage() {
   const [current, setCurrent] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("ki-world-v1") !== "1")
+      document.documentElement.dataset["kiWorldV2"] = "1";
     setCurrent(readActiveContinent(window.localStorage));
     setChecked(true);
   }, []);
   if (!checked) return <GlobeLoading />;
-  if (new URLSearchParams(window.location.search).get("ki-world-v1") !== "1")
-    document.documentElement.dataset["kiWorldV2"] = "1";
   return <MapaView current={current} />;
 }
