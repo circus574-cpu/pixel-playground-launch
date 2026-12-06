@@ -891,19 +891,19 @@ func reset_cooldowns_gm() -> void:
 	channel_cd = 0.0
 	_refresh_visuals()
 
-# Stage 4 rebalanced XP curve (~46,010 XP Lv. 1->20, matching server economy.ts)
+# Stage 4 rebalanced XP curve (+100% from Lv.3, matching server economy.ts)
 const XP_NEEDED_BY_LEVEL := [
-	180, 300, 450, 620,
-	820, 1040, 1280, 1540, 1820,
-	2120, 2440, 2780, 3140, 3520,
-	3920, 4340, 4780, 5240, 5720, 6200,
+	180, 300, 1080, 1480,
+	1960, 2500, 3080, 3700, 4360,
+	5080, 5860, 6680, 7540, 8440,
+	9400, 10420, 11480, 12580, 13720, 14880,
 ]
 
 static func xp_needed_for_level(lv: int) -> float:
 	if lv <= XP_NEEDED_BY_LEVEL.size():
 		var idx := clampi(lv - 1, 0, XP_NEEDED_BY_LEVEL.size() - 1)
 		return float(XP_NEEDED_BY_LEVEL[idx])
-	return float(6200 + (lv - 20) * 650)
+	return float(14880 + (lv - 20) * 1560)
 
 func grant_local_xp(rxp: int) -> bool:
 	if rxp <= 0:

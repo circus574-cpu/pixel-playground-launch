@@ -1,5 +1,11 @@
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
 import type { Sql } from "postgres";
 import { z } from "zod";
+import {
+  ProgressionBalanceConfigSchema,
+  type StoredProgressionBalance,
+} from "../../game/progressionBalance";
 import { checkSave, type GodotSave } from "./saveRules";
 import { ContentError, ContentFiles, VERSION_PATTERN, type ContentManifest } from "./contentFiles";
 import {
@@ -11,8 +17,11 @@ import {
   characterNameSchema,
   computeAndroidStats,
   createInitialAndroidState,
+  getActiveProgressionBalance,
   MAX_PLAYER_ANDROID_CHARACTERS,
   normalizeAndroidState,
+  resetActiveProgressionBalance,
+  setActiveProgressionBalance,
   type AndroidCharacterView,
   type AndroidLootDrop,
   type AndroidHeroState,
@@ -97,12 +106,93 @@ export class GodotStore {
     this.social = new GodotSocialStore(sql);
   }
 
+  private progressionMeta: {
+    updatedAt: string | null;
+    updatedBy: string | null;
+    revision: number;
+  } = { updatedAt: null, updatedBy: null, revision: 0 };
+
+  private progressionFilePath(): string {
+    return path.join(this.files.root, "progression-balance.json");
+  }
+
   async ready() {
     await this.sql`SELECT version FROM godot_android.schema_version LIMIT 1`;
     // The single settings row is part of the schema, but a restore or a manual clean-up must never leave the API without it.
     await this.sql`INSERT INTO godot_android.settings (id) VALUES (1) ON CONFLICT DO NOTHING`;
     this.social.resetCache();
     await this.social.isReady();
+    await this.loadPersistedProgressionBalance();
+  }
+
+  private async loadPersistedProgressionBalance(): Promise<void> {
+    try {
+      const raw = await readFile(this.progressionFilePath(), "utf8");
+      const parsed = JSON.parse(raw) as Partial<StoredProgressionBalance>;
+      if (parsed && parsed.config) {
+        setActiveProgressionBalance(parsed.config);
+        this.progressionMeta = {
+          updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : null,
+          updatedBy: typeof parsed.updatedBy === "string" ? parsed.updatedBy : null,
+          revision: typeof parsed.revision === "number" ? parsed.revision : 1,
+        };
+      }
+    } catch {
+      // No custom progression balance persisted yet — canonical defaults remain active.
+    }
+  }
+
+  private async persistProgressionBalance(record: StoredProgressionBalance): Promise<void> {
+    const target = this.progressionFilePath();
+    await mkdir(path.dirname(target), { recursive: true });
+    const temp = `${target}.tmp-${process.pid}-${Date.now()}`;
+    await writeFile(temp, JSON.stringify(record, null, 2), { mode: 0o640 });
+    await rename(temp, target);
+  }
+
+  async getProgressionBalance(): Promise<StoredProgressionBalance> {
+    return {
+      config: getActiveProgressionBalance(),
+      ...this.progressionMeta,
+    };
+  }
+
+  async saveProgressionBalance(
+    actor: string,
+    rawConfig: unknown,
+  ): Promise<StoredProgressionBalance> {
+    const validated = ProgressionBalanceConfigSchema.parse(rawConfig);
+    const active = setActiveProgressionBalance(validated);
+    const record: StoredProgressionBalance = {
+      config: active,
+      updatedAt: new Date().toISOString(),
+      updatedBy: actor,
+      revision: this.progressionMeta.revision + 1,
+    };
+    await this.persistProgressionBalance(record);
+    this.progressionMeta = {
+      updatedAt: record.updatedAt,
+      updatedBy: record.updatedBy,
+      revision: record.revision,
+    };
+    return record;
+  }
+
+  async resetProgressionBalance(actor: string): Promise<StoredProgressionBalance> {
+    const active = resetActiveProgressionBalance();
+    const record: StoredProgressionBalance = {
+      config: active,
+      updatedAt: new Date().toISOString(),
+      updatedBy: actor,
+      revision: this.progressionMeta.revision + 1,
+    };
+    await this.persistProgressionBalance(record);
+    this.progressionMeta = {
+      updatedAt: record.updatedAt,
+      updatedBy: record.updatedBy,
+      revision: record.revision,
+    };
+    return record;
   }
 
   /* -------------------------------- settings -------------------------------- */

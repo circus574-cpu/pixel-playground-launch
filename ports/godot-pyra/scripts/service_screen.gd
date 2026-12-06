@@ -1480,6 +1480,8 @@ func spawn_world(full: bool) -> void:
 			autosave.timeout.connect(save_progress)
 		autosave.start()
 	viewport.add_child(world)
+	if is_instance_valid(world):
+		KiNet.core_ok()
 	if not full:
 		close_button = Button.new()
 		close_button.text = "← WRÓĆ · TRYB SERWISOWY"

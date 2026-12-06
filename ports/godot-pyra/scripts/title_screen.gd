@@ -399,6 +399,7 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_layout()
 	KiLang.apply_tree(self)
+	_confirm_ota_core_healthy.call_deferred()
 	if Engine.has_meta("ki_autostart"):
 		Engine.remove_meta("ki_autostart")   # set by scripts/boot.gd after the entry film already played
 		Engine.set_meta("ki_intro_played", true)
@@ -409,18 +410,50 @@ func _ready() -> void:
 	else:
 		start_menu_music.call_deferred()
 
-## The version the player sees: 1.0 is the installed app; every release published on the server (1.1, 1.2, ...) is an update of the game that the app downloads
-## by itself, and the number of the downloaded release replaces it. `manifest_text` is the stored manifest of the last release (tests pass their own).
+## Confirms the mounted OTA core-c101 pack in user://core.json once both host scripts (checked by boot.gd)
+## and the modular isometric world entrypoint compile cleanly, preventing boot.gd from blacklisting healthy cores after 3 launches.
+func _confirm_ota_core_healthy() -> void:
+	var world_path := "res://service_preview/pyra/scripts/world.gd"
+	if ResourceLoader.exists(world_path):
+		var ws: Variant = load(world_path)
+		if ws is GDScript and (ws as GDScript).can_instantiate():
+			KiNet.core_ok()
+
+static func _is_release_version(release: String) -> bool:
+	var parts := release.split(".")
+	if parts.size() < 2 or parts.size() > 3:
+		return false
+	for part in parts:
+		if not part.is_valid_int():
+			return false
+	return parts[0].length() <= 3
+
+static func mounted_core_version() -> String:
+	var stamp_path := "res://service_preview/pyra/core_release.json"
+	if not FileAccess.file_exists(stamp_path):
+		return ""
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(stamp_path))
+	if parsed is Dictionary:
+		var ver := str((parsed as Dictionary).get("version", ""))
+		if _is_release_version(ver):
+			return ver
+	return ""
+
+## The version the player sees: 1.0/1.14.40 is the installed app; every release published on the server (1.2, 1.14.48, ...) is an update of the game
+## that the app downloads by itself, and the number of the mounted/downloaded release replaces it. `manifest_text` is passed directly by tests.
 static func shown_version(manifest_text: String = "") -> String:
 	var app_version := str(ProjectSettings.get_setting("application/config/version", "1.0"))
-	if manifest_text == "" and FileAccess.file_exists(PyraContent.MANIFEST_PATH):
-		manifest_text = FileAccess.get_file_as_string(PyraContent.MANIFEST_PATH)
+	if manifest_text == "":
+		var core_ver := mounted_core_version()
+		if core_ver != "":
+			return core_ver
+		if FileAccess.file_exists(PyraContent.MANIFEST_PATH):
+			manifest_text = FileAccess.get_file_as_string(PyraContent.MANIFEST_PATH)
 	var parser := JSON.new()
 	var value: Variant = parser.data if manifest_text != "" and parser.parse(manifest_text) == OK else null
 	if value is Dictionary and (value as Dictionary).get("manifest") is Dictionary:
 		var release := str(((value as Dictionary).manifest as Dictionary).get("version", ""))
-		var parts := release.split(".")
-		if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+		if _is_release_version(release):
 			return release
 	return app_version
 

@@ -681,13 +681,25 @@ func _sync_ui_values() -> void:
 		var hgold := int(world.rpg_hud.hero_gold) if world.get("rpg_hud") != null else 0
 		var cname := str(world.region_title).split("—")[0].strip_edges()
 		var hp_pos: Vector2 = world.hero_pos
+		var ver_tag := _active_release_version()
+		var ver_suffix := (" • v%s" % ver_tag) if ver_tag != "" else ""
 		if header_sub_lbl != null:
-			header_sub_lbl.text = "%s • Poz. %d • %s (%d, %d)" % [hname, hlv, cname, int(round(hp_pos.x)), int(round(hp_pos.y))]
-		account_info_lbl.text = "Bohater: %s\nPoziom: %d   •   Złoto: %d szt.\nKontynent: %s   •   Współrzędne: (%d, %d)" % [
-			hname, hlv, hgold, str(world.region_title), int(round(hp_pos.x)), int(round(hp_pos.y))
+			header_sub_lbl.text = "%s • Poz. %d • %s (%d, %d)%s" % [hname, hlv, cname, int(round(hp_pos.x)), int(round(hp_pos.y)), ver_suffix]
+		account_info_lbl.text = "Bohater: %s\nPoziom: %d   •   Złoto: %d szt.\nKontynent: %s   •   Współrzędne: (%d, %d)%s" % [
+			hname, hlv, hgold, str(world.region_title), int(round(hp_pos.x)), int(round(hp_pos.y)),
+			("\nWersja klienta OTA: v%s" % ver_tag) if ver_tag != "" else ""
 		]
 	_syncing_ui = false
 	KiLang.apply_tree(self)
+
+static func _active_release_version() -> String:
+	if FileAccess.file_exists("res://core_release.json"):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://core_release.json"))
+		if parsed is Dictionary:
+			var v := str((parsed as Dictionary).get("version", "")).strip_edges()
+			if v != "":
+				return v
+	return str(ProjectSettings.get_setting("application/config/version", ""))
 
 func _layout() -> void:
 	var vs := get_viewport_rect().size

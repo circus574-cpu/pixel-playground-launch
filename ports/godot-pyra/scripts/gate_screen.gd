@@ -143,7 +143,31 @@ class GateAtmosphereFX extends Control:
 var _gate_bg: TextureRect
 var _gate_atmo: GateAtmosphereFX
 var _hero_crest_box: VBoxContainer
+var _version_lbl := Label.new()
 var _ken_t := 0.0
+
+static func _active_release_version() -> String:
+	var stamp_path := "res://service_preview/pyra/core_release.json"
+	if FileAccess.file_exists(stamp_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(stamp_path))
+		if parsed is Dictionary:
+			var v := str((parsed as Dictionary).get("version", "")).strip_edges()
+			if v != "":
+				return v
+	if FileAccess.file_exists(PyraContent.MANIFEST_PATH):
+		var mp: Variant = JSON.parse_string(FileAccess.get_file_as_string(PyraContent.MANIFEST_PATH))
+		if mp is Dictionary and (mp as Dictionary).get("manifest") is Dictionary:
+			var mv := str(((mp as Dictionary).manifest as Dictionary).get("version", "")).strip_edges()
+			var parts := mv.split(".")
+			if parts.size() >= 2 and parts.size() <= 3 and parts[0].length() <= 3:
+				var ok := true
+				for p in parts:
+					if not p.is_valid_int():
+						ok = false
+						break
+				if ok:
+					return mv
+	return str(ProjectSettings.get_setting("application/config/version", "1.0"))
 
 func _obsidian_glass_panel() -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
@@ -394,6 +418,13 @@ func _ready() -> void:
 	row_bot.add_child(dl_meta_lbl)
 	dock_vb.add_child(row_bot)
 	add_child(dl_dock)
+	_version_lbl.text = "KI LEGENDS  v" + _active_release_version()
+	_version_lbl.add_theme_font_size_override("font_size", 14)
+	_version_lbl.add_theme_color_override("font_color", Color("d6e0dc"))
+	_version_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.03, 0.95))
+	_version_lbl.add_theme_constant_override("outline_size", 5)
+	_version_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_version_lbl)
 	add_child(KiLang.make_toggle_pill(func() -> void: KiLang.apply_tree(self)))
 	_layout_gate()
 	KiLang.apply_tree(self)
@@ -430,6 +461,8 @@ func _layout_gate() -> void:
 	if lp != null:
 		lp.position = Vector2(s.x - 112.0, 16.0)
 		lp.size = Vector2(96.0, 36.0)
+	_version_lbl.position = Vector2(20.0, s.y - 30.0)
+	_version_lbl.size = Vector2(320.0, 22.0)
 
 func _layout_dl_dock() -> void:
 	var left_pad := 36.0

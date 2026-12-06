@@ -1,0 +1,650 @@
+[
+  {
+    "id": "O-V01",
+    "title": "Pierwsze kroki przed Ciszą",
+    "continent": "verdant",
+    "category": "main",
+    "minLevel": 1,
+    "xp": 20,
+    "coins": 48
+  },
+  {
+    "id": "O-V02",
+    "title": "Zapasy na czas milczenia",
+    "continent": "verdant",
+    "category": "main",
+    "minLevel": 1,
+    "xp": 30,
+    "coins": 40
+  },
+  {
+    "id": "O-V03",
+    "title": "Listy znad Trzech Mostów",
+    "continent": "verdant",
+    "category": "main",
+    "minLevel": 2,
+    "xp": 40,
+    "coins": 45
+  },
+  {
+    "id": "O-V04",
+    "title": "Mapa pustych domów",
+    "continent": "verdant",
+    "category": "main",
+    "minLevel": 2,
+    "xp": 50,
+    "coins": 45
+  },
+  {
+    "id": "O-V05",
+    "title": "Siedem uderzeń ciszy",
+    "continent": "verdant",
+    "category": "main",
+    "minLevel": 3,
+    "xp": 50,
+    "coins": 48
+  },
+  {
+    "id": "O-V06",
+    "title": "Za pierwszym mostem (Finał Prologu Planetarnych)",
+    "continent": "verdant",
+    "category": "main",
+    "minLevel": 3,
+    "xp": 60,
+    "coins": 54
+  },
+  {
+    "id": "M01",
+    "title": "Akt I: Pęknięta Mapa i Wspólny Podpis",
+    "continent": "verdant",
+    "category": "main",
+    "minLevel": 4,
+    "xp": 90,
+    "coins": 85
+  },
+  {
+    "id": "S-V01",
+    "title": "Zielone ziele dla przystani",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 1,
+    "xp": 35,
+    "coins": 45
+  },
+  {
+    "id": "S-V02",
+    "title": "Ciernie na szlaku kupieckim",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-V03",
+    "title": "Hartowane drewno i żywy korzeń",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 4,
+    "xp": 65,
+    "coins": 65
+  },
+  {
+    "id": "S-V07",
+    "title": "Cień w gąszczu (Zasadzka Liściaków)",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 4,
+    "xp": 65,
+    "coins": 65
+  },
+  {
+    "id": "S-V09",
+    "title": "Zagubiona skrzynia przewozowa",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-V10",
+    "title": "Oczyszczenie zatoki promowej",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 75,
+    "coins": 75
+  },
+  {
+    "id": "S-V11",
+    "title": "Kamienne koryta Kamiennego Sadu",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 75,
+    "coins": 75
+  },
+  {
+    "id": "H-V01",
+    "title": "Ukryta Przygoda: Dzwon Zatopionej Doliny",
+    "continent": "verdant",
+    "category": "hidden",
+    "minLevel": 3,
+    "xp": 70,
+    "coins": 75
+  },
+  {
+    "id": "H-V02",
+    "title": "Ukryta Przygoda: Prawdziwa Kreska Orena",
+    "continent": "verdant",
+    "category": "hidden",
+    "minLevel": 4,
+    "xp": 80,
+    "coins": 85
+  },
+  {
+    "id": "O-P01",
+    "title": "Próba Popiołu i Areny",
+    "continent": "pyra",
+    "category": "main",
+    "minLevel": 1,
+    "xp": 20,
+    "coins": 48
+  },
+  {
+    "id": "O-P02",
+    "title": "Żar pod kowadłem Goro",
+    "continent": "pyra",
+    "category": "main",
+    "minLevel": 1,
+    "xp": 30,
+    "coins": 40
+  },
+  {
+    "id": "O-P03",
+    "title": "Grobla w ogniu salamander",
+    "continent": "pyra",
+    "category": "main",
+    "minLevel": 2,
+    "xp": 40,
+    "coins": 45
+  },
+  {
+    "id": "O-P04",
+    "title": "Klamry wygnanego klanu",
+    "continent": "pyra",
+    "category": "main",
+    "minLevel": 2,
+    "xp": 50,
+    "coins": 45
+  },
+  {
+    "id": "O-P05",
+    "title": "Kiedy milkną bębny areny",
+    "continent": "pyra",
+    "category": "main",
+    "minLevel": 3,
+    "xp": 50,
+    "coins": 48
+  },
+  {
+    "id": "O-P06",
+    "title": "Dzwon na Północnej Grani (Finał Prologu Legend)",
+    "continent": "pyra",
+    "category": "main",
+    "minLevel": 3,
+    "xp": 60,
+    "coins": 54
+  },
+  {
+    "id": "M05",
+    "title": "Akt II: Dwie Przysięgi pod Wulkanem",
+    "continent": "pyra",
+    "category": "main",
+    "minLevel": 5,
+    "xp": 100,
+    "coins": 95
+  },
+  {
+    "id": "S-P01",
+    "title": "Wstęga dla żyjącego",
+    "continent": "pyra",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-P02",
+    "title": "Żarzące węgle do pieców gospodarskich",
+    "continent": "pyra",
+    "category": "side",
+    "minLevel": 1,
+    "xp": 35,
+    "coins": 45
+  },
+  {
+    "id": "S-P05",
+    "title": "Łuski z lawowego koryta",
+    "continent": "pyra",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-P09",
+    "title": "Zasypany schron na zachodzie",
+    "continent": "pyra",
+    "category": "side",
+    "minLevel": 3,
+    "xp": 55,
+    "coins": 60
+  },
+  {
+    "id": "H-P01",
+    "title": "Ukryta Przygoda: Przysięga Dwunastu z Kaplicy",
+    "continent": "pyra",
+    "category": "hidden",
+    "minLevel": 3,
+    "xp": 70,
+    "coins": 75
+  },
+  {
+    "id": "H-P02",
+    "title": "Ukryta Przygoda: Stal bez Rozkazu",
+    "continent": "pyra",
+    "category": "hidden",
+    "minLevel": 5,
+    "xp": 90,
+    "coins": 95
+  },
+  {
+    "id": "O-A01",
+    "title": "Cisza Dzwonu Świtu",
+    "continent": "aether",
+    "category": "main",
+    "minLevel": 1,
+    "xp": 20,
+    "coins": 48
+  },
+  {
+    "id": "O-A02",
+    "title": "Katalog rzeczy odzyskanych",
+    "continent": "aether",
+    "category": "main",
+    "minLevel": 1,
+    "xp": 30,
+    "coins": 40
+  },
+  {
+    "id": "O-A03",
+    "title": "Próba Tarasów Świtu",
+    "continent": "aether",
+    "category": "main",
+    "minLevel": 2,
+    "xp": 40,
+    "coins": 45
+  },
+  {
+    "id": "O-A04",
+    "title": "Latarnie Białej Przystani",
+    "continent": "aether",
+    "category": "main",
+    "minLevel": 3,
+    "xp": 50,
+    "coins": 45
+  },
+  {
+    "id": "O-A05",
+    "title": "Zwierciadła Archiwum Nad Chmurami",
+    "continent": "aether",
+    "category": "main",
+    "minLevel": 4,
+    "xp": 50,
+    "coins": 48
+  },
+  {
+    "id": "O-A06",
+    "title": "Pieśń Źródła Pamięci",
+    "continent": "aether",
+    "category": "main",
+    "minLevel": 5,
+    "xp": 60,
+    "coins": 54
+  },
+  {
+    "id": "S-A01",
+    "title": "Świetliki w Ogrodach Medytacji",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 1,
+    "xp": 35,
+    "coins": 45
+  },
+  {
+    "id": "S-A02",
+    "title": "Karty Pergaminu dla Enso",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 1,
+    "xp": 35,
+    "coins": 45
+  },
+  {
+    "id": "S-A03",
+    "title": "Pryzmatyczne Skrzydła",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-A04",
+    "title": "Prawo do ciszy",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-A05",
+    "title": "Szmaragdowe Łuski na Schodach",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 3,
+    "xp": 55,
+    "coins": 60
+  },
+  {
+    "id": "S-A06",
+    "title": "Konserwacja Zwierciadeł Talena",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 3,
+    "xp": 55,
+    "coins": 60
+  },
+  {
+    "id": "S-A07",
+    "title": "Straż Zewnętrznych Schodów",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 4,
+    "xp": 65,
+    "coins": 65
+  },
+  {
+    "id": "S-A08",
+    "title": "Poselstwo Czterech Tarasów",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-A09",
+    "title": "Oślepić Oczy Wiedzy",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 75,
+    "coins": 75
+  },
+  {
+    "id": "S-A10",
+    "title": "Nici Marionetek",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 75,
+    "coins": 75
+  },
+  {
+    "id": "S-A11",
+    "title": "Wzmocnienie Latarni Portowych",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 4,
+    "xp": 65,
+    "coins": 65
+  },
+  {
+    "id": "H-A01",
+    "title": "Siódma Oktawa Ciszy",
+    "continent": "aether",
+    "category": "hidden",
+    "minLevel": 1,
+    "xp": 90,
+    "coins": 95
+  },
+  {
+    "id": "O-N01",
+    "title": "Przebudzenie w Węźle Świadomości",
+    "continent": "nexus",
+    "category": "main",
+    "minLevel": 1,
+    "xp": 20,
+    "coins": 48
+  },
+  {
+    "id": "O-N02",
+    "title": "Przeciążenie w Głównym Reaktorze",
+    "continent": "nexus",
+    "category": "main",
+    "minLevel": 1,
+    "xp": 30,
+    "coins": 40
+  },
+  {
+    "id": "O-N03",
+    "title": "Kordon Stacji Meridian",
+    "continent": "nexus",
+    "category": "main",
+    "minLevel": 2,
+    "xp": 40,
+    "coins": 45
+  },
+  {
+    "id": "O-N04",
+    "title": "Sygnał z Kuźni Obwodów",
+    "continent": "nexus",
+    "category": "main",
+    "minLevel": 3,
+    "xp": 50,
+    "coins": 45
+  },
+  {
+    "id": "O-N05",
+    "title": "Echo Portu Zerowego",
+    "continent": "nexus",
+    "category": "main",
+    "minLevel": 4,
+    "xp": 50,
+    "coins": 48
+  },
+  {
+    "id": "O-N06",
+    "title": "Pryzmat Sygnału Horyzontu",
+    "continent": "nexus",
+    "category": "main",
+    "minLevel": 5,
+    "xp": 60,
+    "coins": 54
+  },
+  {
+    "id": "S-N01",
+    "title": "Numer nie jest imieniem",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 1,
+    "xp": 35,
+    "coins": 45
+  },
+  {
+    "id": "S-N02",
+    "title": "Zwarcie przy Reaktorze",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 1,
+    "xp": 35,
+    "coins": 45
+  },
+  {
+    "id": "S-N03",
+    "title": "Bufor Pamięci Eko-0",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-N04",
+    "title": "Prawo do wyłączenia",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 3,
+    "xp": 55,
+    "coins": 60
+  },
+  {
+    "id": "S-N05",
+    "title": "Suwnice w Kuźni Obwodów",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 3,
+    "xp": 55,
+    "coins": 60
+  },
+  {
+    "id": "S-N06",
+    "title": "Zakłócenia na Częstotliwości VEX-3",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 4,
+    "xp": 65,
+    "coins": 65
+  },
+  {
+    "id": "S-N07",
+    "title": "Obieg Czterech Węzłów",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 2,
+    "xp": 45,
+    "coins": 50
+  },
+  {
+    "id": "S-N08",
+    "title": "Pościg Psów Łowców",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 75,
+    "coins": 75
+  },
+  {
+    "id": "S-N09",
+    "title": "Czarna Skrzynka z Terminala",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 4,
+    "xp": 65,
+    "coins": 65
+  },
+  {
+    "id": "H-N01",
+    "title": "Dziennik Pierwszej Kalibracji",
+    "continent": "nexus",
+    "category": "hidden",
+    "minLevel": 1,
+    "xp": 90,
+    "coins": 95
+  },
+  {
+    "id": "IC-01",
+    "title": "Pakt Żywicy i Popiołu",
+    "continent": "verdant",
+    "category": "intercontinental",
+    "minLevel": 4,
+    "xp": 90,
+    "coins": 85
+  },
+  {
+    "id": "IC-02",
+    "title": "Harmonia Kory i Dzwonu",
+    "continent": "verdant",
+    "category": "intercontinental",
+    "minLevel": 4,
+    "xp": 90,
+    "coins": 85
+  },
+  {
+    "id": "IC-03",
+    "title": "Traktat Archiwum i Rdzenia",
+    "continent": "aether",
+    "category": "intercontinental",
+    "minLevel": 5,
+    "xp": 100,
+    "coins": 95
+  },
+  {
+    "id": "IC-04",
+    "title": "Stal i Reaktor",
+    "continent": "nexus",
+    "category": "intercontinental",
+    "minLevel": 5,
+    "xp": 100,
+    "coins": 95
+  },
+  {
+    "id": "frontier-verdant-listonoszka",
+    "title": "Listy, które nie odpłynęły",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 3,
+    "xp": 40,
+    "coins": 45
+  },
+  {
+    "id": "frontier-verdant-studnia",
+    "title": "Drzewo rośnie w dół",
+    "continent": "verdant",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 55,
+    "coins": 50
+  },
+  {
+    "id": "frontier-aether-igla",
+    "title": "Godzina wyjęta z nieba",
+    "continent": "aether",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 55,
+    "coins": 50
+  },
+  {
+    "id": "frontier-pyra-dzwon",
+    "title": "Uderzenie po Ciszy",
+    "continent": "pyra",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 55,
+    "coins": 50
+  },
+  {
+    "id": "frontier-nexus-obwod",
+    "title": "Odprawa po awarii",
+    "continent": "nexus",
+    "category": "side",
+    "minLevel": 5,
+    "xp": 55,
+    "coins": 50
+  }
+]

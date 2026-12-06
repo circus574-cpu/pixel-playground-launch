@@ -30,6 +30,7 @@ const AdminGodotPanel = lazy(() => import("@/components/admin/AdminGodotPanel"))
 const AdminAndroidCharacters = lazy(() => import("@/components/admin/AdminAndroidCharacters"));
 const ServerCharacterManager = lazy(() => import("@/components/admin/ServerCharacterManager"));
 const AdminSuperiorOverview = lazy(() => import("@/components/admin/AdminSuperiorOverview"));
+const AdminProgressionBalance = lazy(() => import("@/components/admin/AdminProgressionBalance"));
 
 const ROLE_NAME: Record<AppRole, string> = { admin: "administrator", gm: "game master" };
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("pl-PL") : "—");
@@ -38,6 +39,7 @@ function AdminPage() {
   const account = useAccount();
   const [tab, setTab] = useState<
     | "server-chars"
+    | "balans"
     | "players"
     | "monitoring"
     | "audit"
@@ -45,14 +47,13 @@ function AdminPage() {
     | "diagnostyka"
     | "android"
     | "logins"
-  >(() =>
-    typeof window !== "undefined" &&
-    ["world-overview", "superior-world"].includes(
-      new URLSearchParams(window.location.search).get("view") ?? "",
-    )
-      ? "superior-world"
-      : "server-chars",
-  );
+  >(() => {
+    if (typeof window === "undefined") return "server-chars";
+    const view = new URLSearchParams(window.location.search).get("view") ?? "";
+    if (["world-overview", "superior-world"].includes(view)) return "superior-world";
+    if (["balans", "balance", "progression"].includes(view)) return "balans";
+    return "server-chars";
+  });
   const adminTopbar = (
     <header className="ki-shell-topbar">
       <div className="ki-shell-topbar-inner">
@@ -125,6 +126,7 @@ function AdminPage() {
           {(
             [
               ["server-chars", "⚔️ Postacie (live)"],
+              ["balans", "📊 Balans i Progres (1–50)"],
               ["players", "👥 Konta i role"],
               ["monitoring", "📡 Serwer"],
               ...(isAdmin ? [["superior-world", "🌍 Świat Superior"] as const] : []),
@@ -142,6 +144,11 @@ function AdminPage() {
         {tab === "server-chars" && (
           <Suspense fallback={<p role="status">Wczytywanie menedżera postaci serwerowych…</p>}>
             <ServerCharacterManager />
+          </Suspense>
+        )}
+        {tab === "balans" && (
+          <Suspense fallback={<p role="status">Wczytywanie dashboardu balansu i progresu…</p>}>
+            <AdminProgressionBalance isAdmin={isAdmin} />
           </Suspense>
         )}
         {tab === "android" && (
@@ -546,6 +553,8 @@ const ACTION_NAMES: Record<string, string> = {
   GODOT_DELETE_RELEASE: "Android: usunięcie wydania",
   GODOT_SETTINGS: "Android: ustawienia dostępu",
   GODOT_DELETE_SAVE: "Android: usunięcie zapisu gracza",
+  GODOT_PROGRESSION_BALANCE: "Balans: wdrożenie progresu (Poz. 1–50)",
+  GODOT_PROGRESSION_RESET: "Balans: przywrócenie domyślnego progresu",
 };
 
 function Audit() {

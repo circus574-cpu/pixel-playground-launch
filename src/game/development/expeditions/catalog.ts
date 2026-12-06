@@ -1,3 +1,4 @@
+import { xpNeeded } from "../../experience";
 import { monsterDef, MONSTER_DEFS } from "../../monsters/catalog";
 import type { MonsterDef } from "../../monsters/types";
 import { RACES, type RaceId } from "../../world/races";
@@ -40,7 +41,7 @@ export const DEVELOPMENT_ENCOUNTERS = DEVELOPMENT_ARCHETYPES.flatMap((a) =>
       hp: Math.round((180 + 42 * level) * hp),
       atk: Math.round((12 + 3.2 * level) * atk),
       def: Math.round((5 + 1.3 * level) * def),
-      xp: Math.round((100 + 60 * (level - 1)) * 0.08),
+      xp: Math.round(xpNeeded(level) * 0.08),
       attackCd,
     };
   }),

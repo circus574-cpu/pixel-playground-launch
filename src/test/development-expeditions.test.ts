@@ -245,7 +245,7 @@ describe("bounded level-22–40 expeditions in the existing combat engine", () =
     advanceExperience(p, 100);
     expect(p).toEqual({ level: 101, xp: 99 });
     const capped = { level: LEVEL_MAX, xp: 0 };
-    advanceExperience(capped, 1000000);
+    advanceExperience(capped, xpNeeded(LEVEL_MAX) * 2);
     expect(capped.xp).toBe(xpNeeded(LEVEL_MAX) - 1);
     expect(() => advanceExperience(p, -1)).toThrow();
   });

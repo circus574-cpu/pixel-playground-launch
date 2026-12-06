@@ -65,8 +65,8 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 40,
-      coins: 40,
+      xp: 20,
+      coins: 48,
       itemId: "potion",
       factionReputation: { factionId: "F-V", amount: 15 },
     },
@@ -140,8 +140,8 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 60,
-      coins: 30,
+      xp: 30,
+      coins: 40,
       itemId: "potion",
       factionReputation: { factionId: "F-V", amount: 15 },
     },
@@ -215,8 +215,8 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 80,
-      coins: 35,
+      xp: 40,
+      coins: 45,
       itemId: "tusk",
       factionReputation: { factionId: "F-V", amount: 15 },
     },
@@ -283,8 +283,8 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 100,
-      coins: 30,
+      xp: 50,
+      coins: 45,
       itemId: "vest",
       factionReputation: { factionId: "F-V", amount: 15 },
     },
@@ -358,8 +358,8 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 100,
-      coins: 35,
+      xp: 50,
+      coins: 48,
       itemId: "potion",
       factionReputation: { factionId: "F-V", amount: 15 },
     },
@@ -434,8 +434,8 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 100,
-      coins: 40,
+      xp: 60,
+      coins: 54,
       itemId: "sword",
       plannedFutureItemId: "W-V2",
       factionReputation: { factionId: "F-V", amount: 25 },
@@ -501,8 +501,8 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
       },
     ],
     reward: {
-      xp: 180,
-      coins: 65,
+      xp: 90,
+      coins: 85,
       itemId: "potion",
       factionReputation: { factionId: "F-L", amount: 30 },
     },
@@ -630,7 +630,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 70, coins: 35, itemId: "potion", plannedFutureItemId: "U-W01" },
+    reward: { xp: 35, coins: 45, itemId: "potion", plannedFutureItemId: "U-W01" },
   },
   {
     id: "S-V02",
@@ -682,7 +682,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 90, coins: 40, itemId: "tusk" },
+    reward: { xp: 45, coins: 50, itemId: "tusk" },
   },
   {
     id: "S-V03",
@@ -723,7 +723,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 130, coins: 55, itemId: "sword" },
+    reward: { xp: 65, coins: 65, itemId: "sword" },
   },
   {
     id: "S-V04",
@@ -894,7 +894,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 115, coins: 45, itemId: "tusk" },
+    reward: { xp: 65, coins: 65, itemId: "tusk" },
   },
   {
     id: "S-V08",
@@ -980,7 +980,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 95, coins: 40, itemId: "potion" },
+    reward: { xp: 45, coins: 50, itemId: "potion" },
   },
   {
     id: "S-V10",
@@ -1021,7 +1021,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 140, coins: 55, itemId: "potion" },
+    reward: { xp: 75, coins: 75, itemId: "potion" },
   },
   {
     id: "S-V11",
@@ -1072,7 +1072,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 160, coins: 60, itemId: "tusk" },
+    reward: { xp: 75, coins: 75, itemId: "tusk" },
   },
   {
     id: "S-V12",
@@ -1159,7 +1159,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 140, coins: 60, itemId: "vest" },
+    reward: { xp: 70, coins: 75, itemId: "vest" },
   },
   {
     id: "H-V02",
@@ -1207,7 +1207,7 @@ export const VERDANT_QUESTS: QuestDefinition[] = [
         ],
       },
     ],
-    reward: { xp: 155, coins: 70, itemId: "potion" },
+    reward: { xp: 80, coins: 85, itemId: "potion" },
   },
   {
     id: "H-V03",
