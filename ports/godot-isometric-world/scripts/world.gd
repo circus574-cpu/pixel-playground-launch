@@ -16,6 +16,8 @@ const LivePanelScript := preload("res://scripts/live_panel.gd")
 const GmPanelScript := preload("res://scripts/gm_panel.gd")
 const InteriorRoomScript := preload("res://scripts/interior_room.gd")
 const LabyrinthRoomScript := preload("res://scripts/labyrinth_room.gd")
+const RacialTrialsEngineScript := preload("res://scripts/racial_trials_engine.gd")
+const RacialTrialsRoomScript := preload("res://scripts/racial_trials_room.gd")
 const DialogueStripScript := preload("res://scripts/dialogue_strip.gd")
 const LoadingScreenScript := preload("res://scripts/loading_screen.gd")
 const QuestJournalScript := preload("res://scripts/quest_journal.gd")
@@ -155,6 +157,8 @@ var gm_panel: Control
 var game_menu: Control
 var interior_room: Control
 var labyrinth_room: Control
+var racial_trials_room: Control
+var racial_trials_engine = null
 var dialogue_strip: Control
 var loading_screen: Control
 var quest_journal: Control
@@ -179,6 +183,7 @@ var atlas_expanded := false
 var gm_open := false
 var in_interior := false
 var in_labyrinth := false
+var in_racial_trial := false
 var nearest_treasure: Dictionary = {}
 var nearest_gatherable: Dictionary = {}
 const RACE_TO_LAND := {"legend": "pyra", "planetary": "verdant", "sage": "aether", "android": "nexus"}
@@ -605,6 +610,8 @@ func load_databases() -> void:
 	if quest_engine == null:
 		quest_engine = QuestEngineScript.new()
 		quest_engine.setup(self)
+	if racial_trials_engine == null:
+		racial_trials_engine = RacialTrialsEngineScript.new()
 
 func is_island_land(land: String) -> bool:
 	return land.begins_with("island-") and islands_db.has(land)
@@ -624,6 +631,11 @@ func apply_server_character(ch: Dictionary) -> void:
 	if rpg_hud != null and rpg_hud.has_method("apply_server_character"):
 		rpg_hud.apply_server_character(ch)
 	var st: Dictionary = ch.get("state", {})
+	if racial_trials_engine == null:
+		racial_trials_engine = RacialTrialsEngineScript.new()
+	var ch_race := str(ch.get("race", start_race))
+	if not ch_race.is_empty():
+		racial_trials_engine.apply_server_state(st.get("racialTrials", {}), ch_race)
 	if interior_room != null and interior_room.has_method("apply_server_bank"):
 		interior_room.apply_server_bank(st)
 	if dialogue_strip != null and dialogue_strip.has_method("apply_server_quests"):
@@ -1959,6 +1971,11 @@ func build_hud() -> void:
 	labyrinth_room.visible = false
 	hud.add_child(labyrinth_room)
 
+	racial_trials_room = RacialTrialsRoomScript.new()
+	racial_trials_room.world = self
+	racial_trials_room.visible = false
+	hud.add_child(racial_trials_room)
+
 	# Contextual Forged golden "OTWÓRZ UKRYTY SKARB" button
 	ForgedUI.style_button(btn_open_treasure, "gold", 21, 26.0, 12.0)
 	btn_open_treasure.text = "★ OTWÓRZ UKRYTY SKARB"
@@ -2721,7 +2738,7 @@ func trigger_perfect_dodge() -> bool:
 	return true
 
 func perform_dodge(is_planetary_a1: bool = false) -> void:
-	if in_interior or map_expanded or atlas_expanded:
+	if in_interior or in_racial_trial or map_expanded or atlas_expanded:
 		return
 	if in_labyrinth and labyrinth_room != null and labyrinth_room.has_method("perform_labyrinth_dodge"):
 		labyrinth_room.perform_labyrinth_dodge(is_planetary_a1)
@@ -2750,7 +2767,10 @@ func perform_dodge(is_planetary_a1: bool = false) -> void:
 	else:
 		dodge_dash_dir = CombatEngine.iso_screen_to_world_dir(s_dir)
 	aim_world_dir = dodge_dash_dir
-	dodge_dash_t = 0.26
+	var dash_mult := 1.0
+	if is_planetary_a1 and racial_trials_engine != null:
+		dash_mult = float(racial_trials_engine.get_ability_variant_mods("A1").get("dash_mult", 1.0))
+	dodge_dash_t = 0.26 * dash_mult
 	dodge_invuln_t = 0.52 if is_planetary_a1 else 0.46
 	var was_perfect := boss_ai != null and boss_ai.has_method("is_hero_in_imminent_danger") and bool(boss_ai.is_hero_in_imminent_danger())
 	if is_planetary_a1:
@@ -3038,7 +3058,7 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 		elif labyrinth_room.has_method("perform_labyrinth_attack"):
 			labyrinth_room.perform_labyrinth_attack()
 		return
-	if in_interior or map_expanded or atlas_expanded:
+	if in_interior or in_racial_trial or map_expanded or atlas_expanded:
 		return
 	recall_channel = 0.0
 	ki_channel_t = 0.0
@@ -3052,7 +3072,9 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 	var is_ranged_race := race_k in ["sage", "android"]
 	var passives: Dictionary = rpg_hud.get_talent_passives() if (rpg_hud != null and rpg_hud.has_method("get_talent_passives")) else {}
 	var spec: Dictionary = rpg_hud.get_skill_spec(nid) if (rpg_hud != null and rpg_hud.has_method("get_skill_spec")) else {}
-	var range_mult := 1.0 + float(passives.get("rangeMult", 0.0))
+	var variant_mods: Dictionary = racial_trials_engine.get_ability_variant_mods(nid) if racial_trials_engine != null else {}
+	surge_mult *= float(variant_mods.get("damage_mult", 1.0))
+	var range_mult := (1.0 + float(passives.get("rangeMult", 0.0))) * float(variant_mods.get("range_mult", 1.0))
 	var base_reach := (235.0 if is_ranged_race else 132.0) if skill_idx == 0 else float(spec.get("radius", 220.0))
 	if race_k == "legend" and nid == "C4" and _hero_has_talent("C7"):
 		base_reach *= 1.50
@@ -3840,6 +3862,80 @@ func exit_labyrinth() -> void:
 	sync_hero()
 	trigger_scene_transition("", _biome_tint(), 0.40)
 	stick_layer.queue_redraw()
+
+func open_racial_trial(trial_id: String, tier: int) -> bool:
+	if racial_trials_engine == null:
+		racial_trials_engine = RacialTrialsEngineScript.new()
+	if racial_trials_room == null:
+		return false
+	var race_k := _hero_race_key()
+	var def: Dictionary = racial_trials_engine.get_trial(trial_id)
+	if def.is_empty() or str(def.get("race", "")) != race_k:
+		return false
+	if not racial_trials_engine.is_tier_available(trial_id, tier):
+		return false
+	in_racial_trial = true
+	if interior_room != null and interior_room.visible:
+		interior_room.visible = false
+	motion = Vector2.ZERO
+	move_pointer = -1
+	racial_trials_room.start_trial(race_k, def, tier)
+	layout_minimap()
+	return true
+
+func exit_racial_trial() -> void:
+	if not in_racial_trial:
+		return
+	in_racial_trial = false
+	if racial_trials_room != null:
+		racial_trials_room.close_trial()
+	if in_interior and interior_room != null:
+		interior_room.visible = true
+		if interior_room.has_method("_refresh_service_ui"):
+			interior_room._refresh_service_ui()
+	layout_minimap()
+
+func on_racial_trial_completed(trial_id: String, tier: int, score: int = 100, errors: int = 0) -> Dictionary:
+	if racial_trials_engine == null:
+		racial_trials_engine = RacialTrialsEngineScript.new()
+	var race_k := _hero_race_key()
+	var local_res: Dictionary = racial_trials_engine.record_local_completion(race_k, trial_id, tier, score, errors)
+	if bool(local_res.get("ok", false)):
+		var cg := int(local_res.get("coin_gain", 0))
+		if cg > 0 and rpg_hud != null and not is_server_authoritative():
+			rpg_hud.hero_gold += cg
+		dispatch_server_action({
+			"type": "complete_racial_trial",
+			"trialId": trial_id,
+			"tier": tier,
+			"score": score,
+			"errors": errors,
+		})
+	return local_res
+
+func select_racial_variant(variant_id: String) -> Dictionary:
+	if racial_trials_engine == null:
+		racial_trials_engine = RacialTrialsEngineScript.new()
+	var race_k := _hero_race_key()
+	var res: Dictionary = racial_trials_engine.select_variant_local(race_k, variant_id)
+	if bool(res.get("ok", false)):
+		dispatch_server_action({
+			"type": "select_racial_variant",
+			"variantId": null if variant_id.is_empty() else variant_id,
+		})
+	return res
+
+func toggle_racial_module(module_id: String) -> Dictionary:
+	if racial_trials_engine == null:
+		racial_trials_engine = RacialTrialsEngineScript.new()
+	var race_k := _hero_race_key()
+	var res: Dictionary = racial_trials_engine.toggle_module_local(race_k, module_id)
+	if bool(res.get("ok", false)):
+		dispatch_server_action({
+			"type": "toggle_racial_module",
+			"moduleId": module_id,
+		})
+	return res
 
 func enter_building(b: Dictionary) -> void:
 	if b.is_empty():
@@ -4663,12 +4759,12 @@ func _process(delta: float) -> void:
 		if combat_toast_t <= 0.0:
 			combat_toast_lbl.visible = false
 	if live_panel != null:
-		var modal := gm_open or map_expanded or atlas_expanded or in_interior or in_labyrinth
+		var modal := gm_open or map_expanded or atlas_expanded or in_interior or in_labyrinth or in_racial_trial
 		modal = modal or (game_menu != null and game_menu.visible) or (quest_journal != null and quest_journal.visible)
 		modal = modal or (dialogue_strip != null and bool(dialogue_strip.is_open))
 		modal = modal or (rpg_hud != null and (bool(rpg_hud.show_talents) or bool(rpg_hud.show_character) or bool(rpg_hud.hud_edit_mode)))
 		live_panel.set_available(not modal)
-	if is_booting or in_interior or in_labyrinth:
+	if is_booting or in_interior or in_labyrinth or in_racial_trial:
 		return
 	if game_menu != null and bool(game_menu.visible):
 		return
@@ -5703,7 +5799,7 @@ func sync_hero(force_scan: bool = false) -> void:
 	nearest_world_event = world_events.get_nearest_interactable() if world_events != null else {}
 	near_island_harbor = is_island_land(current_land) and hero_pos.distance_to(capital_center + Vector2(-18.0, 14.0)) <= 52.0
 
-	var show_world_ui := not (map_expanded or atlas_expanded or in_interior or in_labyrinth)
+	var show_world_ui := not (map_expanded or atlas_expanded or in_interior or in_labyrinth or in_racial_trial)
 	var menu_open: bool = game_menu != null and bool(game_menu.visible)
 	var q_open: bool = quest_journal != null and bool(quest_journal.visible)
 	var rpg_modal_open: bool = gm_open or menu_open or q_open or (rpg_hud != null and (bool(rpg_hud.show_talents) or bool(rpg_hud.show_character)))

@@ -43,4 +43,15 @@
   - Godot 4.6.3: `audit_stage3.gd` (60/60), `audit_stage4.gd` (96/96), `wilderness_adventures.gd` (237/237), `audit_active_combat_and_world.gd` (48/48) — łącznie **441/441 testów bez błędów**.
   - Vitest, `npm run typecheck`, ESLint, `npm run build` oraz `check_documentation.py` — wszystkie zaliczone.
 
+## 5. Pełne 48 kanonicznych Prób Rasowych (144 stopnie) w Godot/Android (`OTA 1.14.50`)
+
+- **Kanoniczny katalog (`scripts/godot/export_racial_trials_catalog.ts` → `ports/godot-isometric-world/data/racial_trials.json`):** wyeksportowano bezpośrednio z `src/game/development/` wszystkie **48 prób** (`TV01–TV12`, `TA01–TA12`, `TN01–TN12`, `TP01–TP12`), **16 dziedzin** (4 na rasę), **144 stopnie** (I/II/III), **12 wariantów mistrzowskich umiejętności** (`A1/B1/C1`), **6 modułów konstrukcyjnych Androidów**, **4 Tytuły Mistrzowskie** oraz pełne plansze/zagadki dla 21 prób taktycznych.
+- **Autorytatywny serwer (`src/server/godot/economy.ts` + `src/test/racial-trials-godot.test.ts`):** dodano pole `state.racialTrials` (z pełną normalizacją starszych zapisów bez migracji niszczącej) oraz akcje `complete_racial_trial`, `select_racial_variant`, `toggle_racial_module` (walidacja rasy, kolejności stopni I→II→III, limitu błędów, jednorazowej wypłaty Praktyki `100/150/200` bez duplikacji, odblokowania wariantów przy Randze Dziedziny II, modułów Androidów w budżecie `<= 3` / `<= 10` energii oraz Tytułu Mistrzowskiego przy 12/12 na Stopniu III).
+- **Grywalna sala i integracja w Godot (`racial_trials_engine.gd`, `racial_trials_room.gd`, `interior_room.gd`, `world.gd`, `rpg_hud.gd`):**
+  - W każdej stolicy w **Arenie** oraz **Sali Rady/Sanktuarium** dodano 3-zakładkowy panel (**🏛 PRÓBY RASOWE**, **⚔ TRENING & DOJO**, **📜 WARIANTY & KRONIKA**) prezentujący 4 dziedziny z rangami, wszystkie 12 prób rasy z przyciskami stopni I/II/III, warianty, moduły Androidów i kronikę.
+  - Zaimplementowano pełną, interaktywną salę prób `racial_trials_room.gd` obsługującą zarówno **27 prób arenowych 60 Hz w czasie rzeczywistym** (sterowanie dotykiem i klawiaturą, fale, przełamania, okna kontrataku/powstrzymania, pasma Ładunku/Żaru, trasy z przeszkodami, osłony za filarami, eskorty, obrona odwrotu, skupienie), jak i **21 prób planszowych/taktycznych** (optyczna plansza 8×8 zwierciadeł `TA05` z ray-tracingiem, podział wody `TV08`, zestaw wyprawowy `TV07`, układ modułów `TN08` oraz weryfikacja dokumentów/logów/pieczęci/obwodów).
+  - Aktywne warianty mistrzowskie działają realnie w walce otwartego świata (`world.gd`), a postęp i Tytuł Mistrzowski wyświetlają się na Karcie Postaci (`[I]`).
+  - Weryfikacja Godot 4.6.3 (`audit_racial_trials.gd`): **215/215 testów zaliczonych**, w tym dymne uruchomienie wszystkich **144/144 kombinacji próba×stopień** oraz realne przejście i odrzucenie błędów we wszystkich 5 trybach gry.
+
+
 
