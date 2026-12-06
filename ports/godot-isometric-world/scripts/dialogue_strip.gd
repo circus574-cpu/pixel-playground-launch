@@ -11,6 +11,7 @@ const BIOME_LORE := {
 	"verdant": "Zielona Przystań żyje w harmonii ze szmaragdową doliną. Kupcy z portu i rzemieślnicy strzegą dawnych traktów przez lasy i rzeki.",
 	"aether": "Lodowe Sanktuarium wzniesiono tam, gdzie kryształy Ki zamarzają w czyste pieczęcie. Mędrcy Aetherii badają tu echa planety.",
 	"nexus": "Węzeł Świadomości Nexus-9 łączy sieci energetyczne całego kontynentu. Każdy sektor synchronizuje tu dane, sprzęt i rdzenie Ki.",
+	"hell-realm": "Piekielny Wymiar leży poza planetą Superior — to bezkresne, mroczne pustkowie popiołu, wrzących gejzerów i rzek lawy, gdzie ścierają się najgroźniejsi wojownicy.",
 }
 
 const ROLE_ICON := {
@@ -54,6 +55,12 @@ const AMBIENT_BARKS := {
 		"Potrzebujesz kalibracji sprzętu albo danych mapy?",
 		"Synchronizacja kontynentu przebiega bez zakłóceń.",
 	],
+	"hell-realm": [
+		"Popiół i żar otaczają cały horyzont...",
+		"Uważaj na erupcje gorących gejzerów w głębi pustkowia.",
+		"Areny wojowników płoną w mroku — przygotuj broń.",
+		"Portal powrotny prowadzi z powrotem na planetę Superior.",
+	],
 }
 
 var world: Node2D
@@ -63,6 +70,11 @@ var name_lbl := Label.new()
 var role_lbl := Label.new()
 var body_lbl := Label.new()
 var choices_vbox := GridContainer.new()
+var portal_backdrop := ColorRect.new()
+var portal_panel := Panel.new()
+var portal_input := LineEdit.new()
+var portal_err_lbl := Label.new()
+var portal_modal_open := false
 
 var is_open := false
 var active_npc: Dictionary = {} # {"id", "name", "role", "quest_mark", "land", "actor", "is_interior", "building_role", "service_cb"}
@@ -163,8 +175,127 @@ func _ready() -> void:
 	choices_vbox.add_theme_constant_override("v_separation", 6)
 	hbox.add_child(choices_vbox)
 
+	_build_portal_modal()
+
 	resized.connect(_layout)
 	_layout()
+
+func _build_portal_modal() -> void:
+	portal_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	portal_backdrop.color = Color(0.02, 0.008, 0.016, 0.72)
+	portal_backdrop.visible = false
+	portal_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	portal_backdrop.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+			_close_portal_modal()
+	)
+	add_child(portal_backdrop)
+
+	var psb := ForgedUI.compact_panel_box(24.0, 18.0, Color(0.95, 0.32, 0.36, 0.96))
+	psb.bg_color = Color(0.055, 0.024, 0.038, 0.97)
+	portal_panel.add_theme_stylebox_override("panel", psb)
+	portal_panel.visible = false
+	portal_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(portal_panel)
+
+	var pm := MarginContainer.new()
+	pm.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pm.add_theme_constant_override("margin_left", 24)
+	pm.add_theme_constant_override("margin_right", 24)
+	pm.add_theme_constant_override("margin_top", 18)
+	pm.add_theme_constant_override("margin_bottom", 18)
+	portal_panel.add_child(pm)
+
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 10)
+	pv.alignment = BoxContainer.ALIGNMENT_CENTER
+	pm.add_child(pv)
+
+	var p_title := Label.new()
+	p_title.text = "🌀 PORTAL DO PIEKIELNEGO WYMIARU"
+	p_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p_title.add_theme_font_override("font", MapStyle.font())
+	p_title.add_theme_font_size_override("font_size", 18)
+	p_title.add_theme_color_override("font_color", Color(1.0, 0.56, 0.42))
+	p_title.add_theme_color_override("font_outline_color", Color(0.03, 0.01, 0.01, 0.98))
+	p_title.add_theme_constant_override("outline_size", 4)
+	pv.add_child(p_title)
+
+	var p_desc := Label.new()
+	p_desc.text = "Ten portal prowadzi poza planetę Superior do mrocznego pustkowia lawy i gejzerów. Podaj hasło dostępu:"
+	p_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p_desc.custom_minimum_size = Vector2(390.0, 0.0)
+	p_desc.add_theme_font_override("font", MapStyle.body_font())
+	p_desc.add_theme_font_size_override("font_size", 13)
+	p_desc.add_theme_color_override("font_color", Color(0.96, 0.90, 0.88))
+	pv.add_child(p_desc)
+
+	portal_input.placeholder_text = "Wpisz hasło portalu..."
+	portal_input.custom_minimum_size = Vector2(360.0, 40.0)
+	portal_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	portal_input.add_theme_font_override("font", MapStyle.body_font())
+	portal_input.add_theme_font_size_override("font_size", 16)
+	portal_input.add_theme_color_override("font_color", Color(1.0, 0.94, 0.86))
+	portal_input.text_submitted.connect(func(_txt: String) -> void: _submit_portal_password())
+	pv.add_child(portal_input)
+
+	portal_err_lbl.text = ""
+	portal_err_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	portal_err_lbl.add_theme_font_override("font", MapStyle.body_font())
+	portal_err_lbl.add_theme_font_size_override("font_size", 13)
+	portal_err_lbl.add_theme_color_override("font_color", Color(1.0, 0.36, 0.34))
+	pv.add_child(portal_err_lbl)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 12)
+	pv.add_child(btn_row)
+
+	var b_go := Button.new()
+	b_go.text = "🌀 OTWÓRZ PORTAL"
+	b_go.custom_minimum_size = Vector2(188.0, 40.0)
+	ForgedUI.style_button(b_go, "crimson", 14, 16.0, 6.0)
+	b_go.pressed.connect(_submit_portal_password)
+	btn_row.add_child(b_go)
+
+	var b_cancel := Button.new()
+	b_cancel.text = "Anuluj"
+	b_cancel.custom_minimum_size = Vector2(124.0, 40.0)
+	ForgedUI.style_button(b_cancel, "slate", 14, 14.0, 6.0)
+	b_cancel.pressed.connect(_close_portal_modal)
+	btn_row.add_child(b_cancel)
+
+func _open_portal_modal() -> void:
+	portal_modal_open = true
+	portal_backdrop.visible = true
+	portal_panel.visible = true
+	portal_input.text = ""
+	portal_err_lbl.text = ""
+	_layout()
+	portal_input.grab_focus()
+	if world != null and world.get("audio") != null:
+		world.audio.sfx("ui/open")
+
+func _close_portal_modal() -> void:
+	portal_modal_open = false
+	portal_backdrop.visible = false
+	portal_panel.visible = false
+	portal_err_lbl.text = ""
+
+func _submit_portal_password() -> void:
+	var entered := portal_input.text.strip_edges().to_lower()
+	if entered != "hell":
+		portal_err_lbl.text = "Nieprawidłowe hasło portalu."
+		if world != null and world.get("audio") != null:
+			world.audio.sfx("common/no-energy", 0.85, 0.04)
+		portal_input.grab_focus()
+		portal_input.select_all()
+		return
+	_close_portal_modal()
+	close_dialogue(false)
+	if world != null and world.has_method("enter_hell_realm"):
+		world.enter_hell_realm(entered)
 
 func _layout() -> void:
 	var vs := get_viewport_rect().size
@@ -177,6 +308,12 @@ func _layout() -> void:
 	var ph := clampf(maxf(needed_h, 138.0), 138.0, max_h)
 	panel.size = Vector2(pw, ph)
 	panel.position = Vector2((vs.x - pw) * 0.5, maxf(12.0, vs.y - ph - 14.0))
+
+	var mw := clampf(vs.x * 0.40, 440.0, 520.0)
+	var mh := 248.0
+	portal_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	portal_panel.size = Vector2(mw, mh)
+	portal_panel.position = Vector2((vs.x - mw) * 0.5, maxf(32.0, (vs.y - mh) * 0.40))
 
 func _style_pill(btn: Button, bg: Color, border: Color) -> void:
 	btn.custom_minimum_size = Vector2(228.0, 34.0)
@@ -249,6 +386,7 @@ func open_dialogue(npc: Dictionary) -> void:
 		world.layout_minimap()
 
 func close_dialogue(farewell: bool = false) -> void:
+	_close_portal_modal()
 	if not is_open:
 		return
 	if farewell:
@@ -359,7 +497,17 @@ func _rebuild_choices() -> void:
 		b_clue.pressed.connect(func() -> void: _set_text(str(rumors[0])))
 		choices_vbox.add_child(b_clue)
 
-	# 1b) Guided Capital Tour & Onboarding Topics for City Guides / Trainers
+	# 1b) Guided Capital Tour, Portal to Piekielny Wymiar & Onboarding Topics for City Guides / Trainers
+	if not bool(active_npc.get("is_interior", false)) and _is_guide_npc(name_s, role_s) and world != null and world.has_method("enter_hell_realm"):
+		var b_portal := Button.new()
+		b_portal.text = "🌀 PORTAL"
+		_style_pill(b_portal, Color(0.32, 0.07, 0.12, 0.98), Color(1.0, 0.42, 0.36, 0.98))
+		b_portal.pressed.connect(func() -> void:
+			_set_text("Ten portal prowadzi poza planetę Superior — do Piekielnego Wymiaru. Podaj hasło dostępu, jeśli masz odwagę tam wkroczyć.")
+			_open_portal_modal()
+		)
+		choices_vbox.add_child(b_portal)
+
 	if not bool(active_npc.get("is_interior", false)) and _is_guide_npc(name_s, role_s) and world != null and world.has_method("start_capital_guide_tour"):
 		var tour_on := bool(world.get("guide_tour_active"))
 		var b_tour := Button.new()

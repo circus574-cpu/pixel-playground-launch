@@ -239,10 +239,11 @@ func rebuild_for_region() -> void:
 	if world == null:
 		return
 	var land: String = str(world.current_land)
+	var is_hell: bool = world.has_method("is_hell_realm") and bool(world.is_hell_realm(land))
 	var theme_land: String = world.get_theme_land(land) if world.has_method("get_theme_land") else land
 	var rdir := "res://regions/" + theme_land
 	var relief_path := ("res://regions/" + land + "/relief_3d.r32")
-	if FileAccess.file_exists(relief_path):
+	if not is_hell and FileAccess.file_exists(relief_path):
 		relief_heights = FileAccess.get_file_as_bytes(relief_path).to_float32_array()
 		relief_grid = int(round(sqrt(float(relief_heights.size()))))
 	else:
@@ -255,9 +256,18 @@ func rebuild_for_region() -> void:
 	cam.near = maxf(2.0, 2.0 * ws_s)
 	if ocean_node.mesh is PlaneMesh:
 		(ocean_node.mesh as PlaneMesh).size = Vector2(ws * 9.0, ws * 9.0)
-	ocean_node.position = Vector3(0.0, -1.2 * ws_s, 0.0)
+	ocean_node.position = Vector3(0.0, (-14.0 if is_hell else -1.2) * ws_s, 0.0)
+	if ocean_node.material_override is StandardMaterial3D:
+		var omat := ocean_node.material_override as StandardMaterial3D
+		omat.albedo_color = Color(0.020, 0.008, 0.042, 1.0) if is_hell else Color(0.078, 0.196, 0.322, 1.0)
+		omat.roughness = 0.90 if is_hell else 0.22
 	if world_env.environment != null:
-		world_env.environment.fog_density = 0.00045 / ws_s
+		var bg_c := Color(0.020, 0.008, 0.042, 1.0) if is_hell else Color(0.078, 0.196, 0.322, 1.0)
+		world_env.environment.background_color = bg_c
+		world_env.environment.fog_light_color = bg_c
+		world_env.environment.fog_density = (0.00018 if is_hell else 0.00045) / ws_s
+		world_env.environment.ambient_light_color = Color(0.84, 0.62, 0.78) if is_hell else Color(0.86, 0.90, 0.96)
+	btn_tab_continent.text = "🌀 WYMIAR" if is_hell else "◆ KONTYNENT"
 	distance = ws * 0.90
 	focus_offset = Vector2.ZERO
 
@@ -276,18 +286,25 @@ func rebuild_for_region() -> void:
 
 	terrain_mat = ShaderMaterial.new()
 	terrain_mat.shader = load("res://shaders/map_3d.gdshader")
-	var art_tex: Texture2D = world.load_tex("%s/map_art.png" % rdir)
-	if art_tex == null:
-		art_tex = world.load_tex("%s/minimap_hq.png" % rdir)
-	var surf_tex: Texture2D = world.load_tex("%s/surface.png" % rdir)
-	if world.has_method("is_island_land") and bool(world.is_island_land(land)) and world.get("surface_img") is Image:
-		surf_tex = ImageTexture.create_from_image(world.surface_img as Image)
+	var art_tex: Texture2D = null
+	var surf_tex: Texture2D = null
+	if is_hell and world.get("_hell_minimap_tex") is Texture2D:
+		art_tex = world.get("_hell_minimap_tex") as Texture2D
+		surf_tex = world.get("_island_surface_tex") as Texture2D
+	else:
+		art_tex = world.load_tex("%s/map_art.png" % rdir)
+		if art_tex == null:
+			art_tex = world.load_tex("%s/minimap_hq.png" % rdir)
+		surf_tex = world.load_tex("%s/surface.png" % rdir)
+		if world.has_method("is_island_land") and bool(world.is_island_land(land)) and world.get("surface_img") is Image:
+			surf_tex = ImageTexture.create_from_image(world.surface_img as Image)
 	terrain_mat.set_shader_parameter("map_art_tex", art_tex)
 	terrain_mat.set_shader_parameter("surface_tex", surf_tex)
 	terrain_mat.set_shader_parameter("has_surface", 1.0 if surf_tex != null else 0.0)
 	terrain_mat.set_shader_parameter("zoom_detail", zoom_detail_level())
 	terrain_mat.set_shader_parameter("is_pyra", 1.0 if theme_land == "pyra" else 0.0)
 	terrain_mat.set_shader_parameter("is_aether", 1.0 if theme_land == "aether" else 0.0)
+	terrain_mat.set_shader_parameter("is_hell", 1.0 if is_hell else 0.0)
 	terrain_node.material_override = terrain_mat
 
 func cell(gx: int, gz: int, ws: float) -> Dictionary:
@@ -547,6 +564,41 @@ func _draw() -> void:
 			draw_string_outline(f, Vector2(tx, ty), lname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, Color(0.04, 0.01, 0.06, 0.96))
 			draw_string(f, Vector2(tx, ty), lname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.96, 0.68, 1.0))
 
+	# 2c. Piekielny Wymiar: 18 Prepared Warrior Arenas + Return Portal Beacon in Spacetime Void!
+	var is_hell_draw: bool = world.has_method("is_hell_realm") and bool(world.is_hell_realm(str(world.current_land)))
+	if is_hell_draw:
+		# Subtle cosmic starfield accents around the floating shard
+		var t_now := Time.get_ticks_msec() * 0.001
+		for si: int in range(36):
+			var sx := fposmod(float(si) * 197.3 + 43.0, maxf(size.x - 40.0, 200.0)) + 20.0
+			var sy := fposmod(float(si) * 113.7 + 72.0, maxf(size.y - 120.0, 160.0)) + 56.0
+			var twk := 0.25 + 0.45 * (0.5 + 0.5 * sin(t_now * 2.2 + float(si) * 1.7))
+			draw_circle(Vector2(sx, sy), 1.5 if si % 3 != 0 else 2.2, Color(0.92, 0.72, 1.0, twk))
+		if "hell_warrior_spawns" in world:
+			for wz: Dictionary in world.hell_warrior_spawns:
+				var zp_v: Variant = _project(float(wz.get("x", 0.0)), float(wz.get("z", 0.0)), 8.0)
+				if zp_v == null:
+					continue
+				var zp: Vector2 = zp_v
+				if not inner_rect.has_point(zp):
+					continue
+				var ar := lerpf(6.5, 11.5, detail)
+				draw_circle(zp, ar, Color(0.95, 0.16, 0.08, 0.28))
+				draw_arc(zp, ar, 0.0, TAU, 20, Color(1.0, 0.42, 0.16, 0.94), 1.8, true)
+				draw_circle(zp, 2.4, Color(1.0, 0.86, 0.36, 0.98))
+		var rpos: Vector2 = world.hell_return_portal_pos if "hell_return_portal_pos" in world else (world.capital_center + Vector2(-28.0, 18.0))
+		var rpt_v: Variant = _project(rpos.x, rpos.y, 10.0)
+		if rpt_v != null and inner_rect.has_point(rpt_v as Vector2):
+			var rpt: Vector2 = rpt_v
+			var p_rad := 12.0 + 3.5 * sin(t_now * 3.4)
+			draw_circle(rpt, 10.0, Color(0.66, 0.14, 0.96, 0.42))
+			draw_arc(rpt, p_rad, 0.0, TAU, 28, Color(1.0, 0.40, 0.72, 0.98), 2.4, true)
+			draw_circle(rpt, 4.0, Color(1.0, 0.90, 0.98, 1.0))
+			var plbl := "🌀 PORTAL POWROTNY"
+			var ptw := ft.get_string_size(plbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			draw_string_outline(ft, Vector2(rpt.x - ptw * 0.5, rpt.y - 16.0), plbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0.04, 0.01, 0.06, 0.98))
+			draw_string(ft, Vector2(rpt.x - ptw * 0.5, rpt.y - 16.0), plbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.72, 0.94))
+
 	# 3. Live Hero Portrait Medallion (replaces the old blue cone!)
 	var pin_land: String = str(world.hero_race_land) if (str(world.get("hero_race_land")) != "") else (world.get_theme_land(str(world.current_land)) if world.has_method("get_theme_land") else str(world.current_land))
 	var hp_s_v: Variant = _project(world.hero_pos.x, world.hero_pos.y, 12.0)
@@ -557,31 +609,49 @@ func _draw() -> void:
 			_draw_pin("hero_" + pin_land, hs, hd)
 
 	# 4. Top Header Plaque & Bottom Painted Medallion Legend Bar
-	draw_rect(rect, Color(0.86, 0.68, 0.36, 0.90), false, 3.0)
-	draw_rect(Rect2(12, 10, size.x - 24, 38), Color(0.03, 0.04, 0.06, 0.88))
-	draw_rect(Rect2(12, 10, size.x - 24, 38), Color(0.86, 0.68, 0.36, 0.58), false, 1.5)
-	var title: String = str(world.region_title)
-	draw_string(f, Vector2(24, 34), "%s  •  Zoom %.1f×" % [title, zoom_x], HORIZONTAL_ALIGNMENT_LEFT, maxf(size.x - 620.0, 220.0), 14, Color(0.98, 0.90, 0.72))
+	var frame_col := Color(0.84, 0.24, 0.62, 0.92) if is_hell_draw else Color(0.86, 0.68, 0.36, 0.90)
+	draw_rect(rect, frame_col, false, 3.0)
+	draw_rect(Rect2(12, 10, size.x - 24, 38), Color(0.05, 0.015, 0.08, 0.92) if is_hell_draw else Color(0.03, 0.04, 0.06, 0.88))
+	draw_rect(Rect2(12, 10, size.x - 24, 38), frame_col * Color(1, 1, 1, 0.72), false, 1.5)
+	var title: String = "🌀 PIEKIELNY WYMIAR • CZASOPRZESTRZEŃ" if is_hell_draw else str(world.region_title)
+	draw_string(f, Vector2(24, 34), "%s  •  Zoom %.1f×" % [title, zoom_x], HORIZONTAL_ALIGNMENT_LEFT, maxf(size.x - 620.0, 220.0), 14, Color(1.0, 0.76, 0.92) if is_hell_draw else Color(0.98, 0.90, 0.72))
 
 	var leg := Rect2(12, size.y - 40, size.x - 24, 30)
-	draw_rect(leg, Color(0.03, 0.04, 0.06, 0.88))
-	draw_rect(leg, Color(0.76, 0.58, 0.30, 0.58), false, 1.2)
+	draw_rect(leg, Color(0.05, 0.015, 0.08, 0.92) if is_hell_draw else Color(0.03, 0.04, 0.06, 0.88))
+	draw_rect(leg, frame_col * Color(1, 1, 1, 0.68), false, 1.2)
 	var lx_pos := leg.position.x + 24.0
 	var ly_mid := leg.position.y + 15.0
-	_draw_pin("capital", Vector2(lx_pos, ly_mid), 22.0)
-	draw_string(f, Vector2(lx_pos + 15, ly_mid + 4), "Stolica", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.90, 0.58))
-	lx_pos += 96.0
-	_draw_pin("town", Vector2(lx_pos, ly_mid), 20.0)
-	draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "Miasto / Warownia", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.84, 0.92, 1.0))
-	lx_pos += 168.0
-	_draw_pin("smithy", Vector2(lx_pos, ly_mid), 18.0)
-	draw_string(f, Vector2(lx_pos + 13, ly_mid + 4), "Budynek użytkowy (wejście)", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.88, 0.94, 0.86))
-	lx_pos += 218.0
-	_draw_pin("bridge", Vector2(lx_pos, ly_mid), 18.0)
-	draw_string(f, Vector2(lx_pos + 13, ly_mid + 4), "Mosty", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.94, 0.88, 0.74))
-	lx_pos += 92.0
-	draw_line(Vector2(lx_pos - 6, ly_mid), Vector2(lx_pos + 16, ly_mid), Color(0.96, 0.86, 0.60, 0.95), 3.0, true)
-	draw_string(f, Vector2(lx_pos + 22, ly_mid + 4), "Wszystkie drogi", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.94, 0.88, 0.74))
-	lx_pos += 144.0
-	_draw_pin("hero_" + pin_land, Vector2(lx_pos, ly_mid), 20.0)
-	draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "Twoja pozycja", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.46, 0.96, 1.0))
+	if is_hell_draw:
+		draw_circle(Vector2(lx_pos, ly_mid), 6.0, Color(0.82, 0.26, 1.0, 0.95))
+		draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "Portal Powrotny na Superior", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.78, 0.96))
+		lx_pos += 206.0
+		draw_arc(Vector2(lx_pos, ly_mid), 6.0, 0.0, TAU, 16, Color(1.0, 0.42, 0.16, 0.96), 2.0, true)
+		draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "18 Aren Wojowników", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.76, 0.56))
+		lx_pos += 168.0
+		draw_circle(Vector2(lx_pos, ly_mid), 5.5, Color(0.95, 0.24, 0.06, 0.95))
+		draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "Jeziora i rzeki lawy", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.64, 0.48))
+		lx_pos += 162.0
+		draw_circle(Vector2(lx_pos, ly_mid), 5.5, Color(0.18, 0.05, 0.28, 0.96))
+		draw_arc(Vector2(lx_pos, ly_mid), 5.5, 0.0, TAU, 14, Color(0.76, 0.34, 1.0, 0.85), 1.4, true)
+		draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "Otchłań Czasoprzestrzeni (3× Pyra)", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.86, 0.76, 1.0))
+		lx_pos += 238.0
+		_draw_pin("hero_" + pin_land, Vector2(lx_pos, ly_mid), 20.0)
+		draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "Twoja pozycja", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.46, 0.96, 1.0))
+	else:
+		_draw_pin("capital", Vector2(lx_pos, ly_mid), 22.0)
+		draw_string(f, Vector2(lx_pos + 15, ly_mid + 4), "Stolica", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.90, 0.58))
+		lx_pos += 96.0
+		_draw_pin("town", Vector2(lx_pos, ly_mid), 20.0)
+		draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "Miasto / Warownia", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.84, 0.92, 1.0))
+		lx_pos += 168.0
+		_draw_pin("smithy", Vector2(lx_pos, ly_mid), 18.0)
+		draw_string(f, Vector2(lx_pos + 13, ly_mid + 4), "Budynek użytkowy (wejście)", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.88, 0.94, 0.86))
+		lx_pos += 218.0
+		_draw_pin("bridge", Vector2(lx_pos, ly_mid), 18.0)
+		draw_string(f, Vector2(lx_pos + 13, ly_mid + 4), "Mosty", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.94, 0.88, 0.74))
+		lx_pos += 92.0
+		draw_line(Vector2(lx_pos - 6, ly_mid), Vector2(lx_pos + 16, ly_mid), Color(0.96, 0.86, 0.60, 0.95), 3.0, true)
+		draw_string(f, Vector2(lx_pos + 22, ly_mid + 4), "Wszystkie drogi", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.94, 0.88, 0.74))
+		lx_pos += 144.0
+		_draw_pin("hero_" + pin_land, Vector2(lx_pos, ly_mid), 20.0)
+		draw_string(f, Vector2(lx_pos + 14, ly_mid + 4), "Twoja pozycja", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.46, 0.96, 1.0))

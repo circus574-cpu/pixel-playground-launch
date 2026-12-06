@@ -18,6 +18,7 @@ export const LANDS = [
   "island-4",
   "island-5",
   "island-6",
+  "hell-realm",
 ] as const;
 /** Cloud slots: one per character. A player has three; an administrator has no limit (up to what the database column holds). */
 export const PLAYER_SAVE_SLOTS = 3;

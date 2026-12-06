@@ -10,6 +10,7 @@ const MUSIC := {
 	"verdant": "verdantia",
 	"aether": "aetheria",
 	"nexus": "nexus",
+	"hell-realm": "pyra",
 	"loading": "loading_theme",
 	"menu": "menu",
 }
@@ -199,22 +200,26 @@ func play_music(key: String) -> void:
 	fading_in = next
 	active_music = key
 	next.stream = s
+	next.pitch_scale = 0.78 if key == "hell-realm" else 1.0
 	next.volume_db = -60.0
 	next.play()
 	fade_t = 0.0
 
 func play_ambience(land: String, safe: bool) -> void:
-	var name := "city" if safe else str(MUSIC.get(land, ""))
-	if name == active_ambience:
+	var is_hell := land == "hell-realm"
+	var bed_file := "pyra" if is_hell else ("city" if safe else str(MUSIC.get(land, "")))
+	var amb_key := "hell-realm" if is_hell else bed_file
+	if amb_key == active_ambience:
 		return
-	active_ambience = name
-	var bed := load_stream("sfx/ambience/%s.mp3" % name)
+	active_ambience = amb_key
+	var bed := load_stream("sfx/ambience/%s.mp3" % bed_file)
 	if bed == null:
 		ambience.stop()
 		return
 	if bed is AudioStreamMP3:
 		(bed as AudioStreamMP3).loop = true
 	ambience.stream = bed
+	ambience.pitch_scale = 0.74 if is_hell else 1.0
 	ambience.volume_db = ambience_db()
 	ambience.play()
 
@@ -557,14 +562,15 @@ func step(delta: float, moving: bool, land: String, interior: bool, running: boo
 		return
 	step_clock = STEP_INTERVAL if running else (STEP_INTERVAL * 1.46)
 	_step_alt = not _step_alt
-	var surface: String = "water" if in_water else str({"verdant": "grass", "aether": "snow", "nexus": "metal", "pyra": "ash"}.get(land, "dirt"))
+	var surface: String = "water" if in_water else str({"verdant": "grass", "aether": "snow", "nexus": "metal", "pyra": "ash", "hell-realm": "ash"}.get(land, "dirt"))
 	if interior:
 		surface = "metal" if land == "nexus" else "wood"
-	elif in_city and not in_water:
+	elif in_city and not in_water and land != "hell-realm":
 		surface = "metal" if land == "nexus" else "stone"
 	var lr_pitch := 1.04 if _step_alt else 0.95
 	var run_boost := 1.03 if running else 0.96
-	sfx("steps/" + surface, 0.36 if running else 0.24, 0.04, lr_pitch * run_boost)
+	var hell_pitch := 0.88 if land == "hell-realm" else 1.0
+	sfx("steps/" + surface, 0.36 if running else 0.24, 0.04, lr_pitch * run_boost * hell_pitch)
 
 func _process(delta: float) -> void:
 	if gm_flight_loop.playing or gm_flight_target > 0.001:

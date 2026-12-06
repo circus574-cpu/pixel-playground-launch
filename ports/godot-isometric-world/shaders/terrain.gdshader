@@ -13,6 +13,7 @@ uniform vec3 surface_color = vec3(1.0, 0.28, 0.04);
 uniform float uv_scale = 88.0;
 uniform float world_scale = 1.0;
 uniform float map_tint_strength = 0.56;
+uniform float is_hell = 0.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -104,10 +105,19 @@ void fragment() {
 		// Apply vertex hillshading & relief normals to solid ground and roads
 		vec3 final_rgb = ground * COLOR.rgb;
 
-		// 2. Painterly Water (unified caustics & deep-ocean perimeter blend with ocean_skirt.gdshader)
+		// 2. Painterly Water (or Deep Cosmic Spacetime Void at Hell Realm outer rim!)
 		if (surf.g > 0.01) {
 			float water_m = surf.g + (n_shore - 0.5) * 0.18;
-			if (water_m > 0.02) {
+			if (is_hell > 0.5) {
+				if (water_m > 0.08) {
+					float rift_rim = smoothstep(0.08, 0.22, water_m) * (1.0 - smoothstep(0.24, 0.44, water_m));
+					float neb = 0.5 + 0.5 * sin(UV.x * 46.0 + UV.y * 38.0 + TIME * 0.7);
+					float star = step(0.9965, hash21(floor(uv * 2.4)));
+					vec3 void_rgb = mix(vec3(0.018, 0.007, 0.042), vec3(0.085, 0.018, 0.13), neb * 0.55) + vec3(0.95, 0.78, 1.0) * star * 0.85;
+					final_rgb += vec3(0.72, 0.14, 0.42) * rift_rim * 0.65;
+					final_rgb = mix(final_rgb, void_rgb, smoothstep(0.18, 0.36, water_m));
+				}
+			} else if (water_m > 0.02) {
 				float wet_bank = smoothstep(0.03, 0.19, water_m) * (1.0 - smoothstep(0.22, 0.36, water_m));
 				final_rgb *= (1.0 - wet_bank * 0.30);
 
