@@ -1,0 +1,257 @@
+name: Godot content packs to VPS (manual)
+# Manual only. Copies the verified .pck packs of one content version from Git LFS to a staging directory on the VPS.
+# With `publish`, it then also puts them on the app's content volume and registers the release (same effect as uploading the
+# release in /admin -> "Gra Android"); with `activate` the release becomes the one clients get, so the game updates ITSELF from
+# the server (scripts/boot.gd takes the code from the `core-c<versionCode>` pack of the release, the land packs come as before).
+# Without `publish` it touches neither the database nor the content volume nor any running container.
+# The deployment bundle of aruba-production.yml does not carry `deliveries/`, hence this separate path.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Content version folder under deliveries/godot-content-<version>
+        required: true
+        default: "1.0"
+      publish:
+        description: Also put the packs on the app's content volume and register the release in the database
+        type: boolean
+        default: false
+      activate:
+        description: Also make the release the active one (needs publish). Clients get it on their next start.
+        type: boolean
+        default: false
+      atlas:
+        description: Prepare the administrator-only atlas from these exact OTA packs
+        type: boolean
+        default: false
+      expected_active:
+        description: Refuse activation if a different public release is already active
+        type: string
+        default: ""
+      test_base:
+        description: Current active release required for test-only activation during maintenance
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: godot-content-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    name: Verify packs and copy them to the VPS staging directory
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ inputs.version }}
+      PUBLISH: ${{ inputs.publish }}
+      ACTIVATE: ${{ inputs.activate }}
+      TEST_BASE: ${{ inputs.test_base }}
+      EXPECTED_ACTIVE: ${{ inputs.expected_active }}
+    steps:
+      - name: Check the version format
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,39}$ ]] || { echo "::error::Bad version"; exit 1; }
+          if [ -n "$EXPECTED_ACTIVE" ]; then
+            [[ "$EXPECTED_ACTIVE" =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,39}$ ]] &&
+              [ "$PUBLISH" = true ] && [ "$ACTIVATE" = true ] || { echo '::error::Invalid activation guard'; exit 1; }
+          fi
+          if [ -n "$TEST_BASE" ]; then
+            [[ "$TEST_BASE" =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,39}$ ]] && [ "$TEST_BASE" != "$VERSION" ] &&
+              [ "$PUBLISH" = true ] && [ "$ACTIVATE" = true ] || { echo '::error::Invalid test activation'; exit 1; }
+          fi
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          sparse-checkout: |
+            deliveries/godot-content-${{ inputs.version }}
+            scripts/godot
+            ports/godot-isometric-world/scripts
+          sparse-checkout-cone-mode: false
+      - name: Verify every pack against its manifest
+        run: |
+          set -euo pipefail
+          python3 - "deliveries/godot-content-$VERSION" <<'PY'
+          import hashlib, json, os, sys
+          d = sys.argv[1]
+          m = json.load(open(os.path.join(d, "manifest.json")))
+          bad = 0
+          for name, p in m["packs"].items():
+              f = os.path.join(d, p["file"])
+              ok = os.path.getsize(f) == p["bytes"] and hashlib.sha256(open(f, "rb").read()).hexdigest() == p["sha256"]
+              bad += not ok
+              print("OK " if ok else "BAD", name)
+          print("version", m["version"], "packs", len(m["packs"]), "bad", bad)
+          sys.exit(1 if bad or m["version"] != os.environ["VERSION"] else 0)
+          PY
+      - name: Generate the private atlas from the verified Android packs
+        if: ${{ inputs.publish && inputs.atlas }}
+        run: |
+          set -euo pipefail
+          godot_dir="$RUNNER_TEMP/ki-godot"
+          mkdir -p "$godot_dir"
+          curl --fail --location --retry 3 --output "$godot_dir/godot.zip" \
+            https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          unzip -q "$godot_dir/godot.zip" -d "$godot_dir"
+          ln -s "$godot_dir/Godot_v4.6.3-stable_linux.x86_64" "$godot_dir/godot"
+          python3 -m venv "$RUNNER_TEMP/ki-atlas-venv"
+          source "$RUNNER_TEMP/ki-atlas-venv/bin/activate"
+          python -m pip install --quiet Pillow==11.3.0
+          PATH="$godot_dir:$PATH" bash scripts/godot/prepare_release_atlas.sh \
+            "deliveries/godot-content-$VERSION" "$RUNNER_TEMP/admin-atlas.json"
+      - name: Copy to the VPS staging directory
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -n "$SSH_PRIVATE_KEY" ] || { echo '::error::Missing COOLIFY_SSH_KEY'; exit 1; }
+          umask 077
+          key_file="$RUNNER_TEMP/coolify_ssh_key"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
+          ssh_opts=(-i "$key_file" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/coolify_known_hosts")
+          ssh "${ssh_opts[@]}" codex@85.235.150.189 "bash -s -- '$VERSION' '$EXPECTED_ACTIVE'" <<'CLEANUP'
+          set -euo pipefail
+          NEW_VER="$1"; KEEP_ACTIVE="$2"
+          APP=app-xh4qbckykxsq1iofxdoe5t3h
+          echo "=== Disk BEFORE cleanup ==="
+          df -h /
+          du -sh "$HOME/ki-legends-aruba-staging"/* 2>/dev/null || true
+          docker system df || true
+          rm -rf "$HOME/ki-legends-aruba-staging/godot-content-incoming"/* || true
+          # Source staging folders are only used during deploy scripts, never at runtime (frees ~3.1 GB)
+          rm -rf "$HOME/ki-legends-aruba-staging/releases"/* || true
+          docker ps -s --format "{{.Names}}\t{{.Size}}" | sort -k2 -h | tail -n 10 || true
+          docker container prune -f || true
+          docker image prune -af || true
+          docker builder prune -af || true
+          # Keep the active release, the incoming release, and the 2 most recent existing releases in /data/godot-content/releases
+          docker exec -u root "$APP" sh -eu -c '
+            NEW_V="$1"; ACT_V="$2"; RDIR="/data/godot-content/releases"
+            [ -d "$RDIR" ] || exit 0
+            KEEP="$(ls -1t "$RDIR" | head -n 2)"
+            for d in "$RDIR"/*; do
+              [ -d "$d" ] || continue
+              b="$(basename "$d")"
+              if [ "$b" = "$NEW_V" ] || [ "$b" = "$ACT_V" ] || echo "$KEEP" | grep -Fxq "$b"; then
+                echo "KEEP_RELEASE: $b"
+              else
+                echo "PRUNE_RELEASE: $b"
+                rm -rf "$d"
+              fi
+            done
+          ' sh "$NEW_VER" "$KEEP_ACTIVE"
+          echo "=== Disk AFTER cleanup ==="
+          df -h /
+          CLEANUP
+          tar -C "deliveries/godot-content-$VERSION" -cf - . | ssh "${ssh_opts[@]}" codex@85.235.150.189 \
+            "set -e; base=\"\$HOME/ki-legends-aruba-staging/godot-content-incoming\"; mkdir -p \"\$base\"; d=\"\$base/$VERSION\"; rm -rf \"\$d\"; mkdir -p \"\$d\"; tar -xf - -C \"\$d\"; ls \"\$d\" | wc -l"
+      - name: Put the release on the content volume, register it and (optionally) activate it
+        if: ${{ inputs.publish }}
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          key_file="$RUNNER_TEMP/coolify_ssh_key"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
+          ssh_opts=(-i "$key_file" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/coolify_known_hosts")
+          activate=false
+          if [ "$ACTIVATE" = "true" ]; then activate=true; fi
+          if [ -s "$RUNNER_TEMP/admin-atlas.json" ]; then
+            ssh "${ssh_opts[@]}" codex@85.235.150.189 \
+              "umask 077; cat > \"\$HOME/ki-legends-aruba-staging/godot-content-incoming/$VERSION/admin-atlas.json\"" \
+              < "$RUNNER_TEMP/admin-atlas.json"
+          fi
+          ssh "${ssh_opts[@]}" codex@85.235.150.189 "bash -s -- '$VERSION' '$activate' '$TEST_BASE' '$EXPECTED_ACTIVE'" <<'REMOTE'
+          set -euo pipefail
+          VERSION="$1"; ACTIVATE="$2"; TEST_BASE="$3"; EXPECTED_ACTIVE="$4"
+          SRC="$HOME/ki-legends-aruba-staging/godot-content-incoming/$VERSION"
+          APP=app-xh4qbckykxsq1iofxdoe5t3h
+          test -s "$SRC/manifest.json"
+          python3 - "$SRC" <<'PY'
+          import hashlib, json, os, sys
+          d = sys.argv[1]
+          m = json.load(open(os.path.join(d, "manifest.json")))
+          bad = 0
+          for name, p in m["packs"].items():
+              f = os.path.join(d, p["file"])
+              ok = os.path.getsize(f) == p["bytes"] and hashlib.sha256(open(f, "rb").read()).hexdigest() == p["sha256"]
+              bad += not ok
+          print("packs", len(m["packs"]), "bad", bad, "version", m["version"])
+          sys.exit(1 if bad else 0)
+          PY
+          docker exec -u root "$APP" mkdir -p "/data/godot-content/releases/$VERSION"
+          for file in "$SRC/manifest.json" "$SRC/"*.pck; do
+            docker cp "$file" "$APP:/data/godot-content/releases/$VERSION/"
+          done
+          if [ -s "$SRC/admin-atlas.json" ]; then
+            docker exec -u root "$APP" install -d -m 0700 -o node -g node /data/godot-content/admin-atlas
+            docker cp "$SRC/admin-atlas.json" "$APP:/data/godot-content/admin-atlas/$VERSION.json.tmp"
+            docker exec -u root "$APP" sh -eu -c '
+              file="/data/godot-content/admin-atlas/$1.json"
+              chown node:node "$file.tmp"
+              chmod 600 "$file.tmp"
+              mv "$file.tmp" "$file"
+            ' sh "$VERSION"
+            rm -f "$SRC/admin-atlas.json"
+          fi
+          docker exec -u root "$APP" chown -R node:node /data/godot-content
+          cd "$HOME/ki-multiplayer-db"
+          docker compose -p ki-multiplayer-db -f compose.yml exec -T db psql -U ki_owner -d ki_multiplayer \
+            -v ON_ERROR_STOP=1 -v m="$(cat "$SRC/manifest.json")" -v v="$VERSION" -v act="$ACTIVATE" -v test_base="$TEST_BASE" -v current="$EXPECTED_ACTIVE" <<'SQL'
+          BEGIN;
+          SELECT set_config('ki.expected_test_base', :'test_base', true);
+          SELECT set_config('ki.expected_active', :'current', true);
+          DO $guard$
+          DECLARE
+            expected text := current_setting('ki.expected_test_base');
+            current_release text := current_setting('ki.expected_active');
+          BEGIN
+            IF current_release <> '' THEN
+              PERFORM 1 FROM godot_android.settings WHERE id = 1 AND active_version = current_release FOR UPDATE;
+              IF NOT FOUND THEN
+                RAISE EXCEPTION 'Expected active release %', current_release;
+              END IF;
+            END IF;
+            IF expected <> '' THEN
+              PERFORM 1 FROM godot_android.settings
+              WHERE id = 1 AND maintenance AND active_version = expected
+              FOR UPDATE;
+              IF NOT FOUND THEN
+                RAISE EXCEPTION 'Test activation requires maintenance and active release %', expected;
+              END IF;
+            END IF;
+          END;
+          $guard$;
+          INSERT INTO godot_android.releases (version, manifest, note)
+          VALUES (:'v', :'m'::jsonb, 'published by the content workflow')
+          ON CONFLICT (version) DO UPDATE SET manifest = EXCLUDED.manifest;
+          UPDATE godot_android.settings SET active_version = :'v', updated_at = now() WHERE id = 1 AND :'act' = 'true';
+          COMMIT;
+          SELECT version FROM godot_android.releases ORDER BY created_at DESC LIMIT 3;
+          SELECT active_version FROM godot_android.settings;
+          SQL
+          rm -rf "$SRC"
+          docker exec -u root "$APP" sh -eu -c '
+            KEEP_A="$1"
+            KEEP_B="$2"
+            for d in /data/godot-content/releases/*; do
+              [ -d "$d" ] || continue
+              name=$(basename "$d")
+              [ "$name" = "$KEEP_A" ] || [ "$name" = "$KEEP_B" ] && continue
+              rm -rf "$d"
+            done
+            for f in /data/godot-content/admin-atlas/*.json; do
+              [ -f "$f" ] || continue
+              base=$(basename "$f" .json)
+              [ "$base" = "$KEEP_A" ] || [ "$base" = "$KEEP_B" ] && continue
+              rm -f "$f"
+            done
+          ' sh "$VERSION" "$EXPECTED_ACTIVE" || true
+          df -h / | tail -n 1
+          REMOTE
