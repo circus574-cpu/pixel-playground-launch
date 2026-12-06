@@ -96,10 +96,22 @@ void fragment() {
 			}
 			float road_alpha = smoothstep(0.14, 0.44, road_raw);
 			float curb = smoothstep(0.12, 0.28, road_raw) * (1.0 - smoothstep(0.28, 0.50, road_raw));
-			vec3 road_col = mix(c2 * 1.06, vec3(0.84, 0.77, 0.65), 0.12);
-			road_col *= mix(0.94, 1.06, n_shore);
-			road_col = mix(road_col, road_col * 0.66, curb * 0.78);
-			ground = mix(ground, road_col, road_alpha);
+			if (is_hell > 0.5) {
+				// Pale volcanic ash & fossil-slate trails contrasting sharply with dark obsidian ground
+				float bone_fleck = smoothstep(0.76, 0.94, vnoise(uv * 2.8 + vec2(4.2, 9.1)));
+				vec3 ash_core = mix(c2 * 0.62 + vec3(0.32, 0.26, 0.24), vec3(0.68, 0.58, 0.52), 0.58);
+				ash_core = mix(ash_core, vec3(0.88, 0.80, 0.72), bone_fleck * 0.45);
+				ash_core *= mix(0.90, 1.12, n_shore);
+				vec3 obsidian_curb = vec3(0.14, 0.06, 0.06);
+				vec3 road_col = mix(ash_core, obsidian_curb, curb * 0.84);
+				road_col += vec3(0.55, 0.16, 0.05) * curb * smoothstep(0.55, 0.92, n_micro) * 0.35;
+				ground = mix(ground, road_col, road_alpha);
+			} else {
+				vec3 road_col = mix(c2 * 1.06, vec3(0.84, 0.77, 0.65), 0.12);
+				road_col *= mix(0.94, 1.06, n_shore);
+				road_col = mix(road_col, road_col * 0.66, curb * 0.78);
+				ground = mix(ground, road_col, road_alpha);
+			}
 		}
 
 		// Apply vertex hillshading & relief normals to solid ground and roads

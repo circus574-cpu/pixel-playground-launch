@@ -53,6 +53,29 @@ func _draw() -> void:
 			var p1: Vector2 = world.iso(rp.x + cos(ang) * 44.0, rp.y + sin(ang) * 44.0, rh)
 			draw_line(p0, p1, Color(1.0, 0.42, 0.62, 0.65), 2.0, true)
 
+	# 1b) 5% Safe Sanctuary Perimeter Rune Ring (r = safe_city_radius = 1280m around Portal)
+	var cap: Vector2 = world.capital_center
+	var sanc_r: float = float(world.safe_city_radius) if "safe_city_radius" in world else 1280.0
+	var hero_dist_cap := hp.distance_to(cap)
+	if absf(hero_dist_cap - sanc_r) <= 460.0:
+		var base_ang := atan2(hp.y - cap.y, hp.x - cap.x)
+		var arc_pts := PackedVector2Array()
+		var inner_pts := PackedVector2Array()
+		var segs := 36
+		var span := 0.34
+		for si in range(segs + 1):
+			var a := base_ang - span + (span * 2.0) * (float(si) / float(segs))
+			var wx := cap.x + cos(a) * sanc_r
+			var wz := cap.y + sin(a) * sanc_r
+			var wh := float(world.height_at(wx, wz)) + 0.06
+			arc_pts.append(world.iso(wx, wz, wh))
+			var ix := cap.x + cos(a) * (sanc_r - 14.0)
+			var iz := cap.y + sin(a) * (sanc_r - 14.0)
+			inner_pts.append(world.iso(ix, iz, float(world.height_at(ix, iz)) + 0.06))
+		draw_polyline(arc_pts, Color(0.68, 0.36, 1.0, 0.34 + 0.16 * pulse), 10.0, true)
+		draw_polyline(arc_pts, Color(1.0, 0.84, 0.44, 0.78 + 0.20 * fast_pulse), 2.8, true)
+		draw_polyline(inner_pts, Color(0.54, 0.24, 0.92, 0.42 + 0.14 * pulse), 1.8, true)
+
 	# 2) Prepared Warrior Spawn Arena Runes (frustum-culled to nearby sectors)
 	if "hell_warrior_spawns" in world:
 		for zone: Dictionary in world.hell_warrior_spawns:
@@ -61,13 +84,13 @@ func _draw() -> void:
 			var zr := float(zone.get("radius", 240.0))
 			if hp.distance_to(Vector2(zx, zz)) > zr + 420.0:
 				continue
-			# Subtle perimeter battleground ring (keeps center completely wide open!)
-			var arena_ring := _iso_ground_ellipse(zx, zz, zr * 0.52, 40)
-			draw_polyline(arena_ring, Color(0.95, 0.22, 0.10, 0.26 + 0.14 * pulse), 2.4, true)
-			# Center summoning glyph (small etched mark)
+			# Tightened battleground colosseum ring visible inside combat view
+			var arena_ring := _iso_ground_ellipse(zx, zz, 72.0, 40)
+			draw_polyline(arena_ring, Color(0.98, 0.24, 0.08, 0.42 + 0.18 * pulse), 3.0, true)
+			# Center summoning glyph (etched fiery seal)
 			var center_ring := _iso_ground_ellipse(zx, zz, 24.0, 24)
-			draw_colored_polygon(center_ring, Color(0.85, 0.12, 0.06, 0.12 + 0.07 * pulse))
-			draw_polyline(center_ring, Color(1.0, 0.42, 0.14, 0.56 + 0.20 * pulse), 2.0, true)
+			draw_colored_polygon(center_ring, Color(0.85, 0.12, 0.06, 0.14 + 0.08 * pulse))
+			draw_polyline(center_ring, Color(1.0, 0.46, 0.14, 0.62 + 0.20 * pulse), 2.2, true)
 			# Individual warrior spawn anchor runes (subtle glowing floor seals)
 			var anchors: Array = zone.get("anchors", [])
 			for anc in anchors:
@@ -82,7 +105,7 @@ func _draw() -> void:
 				draw_polyline(aring, Color(1.0, 0.52, 0.18, 0.62 + 0.24 * pulse), 1.8, true)
 
 	# 3) Glowing Ground Magma Fissures & Drifting Ash/Dust Bands near the camera
-	var cell_size := 220.0
+	var cell_size := 175.0
 	var base_cx := int(floor(hp.x / cell_size))
 	var base_cz := int(floor(hp.y / cell_size))
 	for dz in range(-2, 3):
@@ -90,32 +113,41 @@ func _draw() -> void:
 			var cx := base_cx + dx
 			var cz := base_cz + dz
 			var h_seed := int(abs((cx * 73856093) ^ (cz * 19349663))) % 1000
-			if h_seed > 420:
+			if h_seed > 560:
 				continue
-			var fx := (float(cx) + 0.18 + float(h_seed % 64) / 100.0) * cell_size
-			var fz := (float(cz) + 0.18 + float((h_seed / 17) % 64) / 100.0) * cell_size
+			var fx := (float(cx) + 0.16 + float(h_seed % 68) / 100.0) * cell_size
+			var fz := (float(cz) + 0.16 + float((h_seed / 17) % 68) / 100.0) * cell_size
 			if fx < 480.0 or fz < 480.0 or fx > float(world.world_size) - 480.0 or fz > float(world.world_size) - 480.0:
 				continue
 			if not bool(world.is_walkable(fx, fz)):
 				continue
 			var fh := float(world.height_at(fx, fz)) + 0.05
 			var ang := float(h_seed % 360) * 0.01745
-			var seg_len := 18.0 + float(h_seed % 26)
-			var p_a: Vector2 = world.iso(fx - cos(ang) * seg_len, fz - sin(ang) * seg_len, fh)
-			var p_m: Vector2 = world.iso(fx + sin(ang) * 5.0, fz - cos(ang) * 5.0, fh)
-			var p_b: Vector2 = world.iso(fx + cos(ang) * seg_len, fz + sin(ang) * seg_len, fh)
-			var f_glow := 0.48 + 0.52 * sin(_t * 2.2 + float(h_seed) * 0.13)
-			draw_polyline(PackedVector2Array([p_a, p_m, p_b]), Color(1.0, 0.22, 0.04, 0.28 * f_glow), 6.5, true)
-			draw_polyline(PackedVector2Array([p_a, p_m, p_b]), Color(1.0, 0.66, 0.20, 0.68 * f_glow), 2.1, true)
+			var dir_x := cos(ang)
+			var dir_z := sin(ang)
+			var perp_x := -dir_z
+			var perp_z := dir_x
+			var seg_len := 14.0 + float(h_seed % 18)
+			var pts := PackedVector2Array()
+			for ki in 7:
+				var u := (float(ki) / 6.0) * 2.0 - 1.0
+				var zig := sin(float(ki) * 2.35 + float(h_seed) * 0.37) * 4.8 * (1.0 - absf(u) * 0.55)
+				var px := fx + dir_x * (u * seg_len) + perp_x * zig
+				var pz := fz + dir_z * (u * seg_len) + perp_z * zig
+				pts.append(world.iso(px, pz, fh))
+			var f_glow := 0.52 + 0.48 * sin(_t * 2.2 + float(h_seed) * 0.13)
+			draw_polyline(pts, Color(0.06, 0.01, 0.01, 0.55), 11.0, true)
+			draw_polyline(pts, Color(0.95, 0.20, 0.03, 0.34 * f_glow), 6.2, true)
+			draw_polyline(pts, Color(1.0, 0.68, 0.18, 0.72 * f_glow), 2.0, true)
 
-	# 4) Low-ground sweeping volcanic dust & ash trails around the hero
+	# 4) Low-ground sweeping volcanic dust & pale ash trails around the hero
 	var hero_h := float(world.height_at(hp.x, hp.y)) + 0.12
-	for wi in 6:
-		var phase := fposmod(_t * 0.22 + float(wi) * 0.17, 1.0)
-		var ox := lerpf(-220.0, 220.0, phase)
-		var oz := (float(wi) - 2.5) * 68.0 + sin(_t * 0.9 + float(wi) * 1.4) * 26.0
-		var s0: Vector2 = world.iso(hp.x + ox - 55.0, hp.y + oz - 16.0, hero_h)
-		var s1: Vector2 = world.iso(hp.x + ox + 55.0, hp.y + oz + 16.0, hero_h)
+	for wi in 7:
+		var phase := fposmod(_t * 0.22 + float(wi) * 0.143, 1.0)
+		var ox := lerpf(-240.0, 240.0, phase)
+		var oz := (float(wi) - 3.0) * 62.0 + sin(_t * 0.9 + float(wi) * 1.4) * 26.0
+		var s0: Vector2 = world.iso(hp.x + ox - 58.0, hp.y + oz - 16.0, hero_h)
+		var s1: Vector2 = world.iso(hp.x + ox + 58.0, hp.y + oz + 16.0, hero_h)
 		var fade := sin(phase * PI)
-		draw_line(s0, s1, Color(0.32, 0.24, 0.22, 0.16 * fade), 18.0, true)
-		draw_line(s0, s1, Color(0.55, 0.34, 0.26, 0.12 * fade), 6.0, true)
+		draw_line(s0, s1, Color(0.42, 0.32, 0.30, 0.18 * fade), 18.0, true)
+		draw_line(s0, s1, Color(0.68, 0.44, 0.34, 0.15 * fade), 6.0, true)

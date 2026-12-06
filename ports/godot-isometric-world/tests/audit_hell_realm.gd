@@ -38,15 +38,19 @@ func _run() -> void:
 	_check(w.current_land == "hell-realm", "current_land == 'hell-realm'")
 	_check(w.is_hell_realm("hell-realm"), "is_hell_realm('hell-realm') == true")
 	_check(absf(float(w.world_size) - 12288.0) < 0.1, "world_size == 12288.0 (3x Pyra)")
-	_check(w.hell_geysers.size() == 42, "Exactly 42 volcanic geysers loaded (got %d)" % w.hell_geysers.size())
+	_check(absf(float(w.safe_city_radius) - 1280.0) < 0.1, "safe_city_radius == 1280.0 (5%% Safe Sanctuary, got %.1f)" % float(w.safe_city_radius))
+	_check(w.hell_geysers.size() >= 80, "At least 80 volcanic geysers loaded (got %d)" % w.hell_geysers.size())
 	_check(w.hell_warrior_spawns.size() == 18, "Exactly 18 prepared Warrior Arenas loaded (got %d)" % w.hell_warrior_spawns.size())
 	_check(w.is_walkable(w.hero_pos.x, w.hero_pos.y), "Hero arrival position is walkable")
 	_check(w.is_walkable(w.hell_return_portal_pos.x, w.hell_return_portal_pos.y), "Return Portal position is walkable")
 
 	var anchor_ok := 0
 	var anchor_total := 0
+	var min_arena_dist := 99999.0
 	for wz_var: Variant in w.hell_warrior_spawns:
 		var wz: Dictionary = wz_var
+		var adist := Vector2(float(wz.get("x", 0.0)), float(wz.get("z", 0.0))).distance_to(w.capital_center)
+		min_arena_dist = minf(min_arena_dist, adist)
 		var ancs: Array = wz.get("anchors", [])
 		for a_var: Variant in ancs:
 			if a_var is Dictionary:
@@ -55,7 +59,33 @@ func _run() -> void:
 				var az := float((a_var as Dictionary).get("z", 0.0))
 				if w.is_walkable(ax, az):
 					anchor_ok += 1
+	_check(min_arena_dist >= 2500.0, "All 18 Warrior Arenas pushed far from Portal (>=2500m, min=%.1fm)" % min_arena_dist)
 	_check(anchor_total == 102 and anchor_ok == 102, "All 102/102 Warrior Arena spawn anchors are walkable (%d/%d)" % [anchor_ok, anchor_total])
+	var hell_spawned := 0
+	var strus_spawned := 0
+	var kharven_ag: Dictionary = {}
+	for ag: Dictionary in w.live_agents:
+		if bool(ag.get("is_hell_warrior", false)):
+			hell_spawned += 1
+		elif bool(ag.get("is_hell_strus", false)):
+			strus_spawned += 1
+			_check(int(ag.get("level", 0)) == 5, "Czarci Struś is Level 5")
+		elif str(ag.get("id", "")) == "hell_npc_kharven":
+			kharven_ag = ag
+	_check(hell_spawned == 18, "All 18 Hell Warriors spawned across arenas (got %d)" % hell_spawned)
+	_check(strus_spawned >= 40, "At least 40 Lv 5 Czarci Struś spawned along routes to warriors (got %d)" % strus_spawned)
+	_check(not kharven_ag.is_empty(), "Portal NPC Kharven spawned beside Return Portal")
+	if not kharven_ag.is_empty() and w.dialogue_strip != null:
+		w.dialogue_strip.open_dialogue({
+			"id": str(kharven_ag.get("id", "")),
+			"name": str(kharven_ag.get("name", "")),
+			"role": str(kharven_ag.get("role", "")),
+			"land": "hell-realm",
+			"actor": kharven_ag.get("node", null),
+			"is_interior": false,
+		})
+		_check(w.dialogue_strip.is_open and w.dialogue_strip.choices_vbox.get_child_count() >= 6, "Kharven rich multi-topic dialogue opens with >=6 choices (got %d)" % w.dialogue_strip.choices_vbox.get_child_count())
+		w.dialogue_strip.close_dialogue(false)
 
 	# Minimap click opens 3D Dimensional Map (NOT Planet Superior Atlas focused on Pyra!)
 	w.open_world_map_on_hero()

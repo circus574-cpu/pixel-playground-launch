@@ -55,8 +55,18 @@ const BOSS_AURA_PALETTE := {
 	"thorgar":           {"main": Color(1.0, 0.26, 0.16), "edge": Color(0.96, 0.62, 0.14), "core": Color(1.0, 0.88, 0.66), "electric": false},
 	"aurelith":          {"main": Color(0.34, 0.88, 1.0), "edge": Color(1.0, 0.82, 0.30), "core": Color(0.94, 0.99, 1.0), "electric": false},
 	"arcykaplan-pustki": {"main": Color(0.72, 0.26, 1.0), "edge": Color(0.96, 0.18, 0.74), "core": Color(0.96, 0.88, 1.0), "electric": true},
-	"hydra-rdzen":       {"main": Color(0.14, 0.94, 1.0), "edge": Color(0.24, 0.42, 1.0), "core": Color(0.90, 0.99, 1.0), "electric": true},
-	"arbiter-zero":      {"main": Color(0.18, 0.92, 1.0), "edge": Color(0.76, 0.26, 1.0), "core": Color(0.94, 0.99, 1.0), "electric": true},
+	"hydra-rdzen":              {"main": Color(0.14, 0.94, 1.0), "edge": Color(0.24, 0.42, 1.0), "core": Color(0.90, 0.99, 1.0), "electric": true},
+	"arbiter-zero":             {"main": Color(0.18, 0.92, 1.0), "edge": Color(0.76, 0.26, 1.0), "core": Color(0.94, 0.99, 1.0), "electric": true},
+	"hell-warrior-01-malphas":  {"main": Color(1.0, 0.44, 0.14), "edge": Color(0.86, 0.16, 0.08), "core": Color(1.0, 0.88, 0.52), "electric": false},
+	"hell-warrior-02-amon":     {"main": Color(1.0, 0.24, 0.08), "edge": Color(0.72, 0.08, 0.04), "core": Color(1.0, 0.78, 0.42), "electric": false},
+	"hell-warrior-03-nergal":   {"main": Color(0.96, 0.56, 0.12), "edge": Color(0.56, 0.74, 0.12), "core": Color(1.0, 0.92, 0.58), "electric": false},
+	"hell-warrior-04-belial":   {"main": Color(0.96, 0.14, 0.26), "edge": Color(0.54, 0.04, 0.16), "core": Color(1.0, 0.78, 0.82), "electric": false},
+	"hell-warrior-05-asmodeus": {"main": Color(1.0, 0.54, 0.12), "edge": Color(0.96, 0.18, 0.10), "core": Color(1.0, 0.94, 0.64), "electric": false},
+	"hell-warrior-06-aeshma":   {"main": Color(0.98, 0.10, 0.14), "edge": Color(0.68, 0.04, 0.08), "core": Color(1.0, 0.72, 0.68), "electric": false},
+	"hell-warrior-07-yama":     {"main": Color(0.98, 0.74, 0.18), "edge": Color(0.58, 0.18, 0.92), "core": Color(1.0, 0.95, 0.76), "electric": true},
+	"hell-warrior-08-azazel":   {"main": Color(0.64, 0.22, 1.0), "edge": Color(0.92, 0.14, 0.58), "core": Color(0.94, 0.82, 1.0), "electric": true},
+	"hell-warrior-09-abaddon":  {"main": Color(0.94, 0.16, 0.12), "edge": Color(0.38, 0.06, 0.26), "core": Color(1.0, 0.66, 0.48), "electric": true},
+	"hell-warrior-10-samael":   {"main": Color(0.88, 0.14, 0.46), "edge": Color(0.46, 0.10, 0.98), "core": Color(1.0, 0.84, 0.96), "electric": true},
 }
 
 const GM_FLY_ALTITUDE := 82.0

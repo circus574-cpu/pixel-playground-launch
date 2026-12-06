@@ -1,0 +1,442 @@
+{
+  "schemaVersion": "1.0.0",
+  "slug": "07_yama",
+  "tier": 7,
+  "id": "hell-warrior-07-yama",
+  "name": "Yama",
+  "title": "Sędzia Naraki",
+  "religiousOrigin": "Hinduizm / Buddyzm (Yama — Władca Piekieł Naraka i Pętli Karmicznej)",
+  "realm": "hell-realm",
+  "weapon": "Czarny młot wyroku i płonąca pętla karmiczna",
+  "archetype": "judge_paladin",
+  "fightingStyle": "Królewski sędzia-paladyn narzucający dyscyplinę drużynową: Pętla Grzechu łącząca 2 graczy oraz Tarcza Sądu wymagająca skoordynowanego przerwania.",
+  "minTrainedLevel": 30,
+  "recommendedLevelRange": [
+    30,
+    36
+  ],
+  "recommendedPartyMin": 3,
+  "recommendedPartyMax": 4,
+  "partyMechanic": "sin_tether_interrupt",
+  "arenaIds": [
+    "hell_spawn_13"
+  ],
+  "spawnScale": 1.32,
+  "hitboxRadius": 41,
+  "stats": {
+    "hp": 86000,
+    "atk": 446,
+    "def": 215,
+    "speed": 0.98,
+    "critChancePercent": 22,
+    "attackIntervalMs": 900,
+    "combatRange": 138,
+    "aggroRange": 500,
+    "staggerThreshold": 4500,
+    "xp": 3650,
+    "gold": 2900
+  },
+  "partyScalingTable": [
+    {
+      "partySize": 1,
+      "hp": 86000,
+      "atk": 446,
+      "def": 215,
+      "staggerThreshold": 4500,
+      "xpPerPlayer": 3650,
+      "goldPerPlayer": 2900,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-07-yama",
+        "tier": 7,
+        "minTrainedLevel": 30,
+        "partySize": 1,
+        "scaledHp": 86000,
+        "scaledAtk": 446,
+        "scaledDef": 215,
+        "avgHeroHp": 4303,
+        "avgHeroDef": 334,
+        "basicHitDamage": 286,
+        "basicHitPercentOfHeroHp": 6.6,
+        "heavySkillDamage": 999,
+        "heavySkillPercentOfHeroHp": 23.2,
+        "estimatedPartyTtkSec": 67.7
+      }
+    },
+    {
+      "partySize": 2,
+      "hp": 147920,
+      "atk": 491,
+      "def": 226,
+      "staggerThreshold": 6525,
+      "xpPerPlayer": 4088,
+      "goldPerPlayer": 3190,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-07-yama",
+        "tier": 7,
+        "minTrainedLevel": 30,
+        "partySize": 2,
+        "scaledHp": 147920,
+        "scaledAtk": 491,
+        "scaledDef": 226,
+        "avgHeroHp": 4303,
+        "avgHeroDef": 334,
+        "basicHitDamage": 331,
+        "basicHitPercentOfHeroHp": 7.7,
+        "heavySkillDamage": 1116,
+        "heavySkillPercentOfHeroHp": 25.9,
+        "estimatedPartyTtkSec": 58.4
+      }
+    },
+    {
+      "partySize": 3,
+      "hp": 209840,
+      "atk": 535,
+      "def": 237,
+      "staggerThreshold": 8550,
+      "xpPerPlayer": 4526,
+      "goldPerPlayer": 3480,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-07-yama",
+        "tier": 7,
+        "minTrainedLevel": 30,
+        "partySize": 3,
+        "scaledHp": 209840,
+        "scaledAtk": 535,
+        "scaledDef": 237,
+        "avgHeroHp": 4303,
+        "avgHeroDef": 334,
+        "basicHitDamage": 375,
+        "basicHitPercentOfHeroHp": 8.7,
+        "heavySkillDamage": 1231,
+        "heavySkillPercentOfHeroHp": 28.6,
+        "estimatedPartyTtkSec": 55.4
+      }
+    },
+    {
+      "partySize": 4,
+      "hp": 271760,
+      "atk": 580,
+      "def": 247,
+      "staggerThreshold": 10575,
+      "xpPerPlayer": 4964,
+      "goldPerPlayer": 3770,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-07-yama",
+        "tier": 7,
+        "minTrainedLevel": 30,
+        "partySize": 4,
+        "scaledHp": 271760,
+        "scaledAtk": 580,
+        "scaledDef": 247,
+        "avgHeroHp": 4303,
+        "avgHeroDef": 334,
+        "basicHitDamage": 420,
+        "basicHitPercentOfHeroHp": 9.8,
+        "heavySkillDamage": 1348,
+        "heavySkillPercentOfHeroHp": 31.3,
+        "estimatedPartyTtkSec": 53.9
+      }
+    },
+    {
+      "partySize": 5,
+      "hp": 333680,
+      "atk": 624,
+      "def": 258,
+      "staggerThreshold": 12600,
+      "xpPerPlayer": 5402,
+      "goldPerPlayer": 4060,
+      "balanceSnapshot": {
+        "warriorId": "hell-warrior-07-yama",
+        "tier": 7,
+        "minTrainedLevel": 30,
+        "partySize": 5,
+        "scaledHp": 333680,
+        "scaledAtk": 624,
+        "scaledDef": 258,
+        "avgHeroHp": 4303,
+        "avgHeroDef": 334,
+        "basicHitDamage": 464,
+        "basicHitPercentOfHeroHp": 10.8,
+        "heavySkillDamage": 1462,
+        "heavySkillPercentOfHeroHp": 34,
+        "estimatedPartyTtkSec": 53.1
+      }
+    }
+  ],
+  "resource": {
+    "name": "Waga Karmy",
+    "max": 100,
+    "startValue": 30,
+    "gainOnHit": 15,
+    "gainOnDamaged": 11,
+    "maxEffect": "Przy 100 pkt ogłasza Wyrok Naraki: 3 s inkantacji (możliwe do przerwania!) — jeśli nieprzerwane, uderza całą arenę."
+  },
+  "combo": {
+    "hits": 3,
+    "multipliers": [
+      1.08,
+      1.22,
+      1.52
+    ],
+    "arcDeg": 90,
+    "lungeUnits": 12,
+    "finisherDebuff": "stun"
+  },
+  "activeDefense": {
+    "name": "Tarcza Karmy",
+    "trigger": "Przy 70% oraz 35% HP",
+    "durationSec": 5.5,
+    "cooldownSec": 22,
+    "effect": "Redukuje obrażenia o 70% i ładuje Wyrok Naraki. Znika natychmiast po otrzymaniu 2 efektów Ogłuszenia lub 1800 obrażeń KI.",
+    "counterplay": "MECHANIKA PRZERWANIA: Drużyna koordynuje umiejętności ogłuszające / KI, aby rozbić Tarczę — Yama zostaje ogłuszony na 3 s (+35% obrażeń)."
+  },
+  "weaknesses": {
+    "ki": 1.35,
+    "electric": 1.25
+  },
+  "resistances": {
+    "physical": 0.78,
+    "fire": 0.85
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "hpThresholdPercent": 100,
+      "name": "Sąd Wstępny",
+      "atkMult": 1,
+      "speedMult": 1,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "yama-karmic-noose",
+        "yama-gavel-shock"
+      ],
+      "summary": "Wiąże pary graczy Pętlą Karmy i kruszy posadzkę młotem wyroku."
+    },
+    {
+      "phase": 2,
+      "hpThresholdPercent": 65,
+      "name": "Pieczęć Trzeciego Oka",
+      "atkMult": 1.15,
+      "speedMult": 1.06,
+      "damageTakenMult": 1,
+      "unlockedSkills": [
+        "yama-karmic-noose",
+        "yama-gavel-shock",
+        "yama-naraka-verdict"
+      ],
+      "summary": "Otwiera trzecie oko na czole — wprowadza Tarcze Karmy oraz strefy sądu dzielące arenę."
+    },
+    {
+      "phase": 3,
+      "hpThresholdPercent": 30,
+      "name": "Ostateczna Waga",
+      "atkMult": 1.25,
+      "speedMult": 1.12,
+      "damageTakenMult": 1.05,
+      "unlockedSkills": [
+        "yama-karmic-noose",
+        "yama-gavel-shock",
+        "yama-naraka-verdict"
+      ],
+      "summary": "Wiąże dwie pary jednocześnie — wymaga idealnej dyscypliny pozycyjnej drużyny."
+    }
+  ],
+  "skills": [
+    {
+      "id": "yama-karmic-noose",
+      "name": "Pętla Karmiczna (Sin Tether)",
+      "cooldownSec": 12,
+      "telegraphSec": 1.3,
+      "damageMult": 1.45,
+      "range": 420,
+      "aoeRadius": 120,
+      "resourceCost": 30,
+      "debuff": {
+        "kind": "slow",
+        "durationSec": 4.5
+      },
+      "partyRoleHint": "MECHANIKA DRUŻYNOWA: Łączy 2 graczy ognistym łańcuchem na 6 s — muszą rozejść się na > 240 j. aby zerwać pętlę, inaczej obaj dostaną wybuch 210% ATK!",
+      "counterplay": "Natychmiastowy bieg połączonych graczy w przeciwnych kierunkach.",
+      "description": "Zarzuca karmiczną pętlę spajającą dusze dwóch wojowników.",
+      "animationClip": "skill_1",
+      "vfxPreset": "hell_karmic_tether",
+      "sfxKey": "hell/07_yama/skill_1"
+    },
+    {
+      "id": "yama-gavel-shock",
+      "name": "Uderzenie Młota Wyroku",
+      "cooldownSec": 7.5,
+      "telegraphSec": 1.2,
+      "damageMult": 1.9,
+      "range": 220,
+      "coneDeg": 85,
+      "resourceCost": 25,
+      "debuff": {
+        "kind": "armorDown",
+        "durationSec": 6
+      },
+      "partyRoleHint": "Wysyła liniową falę pęknięć przed siebie — tank obraca Yamę tyłem do drużyny.",
+      "counterplay": "Wyjście ze stożka i kontratak podczas podnoszenia ciężkiego młota.",
+      "description": "Miażdżące uderzenie młotem tworzące falę złotych pęknięć w ziemi.",
+      "animationClip": "skill_2",
+      "vfxPreset": "hell_gavel_shock",
+      "sfxKey": "hell/07_yama/skill_2"
+    },
+    {
+      "id": "yama-naraka-verdict",
+      "name": "Wyrok Naraki",
+      "cooldownSec": 18,
+      "telegraphSec": 2.6,
+      "damageMult": 2.6,
+      "range": 460,
+      "aoeRadius": 320,
+      "resourceCost": 60,
+      "debuff": {
+        "kind": "stun",
+        "durationSec": 1.5
+      },
+      "partyRoleHint": "Wymaga przerwania Tarczy Karmy albo schowania się w złotym pierścieniu oczyszczenia.",
+      "counterplay": "Skoordynowany burst KI/Ogłuszenie w trakcie 2.6 s inkantacji.",
+      "description": "Trzecie oko Yamy zapala niebo, wymierzając karę każdemu nieosłoniętemu celowi.",
+      "animationClip": "skill_3",
+      "vfxPreset": "hell_verdict_nova",
+      "sfxKey": "hell/07_yama/skill_3"
+    }
+  ],
+  "signatureLoot": [
+    "Młot Wyroku Yamy",
+    "Pętla Naraki (Relikt)",
+    "Pieczęć Sędziego III"
+  ],
+  "trophyId": "trophy-hell-warrior-07-yama",
+  "lore": "Strażnik Ołtarza Poległych Wojowników i sędzia dusz przybywających do Piekielnego Wymiaru. Nie zna gniewu — zna tylko wyrok.",
+  "assets": {
+    "modelReady": true,
+    "assetDir": "res://assets/hell_warriors/07_yama/",
+    "referencePortrait": "art/production/hell-warriors/07-yama.jpg",
+    "directions": 4,
+    "spriteSheetPattern": "{clip}_dir{0..3}.webp",
+    "model3dPattern": "07_yama.glb",
+    "animations": [
+      {
+        "clip": "idle",
+        "loop": true,
+        "fps": 8,
+        "recommendedFrames": 8,
+        "note": "Neutralna postawa bojowa / oddech w bezruchu"
+      },
+      {
+        "clip": "walk",
+        "loop": true,
+        "fps": 10,
+        "recommendedFrames": 8,
+        "note": "Patrol po arenie (przed wejściem w aggro)"
+      },
+      {
+        "clip": "run",
+        "loop": true,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "note": "Pościg bojowy / zbliżanie się do celu"
+      },
+      {
+        "clip": "combo_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #1 (1.08× ATK)"
+      },
+      {
+        "clip": "combo_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.45,
+        "note": "Cios kombo #2 (1.22× ATK)"
+      },
+      {
+        "clip": "combo_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 10,
+        "hitFrameNormalized": 0.58,
+        "note": "Finiszer kombo (1.52× ATK, nakłada stun)"
+      },
+      {
+        "clip": "active_defense",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 8,
+        "hitFrameNormalized": 0.35,
+        "note": "Aktywna obrona: Tarcza Karmy"
+      },
+      {
+        "clip": "skill_1",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #1: Pętla Karmiczna (Sin Tether) (tel. 1.3s, 1.45× ATK)"
+      },
+      {
+        "clip": "skill_2",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #2: Uderzenie Młota Wyroku (tel. 1.2s, 1.9× ATK)"
+      },
+      {
+        "clip": "skill_3",
+        "loop": false,
+        "fps": 14,
+        "recommendedFrames": 12,
+        "hitFrameNormalized": 0.62,
+        "note": "Umiejętność #3: Wyrok Naraki (tel. 2.6s, 2.6× ATK)"
+      },
+      {
+        "clip": "phase_shift",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 12,
+        "note": "Przejście fazowe (wybuch aury / zmiana postawy)"
+      },
+      {
+        "clip": "stagger",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 6,
+        "note": "Przełamanie gardy / ogłuszenie po przerwaniu mechaniki"
+      },
+      {
+        "clip": "hurt",
+        "loop": false,
+        "fps": 12,
+        "recommendedFrames": 4,
+        "note": "Krótka reakcja na trafienie"
+      },
+      {
+        "clip": "death",
+        "loop": false,
+        "fps": 10,
+        "recommendedFrames": 12,
+        "note": "Upadek wojownika i rozpad w popiół"
+      }
+    ],
+    "actorKey": "hell.07_yama",
+    "bakedClips": [
+      "attack",
+      "attack2",
+      "death",
+      "dodge",
+      "finisher",
+      "guard",
+      "hit",
+      "idle",
+      "run",
+      "skill",
+      "walk"
+    ]
+  }
+}

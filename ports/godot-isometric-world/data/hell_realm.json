@@ -12,11 +12,20 @@
   "arrival": {
     "x": 6144,
     "z": 6144,
-    "safeRadius": 260,
+    "safeRadius": 1280,
     "returnPortal": {
       "x": 6116,
       "z": 6162
     }
+  },
+  "portalNpc": {
+    "id": "hell_npc_kharven",
+    "name": "Kharven",
+    "role": "Strażnik Szczeliny i Przewodnik Otchłani",
+    "actorId": "npc.kharven",
+    "x": 6170,
+    "z": 6158,
+    "patrolRadius": 16
   },
   "subBiomes": [
     {
@@ -170,6 +179,78 @@
       "rx": 310,
       "rz": 190,
       "rot": 0.12
+    },
+    {
+      "id": "lava_pit_sanc_nw",
+      "name": "Szczelina Zachodniej Bramy",
+      "x": 5620,
+      "z": 5620,
+      "rx": 165,
+      "rz": 110,
+      "rot": -0.48
+    },
+    {
+      "id": "lava_pit_sanc_ne",
+      "name": "Niecka Wschodniego Żaru",
+      "x": 6680,
+      "z": 5620,
+      "rx": 175,
+      "rz": 115,
+      "rot": 0.42
+    },
+    {
+      "id": "lava_pit_sanc_sw",
+      "name": "Kocioł Popielnego Progu",
+      "x": 4980,
+      "z": 7310,
+      "rx": 180,
+      "rz": 120,
+      "rot": 0.36
+    },
+    {
+      "id": "lava_pit_sanc_se",
+      "name": "Ognisty Krąg Południa",
+      "x": 7310,
+      "z": 7310,
+      "rx": 190,
+      "rz": 125,
+      "rot": -0.34
+    },
+    {
+      "id": "lava_pit_trail_n",
+      "name": "Wulkaniczny Rów Północy",
+      "x": 5620,
+      "z": 4180,
+      "rx": 160,
+      "rz": 105,
+      "rot": 0.18
+    },
+    {
+      "id": "lava_pit_trail_e",
+      "name": "Koryto Wrzącego Obsydianu",
+      "x": 7860,
+      "z": 5640,
+      "rx": 185,
+      "rz": 115,
+      "rot": -0.25
+    },
+    {
+      "id": "lava_pit_trail_w",
+      "name": "Rozpadlina Popiołu",
+      "x": 4380,
+      "z": 5680,
+      "rx": 175,
+      "rz": 110,
+      "rot": 0.29
+    },
+    {
+      "id": "lava_pit_trail_s",
+      "name": "Jezioro Kości Tytanów",
+      "x": 5580,
+      "z": 7940,
+      "rx": 180,
+      "rz": 115,
+      "rot": -0.21
     }
   ],
   "geysers": [
@@ -265,8 +346,8 @@
     },
     {
       "id": "hell_geyser_11",
-      "x": 5740,
-      "z": 5860,
+      "x": 5940,
+      "z": 6020,
       "period": 9.3,
       "phase": 0.26,
       "intensity": 1.05,
@@ -274,8 +355,8 @@
     },
     {
       "id": "hell_geyser_12",
-      "x": 6540,
-      "z": 5820,
+      "x": 6350,
+      "z": 6010,
       "period": 6.07,
       "phase": 2.17,
       "intensity": 1.1,
@@ -283,8 +364,8 @@
     },
     {
       "id": "hell_geyser_13",
-      "x": 5840,
-      "z": 6560,
+      "x": 5960,
+      "z": 6290,
       "period": 7.44,
       "phase": 4.08,
       "intensity": 1.08,
@@ -292,8 +373,8 @@
     },
     {
       "id": "hell_geyser_14",
-      "x": 6520,
-      "z": 6480,
+      "x": 6340,
+      "z": 6280,
       "period": 8.81,
       "phase": 5.99,
       "intensity": 1.12,
@@ -301,26 +382,26 @@
     },
     {
       "id": "hell_geyser_15",
-      "x": 4380,
-      "z": 4620,
+      "x": 5740,
+      "z": 5860,
       "period": 5.58,
       "phase": 1.62,
-      "intensity": 1.15,
-      "radius": 70
+      "intensity": 1.08,
+      "radius": 68
     },
     {
       "id": "hell_geyser_16",
-      "x": 3520,
-      "z": 3980,
+      "x": 6540,
+      "z": 5820,
       "period": 6.95,
       "phase": 3.53,
-      "intensity": 1.2,
-      "radius": 71
+      "intensity": 1.12,
+      "radius": 69
     },
     {
       "id": "hell_geyser_17",
-      "x": 2680,
-      "z": 4420,
+      "x": 5840,
+      "z": 6560,
       "period": 8.32,
       "phase": 5.44,
       "intensity": 1.1,
@@ -328,161 +409,161 @@
     },
     {
       "id": "hell_geyser_18",
-      "x": 3360,
-      "z": 2620,
+      "x": 6520,
+      "z": 6480,
       "period": 5.09,
       "phase": 1.07,
-      "intensity": 1.25,
-      "radius": 72
-    },
-    {
-      "id": "hell_geyser_19",
-      "x": 7920,
-      "z": 4380,
-      "period": 6.46,
-      "phase": 2.98,
-      "intensity": 1.3,
-      "radius": 73
-    },
-    {
-      "id": "hell_geyser_20",
-      "x": 8860,
-      "z": 4420,
-      "period": 7.83,
-      "phase": 4.89,
-      "intensity": 1.28,
-      "radius": 73
-    },
-    {
-      "id": "hell_geyser_21",
-      "x": 8980,
-      "z": 2720,
-      "period": 9.2,
-      "phase": 0.52,
-      "intensity": 1.32,
-      "radius": 74
-    },
-    {
-      "id": "hell_geyser_22",
-      "x": 10020,
-      "z": 4120,
-      "period": 5.97,
-      "phase": 2.43,
-      "intensity": 1.22,
-      "radius": 71
-    },
-    {
-      "id": "hell_geyser_23",
-      "x": 3480,
-      "z": 6080,
-      "period": 7.34,
-      "phase": 4.34,
       "intensity": 1.14,
       "radius": 69
     },
     {
-      "id": "hell_geyser_24",
-      "x": 1980,
-      "z": 5320,
-      "period": 8.71,
-      "phase": 6.25,
-      "intensity": 1.22,
-      "radius": 71
-    },
-    {
-      "id": "hell_geyser_25",
-      "x": 2180,
-      "z": 7260,
-      "period": 5.48,
-      "phase": 1.88,
+      "id": "hell_geyser_19",
+      "x": 6020,
+      "z": 4960,
+      "period": 6.46,
+      "phase": 2.98,
       "intensity": 1.18,
       "radius": 70
     },
     {
-      "id": "hell_geyser_26",
-      "x": 3920,
-      "z": 6820,
-      "period": 6.85,
-      "phase": 3.79,
-      "intensity": 1.1,
-      "radius": 68
-    },
-    {
-      "id": "hell_geyser_27",
-      "x": 8420,
-      "z": 5880,
-      "period": 8.22,
-      "phase": 5.7,
-      "intensity": 1.26,
-      "radius": 72
-    },
-    {
-      "id": "hell_geyser_28",
-      "x": 9640,
-      "z": 5420,
-      "period": 4.99,
-      "phase": 1.33,
-      "intensity": 1.34,
-      "radius": 74
-    },
-    {
-      "id": "hell_geyser_29",
-      "x": 10480,
-      "z": 6220,
-      "period": 6.36,
-      "phase": 3.24,
-      "intensity": 1.3,
-      "radius": 73
-    },
-    {
-      "id": "hell_geyser_30",
-      "x": 9480,
-      "z": 7420,
-      "period": 7.73,
-      "phase": 5.15,
-      "intensity": 1.24,
-      "radius": 72
-    },
-    {
-      "id": "hell_geyser_31",
-      "x": 4520,
-      "z": 7960,
-      "period": 9.1,
-      "phase": 0.78,
+      "id": "hell_geyser_20",
+      "x": 6290,
+      "z": 4960,
+      "period": 7.83,
+      "phase": 4.89,
       "intensity": 1.16,
       "radius": 70
     },
     {
-      "id": "hell_geyser_32",
-      "x": 3580,
-      "z": 9680,
-      "period": 5.87,
-      "phase": 2.69,
-      "intensity": 1.22,
-      "radius": 71
-    },
-    {
-      "id": "hell_geyser_33",
-      "x": 2540,
-      "z": 8420,
-      "period": 7.24,
-      "phase": 4.6,
+      "id": "hell_geyser_21",
+      "x": 6020,
+      "z": 7320,
+      "period": 9.2,
+      "phase": 0.52,
       "intensity": 1.18,
       "radius": 70
     },
     {
-      "id": "hell_geyser_34",
-      "x": 4680,
-      "z": 9560,
-      "period": 8.61,
-      "phase": 0.23,
-      "intensity": 1.15,
+      "id": "hell_geyser_22",
+      "x": 6290,
+      "z": 7320,
+      "period": 5.97,
+      "phase": 2.43,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_23",
+      "x": 4960,
+      "z": 6010,
+      "period": 7.34,
+      "phase": 4.34,
+      "intensity": 1.16,
       "radius": 70
     },
     {
+      "id": "hell_geyser_24",
+      "x": 4960,
+      "z": 6280,
+      "period": 8.71,
+      "phase": 6.25,
+      "intensity": 1.18,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_25",
+      "x": 7320,
+      "z": 6010,
+      "period": 5.48,
+      "phase": 1.88,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_26",
+      "x": 7320,
+      "z": 6280,
+      "period": 6.85,
+      "phase": 3.79,
+      "intensity": 1.18,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_27",
+      "x": 6010,
+      "z": 4320,
+      "period": 8.22,
+      "phase": 5.7,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_28",
+      "x": 6290,
+      "z": 4120,
+      "period": 4.99,
+      "phase": 1.33,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_29",
+      "x": 6010,
+      "z": 7960,
+      "period": 6.36,
+      "phase": 3.24,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_30",
+      "x": 6290,
+      "z": 8160,
+      "period": 7.73,
+      "phase": 5.15,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_31",
+      "x": 4220,
+      "z": 6020,
+      "period": 9.1,
+      "phase": 0.78,
+      "intensity": 1.18,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_32",
+      "x": 4420,
+      "z": 6290,
+      "period": 5.87,
+      "phase": 2.69,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_33",
+      "x": 7960,
+      "z": 6020,
+      "period": 7.24,
+      "phase": 4.6,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_34",
+      "x": 8160,
+      "z": 6290,
+      "period": 8.61,
+      "phase": 0.23,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
       "id": "hell_geyser_35",
-      "x": 5680,
-      "z": 8640,
+      "x": 4420,
+      "z": 3860,
       "period": 5.38,
       "phase": 2.14,
       "intensity": 1.2,
@@ -490,53 +571,53 @@
     },
     {
       "id": "hell_geyser_36",
-      "x": 6820,
-      "z": 8680,
+      "x": 4620,
+      "z": 4050,
       "period": 6.75,
       "phase": 4.05,
-      "intensity": 1.24,
-      "radius": 72
+      "intensity": 1.18,
+      "radius": 70
     },
     {
       "id": "hell_geyser_37",
-      "x": 5840,
-      "z": 10240,
+      "x": 6330,
+      "z": 3330,
       "period": 8.12,
       "phase": 5.96,
-      "intensity": 1.28,
-      "radius": 73
-    },
-    {
-      "id": "hell_geyser_38",
-      "x": 6740,
-      "z": 10320,
-      "period": 4.89,
-      "phase": 1.59,
       "intensity": 1.26,
       "radius": 72
     },
     {
-      "id": "hell_geyser_39",
-      "x": 8060,
-      "z": 7820,
-      "period": 6.26,
-      "phase": 3.5,
-      "intensity": 1.25,
+      "id": "hell_geyser_38",
+      "x": 6520,
+      "z": 3510,
+      "period": 4.89,
+      "phase": 1.59,
+      "intensity": 1.24,
       "radius": 72
     },
     {
+      "id": "hell_geyser_39",
+      "x": 8460,
+      "z": 4630,
+      "period": 6.26,
+      "phase": 3.5,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
       "id": "hell_geyser_40",
-      "x": 9120,
-      "z": 9780,
+      "x": 8660,
+      "z": 4810,
       "period": 7.63,
       "phase": 5.41,
-      "intensity": 1.32,
-      "radius": 74
+      "intensity": 1.26,
+      "radius": 72
     },
     {
       "id": "hell_geyser_41",
-      "x": 5680,
-      "z": 1620,
+      "x": 4730,
+      "z": 8260,
       "period": 9,
       "phase": 1.04,
       "intensity": 1.2,
@@ -544,12 +625,868 @@
     },
     {
       "id": "hell_geyser_42",
-      "x": 6620,
-      "z": 1580,
+      "x": 4920,
+      "z": 8450,
       "period": 5.77,
       "phase": 2.95,
       "intensity": 1.22,
       "radius": 71
+    },
+    {
+      "id": "hell_geyser_43",
+      "x": 6360,
+      "z": 8720,
+      "period": 7.14,
+      "phase": 4.86,
+      "intensity": 1.25,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_44",
+      "x": 6560,
+      "z": 8910,
+      "period": 8.51,
+      "phase": 0.49,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_45",
+      "x": 8320,
+      "z": 7330,
+      "period": 5.28,
+      "phase": 2.4,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_46",
+      "x": 8520,
+      "z": 7510,
+      "period": 6.65,
+      "phase": 4.31,
+      "intensity": 1.26,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_47",
+      "x": 2850,
+      "z": 3160,
+      "period": 8.02,
+      "phase": 6.22,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_48",
+      "x": 3050,
+      "z": 3340,
+      "period": 9.39,
+      "phase": 1.85,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_49",
+      "x": 6760,
+      "z": 2760,
+      "period": 6.16,
+      "phase": 3.76,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_50",
+      "x": 6940,
+      "z": 2940,
+      "period": 7.53,
+      "phase": 5.67,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_51",
+      "x": 9320,
+      "z": 3060,
+      "period": 8.9,
+      "phase": 1.3,
+      "intensity": 1.32,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_52",
+      "x": 9520,
+      "z": 3240,
+      "period": 5.67,
+      "phase": 3.21,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_53",
+      "x": 2320,
+      "z": 6190,
+      "period": 7.04,
+      "phase": 5.12,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_54",
+      "x": 2520,
+      "z": 6370,
+      "period": 8.41,
+      "phase": 0.75,
+      "intensity": 1.26,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_55",
+      "x": 9120,
+      "z": 6090,
+      "period": 5.18,
+      "phase": 2.66,
+      "intensity": 1.32,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_56",
+      "x": 9320,
+      "z": 6270,
+      "period": 6.55,
+      "phase": 4.57,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_57",
+      "x": 2780,
+      "z": 9290,
+      "period": 7.92,
+      "phase": 0.2,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_58",
+      "x": 2980,
+      "z": 9470,
+      "period": 9.29,
+      "phase": 2.11,
+      "intensity": 1.26,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_59",
+      "x": 6140,
+      "z": 9430,
+      "period": 6.06,
+      "phase": 4.02,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_60",
+      "x": 6340,
+      "z": 9610,
+      "period": 7.43,
+      "phase": 5.93,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_61",
+      "x": 9420,
+      "z": 9230,
+      "period": 8.8,
+      "phase": 1.56,
+      "intensity": 1.34,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_62",
+      "x": 9620,
+      "z": 9410,
+      "period": 5.57,
+      "phase": 3.47,
+      "intensity": 1.32,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_63",
+      "x": 6080,
+      "z": 1230,
+      "period": 6.94,
+      "phase": 5.38,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_64",
+      "x": 6280,
+      "z": 1410,
+      "period": 8.31,
+      "phase": 1.01,
+      "intensity": 1.32,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_65",
+      "x": 10720,
+      "z": 5530,
+      "period": 5.08,
+      "phase": 2.92,
+      "intensity": 1.34,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_66",
+      "x": 10920,
+      "z": 5710,
+      "period": 6.45,
+      "phase": 4.83,
+      "intensity": 1.32,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_67",
+      "x": 1360,
+      "z": 5730,
+      "period": 7.82,
+      "phase": 0.46,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_68",
+      "x": 1560,
+      "z": 5910,
+      "period": 9.19,
+      "phase": 2.37,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_69",
+      "x": 6040,
+      "z": 10760,
+      "period": 5.96,
+      "phase": 4.28,
+      "intensity": 1.38,
+      "radius": 75
+    },
+    {
+      "id": "hell_geyser_70",
+      "x": 6250,
+      "z": 10760,
+      "period": 7.33,
+      "phase": 6.19,
+      "intensity": 1.38,
+      "radius": 75
+    },
+    {
+      "id": "hell_geyser_71",
+      "x": 6040,
+      "z": 10960,
+      "period": 8.7,
+      "phase": 1.82,
+      "intensity": 1.36,
+      "radius": 75
+    },
+    {
+      "id": "hell_geyser_72",
+      "x": 6250,
+      "z": 10960,
+      "period": 5.47,
+      "phase": 3.73,
+      "intensity": 1.36,
+      "radius": 75
+    },
+    {
+      "id": "hell_geyser_73",
+      "x": 4380,
+      "z": 4620,
+      "period": 6.84,
+      "phase": 5.64,
+      "intensity": 1.15,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_74",
+      "x": 3520,
+      "z": 3980,
+      "period": 8.21,
+      "phase": 1.27,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_75",
+      "x": 2680,
+      "z": 4420,
+      "period": 4.98,
+      "phase": 3.18,
+      "intensity": 1.1,
+      "radius": 68
+    },
+    {
+      "id": "hell_geyser_76",
+      "x": 3360,
+      "z": 2620,
+      "period": 6.35,
+      "phase": 5.09,
+      "intensity": 1.25,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_77",
+      "x": 7920,
+      "z": 4380,
+      "period": 7.72,
+      "phase": 0.72,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_78",
+      "x": 8860,
+      "z": 4420,
+      "period": 9.09,
+      "phase": 2.63,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_79",
+      "x": 8980,
+      "z": 2720,
+      "period": 5.86,
+      "phase": 4.54,
+      "intensity": 1.32,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_80",
+      "x": 10020,
+      "z": 4120,
+      "period": 7.23,
+      "phase": 0.17,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_81",
+      "x": 3480,
+      "z": 6080,
+      "period": 8.6,
+      "phase": 2.08,
+      "intensity": 1.14,
+      "radius": 69
+    },
+    {
+      "id": "hell_geyser_82",
+      "x": 1980,
+      "z": 5320,
+      "period": 5.37,
+      "phase": 3.99,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_83",
+      "x": 2180,
+      "z": 7260,
+      "period": 6.74,
+      "phase": 5.9,
+      "intensity": 1.18,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_84",
+      "x": 3920,
+      "z": 6820,
+      "period": 8.11,
+      "phase": 1.53,
+      "intensity": 1.1,
+      "radius": 68
+    },
+    {
+      "id": "hell_geyser_85",
+      "x": 8420,
+      "z": 5880,
+      "period": 4.88,
+      "phase": 3.44,
+      "intensity": 1.26,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_86",
+      "x": 9640,
+      "z": 5420,
+      "period": 6.25,
+      "phase": 5.35,
+      "intensity": 1.34,
+      "radius": 74
+    },
+    {
+      "id": "hell_geyser_87",
+      "x": 10480,
+      "z": 6220,
+      "period": 7.62,
+      "phase": 0.98,
+      "intensity": 1.3,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_88",
+      "x": 9480,
+      "z": 7420,
+      "period": 8.99,
+      "phase": 2.89,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_89",
+      "x": 4520,
+      "z": 7960,
+      "period": 5.76,
+      "phase": 4.8,
+      "intensity": 1.16,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_90",
+      "x": 3580,
+      "z": 9680,
+      "period": 7.13,
+      "phase": 0.43,
+      "intensity": 1.22,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_91",
+      "x": 2540,
+      "z": 8420,
+      "period": 8.5,
+      "phase": 2.34,
+      "intensity": 1.18,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_92",
+      "x": 4680,
+      "z": 9560,
+      "period": 5.27,
+      "phase": 4.25,
+      "intensity": 1.15,
+      "radius": 70
+    },
+    {
+      "id": "hell_geyser_93",
+      "x": 5680,
+      "z": 8640,
+      "period": 6.64,
+      "phase": 6.16,
+      "intensity": 1.2,
+      "radius": 71
+    },
+    {
+      "id": "hell_geyser_94",
+      "x": 6820,
+      "z": 8680,
+      "period": 8.01,
+      "phase": 1.79,
+      "intensity": 1.24,
+      "radius": 72
+    },
+    {
+      "id": "hell_geyser_95",
+      "x": 5840,
+      "z": 10240,
+      "period": 9.38,
+      "phase": 3.7,
+      "intensity": 1.28,
+      "radius": 73
+    },
+    {
+      "id": "hell_geyser_96",
+      "x": 6740,
+      "z": 10320,
+      "period": 6.15,
+      "phase": 5.61,
+      "intensity": 1.26,
+      "radius": 72
+    }
+  ],
+  "strusPacks": [
+    {
+      "id": "strus_n1",
+      "name": "Stado Północnej Bramy",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 5992,
+      "z": 4624,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 6028,
+          "z": 4624
+        },
+        {
+          "x": 5965,
+          "z": 4671
+        },
+        {
+          "x": 5974,
+          "z": 4593
+        }
+      ]
+    },
+    {
+      "id": "strus_n2",
+      "name": "Stado Siarkowego Traktu",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 5938,
+      "z": 4224,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 5969,
+          "z": 4242
+        },
+        {
+          "x": 5891,
+          "z": 4251
+        },
+        {
+          "x": 5938,
+          "z": 4188
+        }
+      ]
+    },
+    {
+      "id": "strus_n3",
+      "name": "Stado Wrzasku Gejzerów",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 6020,
+      "z": 3824,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 6038,
+          "z": 3855
+        },
+        {
+          "x": 5966,
+          "z": 3824
+        },
+        {
+          "x": 6038,
+          "z": 3793
+        }
+      ]
+    },
+    {
+      "id": "strus_n4",
+      "name": "Stado Północnej Przełęczy",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 5880,
+      "z": 2980,
+      "count": 2,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 5880,
+          "z": 3016
+        },
+        {
+          "x": 5879,
+          "z": 2926
+        }
+      ]
+    },
+    {
+      "id": "strus_s1",
+      "name": "Stado Południowej Bramy",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 6294,
+      "z": 7664,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 6276,
+          "z": 7695
+        },
+        {
+          "x": 6266,
+          "z": 7618
+        },
+        {
+          "x": 6330,
+          "z": 7663
+        }
+      ]
+    },
+    {
+      "id": "strus_s2",
+      "name": "Stado Kościanego Szlaku",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 6349,
+      "z": 8084,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 6318,
+          "z": 8103
+        },
+        {
+          "x": 6348,
+          "z": 8030
+        },
+        {
+          "x": 6380,
+          "z": 8101
+        }
+      ]
+    },
+    {
+      "id": "strus_s3",
+      "name": "Stado Progu Tytanów",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 6269,
+      "z": 8484,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 6233,
+          "z": 8485
+        },
+        {
+          "x": 6295,
+          "z": 8437
+        },
+        {
+          "x": 6288,
+          "z": 8515
+        }
+      ]
+    },
+    {
+      "id": "strus_s4",
+      "name": "Stado Drogi Popiołów",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 6180,
+      "z": 9180,
+      "count": 2,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 6148,
+          "z": 9163
+        },
+        {
+          "x": 6227,
+          "z": 9206
+        }
+      ]
+    },
+    {
+      "id": "strus_e1",
+      "name": "Stado Wschodniej Bramy",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 7664,
+      "z": 6204,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 7645,
+          "z": 6173
+        },
+        {
+          "x": 7718,
+          "z": 6202
+        },
+        {
+          "x": 7647,
+          "z": 6236
+        }
+      ]
+    },
+    {
+      "id": "strus_e2",
+      "name": "Stado Żarzących Szczelin",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 8084,
+      "z": 6087,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 8083,
+          "z": 6051
+        },
+        {
+          "x": 8132,
+          "z": 6112
+        },
+        {
+          "x": 8053,
+          "z": 6106
+        }
+      ]
+    },
+    {
+      "id": "strus_e3",
+      "name": "Stado Przedpola Lawy",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 8484,
+      "z": 6080,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 8501,
+          "z": 6048
+        },
+        {
+          "x": 8513,
+          "z": 6126
+        },
+        {
+          "x": 8448,
+          "z": 6081
+        }
+      ]
+    },
+    {
+      "id": "strus_e4",
+      "name": "Stado Krwawego Krateru",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 8920,
+      "z": 5820,
+      "count": 2,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 8950,
+          "z": 5801
+        },
+        {
+          "x": 8874,
+          "z": 5849
+        }
+      ]
+    },
+    {
+      "id": "strus_w1",
+      "name": "Stado Zachodniej Bramy",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 4624,
+      "z": 6156,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 4660,
+          "z": 6154
+        },
+        {
+          "x": 4599,
+          "z": 6204
+        },
+        {
+          "x": 4605,
+          "z": 6126
+        }
+      ]
+    },
+    {
+      "id": "strus_w2",
+      "name": "Stado Czarnego Pyłu",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 4204,
+      "z": 6139,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 4236,
+          "z": 6156
+        },
+        {
+          "x": 4159,
+          "z": 6168
+        },
+        {
+          "x": 4202,
+          "z": 6103
+        }
+      ]
+    },
+    {
+      "id": "strus_w3",
+      "name": "Stado Popielnego Traktu",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 3804,
+      "z": 6024,
+      "count": 3,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 3824,
+          "z": 6054
+        },
+        {
+          "x": 3750,
+          "z": 6027
+        },
+        {
+          "x": 3820,
+          "z": 5992
+        }
+      ]
+    },
+    {
+      "id": "strus_w4",
+      "name": "Stado Zachodnich Skamielin",
+      "level": 5,
+      "actorId": "hell.czarci_strus",
+      "x": 3620,
+      "z": 6220,
+      "count": 2,
+      "radius": 135,
+      "anchors": [
+        {
+          "x": 3622,
+          "z": 6256
+        },
+        {
+          "x": 3617,
+          "z": 6166
+        }
+      ]
     }
   ],
   "warriorSpawns": [
@@ -557,11 +1494,11 @@
       "id": "hell_spawn_01",
       "name": "Krąg Popielnej Straży",
       "sectorId": "popielna_rownina",
-      "x": 4920,
-      "z": 5020,
+      "x": 4520,
+      "z": 3960,
       "radius": 210,
-      "minLevel": 12,
-      "maxLevel": 16,
+      "minLevel": 10,
+      "maxLevel": 15,
       "maxWarriors": 5,
       "archetypes": [
         "ash_vanguard",
@@ -570,32 +1507,32 @@
       "anchors": [
         {
           "slotId": "hell_spawn_01_w01",
-          "x": 5012,
-          "z": 5020,
+          "x": 4612,
+          "z": 3960,
           "facingDeg": 180
         },
         {
           "slotId": "hell_spawn_01_w02",
-          "x": 4957,
-          "z": 5134,
+          "x": 4557,
+          "z": 4074,
           "facingDeg": 252
         },
         {
           "slotId": "hell_spawn_01_w03",
-          "x": 4846,
-          "z": 5074,
+          "x": 4446,
+          "z": 4014,
           "facingDeg": 324
         },
         {
           "slotId": "hell_spawn_01_w04",
-          "x": 4823,
-          "z": 4949,
+          "x": 4423,
+          "z": 3889,
           "facingDeg": 36
         },
         {
           "slotId": "hell_spawn_01_w05",
-          "x": 4948,
-          "z": 4932,
+          "x": 4548,
+          "z": 3872,
           "facingDeg": 108
         }
       ]
@@ -604,11 +1541,11 @@
       "id": "hell_spawn_02",
       "name": "Polana Gorących Wyziewów",
       "sectorId": "pole_gejzerow",
-      "x": 6320,
-      "z": 4520,
+      "x": 6420,
+      "z": 3420,
       "radius": 220,
-      "minLevel": 13,
-      "maxLevel": 17,
+      "minLevel": 10,
+      "maxLevel": 15,
       "maxWarriors": 5,
       "archetypes": [
         "ash_vanguard",
@@ -617,32 +1554,32 @@
       "anchors": [
         {
           "slotId": "hell_spawn_02_w01",
-          "x": 6409,
-          "z": 4555,
+          "x": 6509,
+          "z": 3455,
           "facingDeg": 201
         },
         {
           "slotId": "hell_spawn_02_w02",
-          "x": 6313,
-          "z": 4645,
+          "x": 6413,
+          "z": 3545,
           "facingDeg": 273
         },
         {
           "slotId": "hell_spawn_02_w03",
-          "x": 6227,
-          "z": 4545,
+          "x": 6327,
+          "z": 3445,
           "facingDeg": 345
         },
         {
           "slotId": "hell_spawn_02_w04",
-          "x": 6252,
-          "z": 4415,
+          "x": 6352,
+          "z": 3315,
           "facingDeg": 57
         },
         {
           "slotId": "hell_spawn_02_w05",
-          "x": 6381,
-          "z": 4446,
+          "x": 6481,
+          "z": 3346,
           "facingDeg": 129
         }
       ]
@@ -651,10 +1588,10 @@
       "id": "hell_spawn_03",
       "name": "Próg Rozpadliny Magmy",
       "sectorId": "rozpadlina_magmy",
-      "x": 7520,
-      "z": 5180,
+      "x": 8560,
+      "z": 4720,
       "radius": 210,
-      "minLevel": 14,
+      "minLevel": 13,
       "maxLevel": 18,
       "maxWarriors": 5,
       "archetypes": [
@@ -664,32 +1601,32 @@
       "anchors": [
         {
           "slotId": "hell_spawn_03_w01",
-          "x": 7588,
-          "z": 5242,
+          "x": 8628,
+          "z": 4782,
           "facingDeg": 222
         },
         {
           "slotId": "hell_spawn_03_w02",
-          "x": 7470,
-          "z": 5290,
+          "x": 8510,
+          "z": 4830,
           "facingDeg": 294
         },
         {
           "slotId": "hell_spawn_03_w03",
-          "x": 7429,
-          "z": 5170,
+          "x": 8469,
+          "z": 4710,
           "facingDeg": 6
         },
         {
           "slotId": "hell_spawn_03_w04",
-          "x": 7496,
-          "z": 5062,
+          "x": 8536,
+          "z": 4602,
           "facingDeg": 78
         },
         {
           "slotId": "hell_spawn_03_w05",
-          "x": 7600,
-          "z": 5135,
+          "x": 8640,
+          "z": 4675,
           "facingDeg": 150
         }
       ]
@@ -698,10 +1635,10 @@
       "id": "hell_spawn_04",
       "name": "Płaskowyż Czarnego Pyłu",
       "sectorId": "dolina_czarnego_pylu",
-      "x": 4960,
-      "z": 7380,
+      "x": 4820,
+      "z": 8360,
       "radius": 220,
-      "minLevel": 14,
+      "minLevel": 13,
       "maxLevel": 18,
       "maxWarriors": 5,
       "archetypes": [
@@ -711,32 +1648,32 @@
       "anchors": [
         {
           "slotId": "hell_spawn_04_w01",
-          "x": 5003,
-          "z": 7466,
+          "x": 4863,
+          "z": 8446,
           "facingDeg": 244
         },
         {
           "slotId": "hell_spawn_04_w02",
-          "x": 4870,
-          "z": 7468,
+          "x": 4730,
+          "z": 8448,
           "facingDeg": 316
         },
         {
           "slotId": "hell_spawn_04_w03",
-          "x": 4875,
-          "z": 7336,
+          "x": 4735,
+          "z": 8316,
           "facingDeg": 28
         },
         {
           "slotId": "hell_spawn_04_w04",
-          "x": 4981,
-          "z": 7256,
+          "x": 4841,
+          "z": 8236,
           "facingDeg": 100
         },
         {
           "slotId": "hell_spawn_04_w05",
-          "x": 5055,
-          "z": 7366,
+          "x": 4915,
+          "z": 8346,
           "facingDeg": 172
         }
       ]
@@ -745,11 +1682,11 @@
       "id": "hell_spawn_05",
       "name": "Brama Kości Tytanów",
       "sectorId": "cmentarzysko_tytanow",
-      "x": 6420,
-      "z": 7620,
+      "x": 6460,
+      "z": 8820,
       "radius": 230,
-      "minLevel": 15,
-      "maxLevel": 20,
+      "minLevel": 17,
+      "maxLevel": 22,
       "maxWarriors": 6,
       "archetypes": [
         "obsidian_berserker",
@@ -758,38 +1695,38 @@
       "anchors": [
         {
           "slotId": "hell_spawn_05_w01",
-          "x": 6429,
-          "z": 7720,
+          "x": 6469,
+          "z": 8920,
           "facingDeg": 265
         },
         {
           "slotId": "hell_spawn_05_w02",
-          "x": 6312,
-          "z": 7696,
+          "x": 6352,
+          "z": 8896,
           "facingDeg": 325
         },
         {
           "slotId": "hell_spawn_05_w03",
-          "x": 6329,
-          "z": 7578,
+          "x": 6369,
+          "z": 8778,
           "facingDeg": 25
         },
         {
           "slotId": "hell_spawn_05_w04",
-          "x": 6408,
-          "z": 7489,
+          "x": 6448,
+          "z": 8689,
           "facingDeg": 85
         },
         {
           "slotId": "hell_spawn_05_w05",
-          "x": 6502,
-          "z": 7562,
+          "x": 6542,
+          "z": 8762,
           "facingDeg": 145
         },
         {
           "slotId": "hell_spawn_05_w06",
-          "x": 6539,
-          "z": 7675,
+          "x": 6579,
+          "z": 8875,
           "facingDeg": 205
         }
       ]
@@ -798,11 +1735,11 @@
       "id": "hell_spawn_06",
       "name": "Bastion Żarzących Popiołów",
       "sectorId": "ognisty_row_otchlani",
-      "x": 7480,
-      "z": 7120,
+      "x": 8420,
+      "z": 7420,
       "radius": 220,
-      "minLevel": 16,
-      "maxLevel": 20,
+      "minLevel": 17,
+      "maxLevel": 22,
       "maxWarriors": 5,
       "archetypes": [
         "magma_duelist",
@@ -811,32 +1748,32 @@
       "anchors": [
         {
           "slotId": "hell_spawn_06_w01",
-          "x": 7454,
-          "z": 7212,
+          "x": 8394,
+          "z": 7512,
           "facingDeg": 286
         },
         {
           "slotId": "hell_spawn_06_w02",
-          "x": 7355,
-          "z": 7124,
+          "x": 8295,
+          "z": 7424,
           "facingDeg": 358
         },
         {
           "slotId": "hell_spawn_06_w03",
-          "x": 7447,
-          "z": 7030,
+          "x": 8387,
+          "z": 7330,
           "facingDeg": 70
         },
         {
           "slotId": "hell_spawn_06_w04",
-          "x": 7579,
-          "z": 7043,
+          "x": 8519,
+          "z": 7343,
           "facingDeg": 142
         },
         {
           "slotId": "hell_spawn_06_w05",
-          "x": 7560,
-          "z": 7174,
+          "x": 8500,
+          "z": 7474,
           "facingDeg": 214
         }
       ]
@@ -902,8 +1839,8 @@
       "x": 6850,
       "z": 2850,
       "radius": 260,
-      "minLevel": 22,
-      "maxLevel": 28,
+      "minLevel": 20,
+      "maxLevel": 26,
       "maxWarriors": 6,
       "archetypes": [
         "steam_striker",
@@ -1062,8 +1999,8 @@
       "x": 9220,
       "z": 6180,
       "radius": 270,
-      "minLevel": 26,
-      "maxLevel": 32,
+      "minLevel": 27,
+      "maxLevel": 33,
       "maxWarriors": 6,
       "archetypes": [
         "magma_duelist",
@@ -1115,8 +2052,8 @@
       "x": 2880,
       "z": 9380,
       "radius": 260,
-      "minLevel": 25,
-      "maxLevel": 32,
+      "minLevel": 27,
+      "maxLevel": 33,
       "maxWarriors": 6,
       "archetypes": [
         "dust_reaver",
@@ -1168,8 +2105,8 @@
       "x": 6240,
       "z": 9520,
       "radius": 280,
-      "minLevel": 28,
-      "maxLevel": 35,
+      "minLevel": 30,
+      "maxLevel": 36,
       "maxWarriors": 6,
       "archetypes": [
         "obsidian_berserker",
@@ -1221,8 +2158,8 @@
       "x": 9520,
       "z": 9320,
       "radius": 260,
-      "minLevel": 28,
-      "maxLevel": 36,
+      "minLevel": 34,
+      "maxLevel": 40,
       "maxWarriors": 6,
       "archetypes": [
         "magma_duelist",
@@ -1274,8 +2211,8 @@
       "x": 6180,
       "z": 1320,
       "radius": 300,
-      "minLevel": 35,
-      "maxLevel": 44,
+      "minLevel": 34,
+      "maxLevel": 40,
       "maxWarriors": 6,
       "archetypes": [
         "abyss_champion",
@@ -1327,8 +2264,8 @@
       "x": 10820,
       "z": 5620,
       "radius": 300,
-      "minLevel": 38,
-      "maxLevel": 46,
+      "minLevel": 37,
+      "maxLevel": 45,
       "maxWarriors": 6,
       "archetypes": [
         "abyss_champion",
@@ -1380,8 +2317,8 @@
       "x": 1460,
       "z": 5820,
       "radius": 300,
-      "minLevel": 38,
-      "maxLevel": 46,
+      "minLevel": 37,
+      "maxLevel": 45,
       "maxWarriors": 5,
       "archetypes": [
         "abyss_champion",
@@ -1427,7 +2364,7 @@
       "x": 6144,
       "z": 10860,
       "radius": 320,
-      "minLevel": 42,
+      "minLevel": 40,
       "maxLevel": 50,
       "maxWarriors": 6,
       "archetypes": [

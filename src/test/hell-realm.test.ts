@@ -67,10 +67,17 @@ describe("Piekielny Wymiar (hell-realm) — off-planet 3x Pyra dimension", () =>
     expect(validateHellPortalPassword(undefined)).toBe(false);
   });
 
-  it("has walkable arrival sanctuary, return portal, lava pools, 18 warrior arenas (102 anchors), and 42 hot geysers", () => {
+  it("has 5% walkable arrival sanctuary (1280m), return portal, 14 lava pools, 18 distant warrior arenas (102 anchors), and 80+ hot geysers", () => {
     const arrivalSample = sampleHellRealmTerrain(HELL_REALM_ARRIVAL.x, HELL_REALM_ARRIVAL.z);
     expect(arrivalSample.walkable).toBe(true);
     expect(arrivalSample.isLava).toBe(false);
+
+    // Safe Sanctuary right around the portal must cover ~5% of playable realm area (r=1280m vs 5720m rim -> 5.01%)
+    expect(HELL_REALM_ARRIVAL.safeRadius).toBe(1280);
+    const sanctuaryAreaRatio =
+      (HELL_REALM_ARRIVAL.safeRadius * HELL_REALM_ARRIVAL.safeRadius) / (5720 * 5720);
+    expect(sanctuaryAreaRatio).toBeGreaterThanOrEqual(0.048);
+    expect(sanctuaryAreaRatio).toBeLessThanOrEqual(0.055);
 
     const portalSample = sampleHellRealmTerrain(
       HELL_REALM_ARRIVAL.returnPortal.x,
@@ -84,8 +91,8 @@ describe("Piekielny Wymiar (hell-realm) — off-planet 3x Pyra dimension", () =>
     expect(abyssSample.walkable).toBe(false);
     expect(abyssSample.isLava).toBe(true);
 
-    // All 6 volcanic lava pool centers must be unwalkable lava
-    expect(HELL_LAVA_POOLS.length).toBe(6);
+    // All 14 volcanic lava pools & magma pits must be unwalkable lava
+    expect(HELL_LAVA_POOLS.length).toBe(14);
     for (const pool of HELL_LAVA_POOLS) {
       const s = sampleHellRealmTerrain(pool.x, pool.z);
       expect(s.walkable).toBe(false);
@@ -95,7 +102,7 @@ describe("Piekielny Wymiar (hell-realm) — off-planet 3x Pyra dimension", () =>
     // 12 named vast wasteland sub-biomes
     expect(HELL_SUB_BIOMES.length).toBe(12);
 
-    // 18 prepared warrior spawn zones with verified walkable anchors outside arrival safe radius
+    // 18 prepared warrior spawn zones pushed far away from portal (>= 2500m, well outside 1280m Safe Sanctuary)
     expect(HELL_WARRIOR_SPAWN_ZONES.length).toBe(18);
     expect(androidHellWarriorSpawns().length).toBe(18);
     let totalAnchors = 0;
@@ -104,7 +111,8 @@ describe("Piekielny Wymiar (hell-realm) — off-planet 3x Pyra dimension", () =>
         zone.x - HELL_REALM_ARRIVAL.x,
         zone.z - HELL_REALM_ARRIVAL.z,
       );
-      expect(distFromCenter).toBeGreaterThan(HELL_REALM_ARRIVAL.safeRadius + 500);
+      expect(distFromCenter).toBeGreaterThanOrEqual(2500);
+      expect(distFromCenter).toBeGreaterThan(HELL_REALM_ARRIVAL.safeRadius + 1200);
       expect(zone.anchors.length).toBeGreaterThanOrEqual(5);
       for (const anc of zone.anchors) {
         totalAnchors += 1;
@@ -116,13 +124,33 @@ describe("Piekielny Wymiar (hell-realm) — off-planet 3x Pyra dimension", () =>
     }
     expect(totalAnchors).toBeGreaterThanOrEqual(90);
 
-    // 42 active erupting hot geysers with valid deterministic parameters
-    expect(HELL_GEYSERS.length).toBe(42);
+    // 80+ active erupting hot geysers with valid deterministic parameters
+    expect(HELL_GEYSERS.length).toBeGreaterThanOrEqual(80);
     for (const g of HELL_GEYSERS) {
       expect(g.period).toBeGreaterThanOrEqual(4);
       expect(g.intensity).toBeGreaterThan(0.5);
       expect(sampleHellRealmTerrain(g.x, g.z).walkable).toBe(true);
     }
+
+    // Portal NPC Kharven right inside Arrival Sanctuary + 16 Lv 5 Czarci Struś packs outside 5% Safe Sanctuary
+    expect(HELL_REALM_SPEC.portalNpc.name).toBe("Kharven");
+    expect(HELL_REALM_SPEC.portalNpc.actorId).toBe("npc.kharven");
+    expect(
+      sampleHellRealmTerrain(HELL_REALM_SPEC.portalNpc.x, HELL_REALM_SPEC.portalNpc.z).walkable,
+    ).toBe(true);
+    expect(HELL_REALM_SPEC.strusPacks.length).toBe(16);
+    let totalStruses = 0;
+    for (const pack of HELL_REALM_SPEC.strusPacks) {
+      expect(pack.level).toBe(5);
+      expect(pack.actorId).toBe("hell.czarci_strus");
+      for (const anc of pack.anchors) {
+        totalStruses += 1;
+        const d = Math.hypot(anc.x - HELL_REALM_ARRIVAL.x, anc.z - HELL_REALM_ARRIVAL.z);
+        expect(d).toBeGreaterThan(HELL_REALM_ARRIVAL.safeRadius + 100);
+        expect(sampleHellRealmTerrain(anc.x, anc.z).walkable).toBe(true);
+      }
+    }
+    expect(totalStruses).toBeGreaterThanOrEqual(40);
   });
 
   it("enforces 'hell' portal password on server travel and validates 12288x12288 walkability", () => {
