@@ -212,6 +212,11 @@ func interact_with_event(re: Dictionary) -> bool:
 		return false
 	if str(re.get("state", "")) == "dormant":
 		_wake_event(re)
+	var sp_ids: Array = re.get("spawned_ids", [])
+	if not sp_ids.is_empty():
+		if world != null:
+			world.show_combat_toast("⚔ Najpierw pokonaj strażników zdarzenia (%d pozostało)!" % sp_ids.size(), Color(1.0, 0.72, 0.34))
+		return false
 	re["interacted"] = true
 	if world != null and world.hero != null and world.hero.has_method("play_action"):
 		world.hero.play_action("interact", "victory", 0.55)
@@ -233,7 +238,7 @@ func complete_event(re: Dictionary) -> void:
 		bnd.modulate = Color(0.45, 0.78, 0.55, 0.55)
 	var rew: Dictionary = ev.get("reward", {}) if ev.get("reward") is Dictionary else {}
 	var rxp := int(rew.get("xp", 140))
-	var rgold := int(rew.get("gold", 65))
+	var rgold := int(rew.get("coins", rew.get("gold", 65)))
 	if world != null:
 		if world.audio != null:
 			world.audio.sfx("ui/chest", 0.90, 0.04)

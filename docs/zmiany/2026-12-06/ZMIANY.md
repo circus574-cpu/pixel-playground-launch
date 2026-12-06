@@ -23,3 +23,24 @@
   - Zachowano blokadę ręcznego przydziału punktów w szybkość (`spd`) po stronie klienta (`rpg_hud.gd`) i serwera (`economy.ts`), motyw Anime/Manga oraz pobieranie APK.
   - Poprawiono ścieżki czcionki `KiDisplay` w `account.css` (brak 404) oraz hydrację atrybutu `data-ki-world-v2` w `__root.tsx`, `mapa.tsx` i `worldVersion.ts`.
 
+## 4. Audyt całego świata, przebudowa aktywnej walki (Etapy 1–4) i naprawa zadań (`OTA 1.14.49`)
+
+- **Filar #1 — Automatyczni gracze testowi (`scripts/audit/world_and_progression_audit.py`):**
+  - Przeprowadzono **2 187 automatycznych prób wypraw** przez wszystkie 4 kontynenty (Pyra, Verdantia, Aetheria, Nexus-9), 6 wysp archipelagu oraz 8 labiryntów (stolica → brama → expowisko/boss/skarb/surowiec/kamień szlaku/wydarzenie → powrót → sklep → depozyt).
+  - Wykryto i naprawiono nieosiągalny spawn potwora `aether-pb-pack-33-m3` na krawędzi wody w Aetherii (przeniesiony na suchy ląd `(-912, 38)` w `regions/aether/buildings.json` i zsynchronizowany do `(1136, 2086)` w `src/server/godot/worldData.generated.json`). Po poprawce wynik: **2 187 / 2 187 prób zaliczonych (0 błędów)**.
+- **Filar #2 — Kontrola wykonalności wszystkich 110 grywalnych zadań (`quest_engine_iso.gd`, `world_events_iso.gd`, `premium_minimap.gd`, `rpg_hud.gd`):**
+  - Naprawiono **7 zablokowanych zadań dostawy przedmiotów** (`O-A02`, `O-A05`, `S-A06`, `S-A11`, `O-N02`, `O-N05`, `S-N03`), które miały `targetId` ustawiony na identyfikator przedmiotu zamiast NPC.
+  - Naprawiono **40 błędnych / brakujących współrzędnych `discover`/`visit`** (12 lądujących w wodzie/poza lądem i 28 bez koordynatów), mapując je deterministycznie na realne, osiągalne i przechodnie punkty kontynentu.
+  - Naprawiono odczyt nagród w `quest_engine_iso.gd` (`reward.coins`/`reward.xp`/`factionReputation`) oraz w `world_events_iso.gd` (`reward.coins` + blokada pomijania żywych strażników w zdarzeniach typu `interact`).
+  - Dodano **złoty kompas aktywnego zadania** (gwiazda/strzałka na minimapie + kierunek i dystans w metrach w trackerze HUD).
+- **Filar #3 — Tempo rozwoju Poz. 1–20 i audyt anty-exploit (`economy.ts`, `src/test/world-playtest-audit.test.ts`):**
+  - Wykryto rozjazd XP na Poz. 15–20 po podwojeniu krzywej od Poz. 3 (`1 019` walk na serwerze, `96` walk na sam Poz. 19). Dodano płynną premię serwerową dla potworów Poz. 6+ (`+6 * (lvl - 5)` przy zachowaniu 100% niezmienionego prologu Poz. 1–5), wyrównując drogę Poz. 1→20 do **740–754 walk** dla wszystkich 4 ras (różnica `< 2%`, 0 ścian grindu).
+  - Przeskanowano wszystkie 455 przedmiotów i 265 receptur craftingu (0 luk arbitrażu kup/sprzedaj i craft/sprzedaj) oraz przetestowano odrzucanie prób nadużyć (alokacja `spd`, nieprawidłowe payloady, duplikaty wydarzeń, omijanie wymaganego poziomu).
+- **Aktywna walka Etapy 1–4 bez naruszania PvE (`combat_engine_iso.gd`, `world.gd`, `boss_ai_iso.gd`, `combat_vfx.gd`, `labyrinth_room.gd`):**
+  - Wprowadzono stały krok symulacji 60 Hz (`SIM_DT = 1/60`, `delta <= 0.10`) w świecie i labiryntach — walka jest w 100% niezależna od spadków FPS (zweryfikowano 60 FPS vs 15 FPS w Godocie) i obrażenia nigdy nie zależą od odtwarzania animacji.
+  - Wdrożono ręczny kierunek ataku, geometryczne stożkowe cięcia wręcz (multi-target cleave + mikro-doskok), kierunkowe pociski dystansowe (przebijający Finiszer), bufor ataku (`0.18s`), 4-ciosowe kombo z odzyskiem KI, **★ IDEALNY UNIK** (`+15% KI`, `+25%` wzmocnienia), grupowe AI z limitem 2 równoczesnych atakujących, alarm stada, wizualne telegrafy ataków wręcz oraz budżet mobilny VFX (`MAX_ACTIVE_VFX = 56`).
+- **Weryfikacja przed publikacją `OTA 1.14.49` (`core-c101-cb7f43259336.pck`):**
+  - Godot 4.6.3: `audit_stage3.gd` (60/60), `audit_stage4.gd` (96/96), `wilderness_adventures.gd` (237/237), `audit_active_combat_and_world.gd` (48/48) — łącznie **441/441 testów bez błędów**.
+  - Vitest, `npm run typecheck`, ESLint, `npm run build` oraz `check_documentation.py` — wszystkie zaliczone.
+
+

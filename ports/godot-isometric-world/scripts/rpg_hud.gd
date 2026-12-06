@@ -2702,6 +2702,29 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 				c.draw_string(f, hdr_r.position + Vector2(12.0, 22.0), ("%s QUESTS (%d)" if KiLang.is_en() else "%s ZADANIA (%d)") % [arrow, tr_entries.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.90, 0.54))
 				if not quest_tracker_collapsed:
 					var body_y := q_y + 34.0
+					if world.quest_engine.has_method("get_active_waypoint"):
+						var wp: Dictionary = world.quest_engine.get_active_waypoint(world.current_land)
+						if bool(wp.get("valid", false)) and body_y + 30.0 < max_q_bottom:
+							var wpos: Vector2 = wp["pos"] as Vector2
+							var wdiff: Vector2 = wpos - (world.hero_pos as Vector2)
+							var wdist := int(round(wdiff.length()))
+							var wdir_s := "N"
+							var ang := rad_to_deg(atan2(wdiff.y, wdiff.x))
+							if ang >= -22.5 and ang < 22.5: wdir_s = "E"
+							elif ang >= 22.5 and ang < 67.5: wdir_s = "SE"
+							elif ang >= 67.5 and ang < 112.5: wdir_s = "S"
+							elif ang >= 112.5 and ang < 157.5: wdir_s = "SW"
+							elif ang >= -67.5 and ang < -22.5: wdir_s = "NE"
+							elif ang >= -112.5 and ang < -67.5: wdir_s = "N"
+							elif ang >= -157.5 and ang < -112.5: wdir_s = "NW"
+							else: wdir_s = "W"
+							var wlbl := str(wp.get("label", "Cel"))
+							if wlbl.length() > 22: wlbl = wlbl.substr(0, 21) + "…"
+							var wpr := Rect2(q_x, body_y, q_w, 26.0)
+							c.draw_rect(wpr, Color(0.08, 0.06, 0.02, 0.92), true)
+							c.draw_rect(wpr, Color(1.0, 0.84, 0.28, 0.85), false, 1.3)
+							c.draw_string(fb, wpr.position + Vector2(10.0, 18.0), "➤ %dm [%s] • %s" % [wdist, wdir_s, wlbl], HORIZONTAL_ALIGNMENT_LEFT, int(q_w - 18.0), 15, Color(1.0, 0.92, 0.44))
+							body_y += 30.0
 					for qe: Dictionary in tr_entries:
 						var lines: Array = qe.get("lines", [])
 						var row_h := 24.0 + float(mini(lines.size(), 2)) * 20.0 + 8.0
@@ -2718,6 +2741,29 @@ func _draw_hud_foreground(c: CanvasItem) -> void:
 							if ltxt.length() > 36: ltxt = ltxt.substr(0, 35) + "…"
 							c.draw_string(fb, qr.position + Vector2(12.0, 40.0 + float(li) * 20.0), ltxt, HORIZONTAL_ALIGNMENT_LEFT, int(q_w - 20.0), 16, Color(0.88, 0.94, 0.98))
 						body_y += row_h + 4.0
+
+	# Active Combat Combo & Perfect Dodge Empower Badges (above combat orbs when active)
+	if world != null and not (show_talents or show_character or hud_edit_mode):
+		var vs_c := _vp_size()
+		var c_step := int(world.get("combo_step"))
+		var c_rst := float(world.get("combo_reset_t"))
+		var hb: Variant = world.get("hero_buffs")
+		var pd_emp := float((hb as Dictionary).get("perfect_dodge_emp_t", 0.0)) if hb is Dictionary else 0.0
+		var badge_y := vs_c.y - 318.0
+		if c_rst > 0.05 and c_step > 0:
+			var is_fin := (c_step == 3)
+			var c_txt := ("★ FINISZER ×4 (+38%%)" if is_fin else ("⚔ KOMBO ×%d" % (c_step + 1))) if not KiLang.is_en() else ("★ FINISHER ×4 (+38%%)" if is_fin else ("⚔ COMBO ×%d" % (c_step + 1)))
+			var br := Rect2(vs_c.x - 252.0, badge_y, 230.0, 28.0)
+			c.draw_rect(br, Color(0.14, 0.05, 0.02, 0.92) if is_fin else Color(0.05, 0.06, 0.11, 0.88), true)
+			c.draw_rect(br, Color(1.0, 0.78, 0.24, 0.95) if is_fin else Color(0.92, 0.62, 0.28, 0.85), false, 1.8)
+			c.draw_string(f, br.position + Vector2(12.0, 20.0), c_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.92, 0.36) if is_fin else Color(1.0, 0.86, 0.62))
+			badge_y -= 32.0
+		if pd_emp > 0.05:
+			var pr := Rect2(vs_c.x - 252.0, badge_y, 230.0, 28.0)
+			c.draw_rect(pr, Color(0.02, 0.12, 0.16, 0.92), true)
+			c.draw_rect(pr, Color(0.32, 0.98, 1.0, 0.95), false, 1.8)
+			var perfect_dodge_txt := ("★ IDEALNY UNIK +25%% (%.1fs)" if not KiLang.is_en() else "★ PERFECT DODGE +25%% (%.1fs)") % pd_emp
+			c.draw_string(f, pr.position + Vector2(10.0, 20.0), perfect_dodge_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.46, 0.98, 1.0))
 
 	# Hover tooltip anchored cleanly above bottom-right Wild Rift combat cluster
 	if hovered_hotbar_idx >= 0 and is_hotbar_skill_unlocked(hovered_hotbar_idx) and not (show_talents or show_character or hud_edit_mode):

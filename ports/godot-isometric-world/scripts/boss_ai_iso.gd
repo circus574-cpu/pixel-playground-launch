@@ -3,6 +3,7 @@ extends RefCounted
 ## Persistent Hazard Zones, Hero Debuffs, and 8 Multi-Phase Canonical Bosses.
 
 const BossVisuals := preload("res://scripts/boss_visuals.gd")
+const CombatEngine := preload("res://scripts/combat_engine_iso.gd")
 
 var world: Node2D
 var bosses_db: Array[Dictionary] = []
@@ -13,6 +14,7 @@ var _next_proj_id: int = 1
 var safe_spots: Array[Dictionary] = []
 var hero_debuffs: Dictionary = {} # key -> {"t": float, "dps": float, "acc": float}
 var _active_boss_id := ""
+var _attack_token_holders: Dictionary = {}
 
 const WEAK_LABELS := {
 	"fire": "🔥 OGIEŃ",
@@ -408,6 +410,7 @@ func on_agent_damaged(ag: Dictionary, dmg: int, hit_stun: float, _elements: Arra
 		var rdmg := maxi(3, int(round(float(dmg) * clampf(rpct, 0.05, 0.35))))
 		_deal_raw_damage_to_hero(rdmg, ag, "ODBICIE")
 	if not bool(ag.get("is_boss", false)):
+		_alert_pack_allies(ag)
 		return
 	var bid := str(ag.get("boss_id", ""))
 	_active_boss_id = bid
@@ -649,9 +652,47 @@ func _spawn_hazard(world_p: Vector2, radius: float, dur: float, h_kind: String, 
 	if world != null and world.combat_vfx != null:
 		world.combat_vfx.spawn_hazard_zone(world.iso(world_p.x, world_p.y, world.height_at(world_p.x, world_p.y)), radius * 1.45, dur, h_kind)
 
+func _alert_pack_allies(ag: Dictionary) -> void:
+	if world == null:
+		return
+	var origin: Vector2 = ag.get("pos", Vector2.ZERO) as Vector2
+	var my_id := str(ag.get("id", ""))
+	for other: Dictionary in world.live_agents:
+		if str(other.get("kind", "")) != "monster" or not bool(other.get("alive", true)):
+			continue
+		if str(other.get("id", "")) == my_id or bool(other.get("was_aggro", false)) or bool(other.get("is_boss", false)):
+			continue
+		if origin.distance_to(other["pos"] as Vector2) <= 92.0:
+			other["was_aggro"] = true
+			other["aggro_windup"] = 0.55
+			var ond = other.get("node", null)
+			if is_instance_valid(ond) and ond.has_method("show_aggro_alert"):
+				ond.show_aggro_alert(0.90)
+
+func is_hero_in_imminent_danger() -> bool:
+	if world == null:
+		return false
+	var hpos: Vector2 = world.hero_pos
+	for tg: Dictionary in active_telegraphs:
+		if float(tg.get("life", 9.0)) <= 0.65 and hpos.distance_to(tg["pos"] as Vector2) <= float(tg.get("radius", 60.0)) + 16.0:
+			return true
+	for pr: Dictionary in active_projectiles:
+		if not bool(pr.get("evaded", false)) and hpos.distance_to(pr["pos"] as Vector2) <= float(pr.get("hit_r", 16.5)) + 34.0:
+			return true
+	for ag: Dictionary in world.live_agents:
+		if str(ag.get("kind", "")) != "monster" or not bool(ag.get("alive", true)):
+			continue
+		var wt := float(ag.get("windup_t", 0.0))
+		if wt > 0.0 and wt <= 0.52:
+			var wr := float(ag.get("windup_range", 62.0))
+			if hpos.distance_to(ag["pos"] as Vector2) <= wr + 20.0:
+				return true
+	return false
+
 func step_global_timers(delta: float, modal_paused: bool) -> void:
 	if world == null or modal_paused:
 		return
+	_attack_token_holders = CombatEngine.select_attack_token_holders(world.hero_pos as Vector2, world.live_agents, 2, 175.0)
 	# 1. Safe spots
 	var si := safe_spots.size() - 1
 	while si >= 0:
@@ -699,7 +740,9 @@ func step_global_timers(delta: float, modal_paused: bool) -> void:
 				var sheltered := bool(tg.get("needs_safe", false)) and _is_hero_in_safe_spot()
 				if in_blast and not sheltered:
 					if float(world.dodge_invuln_t) > 0.05:
-						if world.hero != null and world.hero.has_method("show_damage_number"):
+						if world.has_method("trigger_perfect_dodge"):
+							world.trigger_perfect_dodge()
+						elif world.hero != null and world.hero.has_method("show_damage_number"):
 							world.hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
 					else:
 						_deal_raw_damage_to_hero(maxi(8, int(round(float(tg.get("dmg", 24.0))))), src, "")
@@ -802,10 +845,13 @@ func _step_active_projectiles(delta: float) -> void:
 			if closest.distance_to(hpos) <= float(pr.get("hit_r", 16.5)):
 				if float(world.dodge_invuln_t) > 0.04:
 					pr["evaded"] = true
-					if world.audio != null:
-						world.audio.sfx("ui/miss", 0.86, 0.05)
-					if world.hero != null and world.hero.has_method("show_damage_number"):
-						world.hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
+					if world.has_method("trigger_perfect_dodge"):
+						world.trigger_perfect_dodge()
+					else:
+						if world.audio != null:
+							world.audio.sfx("ui/miss", 0.86, 0.05)
+						if world.hero != null and world.hero.has_method("show_damage_number"):
+							world.hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
 				else:
 					var pid := int(pr.get("id", 0))
 					if world.combat_vfx != null:
@@ -1068,43 +1114,82 @@ func step_monster_ai(idx: int, ag: Dictionary, delta: float, hero_in_safe: bool,
 			if cand_p.distance_to(world.capital_center as Vector2) > float(world.safe_city_radius) + 16.0 and world.is_walkable(cand_p.x, cand_p.y):
 				next_p = cand_p
 
+	# Resolve active melee windup telegraph (interruptible by stun; gives player crisp active dodge window!)
+	var cur_windup := float(ag.get("windup_t", 0.0))
+	if cur_windup > 0.0:
+		if float(ag.get("stun_t", 0.0)) > 0.05:
+			ag["windup_t"] = 0.0
+			if is_instance_valid(node) and node.has_method("show_damage_number"):
+				node.show_damage_number("PRZERWANO!", Color(1.0, 0.88, 0.34), false)
+			return {"next_p": next_p, "stride": 0.6, "handled": true}
+		cur_windup -= delta
+		ag["windup_t"] = cur_windup
+		if cur_windup <= 0.0:
+			var w_range := float(ag.get("windup_range", 58.0))
+			var w_raw := int(ag.get("windup_dmg", 20))
+			var w_target: Vector2 = ag.get("windup_pos", next_p) as Vector2
+			if is_instance_valid(node) and node.has_method("play_action"):
+				node.play_action("attack", "attack")
+			if world.audio != null:
+				world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "atk", str(ag.get("boss_id", "")))
+			var hit_in_zone := hpos.distance_to(next_p) <= w_range * 1.12 or hpos.distance_to(w_target) <= 34.0
+			if hit_in_zone:
+				if float(world.dodge_invuln_t) > 0.04:
+					if world.has_method("trigger_perfect_dodge"):
+						world.trigger_perfect_dodge()
+					else:
+						if world.audio != null:
+							world.audio.sfx("ui/miss", 0.86, 0.05)
+						if world.hero != null and world.hero.has_method("show_damage_number"):
+							world.hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
+				else:
+					_deal_raw_damage_to_hero(w_raw, ag)
+					var refl := float(world.hero_buffs.get("reflect_pct", 0.0))
+					if refl > 0.01 and world.rpg_hud != null and float(world.rpg_hud.hero_shield_hp) > 1.0:
+						world._apply_damage_to_agent(idx, maxi(4, int(round(float(w_raw) * refl))), false, world._hero_race_key(), 0.0)
+		return {"next_p": next_p, "stride": 0.6, "handled": true}
+
+	# Group AI Attack-Token Director: at most 2 regular monsters actively attack simultaneously
+	var has_token := is_boss or _attack_token_holders.is_empty() or _attack_token_holders.has(idx)
+
 	# Try casting a species/boss signature skill first if off cooldown!
-	if float(ag.get("aggro_windup", 0.0)) <= 0.0 and _try_cast_agent_skill(ag, next_p, dist_to_hero):
+	if has_token and float(ag.get("aggro_windup", 0.0)) <= 0.0 and _try_cast_agent_skill(ag, next_p, dist_to_hero):
 		return {"next_p": next_p, "stride": 0.96, "handled": true}
 
-	# Basic attack (melee or ranged)
+	# Basic attack (melee uses readable visual windup telegraph; ranged fires dodgeable projectile)
 	var eff_range := maxf(atk_r, 52.0)
-	if basic_m != "none" and hpos.distance_to(next_p) <= eff_range and float(ag["atk_cd"]) <= 0.0 and float(ag["aggro_windup"]) <= 0.0:
+	if has_token and basic_m != "none" and hpos.distance_to(next_p) <= eff_range and float(ag["atk_cd"]) <= 0.0 and float(ag["aggro_windup"]) <= 0.0:
 		ag["atk_cd"] = float(ag.get("atk_cd_base", 1.40))
 		ag["atk_count"] = int(ag.get("atk_count", 0)) + 1
 		world.last_combat_time = world.world_time
 		var to_h: Vector2 = hpos - next_p
 		var face_h := Vector2(to_h.x - to_h.y, (to_h.x + to_h.y) * 0.5)
-		if is_instance_valid(node):
-			if face_h.length_squared() > 0.01 and node.has_method("face"):
-				node.face(face_h)
-			if node.has_method("play_action"):
-				node.play_action("attack", "attack")
-		if world.audio != null:
-			world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "atk", str(ag.get("boss_id", "")))
+		if is_instance_valid(node) and face_h.length_squared() > 0.01 and node.has_method("face"):
+			node.face(face_h)
 		var m_atk := float(ag.get("atk", 24)) * float(ag.get("boss_atk_mult", 1.0))
 		var m_lvl := int(ag.get("level", 1))
 		var hero_lv: int = int(world.rpg_hud.hero_level) if world.rpg_hud != null else 1
 		var adv := 1.30 if (m_lvl - hero_lv >= 3) else 1.0
 		var raw_d := int(round(m_atk * adv))
 		if basic_m == "ranged":
+			if is_instance_valid(node) and node.has_method("play_action"):
+				node.play_action("attack", "attack")
+			if world.audio != null:
+				world.audio.play_monster_sfx(str(ag.get("actor_id", "")), "atk", str(ag.get("boss_id", "")))
 			var p_col_k := "electric" if world.current_land == "nexus" else ("frost" if world.current_land == "aether" else ("poison" if world.current_land == "verdant" else "danger"))
 			_spawn_enemy_projectile_attack(next_p, hpos, maxf(eff_range * 1.28, 125.0), 132.0, raw_d, p_col_k, ag, idx, [], 16.0)
-		elif float(world.dodge_invuln_t) > 0.05:
-			if world.audio != null:
-				world.audio.sfx("ui/miss", 0.86, 0.05)
-			if world.hero != null and world.hero.has_method("show_damage_number"):
-				world.hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
 		else:
-			_deal_raw_damage_to_hero(raw_d, ag)
-			var refl := float(world.hero_buffs.get("reflect_pct", 0.0))
-			if refl > 0.01 and world.rpg_hud != null and float(world.rpg_hud.hero_shield_hp) > 1.0:
-				world._apply_damage_to_agent(idx, maxi(4, int(round(float(raw_d) * refl))), false, world._hero_race_key(), 0.0)
+			# Visual melee windup telegraph (0.36s normal / 0.46s elite-boss) before impact!
+			var wdur := 0.46 if (bool(ag.get("is_elite", false)) or is_boss) else 0.36
+			var strike_p: Vector2 = next_p + (to_h.normalized() * minf(to_h.length(), eff_range * 0.72) if to_h.length_squared() > 1.0 else Vector2.ZERO)
+			ag["windup_t"] = wdur
+			ag["windup_range"] = eff_range
+			ag["windup_dmg"] = raw_d
+			ag["windup_pos"] = strike_p
+			if is_instance_valid(node) and node.has_method("trigger_hit_flash"):
+				node.trigger_hit_flash(Color(1.95, 0.92, 0.35, 1.0), wdur * 0.85)
+			if world.combat_vfx != null and world.combat_vfx.has_method("spawn_telegraph_ring"):
+				world.combat_vfx.spawn_telegraph_ring(world.iso(strike_p.x, strike_p.y, world.height_at(strike_p.x, strike_p.y)), 48.0 if (bool(ag.get("is_elite", false)) or is_boss) else 38.0, wdur, "danger")
 	return {"next_p": next_p, "stride": 0.96, "handled": true}
 
 func _step_boss_periodic_mechanics(ag: Dictionary, delta: float) -> void:

@@ -28,6 +28,7 @@ const MapStyle := preload("res://scripts/map_style.gd")
 const BossAiScript := preload("res://scripts/boss_ai_iso.gd")
 const WorldEventsScript := preload("res://scripts/world_events_iso.gd")
 const QuestEngineScript := preload("res://scripts/quest_engine_iso.gd")
+const CombatEngine := preload("res://scripts/combat_engine_iso.gd")
 const KiLang := preload("res://scripts/ki_lang.gd")
 
 const ISO_W := 5.6
@@ -225,6 +226,13 @@ var locked_target_id := ""
 var dodge_invuln_t := 0.0
 var dodge_dash_t := 0.0
 var dodge_dash_dir := Vector2.ZERO
+var aim_world_dir := Vector2(1.0, 0.0)
+var _sim_acc := 0.0
+var active_hero_projectiles: Array[Dictionary] = []
+var attack_buffer_t := 0.0
+var attack_buffer_skill := -1
+var attack_buffer_nid := ""
+var perfect_dodge_cd := 0.0
 var ki_channel_t := 0.0
 var ki_channel_ki_rate := 0.0
 var ki_channel_hp_rate := 0.0
@@ -2571,6 +2579,11 @@ func _clear_transient_combat_state() -> void:
 	hero_buffs.clear()
 	active_circles.clear()
 	delayed_seals.clear()
+	active_hero_projectiles.clear()
+	attack_buffer_t = 0.0
+	attack_buffer_skill = -1
+	attack_buffer_nid = ""
+	perfect_dodge_cd = 0.0
 	if boss_ai != null:
 		boss_ai.clear_transient()
 	for ag: Dictionary in live_agents:
@@ -2683,6 +2696,30 @@ func cycle_locked_target() -> void:
 	if combat_vfx != null and is_instance_valid(nd) and combat_vfx.has_method("spawn_target_reticle"):
 		combat_vfx.spawn_target_reticle(nd.position, _hero_race_key(), 1.2)
 
+func trigger_perfect_dodge() -> bool:
+	if perfect_dodge_cd > 0.0:
+		if hero != null and hero.has_method("show_damage_number"):
+			hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), true)
+		return false
+	perfect_dodge_cd = CombatEngine.PERFECT_DODGE_COOLDOWN
+	hero_buffs["perfect_dodge_emp_t"] = CombatEngine.PERFECT_DODGE_EMP_SEC
+	if rpg_hud != null:
+		var ki_add := float(rpg_hud.hero_max_ki) * CombatEngine.PERFECT_DODGE_KI_PCT
+		rpg_hud.hero_ki = minf(float(rpg_hud.hero_max_ki), float(rpg_hud.hero_ki) + ki_add)
+		rpg_hud._refresh_visuals()
+	trigger_hitstop(0.028)
+	trigger_camera_zoom_pulse(0.032, 0.24)
+	if hero != null:
+		if hero.has_method("show_damage_number"):
+			hero.show_damage_number("★ IDEALNY UNIK! +KI", Color(0.32, 0.98, 1.0), true)
+		if combat_vfx != null and combat_vfx.has_method("spawn_perfect_dodge_ring"):
+			combat_vfx.spawn_perfect_dodge_ring(hero.position as Vector2, _hero_race_key())
+	if audio != null:
+		audio.sfx("ui/miss", 0.92, 0.04)
+		audio.sfx("development/ki-charge", 0.62, 0.06)
+	show_combat_toast("★ IDEALNY UNIK! +15%% KI • Następny cios +25%% obrażeń!", Color(0.36, 0.98, 1.0))
+	return true
+
 func perform_dodge(is_planetary_a1: bool = false) -> void:
 	if in_interior or map_expanded or atlas_expanded:
 		return
@@ -2707,13 +2744,15 @@ func perform_dodge(is_planetary_a1: bool = false) -> void:
 			if evade_w.length_squared() > 0.01:
 				explicit_world_dir = evade_w.normalized()
 		if explicit_world_dir.length_squared() < 0.01 and s_dir.length_squared() < 0.01:
-			s_dir = _hero_aim_screen_dir(-1)
+			explicit_world_dir = aim_world_dir if aim_world_dir.length_squared() > 0.01 else Vector2(1.0, 0.0)
 	if explicit_world_dir.length_squared() > 0.01:
-		dodge_dash_dir = explicit_world_dir
+		dodge_dash_dir = explicit_world_dir.normalized()
 	else:
-		dodge_dash_dir = Vector2(s_dir.x + s_dir.y, s_dir.y - s_dir.x).normalized()
+		dodge_dash_dir = CombatEngine.iso_screen_to_world_dir(s_dir)
+	aim_world_dir = dodge_dash_dir
 	dodge_dash_t = 0.26
 	dodge_invuln_t = 0.52 if is_planetary_a1 else 0.46
+	var was_perfect := boss_ai != null and boss_ai.has_method("is_hero_in_imminent_danger") and bool(boss_ai.is_hero_in_imminent_danger())
 	if is_planetary_a1:
 		if _hero_has_talent("A3") or _hero_has_talent("A7"):
 			hero_buffs["dodge_empower_t"] = 4.5
@@ -2723,19 +2762,21 @@ func perform_dodge(is_planetary_a1: bool = false) -> void:
 		# Cancel any attack recovery lock immediately so dodge feels snappy mid-combo!
 		if "one_shot_until" in hero:
 			hero.one_shot_until = 0.0
-		var face_dash := Vector2(dodge_dash_dir.x - dodge_dash_dir.y, (dodge_dash_dir.x + dodge_dash_dir.y) * 0.5)
+		var face_dash := CombatEngine.world_dir_to_iso_screen(dodge_dash_dir)
 		if face_dash.length_squared() > 0.01 and hero.has_method("face"):
 			hero.face(face_dash)
 		if hero.has_method("play_action"):
 			hero.play_action("dodge", "dodge", 0.34)
-		if hero.has_method("show_damage_number"):
+		if not was_perfect and hero.has_method("show_damage_number"):
 			hero.show_damage_number("UNIK!", Color(0.46, 0.98, 0.72), false)
 		if combat_vfx != null:
 			if combat_vfx.has_method("spawn_dash_afterimage"):
-				var dash_to: Vector2 = (hero.position as Vector2) + Vector2(dodge_dash_dir.x - dodge_dash_dir.y, (dodge_dash_dir.x + dodge_dash_dir.y) * 0.5).normalized() * 88.0
+				var dash_to: Vector2 = (hero.position as Vector2) + face_dash * 88.0
 				combat_vfx.spawn_dash_afterimage(hero.position as Vector2, dash_to, race_k)
 			if combat_vfx.has_method("spawn_footstep_fx"):
 				combat_vfx.spawn_footstep_fx(hero.position as Vector2, get_theme_land(current_land), is_in_water(hero_pos.x, hero_pos.y), true)
+	if was_perfect:
+		trigger_perfect_dodge()
 	# Sudden dodge dash startles nearby wildlife fauna
 	_scatter_nearby_fauna(hero_pos, 64.0)
 	if audio != null:
@@ -3003,27 +3044,42 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 	ki_channel_t = 0.0
 	var race_k := _hero_race_key()
 	if not can_hero_cast_skill(nid):
+		if skill_idx == 0 and attack_buffer_t <= 0.0:
+			attack_buffer_t = CombatEngine.ATTACK_BUFFER_SEC
+			attack_buffer_skill = skill_idx
+			attack_buffer_nid = nid
 		return
 	var is_ranged_race := race_k in ["sage", "android"]
 	var passives: Dictionary = rpg_hud.get_talent_passives() if (rpg_hud != null and rpg_hud.has_method("get_talent_passives")) else {}
 	var spec: Dictionary = rpg_hud.get_skill_spec(nid) if (rpg_hud != null and rpg_hud.has_method("get_skill_spec")) else {}
 	var range_mult := 1.0 + float(passives.get("rangeMult", 0.0))
-	var base_reach := (225.0 if is_ranged_race else 130.0) if skill_idx == 0 else float(spec.get("radius", 220.0))
+	var base_reach := (235.0 if is_ranged_race else 132.0) if skill_idx == 0 else float(spec.get("radius", 220.0))
 	if race_k == "legend" and nid == "C4" and _hero_has_talent("C7"):
 		base_reach *= 1.50
 	elif race_k == "planetary" and nid == "B1" and _hero_has_talent("B8"):
 		base_reach *= 1.40
 	var reach := base_reach * range_mult
 
-	# Find target: prioritize locked_target_id if alive & in range, else nearest!
-	var best_idx := -1
-	var best_d := reach
+	# Manual input world direction (stick/WASD) > explicit locked target > persistent aim_world_dir!
+	var manual_s := motion if (move_pointer != -1 and motion.length_squared() > 0.01) else Vector2.ZERO
+	if manual_s.length_squared() < 0.01:
+		var kd := Vector2.ZERO
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): kd.x -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): kd.x += 1.0
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): kd.y -= 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): kd.y += 1.0
+		if kd.length_squared() > 0.01:
+			manual_s = kd.normalized()
+	var manual_w := CombatEngine.iso_screen_to_world_dir(manual_s) if manual_s.length_squared() > 0.01 else Vector2.ZERO
 	var locked_idx := _find_agent_idx_by_id(locked_target_id)
-	if locked_idx >= 0 and bool(live_agents[locked_idx].get("alive", true)):
-		var ld := hero_pos.distance_to(live_agents[locked_idx]["pos"] as Vector2)
-		if ld <= reach * 1.08:
-			best_idx = locked_idx
-			best_d = ld
+	var has_valid_lock := locked_idx >= 0 and bool(live_agents[locked_idx].get("alive", true)) and hero_pos.distance_to(live_agents[locked_idx]["pos"] as Vector2) <= reach * 1.15
+	var locked_pos := (live_agents[locked_idx]["pos"] as Vector2) if has_valid_lock else Vector2.ZERO
+	var attack_world_dir := CombatEngine.resolve_aim_world_dir(manual_w, aim_world_dir, hero_pos, locked_pos, has_valid_lock)
+	aim_world_dir = attack_world_dir
+
+	# Find target(s): basic melee uses real directional cone/arc hitbox; skills honor lock or nearest in reach
+	var best_idx := locked_idx if has_valid_lock else -1
+	var best_d := hero_pos.distance_to(locked_pos) if has_valid_lock else reach
 	var is_aoe := bool(spec.get("aoe", false)) or nid == "T"
 	var hit_indices: Array[int] = []
 	var nearby_foes := 0
@@ -3035,20 +3091,23 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 		var d := hero_pos.distance_to(ag["pos"] as Vector2)
 		if d <= 165.0:
 			nearby_foes += 1
-		if locked_idx < 0 or best_idx < 0:
+		if skill_idx > 0 and (locked_idx < 0 or best_idx < 0):
 			if d < best_d:
 				best_d = d
 				best_idx = idx
 		if is_aoe and d <= reach:
 			hit_indices.append(idx)
 
-	if best_idx >= 0 and hero != null:
+	var aim_dir := CombatEngine.world_dir_to_iso_screen(attack_world_dir)
+	if skill_idx > 0 and best_idx >= 0 and hero != null:
 		var tpos: Vector2 = live_agents[best_idx]["pos"]
 		var dv := tpos - hero_pos
-		var s_face := Vector2(dv.x - dv.y, (dv.x + dv.y) * 0.5)
-		if s_face.length_squared() > 0.01 and hero.has_method("face"):
-			hero.face(s_face)
-	var aim_dir := _hero_aim_screen_dir(best_idx)
+		if dv.length_squared() > 0.01:
+			aim_world_dir = dv.normalized()
+			attack_world_dir = aim_world_dir
+			aim_dir = CombatEngine.world_dir_to_iso_screen(attack_world_dir)
+	if hero != null and aim_dir.length_squared() > 0.01 and hero.has_method("face"):
+		hero.face(aim_dir)
 	var target_node = live_agents[best_idx].get("node", null) if best_idx >= 0 else null
 	var base_atk := int(rpg_hud.get_total_attack()) if (rpg_hud != null and rpg_hud.has_method("get_total_attack")) else 34
 	var hero_lv: int = int(rpg_hud.hero_level) if rpg_hud != null else 1
@@ -3056,10 +3115,13 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 	var kill_heal_pct := float(passives.get("killHealPct", 0.0))
 	var shield_mult := float(passives.get("shieldMult", 1.0))
 
-	# Global damage multiplier (passives, Forma KI, racial buffs)
+	# Global damage multiplier (passives, Forma KI, Perfect Dodge empower, racial buffs)
 	var dmg_scale := (1.0 + float(passives.get("dmgMult", 0.0))) * maxf(surge_mult, 1.0)
 	if ki_mode_timer > 0.0:
 		dmg_scale *= 1.25
+	if float(hero_buffs.get("perfect_dodge_emp_t", 0.0)) > 0.05:
+		dmg_scale *= CombatEngine.PERFECT_DODGE_EMP_MULT
+		hero_buffs["perfect_dodge_emp_t"] = 0.0
 	if race_k == "legend" and rpg_hud != null:
 		if world_time - last_combat_time >= 5.0 and _hero_has_talent("C5") and float(rpg_hud.hero_res) < 20.0:
 			rpg_hud.hero_res = 20.0
@@ -3239,27 +3301,65 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 	var push_back := 0.0
 	var guaranteed_crit := false
 
+	var cur_combo_step := 0
+	var melee_arc_hits: Array[Dictionary] = []
+	var spawned_hero_proj := false
 	if skill_idx == 0:
 		var combo_clips := ["attack", "attack2", "attack3", "finisher"]
-		var cur_step := combo_step % 4
-		var chosen := "heavy_strike" if (gm_form_active and hero != null and bool(hero.is_gm_avatar)) else str(combo_clips[cur_step])
+		cur_combo_step = combo_step % 4
+		var chosen := "heavy_strike" if (gm_form_active and hero != null and bool(hero.is_gm_avatar)) else str(combo_clips[cur_combo_step])
 		combo_step = (combo_step + 1) % 4
 		combo_reset_t = 2.4
+		skill_mult *= CombatEngine.combo_damage_mult(cur_combo_step)
 		if hero != null and hero.has_method("play_action"):
 			hero.play_action(chosen, "heavy_strike" if gm_form_active else "attack")
-		if combat_vfx != null and hero != null:
+		# Forward micro-lunge on melee hit 3 & finisher 4 (strictly respects walkable terrain!)
+		if not is_ranged_race:
+			var lunge_d := CombatEngine.combo_lunge_dist(cur_combo_step)
+			if lunge_d > 0.1:
+				try_move(attack_world_dir * lunge_d)
+				sync_hero()
+			melee_arc_hits = CombatEngine.query_melee_arc_targets(
+				hero_pos,
+				attack_world_dir,
+				reach,
+				CombatEngine.combo_arc_half_rad(cur_combo_step),
+				live_agents,
+				30.0
+			)
+			if not melee_arc_hits.is_empty():
+				best_idx = int(melee_arc_hits[0]["idx"])
+				target_node = live_agents[best_idx].get("node", null)
+				hit_indices.clear()
+				for mh: Dictionary in melee_arc_hits:
+					hit_indices.append(int(mh["idx"]))
+		else:
+			var shot_dir := CombatEngine.soft_aim_ranged_dir(hero_pos, attack_world_dir, reach, live_agents, locked_idx if has_valid_lock else -1, 28.0)
+			aim_world_dir = shot_dir
+			aim_dir = CombatEngine.world_dir_to_iso_screen(shot_dir)
+			if hero != null and hero.has_method("face"):
+				hero.face(aim_dir)
+			var proj_end_w := hero_pos + shot_dir * reach
+			var proj_end_iso := iso(proj_end_w.x, proj_end_w.y, height_at(proj_end_w.x, proj_end_w.y))
+			if combat_vfx != null and hero != null:
+				if gm_form_active and bool(hero.is_gm_avatar) and combat_vfx.has_method("spawn_gm_heavy_strike"):
+					combat_vfx.spawn_gm_heavy_strike(hero.position, aim_dir)
+					trigger_camera_shake(8.0, 0.24)
+				else:
+					combat_vfx.spawn_bolt(hero.position, proj_end_iso, race_k, 1.25 if cur_combo_step == 3 else 1.0)
+			_spawn_hero_projectile(hero_pos, shot_dir, reach, race_k, cur_combo_step, base_atk, hero_lv, crit_pct, skill_mult, dmg_scale, kill_heal_pct, guaranteed_crit, passives)
+			spawned_hero_proj = true
+		if not is_ranged_race and combat_vfx != null and hero != null:
 			if gm_form_active and bool(hero.is_gm_avatar) and combat_vfx.has_method("spawn_gm_heavy_strike"):
 				combat_vfx.spawn_gm_heavy_strike(hero.position, aim_dir)
 				trigger_camera_shake(8.0, 0.24)
-			elif is_ranged_race and is_instance_valid(target_node):
-				combat_vfx.spawn_bolt(hero.position, target_node.position, race_k, 1.0)
 			else:
-				combat_vfx.spawn_slash(hero.position, aim_dir, race_k, 1.15 if cur_step == 3 else 0.92, cur_step % 2 == 1)
+				combat_vfx.spawn_slash(hero.position, aim_dir, race_k, 1.25 if cur_combo_step == 3 else (1.04 if cur_combo_step == 2 else 0.92), cur_combo_step % 2 == 1)
 		if audio != null:
 			if gm_form_active and hero != null and bool(hero.is_gm_avatar):
 				audio.play_gm_sfx("gm_heavy_strike", 0.96, 0.04)
 			elif audio.has_method("play_hero_combo_attack"):
-				audio.play_hero_combo_attack(race_k, cur_step, ki_mode_timer > 0.0)
+				audio.play_hero_combo_attack(race_k, cur_combo_step, ki_mode_timer > 0.0)
 			else:
 				audio.play_race_skill(race_k, "R")
 		if race_k == "planetary":
@@ -3288,6 +3388,9 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 					break
 			if not near_circle:
 				_spawn_ground_circle(hero_pos, 118.0, 6.0, "light", 0.10, 0.22 if _hero_has_talent("B6") else 0.0, 0.0)
+		if spawned_hero_proj:
+			last_combat_time = world_time
+			return
 	else:
 		var is_gm_hero := gm_form_active and hero != null and bool(hero.is_gm_avatar)
 		var clip_name := "ki_blast" if is_gm_hero else str(spec.get("clip", "skill"))
@@ -3455,12 +3558,16 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 				last_combat_time = world_time
 				return
 
-	if not is_aoe and best_idx >= 0:
+	if not is_aoe and skill_idx > 0 and best_idx >= 0:
 		hit_indices = [best_idx]
 	if hit_indices.is_empty():
 		return
 
 	last_combat_time = world_time
+	# Active Combat Stage 2: real hits generate KI so aggressive play fuels skills!
+	if skill_idx == 0 and rpg_hud != null:
+		var ki_gain := CombatEngine.combo_ki_gain(cur_combo_step)
+		rpg_hud.hero_ki = minf(float(rpg_hud.hero_max_ki), float(rpg_hud.hero_ki) + ki_gain)
 	# Legend real-hit Ember generation (+4, +6 w/ C2) & A3 streak haste!
 	if race_k == "legend" and skill_idx == 0 and rpg_hud != null:
 		var ember_gain := (6.0 if _hero_has_talent("C2") else 4.0) * float(passives.get("resGainMult", 1.0))
@@ -3479,12 +3586,14 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 	if boss_ai != null:
 		atk_elements = boss_ai.hero_attack_elements(race_k, nid, skill_idx, is_aoe, ki_mode_timer > 0.0)
 	var any_kill := false
-	for h_idx: int in hit_indices:
+	for hi_pos in hit_indices.size():
+		var h_idx: int = hit_indices[hi_pos]
 		var target: Dictionary = live_agents[h_idx]
 		var m_lvl := int(target.get("level", 1))
 		var lv_penalty := 0.65 if (m_lvl - hero_lv >= 3) else 1.0
 		var tgt_crit := crit_pct
-		var tgt_mult := skill_mult * dmg_scale
+		var cleave_mult := 1.0 if (hi_pos == 0 or skill_idx > 0) else 0.78
+		var tgt_mult := skill_mult * dmg_scale * cleave_mult
 		if float(target.get("marked_t", 0.0)) > 0.05:
 			tgt_crit += 15.0
 			if race_k == "android" and _hero_has_talent("A7"):
@@ -3492,6 +3601,9 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 		var is_crit := guaranteed_crit or (randf() * 100.0 < tgt_crit)
 		var crit_mult := 1.55 if is_crit else 1.0
 		var dmg := maxi(8, int(round(float(base_atk) * tgt_mult * lv_penalty * crit_mult * randf_range(0.92, 1.16))))
+		var hit_stun := apply_stun
+		if skill_idx == 0 and not bool(target.get("is_boss", false)):
+			hit_stun = maxf(hit_stun, CombatEngine.combo_stagger_sec(cur_combo_step, is_crit))
 		if push_back > 0.0 and str(target.get("kind", "")) == "monster":
 			var away := ((target["pos"] as Vector2) - hero_pos).normalized()
 			var cand_pb := (target["pos"] as Vector2) + away * push_back
@@ -3500,30 +3612,133 @@ func perform_combat_attack(skill_idx: int, surge_mult: float = 1.0, node_id: Str
 				var pnd = target.get("node", null)
 				if is_instance_valid(pnd):
 					pnd.position = iso(cand_pb.x, cand_pb.y, height_at(cand_pb.x, cand_pb.y))
-		if _apply_damage_to_agent(h_idx, dmg, is_crit, race_k, kill_heal_pct, apply_burn, apply_stun, apply_slow, apply_mark, atk_elements):
+		if _apply_damage_to_agent(h_idx, dmg, is_crit, race_k, kill_heal_pct, apply_burn, hit_stun, apply_slow, apply_mark, atk_elements):
 			any_kill = true
-
-	# Android A8 Multishot: basic shot bounces to 2 nearby enemies for 40% dmg!
-	if race_k == "android" and skill_idx == 0 and _hero_has_talent("A8") and best_idx >= 0:
-		var anchor_p: Vector2 = live_agents[best_idx]["pos"]
-		var extras := 0
-		for ei in live_agents.size():
-			if ei == best_idx or extras >= 2:
-				continue
-			var eag: Dictionary = live_agents[ei]
-			var ek := str(eag.get("kind", ""))
-			if (ek != "monster" and ek != "animal") or not bool(eag.get("alive", true)):
-				continue
-			if anchor_p.distance_to(eag["pos"] as Vector2) <= 145.0:
-				extras += 1
-				var edmg := maxi(5, int(round(float(base_atk) * 0.40 * dmg_scale)))
-				if combat_vfx != null and is_instance_valid(target_node) and is_instance_valid(eag.get("node", null)):
-					combat_vfx.spawn_bolt(target_node.position, (eag["node"] as Node2D).position, race_k, 0.75)
-				if _apply_damage_to_agent(ei, edmg, false, race_k, kill_heal_pct):
-					any_kill = true
 
 	if any_kill and skill_idx != 5 and hero != null and hero.has_method("play_action"):
 		hero.play_action("victory", "interact", 0.55)
+
+func _spawn_hero_projectile(
+	origin_w: Vector2,
+	dir_w: Vector2,
+	max_range: float,
+	race_k: String,
+	cur_combo_step: int,
+	base_atk: int,
+	hero_lv: int,
+	crit_pct: float,
+	skill_mult: float,
+	dmg_scale: float,
+	kill_heal_pct: float,
+	guaranteed_crit: bool,
+	passives: Dictionary
+) -> void:
+	var dir_n := dir_w.normalized() if dir_w.length_squared() > 0.001 else Vector2(1.0, 0.0)
+	var pierce_max := 2 if cur_combo_step == 3 else 1
+	active_hero_projectiles.append({
+		"pos": origin_w,
+		"dir": dir_n,
+		"speed": 410.0,
+		"traveled": 0.0,
+		"max_dist": maxf(max_range, 160.0),
+		"hit_r": 22.0 if cur_combo_step == 3 else 18.0,
+		"pierce_left": pierce_max,
+		"hit_ids": {},
+		"race_k": race_k,
+		"combo_step": cur_combo_step,
+		"base_atk": base_atk,
+		"hero_lv": hero_lv,
+		"crit_pct": crit_pct,
+		"skill_mult": skill_mult,
+		"dmg_scale": dmg_scale,
+		"kill_heal_pct": kill_heal_pct,
+		"guaranteed_crit": guaranteed_crit,
+		"passives": passives.duplicate(true),
+	})
+
+func _step_hero_projectiles(delta: float) -> void:
+	if active_hero_projectiles.is_empty():
+		return
+	var pi := active_hero_projectiles.size() - 1
+	while pi >= 0:
+		var pr: Dictionary = active_hero_projectiles[pi]
+		var prev_p: Vector2 = pr["pos"] as Vector2
+		var dir: Vector2 = pr["dir"] as Vector2
+		var step_d := float(pr.get("speed", 410.0)) * delta
+		var next_p := prev_p + dir * step_d
+		pr["pos"] = next_p
+		pr["traveled"] = float(pr.get("traveled", 0.0)) + step_d
+		var hit_r := float(pr.get("hit_r", 18.0))
+		var hit_ids: Dictionary = pr["hit_ids"]
+		var race_k := str(pr.get("race_k", "sage"))
+		var cur_step := int(pr.get("combo_step", 0))
+		var base_atk := int(pr.get("base_atk", 34))
+		var hero_lv := int(pr.get("hero_lv", 1))
+		var crit_pct := float(pr.get("crit_pct", 6.0))
+		var skill_mult := float(pr.get("skill_mult", 1.0))
+		var dmg_scale := float(pr.get("dmg_scale", 1.0))
+		var kill_heal_pct := float(pr.get("kill_heal_pct", 0.0))
+		var guaranteed_crit := bool(pr.get("guaranteed_crit", false))
+		var atk_elements: Array[String] = boss_ai.hero_attack_elements(race_k, "R", 0, false, ki_mode_timer > 0.0) if boss_ai != null else []
+
+		var pierce_left := int(pr.get("pierce_left", 1))
+		var any_kill := false
+		for idx in live_agents.size():
+			if pierce_left <= 0:
+				break
+			var ag: Dictionary = live_agents[idx]
+			var ak := str(ag.get("kind", ""))
+			if (ak != "monster" and ak != "animal") or not bool(ag.get("alive", true)):
+				continue
+			var aid := str(ag.get("id", str(idx)))
+			if hit_ids.has(aid):
+				continue
+			var body_pad := 14.0 if bool(ag.get("is_boss", false)) else (10.0 if bool(ag.get("is_elite", false)) else 7.0)
+			if CombatEngine.segment_hits_circle(prev_p, next_p, ag["pos"] as Vector2, hit_r + body_pad):
+				hit_ids[aid] = true
+				pierce_left -= 1
+				pr["pierce_left"] = pierce_left
+				last_combat_time = world_time
+				if rpg_hud != null:
+					rpg_hud.hero_ki = minf(float(rpg_hud.hero_max_ki), float(rpg_hud.hero_ki) + CombatEngine.combo_ki_gain(cur_step))
+				var m_lvl := int(ag.get("level", 1))
+				var lv_penalty := 0.65 if (m_lvl - hero_lv >= 3) else 1.0
+				var tgt_crit := crit_pct
+				var tgt_mult := skill_mult * dmg_scale
+				if float(ag.get("marked_t", 0.0)) > 0.05:
+					tgt_crit += 15.0
+					if race_k == "android" and _hero_has_talent("A7"):
+						tgt_mult *= 1.40
+				var is_crit := guaranteed_crit or (randf() * 100.0 < tgt_crit)
+				var crit_mult := 1.55 if is_crit else 1.0
+				var dmg := maxi(8, int(round(float(base_atk) * tgt_mult * lv_penalty * crit_mult * randf_range(0.92, 1.16))))
+				var hit_stun := CombatEngine.combo_stagger_sec(cur_step, is_crit) if not bool(ag.get("is_boss", false)) else 0.0
+				if _apply_damage_to_agent(idx, dmg, is_crit, race_k, kill_heal_pct, 0.0, hit_stun, 0.0, 0.0, atk_elements):
+					any_kill = true
+				# Android A8 Multishot bounce from impacted target
+				if race_k == "android" and _hero_has_talent("A8"):
+					var anchor_p: Vector2 = ag["pos"] as Vector2
+					var tnode = ag.get("node", null)
+					var extras := 0
+					for ei in live_agents.size():
+						if ei == idx or extras >= 2:
+							continue
+						var eag: Dictionary = live_agents[ei]
+						var ek := str(eag.get("kind", ""))
+						if (ek != "monster" and ek != "animal") or not bool(eag.get("alive", true)):
+							continue
+						if anchor_p.distance_to(eag["pos"] as Vector2) <= 145.0:
+							extras += 1
+							var edmg := maxi(5, int(round(float(base_atk) * 0.40 * dmg_scale)))
+							if combat_vfx != null and is_instance_valid(tnode) and is_instance_valid(eag.get("node", null)):
+								combat_vfx.spawn_bolt((tnode as Node2D).position, (eag["node"] as Node2D).position, race_k, 0.75)
+							if _apply_damage_to_agent(ei, edmg, false, race_k, kill_heal_pct):
+								any_kill = true
+		if any_kill and hero != null and hero.has_method("play_action"):
+			hero.play_action("victory", "interact", 0.55)
+		if pierce_left <= 0 or float(pr.get("traveled", 0.0)) >= float(pr.get("max_dist", 220.0)):
+			active_hero_projectiles.remove_at(pi)
+		pi -= 1
 
 func _report_local_animal_kill(target: Dictionary) -> void:
 	var aname := str(target.get("name", "Zwierzę"))
@@ -4415,22 +4630,36 @@ func set_zoom(z: float) -> void:
 	zoom_level = clampf(z, 0.65, 2.80)
 	camera.zoom = Vector2(zoom_level, zoom_level)
 
+func step_simulation_fixed(frame_delta: float) -> void:
+	var clamped_dt := clampf(frame_delta, 0.0, CombatEngine.MAX_FRAME_DT)
+	_sim_acc += clamped_dt
+	var steps := 0
+	while _sim_acc >= CombatEngine.SIM_DT and steps < CombatEngine.MAX_SUBSTEPS:
+		step_world(CombatEngine.SIM_DT)
+		_sim_acc -= CombatEngine.SIM_DT
+		steps += 1
+	if steps == 0 and clamped_dt > 0.0:
+		# Smooth sub-frame advance on >60Hz displays without altering fixed step math
+		step_world(clamped_dt)
+		_sim_acc = 0.0
+
 func _process(delta: float) -> void:
+	var safe_dt := minf(delta, CombatEngine.MAX_FRAME_DT)
 	_refresh_gm_access()
 	if KiLang.is_en():
-		_i18n_sweep_t += delta
+		_i18n_sweep_t += safe_dt
 		if _i18n_sweep_t >= 0.25:
 			_i18n_sweep_t = 0.0
 			KiLang.apply_tree(self)
 	if _transition_t > 0.0:
-		_transition_t = maxf(0.0, _transition_t - delta)
+		_transition_t = maxf(0.0, _transition_t - safe_dt)
 		if _transition_veil != null:
 			if _transition_t <= 0.0:
 				_transition_veil.visible = false
 			else:
 				_transition_veil.queue_redraw()
 	if combat_toast_t > 0.0:
-		combat_toast_t -= delta
+		combat_toast_t -= safe_dt
 		if combat_toast_t <= 0.0:
 			combat_toast_lbl.visible = false
 	if live_panel != null:
@@ -4446,9 +4675,9 @@ func _process(delta: float) -> void:
 	if rpg_hud != null and bool(rpg_hud.get("hud_edit_mode")):
 		return
 	if _hitstop_t > 0.0:
-		_hitstop_t = maxf(0.0, _hitstop_t - delta)
+		_hitstop_t = maxf(0.0, _hitstop_t - safe_dt)
 		return
-	step_world(delta)
+	step_simulation_fixed(safe_dt)
 
 func _step_agent_patrol(ag: Dictionary, delta: float, move_speed: float, is_monster: bool) -> Vector2:
 	var home: Vector2 = ag["home"]
@@ -4508,6 +4737,8 @@ func _hero_circle_def_bonus() -> float:
 func _step_stage3_combat_timers(delta: float, is_moving: bool) -> void:
 	if dodge_invuln_t > 0.0:
 		dodge_invuln_t = maxf(0.0, dodge_invuln_t - delta)
+	if perfect_dodge_cd > 0.0:
+		perfect_dodge_cd = maxf(0.0, perfect_dodge_cd - delta)
 	if dodge_dash_t > 0.0:
 		dodge_dash_t = maxf(0.0, dodge_dash_t - delta)
 		if dodge_dash_dir.length_squared() > 0.01:
@@ -4516,6 +4747,20 @@ func _step_stage3_combat_timers(delta: float, is_moving: bool) -> void:
 		android_overheat_t = maxf(0.0, android_overheat_t - delta)
 		if android_overheat_t <= 0.0 and rpg_hud != null and _hero_race_key() == "android":
 			rpg_hud.hero_res = minf(float(rpg_hud.hero_res), _android_max_charge() * 0.45)
+
+	# Step swept hero ranged projectiles in fixed-timestep!
+	_step_hero_projectiles(delta)
+
+	# Drain buffered basic attack seamlessly when cooldown clears
+	if attack_buffer_t > 0.0:
+		attack_buffer_t = maxf(0.0, attack_buffer_t - delta)
+		if attack_buffer_skill >= 0 and can_hero_cast_skill(attack_buffer_nid):
+			var b_sk := attack_buffer_skill
+			var b_nid := attack_buffer_nid
+			attack_buffer_t = 0.0
+			attack_buffer_skill = -1
+			attack_buffer_nid = ""
+			perform_combat_attack(b_sk, 1.0, b_nid)
 
 	# Ki Channeling ([X], Sage C1 Medytacja, Sage C4 Leczniczy Kanał)
 	if ki_channel_t > 0.0 and rpg_hud != null:
@@ -4528,8 +4773,8 @@ func _step_stage3_combat_timers(delta: float, is_moving: bool) -> void:
 			if ki_channel_hp_rate > 0.0:
 				rpg_hud.hero_hp = minf(float(rpg_hud.hero_max_hp), float(rpg_hud.hero_hp) + ki_channel_hp_rate * delta)
 
-	# Tick hero buff timers + Planetary C1 HoT
-	for bk in ["rage_t", "last_flame_t", "streak_haste_t", "overload_t", "fortify_t", "dodge_empower_t", "dodge_def_t", "kill_spd_t", "enlighten_t", "meditate_emp_t", "hot_t"]:
+	# Tick hero buff timers + Planetary C1 HoT + Perfect Dodge empower
+	for bk in ["rage_t", "last_flame_t", "streak_haste_t", "overload_t", "fortify_t", "dodge_empower_t", "dodge_def_t", "kill_spd_t", "enlighten_t", "meditate_emp_t", "hot_t", "perfect_dodge_emp_t"]:
 		var bv := float(hero_buffs.get(bk, 0.0))
 		if bv > 0.0:
 			hero_buffs[bk] = maxf(0.0, bv - delta)
@@ -4721,6 +4966,8 @@ func step_world(delta: float) -> void:
 			screen_dir = Vector2(world_dir.x - world_dir.y, (world_dir.x + world_dir.y) * 0.5).normalized()
 			move_mag = 1.0
 	var is_moving := world_dir.length_squared() > 0.001
+	if is_moving:
+		aim_world_dir = world_dir.normalized()
 	var is_running := move_mag >= 0.58
 
 	_step_stage3_combat_timers(delta, is_moving)
@@ -4938,7 +5185,8 @@ func step_world(delta: float) -> void:
 				if node.has_method("play_action"):
 					node.play_action("respawn", "idle", 0.55)
 			continue
-		if absf(node.position.x - cam_p.x) > ag_cull_x or absf(node.position.y - cam_p.y) > ag_cull_y:
+		var is_near_combat := is_monster and bool(ag.get("was_aggro", false)) and hero_pos.distance_to(ag["pos"] as Vector2) <= 180.0
+		if not is_near_combat and (absf(node.position.x - cam_p.x) > ag_cull_x or absf(node.position.y - cam_p.y) > ag_cull_y):
 			if node.visible:
 				node.visible = false
 			continue

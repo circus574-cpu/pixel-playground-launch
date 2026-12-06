@@ -1167,9 +1167,24 @@ func _redraw_all() -> void:
 	hud_overlay.queue_redraw()
 	queue_redraw()
 
+var _lab_sim_acc := 0.0
+const LAB_SIM_DT := 1.0 / 60.0
+
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	var clamped_dt := minf(delta, 0.10)
+	_lab_sim_acc += clamped_dt
+	var steps := 0
+	while _lab_sim_acc >= LAB_SIM_DT and steps < 6:
+		_step_labyrinth(LAB_SIM_DT)
+		_lab_sim_acc -= LAB_SIM_DT
+		steps += 1
+	if steps == 0 and clamped_dt > 0.0:
+		_step_labyrinth(clamped_dt)
+		_lab_sim_acc = 0.0
+
+func _step_labyrinth(delta: float) -> void:
 	elapsed += delta
 	atk_cd = maxf(0.0, atk_cd - delta)
 	dodge_invuln_t = maxf(0.0, dodge_invuln_t - delta)
