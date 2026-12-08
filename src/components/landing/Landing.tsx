@@ -48,6 +48,7 @@ type LandingProps = {
 export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: LandingProps = {}) {
   const [lang, setLang] = useSiteLang();
   const [open, setOpen] = useState<RaceId | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [live, setLive] = useState<LiveStatus | null>(null);
   const copy = LANDING_COPY[lang];
 
@@ -69,6 +70,8 @@ export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: Landi
     };
   }, []);
 
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <div className="ki-landing">
       {/* Sticky Anime/Manga Top Bar */}
@@ -77,12 +80,13 @@ export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: Landi
         aria-label={lang === "pl" ? "Nawigacja główna" : "Main navigation"}
       >
         <div className="ki-topbar-inner">
-          <a href="#top" className="ki-brand-logo">
+          <a href="#top" className="ki-brand-logo" onClick={closeMenu}>
             <span className="ki-brand-crest" aria-hidden="true">
               KI
             </span>
             <span className="ki-brand-name">KI LEGENDS</span>
           </a>
+
           <div className="ki-topbar-links">
             <a href="#swiat">{copy.navWorld}</a>
             <a href="#rasy">{copy.navRaces}</a>
@@ -90,6 +94,7 @@ export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: Landi
             <Link to="/mapa">{copy.navMap}</Link>
             <a href="#konto">{copy.navAccount}</a>
           </div>
+
           <div className="ki-topbar-right">
             <div
               className="ki-lang-switch"
@@ -103,27 +108,107 @@ export function Landing({ signedIn = null, onEnterBrowserBeta, onLogout }: Landi
                 EN
               </button>
             </div>
-            <a className="ki-topbar-cta" href={ANDROID_APK_URL} download="ki-legends.apk">
-              {lang === "pl" ? "📥 Pobierz APK" : "📥 Download APK"}
+
+            <a
+              className="ki-topbar-cta ki-topbar-apk"
+              href={ANDROID_APK_URL}
+              download="ki-legends.apk"
+            >
+              <span className="ki-apk-full">
+                {lang === "pl" ? "📥 Pobierz APK" : "📥 Download APK"}
+              </span>
+              <span className="ki-apk-short" aria-hidden="true">
+                📥 APK
+              </span>
             </a>
+
             {signedIn ? (
-              <>
-                <Link className="ki-topbar-cta" to="/konto">
+              <div className="ki-topbar-auth-desktop">
+                <Link className="ki-topbar-ghost ki-topbar-user" to="/konto">
                   👤 {signedIn.nick}
                 </Link>
                 {signedIn.isStaff && (
-                  <Link className="ki-topbar-cta" to="/admin">
+                  <Link className="ki-topbar-admin" to="/admin">
                     Admin
                   </Link>
                 )}
-              </>
+              </div>
             ) : (
-              <a className="ki-topbar-cta" href="#konto">
-                {copy.navCta}
-              </a>
+              <div className="ki-topbar-auth-desktop">
+                <a className="ki-topbar-ghost" href="#konto">
+                  {copy.navCta}
+                </a>
+              </div>
             )}
+
+            <button
+              type="button"
+              className="ki-menu-toggle"
+              aria-expanded={menuOpen}
+              aria-controls="ki-mobile-drawer"
+              aria-label={
+                menuOpen
+                  ? lang === "pl"
+                    ? "Zamknij menu"
+                    : "Close menu"
+                  : lang === "pl"
+                    ? "Otwórz menu"
+                    : "Open menu"
+              }
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              {menuOpen ? "✕" : "☰"}
+            </button>
           </div>
         </div>
+
+        {menuOpen && (
+          <div id="ki-mobile-drawer" className="ki-mobile-drawer">
+            <div className="ki-mobile-drawer-links">
+              <a href="#swiat" onClick={closeMenu}>
+                {copy.navWorld}
+              </a>
+              <a href="#rasy" onClick={closeMenu}>
+                {copy.navRaces}
+              </a>
+              <a href="#bossowie" onClick={closeMenu}>
+                {copy.navBosses}
+              </a>
+              <Link to="/mapa" onClick={closeMenu}>
+                {copy.navMap}
+              </Link>
+              <a href="#konto" onClick={closeMenu}>
+                {copy.navAccount}
+              </a>
+            </div>
+            <div className="ki-mobile-drawer-actions">
+              <a
+                className="ki-topbar-cta"
+                href={ANDROID_APK_URL}
+                download="ki-legends.apk"
+                onClick={closeMenu}
+              >
+                {lang === "pl" ? "📥 Pobierz APK (Android)" : "📥 Download APK (Android)"}
+              </a>
+              {signedIn ? (
+                <>
+                  <Link className="ki-topbar-ghost" to="/konto" onClick={closeMenu}>
+                    👤 {signedIn.nick}
+                  </Link>
+                  {signedIn.isStaff && (
+                    <Link className="ki-topbar-admin" to="/admin" onClick={closeMenu}>
+                      ⚙️ {lang === "pl" ? "Panel Admina" : "Admin Panel"}
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <a className="ki-topbar-ghost" href="#konto" onClick={closeMenu}>
+                  {copy.navCta}
+                </a>
+              )}
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Full-Bleed Cinematic Anime Hero */}
